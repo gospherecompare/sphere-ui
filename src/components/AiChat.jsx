@@ -492,7 +492,7 @@ const AiChat = () => {
 
   const handleCompareProducts = (products) => {
     setIsOpen(false);
-    navigate("/compare", { state: { initialProducts: products } });
+    navigate("/tech/compare", { state: { initialProducts: products } });
   };
 
   return (

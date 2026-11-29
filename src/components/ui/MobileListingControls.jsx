@@ -104,8 +104,10 @@ export const MobileSortSheet = ({
   options = [],
   sortBy,
   subtitle,
+  styleVariant = "default",
 }) => {
   if (!open) return null;
+  const useSmartphoneStyle = styleVariant === "smartphone";
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden">
@@ -114,14 +116,31 @@ export const MobileSortSheet = ({
         onClick={onClose}
       />
 
-      <div className="absolute bottom-0 left-0 right-0 mx-auto flex max-h-[75vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl border border-[#e2e8f0] bg-[#ffffff] sm:bottom-4 sm:rounded-2xl  ">
-        <div className="flex items-center justify-between gap-4 border-b border-[#e2e8f0] bg-[#ffffff] px-5 py-4 sm:px-6  ">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sort Options"
+        className={`absolute bottom-0 left-0 right-0 mx-auto flex max-h-[75vh] w-full max-w-lg flex-col overflow-hidden border border-[#e2e8f0] bg-white ${
+          useSmartphoneStyle
+            ? "rounded-none border-x-0"
+            : "rounded-t-2xl sm:bottom-4 sm:rounded-2xl"
+        }`}
+      >
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#e2e8f0] bg-white px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <h3 className="text-xl font-bold text-[#0f172a] ">
+            <h3
+              className={`font-bold text-[#0f172a] ${
+                useSmartphoneStyle ? "text-base" : "text-xl"
+              }`}
+            >
               Sort Options
             </h3>
             {subtitle ? (
-              <p className="mt-1 text-sm text-[#64748b] ">
+              <p
+                className={`mt-1 text-[#64748b] ${
+                  useSmartphoneStyle ? "text-xs" : "text-sm"
+                }`}
+              >
                 {subtitle}
               </p>
             ) : null}
@@ -129,14 +148,24 @@ export const MobileSortSheet = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-[#64748b] transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800   "
+            className={`p-2 text-[#64748b] transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 ${
+              useSmartphoneStyle ? "rounded-none" : "rounded-lg"
+            }`}
             aria-label="Close sort options"
           >
             <FaTimes className="text-base" />
           </button>
         </div>
 
-        <div className="space-y-2 overflow-y-auto px-5 py-5 sm:px-6">
+        <div
+          className={`min-h-0 overflow-y-auto ${
+            useSmartphoneStyle
+              ? "divide-y divide-slate-200 px-5 py-1 sm:px-6"
+              : "space-y-2 px-5 py-5 sm:px-6"
+          }`}
+          role="radiogroup"
+          aria-label="Sort options"
+        >
           {options.map((option) => (
             <button
               key={option.value}
@@ -145,10 +174,20 @@ export const MobileSortSheet = ({
                 onChange(option.value);
                 onClose();
               }}
-              className={`flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition-colors duration-200 ${
-                sortBy === option.value
-                  ? "border-blue-200 bg-blue-50 text-blue-700   "
-                  : "border-slate-100 bg-white text-slate-700 hover:border-blue-200 hover:text-blue-700     "
+              role="radio"
+              aria-checked={sortBy === option.value}
+              className={`flex w-full items-start gap-3 text-left transition-colors duration-200 ${
+                useSmartphoneStyle
+                  ? `border-l-2 px-1 py-3.5 ${
+                      sortBy === option.value
+                        ? "border-l-blue-600 bg-[#eef5ff] text-blue-700"
+                        : "border-l-transparent bg-white text-slate-700 hover:bg-slate-50"
+                    }`
+                  : `rounded-xl border px-3 py-3 ${
+                      sortBy === option.value
+                        ? "border-blue-200 bg-blue-50 text-blue-700"
+                        : "border-slate-100 bg-white text-slate-700 hover:border-blue-200 hover:text-blue-700"
+                    }`
               }`}
             >
               <span
@@ -167,7 +206,11 @@ export const MobileSortSheet = ({
                   {option.label}
                 </span>
                 {option.description ? (
-                  <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                  <span
+                    className={`mt-1 block leading-relaxed text-slate-500 ${
+                      useSmartphoneStyle ? "text-[11px]" : "text-xs"
+                    }`}
+                  >
                     {option.description}
                   </span>
                 ) : null}
@@ -175,7 +218,7 @@ export const MobileSortSheet = ({
             </button>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 };

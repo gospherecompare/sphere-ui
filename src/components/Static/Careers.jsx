@@ -3,14 +3,15 @@ import { Helmet } from "react-helmet-async";
 import { createWebPageSchema } from "../../utils/schemaGenerators";
 import { toCanonicalPageUrl } from "../../utils/publicUrl";
 import { buildApiUrl } from "../../utils/apiUrl";
+import { normalizeMetaDescription } from "../../utils/metaDescription";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const CAREERS_API_URL = buildApiUrl("/career-submissions");
 const CURRENT_YEAR = new Date().getFullYear();
+const CAREERS_META_DESCRIPTION =
+  "Apply for the current MERN Stack Developer role at MobilesX. Review the requirements and share your experience, skills and relevant work links.";
 
-const ROLE_OPTIONS = [
-  { value: "SDE", label: "Software Development Engineer(SDE 1)" },
-];
+const ROLE_OPTIONS = [{ value: "SDE", label: "MERN Stack Developer" }];
 
 const EXPERIENCE_OPTIONS = [
   { value: "fresher", label: "Entry level — no professional experience" },
@@ -554,8 +555,7 @@ const Careers = () => {
   const careersSchemaJson = JSON.stringify(
     createWebPageSchema({
       name: "Careers at MobilesX",
-      description:
-        "Explore career opportunities at MobilesX and apply to join our technology, product, engineering and editorial teams.",
+      description: CAREERS_META_DESCRIPTION,
       url: canonical,
     }),
   );
@@ -883,7 +883,7 @@ const Careers = () => {
         <title>Careers at MobilesX | Join Our Team</title>
         <meta
           name="description"
-          content="Explore career opportunities at MobilesX across product, engineering and editorial. Apply from anywhere with our accessible global application."
+          content={normalizeMetaDescription(CAREERS_META_DESCRIPTION)}
         />
         <link rel="canonical" href={canonical} />
         <meta
@@ -892,7 +892,7 @@ const Careers = () => {
         />
         <meta
           property="og:description"
-          content="Explore career opportunities at MobilesX across product, engineering and editorial."
+          content={CAREERS_META_DESCRIPTION}
         />
         <meta property="og:url" content={canonical} />
         <meta

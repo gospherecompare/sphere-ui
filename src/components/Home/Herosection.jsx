@@ -85,7 +85,7 @@ const HeroSection = () => {
             <Link to="/smartphones" className="home-v2-primary-action">
               Explore smartphones <FaArrowRight aria-hidden="true" />
             </Link>
-            <Link to="/compare" className="home-v2-secondary-action">
+            <Link to="/tech/compare" className="home-v2-secondary-action">
               <FaExchangeAlt aria-hidden="true" /> Build a comparison
             </Link>
           </div>

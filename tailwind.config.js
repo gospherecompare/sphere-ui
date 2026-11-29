@@ -4,8 +4,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"], // body
-        heading: ["Satoshi", "Inter", "sans-serif"], // headings
+        sans: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"], // body
+        heading: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"], // headings
       },
     },
   },

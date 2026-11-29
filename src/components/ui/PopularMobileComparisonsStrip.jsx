@@ -293,23 +293,26 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
 
   return (
     <section
-      className={`smartphones-matchups-section mx-auto w-full max-w-7xl bg-transparent py-6 text-slate-950 sm:py-8  ${className}`}
+      className={`smartphones-matchups-section mx-auto w-full max-w-5xl bg-transparent py-6 text-slate-950 sm:py-8  ${className}`}
       aria-labelledby="popular-phone-comparisons-title"
     >
       <div className="mb-5 flex items-end justify-between gap-3 px-1 sm:mb-6">
-        <div className="min-w-0">
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-600 sm:text-xs ">
-            Popular matchups
+        <div className="grid min-w-0 grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+          <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
+            <span className="h-3 w-1 rounded-full bg-slate-950" />
+            <span className="h-5 w-1.5 rounded-full bg-blue-600" />
           </span>
-          <h2
-            id="popular-phone-comparisons-title"
-            className="mt-1.5 max-w-3xl text-2xl font-black tracking-[-0.035em] text-slate-950 sm:text-3xl "
-          >
-            Compare popular mobile phones
-          </h2>
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base ">
-            Pick a matchup and compare the details that matter.
-          </p>
+          <div className="min-w-0">
+            <h2
+              id="popular-phone-comparisons-title"
+              className="max-w-3xl text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
+            >
+              Compare popular <span className="text-blue-600">mobile phones</span>
+            </h2>
+            <p className="mt-2 hidden max-w-2xl text-xs leading-5 text-slate-500 sm:block sm:text-sm sm:leading-6">
+              Pick a matchup and compare the details that matter.
+            </p>
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

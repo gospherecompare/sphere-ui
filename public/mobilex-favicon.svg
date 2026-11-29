@@ -1,14 +1,21 @@
+
 <svg
   xmlns="http://www.w3.org/2000/svg"
   viewBox="0 0 512 512"
   fill="none"
 >
-<rect width="512" height="512" fill="#FFFFFF"/>
-  <!-- MobileX mark -->
-<g transform="translate(37 109) scale(0.50)">
-    <!-- White M -->
+  <rect
+    width="512"
+    height="512"
+    rx="100"
+    fill="#1456F0"
+  />
+
+  <g transform="translate(37 151) scale(0.50)">
+
+    <!-- M -->
     <path
-      fill="#000000"
+      fill="#FFFFFF"
       d="
         M0 419
         H99
@@ -23,9 +30,9 @@
       "
     />
 
-    <!-- White central chevron -->
+    <!-- Central Chevron -->
     <path
-      fill="#000000"
+      fill="#FFFFFF"
       d="
         M365 0
         L568 202
@@ -37,9 +44,9 @@
       "
     />
 
-    <!-- Blue X - top -->
+    <!-- X Top -->
     <path
-      fill="#2563EB"
+      fill="#FFFFFF"
       d="
         M868 0
         H746
@@ -49,9 +56,9 @@
       "
     />
 
-    <!-- Blue X - bottom -->
+    <!-- X Bottom -->
     <path
-      fill="#2563EB"
+      fill="#FFFFFF"
       d="
         M631 298
         L746 420

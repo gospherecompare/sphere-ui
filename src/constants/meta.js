@@ -40,10 +40,10 @@ export const smartphoneMeta = {
         : name || brand || "";
     if (!identity) return "";
 
-    return `${identity} Price in India, Specs & Features (${CURRENT_SHORT_MONTH_YEAR}) | MobilesX`;
+    return `${identity} | Price, Specs & Features | MobilesX`;
   },
 
-  description: ({ name, brand, highlights = [], updatedAt = null }) => {
+  description: ({ name, brand, highlights = [] }) => {
     const identity =
       brand && name
         ? name.toLowerCase().includes(brand.toLowerCase())
@@ -52,15 +52,14 @@ export const smartphoneMeta = {
         : name || brand || "";
     if (!identity) return "";
 
-    const freshnessDate = resolveFreshnessDate(updatedAt);
-    const intro = `Check the latest ${identity} price in India, full specifications, features, images, variants, launch date, availability, reviews, and comparisons on MobilesX. Updated ${freshnessDate}.`;
     const cleanHighlights = Array.isArray(highlights)
       ? highlights.filter(Boolean).slice(0, 3)
       : [];
+    const featureSummary = cleanHighlights.slice(0, 2).join(" and ");
 
-    return cleanHighlights.length
-      ? `${intro} Key highlights: ${cleanHighlights.join(", ")}.`
-      : intro;
+    return `Explore ${identity} price in India, specifications and variants${
+      featureSummary ? `, including ${featureSummary}` : ""
+    }. Compare prices and offers on MobilesX.`;
   },
 };
 

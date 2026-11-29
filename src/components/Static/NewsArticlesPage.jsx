@@ -405,39 +405,6 @@ const formatStoryLabel = (story) => {
   return story.label || "News";
 };
 
-const normalizeStoryCategory = (value = "") =>
-  String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
-const buildNewsCategories = (stories = []) => {
-  const categories = new Map();
-
-  stories.forEach((story) => {
-    const slug = normalizeStoryCategory(story?.category) || "news";
-    const current = categories.get(slug);
-    const storyTime = parseStoryTime(story);
-    if (!current) {
-      categories.set(slug, {
-        slug,
-        label: story?.label || "News",
-        count: 1,
-        latestTime: storyTime,
-      });
-    } else {
-      current.count += 1;
-      current.latestTime = Math.max(current.latestTime, storyTime);
-    }
-  });
-
-  return [...categories.values()].sort(
-    (left, right) => right.latestTime - left.latestTime,
-  );
-};
-
 const readStoryText = (story) =>
   `${story?.title || ""} ${story?.summary || ""} ${story?.category || ""} ${
     story?.label || ""
@@ -479,59 +446,16 @@ const NEWS_TAXONOMY_BY_SLUG = new Map(
   NEWS_TAXONOMY.map((pillar) => [pillar.slug, pillar]),
 );
 
-const resolveNewsTaxonomyRoute = (pillarSlug = "", topicSlug = "") => {
+const isLegacyNewsCategoryPath = (pillarSlug = "", topicSlug = "") => {
   const pillar = NEWS_TAXONOMY_BY_SLUG.get(normalizeNewsRouteSlug(pillarSlug));
-  if (!pillar) return null;
+  if (!pillar) return false;
 
   const normalizedTopic = normalizeNewsRouteSlug(topicSlug);
-  const topic = normalizedTopic
-    ? (pillar.topics || []).find((item) => item.slug === normalizedTopic)
-    : null;
-
-  if (normalizedTopic && !topic) return null;
-
-  return {
-    pillar,
-    topic,
-    slug: topic?.slug || pillar.slug,
-    label: topic?.label || pillar.label,
-    title: topic?.title || pillar.title,
-    eyebrow: topic ? pillar.label : pillar.eyebrow,
-    description: topic?.description || pillar.description,
-    categories: topic?.categories || pillar.categories || [],
-    matchCategories: (topic?.categories || pillar.categories || [pillar.slug])
-      .map(normalizeNewsRouteSlug)
-      .filter(Boolean),
-    keywords: topic?.keywords || pillar.keywords || [],
-    accent: pillar.accent,
-    path: topic
-      ? `/news/${pillar.slug}/${topic.slug}`
-      : `/news/${pillar.slug}`,
-  };
-};
-
-const storyMatchesTaxonomyRoute = (story, route) => {
-  if (!route) return true;
-  const storyCategory = normalizeNewsRouteSlug(story?.category);
-  const routeCategories = (route.matchCategories || []).map(
-    normalizeNewsRouteSlug,
-  );
-  return Boolean(
-    storyCategory &&
-    routeCategories.some((category) => category === storyCategory),
+  return (
+    !normalizedTopic ||
+    (pillar.topics || []).some((topic) => topic.slug === normalizedTopic)
   );
 };
-
-const filterStoriesForTaxonomyRoute = (stories = [], route = null) =>
-  route
-    ? stories.filter((story) => storyMatchesTaxonomyRoute(story, route))
-    : stories;
-
-const getNewsPageTitle = (route = null) =>
-  route ? `${route.title} - MobilesX News` : NEWS_LISTING_SEO.title;
-
-const getNewsPageDescription = (route = null) =>
-  route ? route.description : NEWS_LISTING_SEO.description;
 
 const scoreStory = (story, index) => {
   const ageHours = Math.max(0, (Date.now() - parseStoryTime(story)) / 36e5);
@@ -1455,47 +1379,9 @@ const LoadingGrid = () => (
   </div>
 );
 
-const NewsCategoryRail = ({ categories = [], activeCategory = "" }) => {
-  if (!categories.length) return null;
-
-  return (
-    <nav
-      aria-label="News categories"
-      className="mb-7 overflow-x-auto border-y border-[#dbe5f2] bg-white"
-    >
-      <div className="flex min-w-max items-center gap-2 px-1 py-3">
-        <Link
-          to="/news"
-          className={`rounded-full px-4 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
-            !activeCategory
-              ? "bg-[#111827] text-white"
-              : "text-[#64748b] hover:bg-[#eef4ff] hover:text-[#1263f6]"
-          }`}
-        >
-          All news
-        </Link>
-        {categories.map((category) => (
-          <Link
-            key={category.slug}
-            to={`/news?category=${encodeURIComponent(category.slug)}`}
-            className={`rounded-full px-4 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
-              activeCategory === category.slug
-                ? "bg-[#1263f6] text-white"
-                : "text-[#64748b] hover:bg-[#eef4ff] hover:text-[#1263f6]"
-            }`}
-          >
-            {category.label} <span className="ml-1 opacity-60">{category.count}</span>
-          </Link>
-        ))}
-      </div>
-    </nav>
-  );
-};
-
 const NewsArticlesPage = () => {
   const { slug = "", "*": newsRouteTail = "" } = useParams();
   const [searchParams] = useSearchParams();
-  const activeCategory = normalizeStoryCategory(searchParams.get("category"));
   const newsRouteTailSegments = useMemo(
     () =>
       String(newsRouteTail || "")
@@ -1505,46 +1391,28 @@ const NewsArticlesPage = () => {
     [newsRouteTail],
   );
   const topicSlug = newsRouteTailSegments[0] || "";
-  const hasExtraNewsRouteSegments = newsRouteTailSegments.length > 1;
   const routePillarSlug = slug;
-  const taxonomyRoute = useMemo(
+  const isLegacyCategoryRoute = useMemo(
     () =>
       routePillarSlug
-        ? resolveNewsTaxonomyRoute(routePillarSlug, topicSlug)
-        : null,
+        ? isLegacyNewsCategoryPath(routePillarSlug, topicSlug)
+        : false,
     [routePillarSlug, topicSlug],
   );
-  const hasNewsRouteTail = Boolean(routePillarSlug);
-  const shouldRenderArticle = hasNewsRouteTail && !taxonomyRoute && !topicSlug;
-  const shouldRedirectUnknownRoute =
-    hasNewsRouteTail &&
-    !shouldRenderArticle &&
-    (!taxonomyRoute || hasExtraNewsRouteSegments);
-  const canonicalPath = taxonomyRoute?.path || "/news";
-  const canonical = taxonomyRoute
-    ? `https://mobilesx.in${canonicalPath}`
-    : NEWS_LISTING_SEO.canonicalUrl;
-  const feedCategory =
-    activeCategory || taxonomyRoute?.matchCategories?.join(",") || "";
+  const shouldRenderArticle =
+    Boolean(routePillarSlug) && !isLegacyCategoryRoute && !newsRouteTail;
+  const shouldRedirectToNews =
+    searchParams.has("category") ||
+    isLegacyCategoryRoute ||
+    Boolean(newsRouteTail);
   const { stories, loading, error } = usePublicNewsFeed({
     limit: NEWS_GRID_LIMIT,
-    category: feedCategory,
   });
-  const availableCategories = useMemo(
-    () => buildNewsCategories(stories),
-    [stories],
-  );
   const routedStories = useMemo(() => {
-    const taxonomyStories = filterStoriesForTaxonomyRoute(stories, taxonomyRoute);
-    const categoryStories = activeCategory
-      ? taxonomyStories.filter(
-          (story) => normalizeStoryCategory(story?.category) === activeCategory,
-        )
-      : taxonomyStories;
-    return [...categoryStories].sort(
+    return [...stories].sort(
       (left, right) => parseStoryTime(right) - parseStoryTime(left),
     );
-  }, [activeCategory, stories, taxonomyRoute]);
+  }, [stories]);
   const deviceContext = useDevice({ resources: ["brands"] });
   const storySchemaItems = useStoryListSchemaItems(routedStories);
   const layout = useMemo(() => buildNewsLayout(routedStories), [routedStories]);
@@ -1572,14 +1440,11 @@ const NewsArticlesPage = () => {
       }),
     [layout],
   );
-  const pageTitle = getNewsPageTitle(taxonomyRoute);
-  const pageDescription = getNewsPageDescription(taxonomyRoute);
-
   if (shouldRenderArticle) {
     return <NewsStoryArticlePage />;
   }
 
-  if (shouldRedirectUnknownRoute) {
+  if (shouldRedirectToNews) {
     return <Navigate to="/news" replace />;
   }
 
@@ -1587,24 +1452,21 @@ const NewsArticlesPage = () => {
     createBreadcrumbSchema([
       { label: "Home", url: "https://mobilesx.in/" },
       { label: "News", url: NEWS_LISTING_SEO.canonicalUrl },
-      ...(taxonomyRoute
-        ? [{ label: taxonomyRoute.title, url: canonical }]
-        : []),
     ]),
     createCollectionSchema({
-      name: taxonomyRoute?.title || "MobilesX News",
-      description: pageDescription,
-      url: canonical,
+      name: "MobilesX News",
+      description: NEWS_LISTING_SEO.description,
+      url: NEWS_LISTING_SEO.canonicalUrl,
       image: "https://mobilesx.in/mobilex-favicon.svg",
     }),
     createWebPageSchema({
-      name: taxonomyRoute?.title || "MobilesX News",
-      description: pageDescription,
-      url: canonical,
+      name: "MobilesX News",
+      description: NEWS_LISTING_SEO.description,
+      url: NEWS_LISTING_SEO.canonicalUrl,
     }),
     createItemListSchema({
-      name: taxonomyRoute ? `${taxonomyRoute.title} Stories` : "Latest News",
-      url: canonical,
+      name: "Latest News",
+      url: NEWS_LISTING_SEO.canonicalUrl,
       items: storySchemaItems,
     }),
   ];
@@ -1612,9 +1474,9 @@ const NewsArticlesPage = () => {
   return (
     <>
       <SEO
-        title={pageTitle}
-        description={pageDescription}
-        url={canonical}
+        title={NEWS_LISTING_SEO.title}
+        description={NEWS_LISTING_SEO.description}
+        url={NEWS_LISTING_SEO.canonicalUrl}
         robots="index, follow, max-image-preview:large"
         ogType="website"
         image="https://mobilesx.in/mobilex-favicon.svg"
@@ -1623,21 +1485,12 @@ const NewsArticlesPage = () => {
 
       <main className="hooks-news-page overflow-x-hidden bg-[linear-gradient(180deg,#ffffff_0%,#f7f9fd_40%,#f3f6fa_100%)] text-[#111827]">
         <NewsHero
-          title={taxonomyRoute?.title || "Technology news with buying context"}
-          description={
-            taxonomyRoute?.description ||
-            "Expert analysis on product launches, industry moves, and innovations that help you buy smarter."
-          }
+          title="Technology news with buying context"
+          description="Expert analysis on product launches, industry moves, and innovations that help you buy smarter."
           leadStory={heroCarouselStories[0]}
         />
 
         <div className="hooks-news-shell mx-auto max-w-[1280px] px-4 pb-5 sm:px-6 sm:pb-10 lg:px-8">
-          {!taxonomyRoute ? (
-            <NewsCategoryRail
-              categories={availableCategories}
-              activeCategory={activeCategory}
-            />
-          ) : null}
           {error ? (
             <div className="mb-6 rounded-2xl border border-[#bfdbfe] bg-[#eff6ff] p-4 text-sm text-[#1d4ed8]">
               {error}
@@ -1646,25 +1499,6 @@ const NewsArticlesPage = () => {
 
           {loading && !stories.length ? (
             <LoadingGrid />
-          ) : taxonomyRoute && !routedStories.length ? (
-            <div className="rounded-[28px] border border-[#dbe5f2] bg-white p-8 text-center shadow-[0_18px_55px_rgba(15,23,42,0.06)]">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#7c3aed]">
-                Route is ready
-              </p>
-              <h2 className="mt-2 text-2xl font-black tracking-[-0.04em] text-[#111827]">
-                No published stories in {taxonomyRoute.title} yet
-              </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#64748b]">
-                Publish a story with this category or matching tags, and it will
-                automatically appear on this route.
-              </p>
-              <Link
-                to="/news"
-                className="mt-5 inline-flex rounded-full bg-[#111827] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#2563eb]"
-              >
-                Browse all news
-              </Link>
-            </div>
           ) : (
             <div className="min-w-0 space-y-8 sm:space-y-10">
               <div className="hooks-news-content-layout grid min-w-0 gap-7 xl:grid-cols-[minmax(0,1fr)_310px] xl:items-start">

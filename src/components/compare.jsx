@@ -657,9 +657,11 @@ const mapSystemCompareSuggestions = (payload) =>
     .map((item) => {
       const routePath = String(
         item?.route_path ||
-          (item?.slug ? `/compare/${String(item.slug).replace(/^\/+/, "")}` : ""),
-      ).trim();
-      if (!routePath.startsWith("/compare/") || routePath.startsWith("//")) {
+          (item?.slug ? `/tech/compare/${String(item.slug).replace(/^\/+/, "")}` : ""),
+      )
+        .trim()
+        .replace(/^\/compare(?=\/|$)/i, "/tech/compare");
+      if (!routePath.startsWith("/tech/compare/") || routePath.startsWith("//")) {
         return null;
       }
 
@@ -1487,7 +1489,7 @@ const MobileCompare = () => {
                 Retry
               </button>
               <Link
-                to="/compare"
+                to="/tech/compare"
                 className="inline-flex min-h-10 items-center justify-center border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
                 Compare phones

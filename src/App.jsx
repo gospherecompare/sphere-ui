@@ -19,19 +19,23 @@ import RouteExperience from "./components/ui/RouteExperience";
 import AppPushOptInPrompt from "./components/ui/AppPushOptInPrompt";
 import { useDevice } from "./hooks/useDevice";
 import {
+  SMARTPHONE_CANONICAL_LISTING_PATHS,
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
   buildPublicSmartphoneListingPath as buildSmartphoneListingPath,
+  buildSmartphoneDetailPath,
+  parseSmartphoneDetailPath,
+  parseSmartphoneListingPath,
 } from "./utils/smartphoneListingRoutes";
 import { toCanonicalPagePath } from "./utils/publicUrl";
 
 const RouteBreadcrumbs = () => {
   const { pathname } = useLocation();
-  const isSmartphoneDetailRoute =
-    /^\/smartphones\/[^/]+-price-in-indi(?:a)?\/?$/i.test(pathname);
+  const isSmartphoneDetailRoute = Boolean(parseSmartphoneDetailPath(pathname));
   const isSmartphonePriceHistoryRoute =
+    /^\/india\/smartphones\/brands\/[^/]+\/[^/]+\/price-history\/?$/i.test(pathname) ||
     /^\/smartphones\/[^/]+\/price-history\/?$/i.test(pathname);
   const isTvDetailRoute = /^\/tvs\/[^/]+\/?$/i.test(pathname);
-  const isSmartphonesCatalogRoute = /^\/smartphones\/?$/i.test(pathname);
+  const isSmartphonesCatalogRoute = Boolean(parseSmartphoneListingPath(pathname));
   const isNewsRoute = /^\/news(?:\/|$)/i.test(pathname);
 
   if (
@@ -64,6 +68,21 @@ const RoutePageFallback = () => (
     </div>
   </main>
 );
+
+const LegacyTechUrlRedirect = () => {
+  const location = useLocation();
+  const pathname = location.pathname
+    .replace(/^\/phone-finder(?=\/|$)/i, "/tech/phonefinder")
+    .replace(/^\/technews(?=\/|$)/i, "/news")
+    .replace(/^\/compare(?=\/|$)/i, "/tech/compare");
+
+  return (
+    <Navigate
+      to={`${pathname}${location.search || ""}${location.hash || ""}`}
+      replace
+    />
+  );
+};
 
 const Home = React.lazy(() => import("./components/Home/Home"));
 const Smartphones = React.lazy(
@@ -130,7 +149,7 @@ const getCatalogBasePath = (value = "") => {
   ) {
     return "/networking";
   }
-  return "/smartphones";
+  return SMARTPHONE_CANONICAL_LISTING_PATHS.all;
 };
 
 const toReadableTitleFromSlug = (slug = "") => {
@@ -159,12 +178,22 @@ function App() {
 
   const LegacySearchRedirect = () => {
     const location = useLocation();
-    return <Navigate to={`/smartphones${location.search || ""}`} replace />;
+    return (
+      <Navigate
+        to={`${SMARTPHONE_CANONICAL_LISTING_PATHS.all}${location.search || ""}`}
+        replace
+      />
+    );
   };
 
   const BrandsRedirect = () => {
     const location = useLocation();
-    return <Navigate to={`/smartphones${location.search || ""}`} replace />;
+    return (
+      <Navigate
+        to={`${SMARTPHONE_CANONICAL_LISTING_PATHS.all}${location.search || ""}`}
+        replace
+      />
+    );
   };
 
   const BrandLandingRedirect = () => {
@@ -201,7 +230,7 @@ function App() {
         matchedBrand?.type,
     );
     const params = new URLSearchParams(location.search || "");
-    if (targetPath === "/smartphones") {
+    if (targetPath === SMARTPHONE_CANONICAL_LISTING_PATHS.all) {
       params.delete("brand");
       const query = params.toString();
       return (
@@ -238,6 +267,37 @@ function App() {
           feature: featureSlug,
           query,
         })}
+        replace
+      />
+    );
+  };
+
+  const LegacySmartphoneListingRedirect = () => {
+    const location = useLocation();
+    const listing = parseSmartphoneListingPath(location.pathname);
+    const destination = listing?.canonicalPath || SMARTPHONE_CANONICAL_LISTING_PATHS.all;
+    const search = location.search || "";
+    return <Navigate to={`${destination}${search}`} replace />;
+  };
+
+  const LegacySmartphonePrefixRedirect = () => {
+    const location = useLocation();
+    const oldPath = location.pathname.replace(
+      /^\/india(?=\/smartphones(?:\/|$))/i,
+      "",
+    );
+    const oldListingDetail = oldPath.match(
+      /^\/smartphones\/directory\/all-models\/list\/([^/]+)$/i,
+    );
+    let destination = oldPath;
+    if (oldPath === "/smartphones/discover/trending/weekly") {
+      destination = SMARTPHONE_CANONICAL_LISTING_PATHS.trending;
+    } else if (oldListingDetail) {
+      destination = buildSmartphoneDetailPath(oldListingDetail[1]);
+    }
+    return (
+      <Navigate
+        to={`${destination}${location.search || ""}${location.hash || ""}`}
         replace
       />
     );
@@ -281,46 +341,73 @@ function App() {
             <Route path="/search" element={<LegacySearchRedirect />} />
             <Route path="/brands" element={<BrandsRedirect />} />
             <Route path="/brand/:slug" element={<BrandLandingRedirect />} />
-            <Route path="/phone-finder" element={<PhoneFinderPage />} />
+            <Route
+              path="/phone-finder"
+              element={<LegacyTechUrlRedirect />}
+            />
+            <Route path="/tech/phonefinder" element={<PhoneFinderPage />} />
             <Route path="/speed-test" element={<SpeedTestPage />} />
             <Route
               path="/speedtest"
               element={<Navigate to="/speed-test" replace />}
             />
-            <Route path="/smartphones" element={<Smartphones />} />
+            <Route path="/smartphones/directory/all-models/list" element={<Smartphones />} />
+            <Route path="/smartphones/discover/latest/launches" element={<Smartphones />} />
+            <Route
+              path="/tech/trending/smartphones"
+              element={<Smartphones />}
+            />
+            <Route
+              path="/trending/smartphones"
+              element={<LegacySmartphoneListingRedirect />}
+            />
+            <Route path="/smartphones/discover/upcoming/launches" element={<UpcomingSmartphonesList />} />
+            <Route path="/smartphones/price-range/:priceSlug/phones" element={<Smartphones />} />
+            <Route path="/smartphones/features/:featureCategory/:featureSlug" element={<Smartphones />} />
+            <Route path="/smartphones/brands/:brandSlug/models" element={<Smartphones />} />
+            <Route path="/smartphones/brands/:brandSlug/features/:featureCategory/:featureSlug" element={<Smartphones />} />
+            <Route
+              path="/smartphones/discover/trending/weekly"
+              element={<LegacySmartphoneListingRedirect />}
+            />
+            <Route
+              path="/india/smartphones/*"
+              element={<LegacySmartphonePrefixRedirect />}
+            />
+            <Route path="/smartphones" element={<LegacySmartphoneListingRedirect />} />
             <Route path="/laptops/*" element={<Laptops />} />
-            <Route path="/smartphone" element={<Smartphones />} />
+            <Route path="/smartphone" element={<LegacySmartphoneListingRedirect />} />
             <Route
               path="/smartphones/feature/:featureSlug/brand/:brandSlug"
               element={<SmartphoneListingOrderRedirect />}
             />
             <Route
               path="/smartphones/brand/:brandSlug/feature/:featureSlug"
-              element={<Smartphones />}
+              element={<LegacySmartphoneListingRedirect />}
             />
             <Route
               path="/smartphones/brand/:brandSlug"
-              element={<Smartphones />}
+              element={<LegacySmartphoneListingRedirect />}
             />
             <Route
               path="/smartphones/feature/:featureSlug"
-              element={<Smartphones />}
+              element={<LegacySmartphoneListingRedirect />}
             />
             <Route
               path="/smartphones/filter/:filterSlug"
-              element={<Smartphones />}
+              element={<LegacySmartphoneListingRedirect />}
             />
             <Route
               path="/smartphones/latest"
-              element={<Navigate to="/smartphones/filter/new" replace />}
+              element={<Navigate to={SMARTPHONE_CANONICAL_LISTING_PATHS.latest} replace />}
             />
             <Route
               path="/smartphones/top"
-              element={<Navigate to="/trending/smartphones" replace />}
+              element={<Navigate to={SMARTPHONE_CANONICAL_LISTING_PATHS.trending} replace />}
             />
             <Route
               path="/smartphones/upcoming"
-              element={<UpcomingSmartphonesList />}
+              element={<Navigate to={SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming} replace />}
             />
             <Route path="/tvs" element={<TVs />} />
             <Route path="/tvs/latest" element={<TVs />} />
@@ -332,17 +419,21 @@ function App() {
             {/* Unified Trending Product Explorer */}
             <Route
               path="/trending"
-              element={<Navigate to="/trending/smartphones" replace />}
+              element={
+                <Navigate
+                  to={SMARTPHONE_CANONICAL_LISTING_PATHS.trending}
+                  replace
+                />
+              }
             />
-            <Route path="/trending/smartphones" element={<Smartphones />} />
             <Route
               path="/trending/:category"
               element={<TrendingProductsHub />}
             />
 
             {/* Category shortcuts */}
-            <Route path="/mobiles" element={<Smartphones />} />
-            <Route path="/devices/smartphones" element={<Smartphones />} />
+            <Route path="/mobiles" element={<Navigate to={SMARTPHONE_CANONICAL_LISTING_PATHS.all} replace />} />
+            <Route path="/devices/smartphones" element={<Navigate to={SMARTPHONE_CANONICAL_LISTING_PATHS.all} replace />} />
             <Route path="/devices/tvs" element={<TVs />} />
             <Route
               path="/devices/appliances"
@@ -351,6 +442,14 @@ function App() {
             <Route path="/devices/networking" element={<Networking />} />
 
             {/* Product Detail Pages - SEO-friendly slug-based routes */}
+            <Route
+              path="/smartphones/brands/:brandSlug/:modelSlug/price-history"
+              element={<SmartphonePriceHistory />}
+            />
+            <Route
+              path="/smartphones/brands/:brandSlug/:modelSlug"
+              element={<MobileDetailCard />}
+            />
             <Route
               path="/smartphones/:slug/price-history"
               element={<SmartphonePriceHistory />}
@@ -399,10 +498,14 @@ function App() {
 
             {/* Comparison */}
             <Route
-              path="/compare/:compareSlug"
+              path="/compare/*"
+              element={<LegacyTechUrlRedirect />}
+            />
+            <Route
+              path="/tech/compare/:compareSlug"
               element={<DeviceComparison />}
             />
-            <Route path="/compare" element={<DeviceComparison />} />
+            <Route path="/tech/compare" element={<DeviceComparison />} />
             <Route
               path="/popular-comparisons"
               element={<PopularComparisonsPage />}
@@ -417,6 +520,8 @@ function App() {
             {/* Placeholder routes for footer links (can be implemented later) */}
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/technews" element={<LegacyTechUrlRedirect />} />
+            <Route path="/technews/*" element={<LegacyTechUrlRedirect />} />
             <Route path="/news" element={<NewsArticlesPage />} />
             <Route path="/news/:slug/*" element={<NewsArticlesPage />} />
             <Route path="/news/:slug" element={<NewsArticlesPage />} />

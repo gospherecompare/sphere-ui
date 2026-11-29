@@ -988,15 +988,33 @@ export const fetchSmartphone = createAsyncThunk(
         variants: normalizeVariants(d),
       });
 
-      const normalizedIdentifier = String(identifier).trim();
+      const routeLookup =
+        identifier && typeof identifier === "object"
+          ? identifier
+          : null;
+      const normalizedIdentifier = String(
+        routeLookup?.slug || routeLookup?.modelSlug || identifier,
+      ).trim();
       if (!normalizedIdentifier) throw new Error("Missing identifier");
       const numericId = Number(normalizedIdentifier);
       const isNumericId =
-        !Number.isNaN(numericId) && normalizedIdentifier !== "";
+        !routeLookup && !Number.isNaN(numericId) && normalizedIdentifier !== "";
       const detailUrl = isNumericId
         ? `${API_BASE_URL}/public/product/${encodeURIComponent(normalizedIdentifier)}`
-        : `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(normalizedIdentifier)}`;
-      const body = await fetchPublicJson(detailUrl, { cacheTtlMs: 60_000 });
+        : routeLookup?.brandSlug
+          ? `${API_BASE_URL}/public/smartphones/by-brand-and-slug/${encodeURIComponent(routeLookup.brandSlug)}/${encodeURIComponent(normalizedIdentifier)}`
+          : `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(normalizedIdentifier)}`;
+      let body;
+      try {
+        body = await fetchPublicJson(detailUrl, { cacheTtlMs: 60_000 });
+      } catch (error) {
+        if (!routeLookup?.brandSlug || isNumericId) throw error;
+        const legacySlug = `${routeLookup.brandSlug}-${normalizedIdentifier}`;
+        body = await fetchPublicJson(
+          `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(legacySlug)}`,
+          { cacheTtlMs: 60_000 },
+        );
+      }
 
       if (!body || !body.id) throw new Error("Invalid product data");
       return mapSingle(body);

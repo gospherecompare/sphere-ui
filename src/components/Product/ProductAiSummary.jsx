@@ -101,7 +101,7 @@ const ProductAiSummary = ({ summary = "" }) => {
               }}
             >
               <div
-                className="relative min-h-[55dvh] max-h-[88dvh] w-[calc(100vw-1.5rem)] max-w-5xl overflow-y-auto rounded-none border-0 bg-white px-5 py-6 font-[Inter,sans-serif] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:min-h-0 sm:max-h-[88vh] sm:w-[calc(100vw-4rem)] sm:px-10 sm:py-9"
+                className="relative min-h-[55dvh] max-h-[88dvh] w-[calc(100vw-1.5rem)] max-w-5xl overflow-y-auto rounded-none border-0 bg-white px-5 py-6 font-[Space_Grotesk,ui-sans-serif,system-ui,sans-serif] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:min-h-0 sm:max-h-[88vh] sm:w-[calc(100vw-4rem)] sm:px-10 sm:py-9"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="product-ai-summary-title"

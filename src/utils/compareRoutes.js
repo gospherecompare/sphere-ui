@@ -20,7 +20,7 @@ const buildSlugPathFromNames = (names = []) => {
     .filter(Boolean);
 
   if (parts.length < 2 || parts.length > 3) return "";
-  return toCanonicalPagePath(`/compare/${parts.join("-and-")}-comparison`);
+  return toCanonicalPagePath(`/tech/compare/${parts.join("-and-")}-comparison`);
 };
 
 export const buildCanonicalComparePath = ({
@@ -28,7 +28,7 @@ export const buildCanonicalComparePath = ({
   rightName = "",
 } = {}) => {
   const path = buildSlugPathFromNames([leftName, rightName]);
-  return path || toCanonicalPagePath("/compare");
+  return path || toCanonicalPagePath("/tech/compare");
 };
 
 export const toCanonicalCompareSlug = normalizeCompareName;
@@ -52,7 +52,7 @@ export const buildCanonicalComparePathFromDevices = ({
     device?.variantIndex ?? device?.selectedVariantIndex ?? 0,
 } = {}) => {
   const normalizedDevices = Array.isArray(devices) ? devices.filter(Boolean) : [];
-  if (normalizedDevices.length === 0) return "/compare";
+  if (normalizedDevices.length === 0) return "/tech/compare";
 
   const entries = normalizedDevices
     .map((device) => ({
@@ -72,5 +72,5 @@ export const buildCanonicalComparePathFromDevices = ({
     if (slugPath) return slugPath;
   }
 
-  return toCanonicalPagePath("/compare");
+  return toCanonicalPagePath("/tech/compare");
 };

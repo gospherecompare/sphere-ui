@@ -34,7 +34,6 @@ import {
 
 import GoogleSwgBasic from "../News/GoogleSwgBasic";
 import GooglePreferredSourceButton from "../News/GooglePreferredSourceButton";
-import MobilesXLogo from "../ui/MobileX";
 import ContinueBrowsingSmartphones from "../ui/ContinueBrowsingSmartphones";
 import ProductDiscoverySections from "../ui/ProductDiscoverySections";
 import { useDevice } from "../../hooks/useDevice";
@@ -1607,106 +1606,6 @@ const NewsStoryArticlePage = () => {
 
             <aside className="hooks-article-right-rail">
               <div className="hooks-article-sticky-stack hooks-article-sticky-stack--right">
-                {/* MobilesX News card */}
-                <section
-                  className="
-                    relative overflow-hidden
-                    rounded-2xl
-                    border border-slate-200
-                    bg-white
-                    p-6 sm:p-7
-                  "
-                >
-                  <div
-                    aria-hidden="true"
-                    className="
-                      pointer-events-none
-                      absolute -right-16 -top-16
-                      h-40 w-40
-                      rounded-full
-                      bg-[#2563EB]/[0.06]
-                      blur-3xl
-                    "
-                  />
-
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-3">
-                      <MobilesXLogo
-                        className="h-7 w-auto sm:h-8"
-                        aria-label="MobilesX"
-                        darkBackground={false}
-                      />
-
-                      <span
-                        className="
-                          text-[0.68rem]
-                          font-extrabold
-                          tracking-[0.16em]
-                          text-[#2563EB]
-                        "
-                      >
-                        MOBILESX NEWS
-                      </span>
-                    </div>
-
-                    <h2
-                      className="
-                        mt-6
-                        max-w-[420px]
-                        text-xl
-                        font-bold
-                        tracking-[-0.025em]
-                        text-slate-900
-                        sm:text-2xl
-                      "
-                    >
-                      News with buying context.
-                    </h2>
-
-                    <p
-                      className="
-                        mt-3
-                        max-w-[500px]
-                        text-sm
-                        leading-6
-                        text-slate-600
-                        sm:text-[0.95rem]
-                      "
-                    >
-                      Technology launches, practical comparisons and device
-                      intelligence without the noise.
-                    </p>
-
-                    <Link
-                      to="/news"
-                      className="
-                        mt-6
-                        inline-flex
-                        items-center
-                        gap-2
-                        rounded-lg
-                        bg-[#2563EB]
-                        px-4
-                        py-2.5
-                        text-sm
-                        font-bold
-                        text-white
-                        no-underline
-                        transition
-                        hover:bg-[#1D4ED8]
-                        focus:outline-none
-                        focus:ring-2
-                        focus:ring-[#2563EB]/30
-                        focus:ring-offset-2
-                        focus:ring-offset-white
-                      "
-                    >
-                      Latest News
-                      <FaArrowRight className="text-xs" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </section>
-
                 {/* Latest News */}
                 {moreStories.length ? (
                   <section className="border-t border-slate-200 pt-6">

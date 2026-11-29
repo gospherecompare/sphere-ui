@@ -53,12 +53,12 @@ export const buildCompareSeoMetadata = (rawNames = []) => {
   const names = cleanCompareNames(rawNames);
 
   if (names.length < 2) {
-    const title = "Compare Smartphones and Devices | MobilesX";
+    const title = "Compare Smartphones, TVs & Laptops | MobilesX";
     return {
       heading: "Compare Phones Your Way",
       title,
       description:
-        "Compare smartphones and devices in India. Explore specifications, prices, features and key differences on MobilesX.",
+        "Compare smartphones and devices in India by price and specifications. Explore key features and differences on MobilesX.",
       ogTitle: title,
       ogDescription:
         "Explore device specifications, features, prices and important differences with MobilesX.",
@@ -69,20 +69,20 @@ export const buildCompareSeoMetadata = (rawNames = []) => {
     const [first, second] = names;
     return {
       heading: `${first} vs ${second} Comparison`,
-      title: `${first} vs ${second} Specs & Differences | ${SITE_NAME}`,
-      description: `Compare ${first} and ${second} in India. Explore their display, processor, cameras, battery, specifications and key differences.`,
-      ogTitle: `${first} vs ${second} Comparison | ${SITE_NAME}`,
+      title: `${first} vs ${second}: Price, Specs & Differences | ${SITE_NAME}`,
+      description: `Compare ${first} and ${second} in India. Review their specifications, features and prices side by side on MobilesX.`,
+      ogTitle: `${first} vs ${second}: Price & Specs Compared | ${SITE_NAME}`,
       ogDescription: `Explore the specifications, features and important differences between ${first} and ${second}.`,
     };
   }
 
   const titleNames = formatTitleNames(names);
   const proseNames = formatNames(names);
-  const title = `Compare ${titleNames} | ${SITE_NAME}`;
+  const title = `Compare ${titleNames}: Prices, Specs & Differences | ${SITE_NAME}`;
   return {
     heading: `Compare ${titleNames}`,
     title,
-    description: `Compare ${proseNames} in India. Explore their displays, processors, cameras, batteries, specifications and key differences.`,
+    description: `Compare ${proseNames} in India. Review specifications, features and prices side by side on MobilesX.`,
     ogTitle: title,
     ogDescription: `Explore the specifications, features and important differences between ${proseNames}.`,
   };

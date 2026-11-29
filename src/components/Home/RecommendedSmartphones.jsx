@@ -73,7 +73,7 @@ const RecommendedSmartphones = () => {
             <FaExchangeAlt aria-hidden="true" />
             <h3>Comparison activity is building</h3>
             <p>Create the first side-by-side decision.</p>
-            <Link to="/compare">Start comparing</Link>
+            <Link to="/tech/compare">Start comparing</Link>
           </div>
         ) : null}
 
@@ -139,7 +139,7 @@ const RecommendedSmartphones = () => {
                   <FaArrowRight aria-hidden="true" />
                 </Link>
               ))}
-              <Link to="/compare" className="home-v2-compare-list__create">
+              <Link to="/tech/compare" className="home-v2-compare-list__create">
                 <span>
                   <FaExchangeAlt aria-hidden="true" />
                 </span>

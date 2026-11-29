@@ -581,7 +581,7 @@ const verifySmartphoneProductRoute = async (
     `${url} embeds ${payloadEntries.length} API payloads instead of one product payload`,
   );
   assert(
-    /\/public\/smartphones\/by-slug\//i.test(payloadEntries[0]?.[0] || ""),
+    /\/public\/smartphones\/by-brand-and-slug\//i.test(payloadEntries[0]?.[0] || ""),
     `${url} does not preload the product-specific smartphone endpoint`,
   );
   const product = payloadEntries[0]?.[1];
@@ -851,7 +851,7 @@ const verifySmartphoneListingRoute = async (
       path: new URL(decodeHtml(match[1]), url).pathname.replace(/\/$/, ""),
       name: decodeHtml(match[2].replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim(),
     }))
-    .filter((link) => link.path.startsWith("/smartphones/"));
+    .filter((link) => link.path.startsWith("/smartphones/brands/"));
   assert(productLinks.length > 0, `${url} has no initial product links`);
   const productCards = new Map(
     [...main.matchAll(
@@ -973,7 +973,119 @@ const run = async () => {
     );
   });
 
-  const compareUrls = urls.filter((url) => /^\/compare\/[^/]+$/.test(new URL(url).pathname));
+  const routePrefixMigrations = [
+    ["/tech/phonefinder", "/phone-finder"],
+    ["/tech/compare", "/compare"],
+    ["/news", "/technews"],
+  ];
+  for (const [canonicalPath, legacyPath] of routePrefixMigrations) {
+    const routeUrl = urls.find(
+      (candidate) => new URL(candidate).pathname === canonicalPath,
+    );
+    assert(routeUrl, `Sitemap is missing canonical route ${canonicalPath}`);
+    const routeHtml = await readRouteHtml(routeUrl);
+    const head = inspectIndexableHead(routeHtml, routeUrl);
+    assert(
+      head.canonical === `${SITE_ORIGIN}${canonicalPath}`,
+      `${canonicalPath} does not use its canonical URL`,
+    );
+    assert(
+      !urls.some((candidate) => {
+        const pathname = new URL(candidate).pathname;
+        return pathname === legacyPath || pathname.startsWith(`${legacyPath}/`);
+      }),
+      `Sitemap still contains legacy route paths under ${legacyPath}`,
+    );
+  }
+
+  const smartphonePaths = urls
+    .map((url) => new URL(url).pathname)
+    .filter(
+      (pathname) =>
+        pathname.startsWith("/smartphones/") ||
+        pathname === "/tech/trending/smartphones",
+    );
+  const legacySmartphoneSitemapPaths = urls
+    .map((url) => new URL(url).pathname)
+    .filter(
+      (pathname) =>
+        pathname.startsWith("/india/smartphones/") ||
+        /^\/smartphones\/(?:brand|feature|filter)\//.test(pathname) ||
+        ["/smartphones/latest", "/smartphones/upcoming", "/smartphones/top"].includes(pathname) ||
+        pathname === "/smartphones" ||
+        pathname === "/smartphone",
+    );
+  assert(
+    legacySmartphoneSitemapPaths.length === 0,
+    `Sitemap still contains legacy smartphone paths: ${legacySmartphoneSitemapPaths.slice(0, 5).join(", ")}`,
+  );
+  smartphonePaths.forEach((pathname) => {
+    assert(
+      pathname === "/tech/trending/smartphones" ||
+        pathname.split("/").filter(Boolean).length >= 4,
+      `Smartphone canonical URL is shallower than four path segments: ${pathname}`,
+    );
+  });
+  for (const pathname of [
+    "/smartphones/directory/all-models/list",
+    "/smartphones/discover/latest/launches",
+    "/tech/trending/smartphones",
+    "/smartphones/discover/upcoming/launches",
+    "/smartphones/price-range/under-10000/phones",
+    "/smartphones/price-range/under-15000/phones",
+    "/smartphones/price-range/under-20000/phones",
+    "/smartphones/price-range/under-25000/phones",
+    "/smartphones/price-range/under-30000/phones",
+    "/smartphones/price-range/under-40000/phones",
+    "/smartphones/price-range/under-50000/phones",
+    "/smartphones/price-range/above-50000/phones",
+    "/smartphones/features/network/5g-phones",
+  ]) {
+    assert(
+      smartphonePaths.includes(pathname),
+      `Sitemap is missing canonical smartphone route ${pathname}`,
+    );
+  }
+
+  const robotsTxt = await fs.readFile(path.join(distDir, "robots.txt"), "utf8");
+  assert(
+    /Allow:\s*\/smartphones\//i.test(robotsTxt),
+    "robots.txt does not allow the canonical smartphone route tree",
+  );
+  assert(
+    /Sitemap:\s*https:\/\/mobilesx\.in\/sitemap\.xml/i.test(robotsTxt),
+    "robots.txt is missing the production sitemap location",
+  );
+
+  const redirectRows = JSON.parse(
+    await fs.readFile(path.join(distDir, "redirects.json"), "utf8"),
+  );
+  assert(Array.isArray(redirectRows), "Generated Vercel redirects are not an array");
+  for (const source of [
+    "/smartphones",
+    "/smartphones/filter/new",
+    "/smartphones/filter/under-20000",
+    "/smartphones/feature/5g",
+    "/india/smartphones/directory/all-models/list",
+    "/india/smartphones/discover/trending/weekly",
+    "/trending/smartphones",
+  ]) {
+    const redirect = redirectRows.find((row) => row.source === source);
+    assert(redirect, `Generated redirects are missing ${source}`);
+    assert(
+      redirect.statusCode === 301,
+      `${source} does not use a permanent 301 redirect`,
+    );
+    assert(
+      redirect.destination.startsWith("/smartphones/") ||
+        redirect.destination === "/tech/trending/smartphones",
+      `${source} does not redirect to the canonical smartphone route tree`,
+    );
+  }
+
+  const compareUrls = urls.filter((url) =>
+    /^\/tech\/compare\/[^/]+$/.test(new URL(url).pathname),
+  );
   assert(compareUrls.length > 0, "Sitemap contains no comparison detail URLs");
 
   const rows = [];
@@ -1015,9 +1127,11 @@ const run = async () => {
       items.length >= 2 && items.length <= 3,
       `${url} resolver payload has ${items.length} products`,
     );
+    const resolverPath = String(response.page.route_path || "")
+      .replace(/^\/compare(?=\/|$)/i, "/tech/compare")
+      .replace(/\/$/, "");
     assert(
-      new URL(url).pathname.replace(/\/$/, "") ===
-        String(response.page.route_path || "").replace(/\/$/, ""),
+      new URL(url).pathname.replace(/\/$/, "") === resolverPath,
       `${url} resolver route_path does not match its canonical path`,
     );
 
@@ -1032,7 +1146,7 @@ const run = async () => {
   const controls = await Promise.all([
     verifyControlRoute(
       urls,
-      /^\/smartphones\/(?!brand\/|filter\/|feature\/)[^/]+$/,
+      /^\/smartphones\/brands\/[^/]+\/[^/]+$/,
       "smartphone detail",
     ),
     verifyControlRoute(
@@ -1045,19 +1159,19 @@ const run = async () => {
   const smartphoneListings = await Promise.all([
     verifySmartphoneListingRoute(
       urls,
-      "/smartphones/filter/under-20000",
+      "/smartphones/price-range/under-20000/phones",
       "under-20000",
       sitemapXml,
     ),
     verifySmartphoneListingRoute(
       urls,
-      "/smartphones/brand/google",
+      "/smartphones/brands/google/models",
       "google",
       sitemapXml,
     ),
     verifySmartphoneListingRoute(
       urls,
-      "/smartphones/feature/high-camera",
+      "/smartphones/features/camera/camera-phones",
       "high-camera",
       sitemapXml,
     ),
@@ -1075,7 +1189,7 @@ const run = async () => {
   const smartphoneProductChecks = new Map([
     [
       findSitemapUrl(
-        "/smartphones/apple-iphone-17-price-in-india",
+        "/smartphones/brands/apple/iphone-17",
         "Apple iPhone 17 product",
       ),
       { label: "Apple iPhone 17", expectedBrand: "Apple" },
@@ -1092,9 +1206,8 @@ const run = async () => {
   const smartphoneProductUrls = urls.filter((candidate) => {
     const pathname = new URL(candidate).pathname;
     return (
-      pathname.startsWith("/smartphones/") &&
-      pathname.endsWith("-price-in-india") &&
-      !pathname.slice("/smartphones/".length).includes("/")
+      /^\/smartphones\/brands\/[^/]+\/[^/]+$/.test(pathname) &&
+      !pathname.endsWith("/models")
     );
   });
   assert(

@@ -45,6 +45,7 @@ import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useDevice } from "../../hooks/useDevice";
 import { createProductPath } from "../../utils/slugGenerator";
 import {
+  SMARTPHONE_CANONICAL_LISTING_PATHS,
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
   buildPublicSmartphoneFeaturePath as buildSmartphoneFeaturePath,
   buildPublicSmartphoneFilterPath as buildSmartphoneFilterPath,
@@ -107,24 +108,25 @@ import {
 
 const BrandIdentity = ({ variant = "desktop", darkBackground = false }) => {
   const isDesktop = variant === "desktop";
+  const iconClass = isDesktop
+    ? "block h-[30px] w-[62px]"
+    : variant === "mobile"
+      ? "block h-[20px] w-[50px]"
+      : "block h-[28px] w-[58px]";
 
-  const logoClass = isDesktop
-    ? "h-[34px] w-[72px] lg:h-[28px] lg:w-[80px]"
-    : "h-[20px] w-[50px]";
-  // White header  -> dark M / blue X
-  // Dark favicon   -> white M / blue X
+  // White header -> dark M / blue X; dark surfaces -> white M / blue X.
   const primaryColor = darkBackground ? "#FFFFFF" : "#111318";
   const accentColor = "#2563EB";
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center ${logoClass}`}
+      className={`inline-flex shrink-0 items-center ${isDesktop ? "gap-2 whitespace-nowrap" : ""}`}
       aria-label="MobilesX"
       role="img"
     >
       <svg
         viewBox="0 0 874 420"
-        className="block h-full w-full"
+        className={iconClass}
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
       >
@@ -267,14 +269,18 @@ const Header = () => {
   const brands = (deviceCtx && deviceCtx.brands) || [];
 
   const rememberSearchTerm = (value) => {
-    const term = String(value || "").trim().replace(/\s+/g, " ");
+    const term = String(value || "")
+      .trim()
+      .replace(/\s+/g, " ");
     if (!term) return;
-    setRecentSearches((current) => [
-      term,
-      ...current.filter(
-        (item) => String(item).toLowerCase() !== term.toLowerCase(),
-      ),
-    ].slice(0, 5));
+    setRecentSearches((current) =>
+      [
+        term,
+        ...current.filter(
+          (item) => String(item).toLowerCase() !== term.toLowerCase(),
+        ),
+      ].slice(0, 5),
+    );
   };
 
   useEffect(() => {
@@ -288,7 +294,9 @@ const Header = () => {
     }
   }, [recentSearches]);
 
-  const isSmartphoneDetailRoute = /^\/smartphones\/[^/]+$/i.test(currentPath);
+  const isSmartphoneDetailRoute =
+    /^\/india\/smartphones\/brands\/[^/]+\/[^/]+\/?$/i.test(currentPath) ||
+    /^\/smartphones\/[^/]+$/i.test(currentPath);
 
   useEffect(() => {
     setActiveDesktopMenu("");
@@ -635,7 +643,10 @@ const Header = () => {
     return "smartphones";
   };
 
-  const getCatalogBasePath = (ptype) => `/${mapProductTypeToRoute(ptype)}`;
+  const getCatalogBasePath = (ptype) =>
+    mapProductTypeToRoute(ptype) === "smartphones"
+      ? SMARTPHONE_CANONICAL_LISTING_PATHS.all
+      : `/${mapProductTypeToRoute(ptype)}`;
 
   const buildCatalogPath = (ptype, params = {}) => {
     const queryParams = new URLSearchParams();
@@ -779,6 +790,7 @@ const Header = () => {
     if (!normalized.startsWith("/")) return false;
 
     return [
+      /^\/india\/smartphones\/brands\/[^/]+\/[^/]+$/i,
       /^\/smartphones\/[^/]+$/i,
       /^\/smartphone\/[^/]+$/i,
       /^\/tvs\/[^/]+$/i,
@@ -1338,20 +1350,20 @@ const Header = () => {
 
   // Desktop navigation follows a white editorial mega-header pattern.
   const desktopNavLinks = [
-    { name: "Compare", link: toCanonicalPagePath("/compare") },
-    { name: "Phone Finder", link: toCanonicalPagePath("/phone-finder") },
+    { name: "Compare", link: toCanonicalPagePath("/tech/compare") },
+    { name: "Phone Finder", link: toCanonicalPagePath("/tech/phonefinder") },
     { name: "TVs", link: toCanonicalPagePath("/tvs") },
     {
       name: "Latest Mobiles",
-      link: toCanonicalPagePath("/smartphones/filter/new"),
+      link: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
     },
     {
       name: "Upcoming Mobiles",
-      link: toCanonicalPagePath("/smartphones/upcoming"),
+      link: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
     },
     {
       name: "Trending Mobiles",
-      link: toCanonicalPagePath("/trending/smartphones"),
+      link: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
     },
     { name: "News", link: toCanonicalPagePath("/news") },
   ];
@@ -1380,7 +1392,7 @@ const Header = () => {
         { label: "Internet Speed Test", href: "/speed-test" },
         { label: "Popular Comparisons", href: "/popular-comparisons" },
         { label: "Networking", href: "/networking" },
-        { label: "Smartphones", href: "/smartphones" },
+        { label: "Smartphones", href: SMARTPHONE_CANONICAL_LISTING_PATHS.all },
       ],
     },
   ];
@@ -1392,12 +1404,12 @@ const Header = () => {
         .replace(/\/+$/g, "") || "/";
     if (!target) return false;
     if (target === "/") return currentPath === "/";
-    if (target === "/compare")
-      return currentPath === "/compare" || currentPath.startsWith("/compare/");
-    if (target === "/smartphones/filter/new")
-      return currentPath === "/smartphones/filter/new";
-    if (target === "/trending/smartphones")
-      return currentPath === "/trending/smartphones";
+    if (target === "/tech/compare")
+      return currentPath === "/tech/compare" || currentPath.startsWith("/tech/compare/");
+    if (target === SMARTPHONE_CANONICAL_LISTING_PATHS.latest)
+      return currentPath === SMARTPHONE_CANONICAL_LISTING_PATHS.latest;
+    if (target === SMARTPHONE_CANONICAL_LISTING_PATHS.trending)
+      return currentPath === SMARTPHONE_CANONICAL_LISTING_PATHS.trending;
     if (target === "/news") return currentPath === "/news";
     if (target === "/tvs") return currentPath === "/tvs";
     return currentPath === target || currentPath.startsWith(`${target}/`);
@@ -1430,10 +1442,22 @@ const Header = () => {
       title: "Devices",
       accent: "blue",
       items: [
-        { label: "All Smartphones", href: "/smartphones" },
-        { label: "Latest Mobiles", href: "/smartphones/filter/new" },
-        { label: "Upcoming Mobiles", href: "/smartphones/upcoming" },
-        { label: "Trending Mobiles", href: "/trending/smartphones" },
+        {
+          label: "All Smartphones",
+          href: SMARTPHONE_CANONICAL_LISTING_PATHS.all,
+        },
+        {
+          label: "Latest Mobiles",
+          href: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
+        },
+        {
+          label: "Upcoming Mobiles",
+          href: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
+        },
+        {
+          label: "Trending Mobiles",
+          href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
+        },
         { label: "TVs", href: "/tvs" },
       ],
     },
@@ -1517,14 +1541,14 @@ const Header = () => {
 
           <div className="relative z-[2] grid min-w-[170px] justify-items-stretch gap-[0.65rem]">
             <Link
-              to="/smartphones"
+              to={SMARTPHONE_CANONICAL_LISTING_PATHS.all}
               onClick={() => setActiveDesktopMenu("")}
               className="relative z-[2] inline-flex min-h-10 items-center justify-center gap-2 rounded-[11px] bg-white px-[0.85rem] py-[0.64rem] text-[0.68rem] font-[900] text-[#0c2a53] no-underline shadow-[0_13px_30px_rgba(0,0,0,0.18)] [&_svg]:h-2.5 [&_svg]:w-2.5"
             >
               Browse all phones <FaArrowRight aria-hidden="true" />
             </Link>
             <Link
-              to="/compare"
+              to="/tech/compare"
               onClick={() => setActiveDesktopMenu("")}
               className="inline-flex min-h-0 items-center justify-center gap-2 rounded-[11px] px-[0.85rem] py-1 text-[0.68rem] font-[900] text-[#c6d9fb] no-underline [&_svg]:h-2.5 [&_svg]:w-2.5"
             >
@@ -1548,21 +1572,21 @@ const Header = () => {
                 {
                   label: "Latest mobiles",
                   copy: "Newly launched and recently listed phones",
-                  href: "/smartphones/filter/new",
+                  href: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
                   icon: FaCalendarAlt,
                   tone: "blue",
                 },
                 {
                   label: "Upcoming phones",
                   copy: "Expected launches, dates and early specifications",
-                  href: "/smartphones/upcoming",
+                  href: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
                   icon: FaBolt,
                   tone: "violet",
                 },
                 {
                   label: "Trending now",
                   copy: "Phones readers are researching today",
-                  href: "/trending/smartphones",
+                  href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
                   icon: FaStar,
                   tone: "amber",
                 },
@@ -1804,14 +1828,14 @@ const Header = () => {
                 let href = toCanonicalPagePath(`/${category.id}`);
                 if (name.includes("new")) {
                   href = isSmartphonesCategory
-                    ? toCanonicalPagePath("/smartphones/filter/new")
+                    ? SMARTPHONE_CANONICAL_LISTING_PATHS.latest
                     : toCanonicalPagePath(`/${category.id}?filter=new`);
                 } else if (name.includes("trending")) {
                   href = isSmartphonesCategory
-                    ? toCanonicalPagePath("/trending/smartphones")
+                    ? SMARTPHONE_CANONICAL_LISTING_PATHS.trending
                     : toCanonicalPagePath(`/${category.id}?filter=trending`);
                 } else if (name.includes("compare")) {
-                  href = toCanonicalPagePath("/compare");
+                  href = toCanonicalPagePath("/tech/compare");
                 }
 
                 return (
@@ -2035,9 +2059,15 @@ const Header = () => {
             onClick={() => onSelect(term)}
             className="flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[13px] font-medium text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-700 focus:bg-blue-50 focus:outline-none"
           >
-            <FaSearch className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <FaSearch
+              className="h-3.5 w-3.5 shrink-0 text-slate-400"
+              aria-hidden="true"
+            />
             <span className="min-w-0 flex-1 truncate">{term}</span>
-            <FaArrowRight className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+            <FaArrowRight
+              className="h-3 w-3 shrink-0 text-slate-400"
+              aria-hidden="true"
+            />
           </button>
         ))}
       </div>
@@ -2055,7 +2085,8 @@ const Header = () => {
             Describe the phone or TV you need
           </h2>
           <p className="mt-1 text-xs leading-5 text-slate-300">
-            Add your budget, priorities, or what you’ll use it for. The assistant will find options and explain the trade-offs.
+            Add your budget, priorities, or what you’ll use it for. The
+            assistant will find options and explain the trade-offs.
           </p>
         </div>
       </div>
@@ -2327,7 +2358,8 @@ const Header = () => {
       ...apiBrands.map((item) => readFirstText(item.name, item.brand_name)),
       ...matchedProductBrands,
       ...catalogNames.filter(
-        (name) => !String(query || "").trim() || brandNameMatchesQuery(name, query),
+        (name) =>
+          !String(query || "").trim() || brandNameMatchesQuery(name, query),
       ),
       ...catalogNames,
     ].filter(Boolean);
@@ -2369,7 +2401,9 @@ const Header = () => {
   };
 
   const getContextualSearchTerms = (query, items = searchSuggestions) => {
-    const cleanQuery = String(query || "").trim().replace(/\s+/g, " ");
+    const cleanQuery = String(query || "")
+      .trim()
+      .replace(/\s+/g, " ");
     if (!cleanQuery) return TRENDING_SEARCHES.slice(0, 5);
 
     const products = items.filter(
@@ -2403,16 +2437,20 @@ const Header = () => {
         `${brandName} upcoming phones`,
         `${brandName} under ₹20,000`,
         `${brandName} 5G phones`,
-        series ? `${brandName} ${series.toUpperCase()} series` : `${brandName} latest phones`,
+        series
+          ? `${brandName} ${series.toUpperCase()} series`
+          : `${brandName} latest phones`,
       ];
     }
 
     const productTerms = products
       .map((item) => getSuggestionBrandAndModel(item).model)
       .filter(Boolean);
-    if (productTerms.length) return Array.from(new Set(productTerms)).slice(0, 5);
+    if (productTerms.length)
+      return Array.from(new Set(productTerms)).slice(0, 5);
 
-    const base = cleanQuery.replace(/\s+(phones?|mobiles?)$/i, "") || cleanQuery;
+    const base =
+      cleanQuery.replace(/\s+(phones?|mobiles?)$/i, "") || cleanQuery;
     return [
       `${base} phones`,
       `${base} upcoming phones`,
@@ -2495,11 +2533,16 @@ const Header = () => {
               loading="lazy"
             />
           ) : (
-            String(brand.name || "").slice(0, 2).toUpperCase()
+            String(brand.name || "")
+              .slice(0, 2)
+              .toUpperCase()
           )}
         </span>
         <span className="min-w-0 flex-1 truncate">{brand.name}</span>
-        <FaChevronRight className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+        <FaChevronRight
+          className="h-3 w-3 shrink-0 text-slate-400"
+          aria-hidden="true"
+        />
       </button>
     );
   };
@@ -2512,7 +2555,10 @@ const Header = () => {
       (item) => normalizeText(item?.type) !== "brand",
     );
     const refinementTerms = getContextualSearchTerms(query, searchSuggestions);
-    const brandSuggestions = getSearchBrandSuggestions(query, searchSuggestions);
+    const brandSuggestions = getSearchBrandSuggestions(
+      query,
+      searchSuggestions,
+    );
 
     return (
       <div className="absolute right-0 top-full z-[80] mt-2 w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-none border border-[#e2eaf5] bg-white shadow-[0_12px_36px_rgba(15,35,75,0.12)] mx-search-panel">
@@ -2548,20 +2594,24 @@ const Header = () => {
                   Top results
                 </h3>
                 {topResults.length ? (
-                  topResults.slice(0, SEARCH_SUGGESTION_LIMIT).map((suggestion, index) => (
-                    <SuggestionRow
-                      key={`${suggestion.id || suggestion.name || index}-desktop-result`}
-                      suggestion={suggestion}
-                      query={query}
-                      selected={selectedSuggestionIndex === index}
-                      variant="desktop"
-                      onActivate={handleSuggestionClick}
-                      onMouseEnter={() => setSelectedSuggestionIndex(index)}
-                    />
-                  ))
+                  topResults
+                    .slice(0, SEARCH_SUGGESTION_LIMIT)
+                    .map((suggestion, index) => (
+                      <SuggestionRow
+                        key={`${suggestion.id || suggestion.name || index}-desktop-result`}
+                        suggestion={suggestion}
+                        query={query}
+                        selected={selectedSuggestionIndex === index}
+                        variant="desktop"
+                        onActivate={handleSuggestionClick}
+                        onMouseEnter={() => setSelectedSuggestionIndex(index)}
+                      />
+                    ))
                 ) : isSearching ? (
                   [...Array(3)].map((_, index) => (
-                    <SkeletonSuggestion key={`desktop-result-skeleton-${index}`} />
+                    <SkeletonSuggestion
+                      key={`desktop-result-skeleton-${index}`}
+                    />
                   ))
                 ) : brandSuggestions.length ? (
                   <p className="px-4 py-5 text-sm text-slate-500">
@@ -2599,12 +2649,23 @@ const Header = () => {
   // Flipkart-Style Search Modal - Mobile Optimized
   const SearchModal = () => {
     const query = String(searchQuery || "").trim();
-    const categoryResults = getResultsForSearchCategory(activeSearchCategory, query);
+    const categoryResults = getResultsForSearchCategory(
+      activeSearchCategory,
+      query,
+    );
     const relatedSearches = getContextualSearchTerms(query, searchSuggestions);
     const brandResults = getSearchBrandSuggestions(query, searchSuggestions);
     const startSearchesByCategory = {
-      Smartphones: ["Latest Samsung phones", "Best 5G phones", "Phones under ₹20,000"],
-      News: ["Latest smartphone news", "Upcoming phone launches", "New phone reviews"],
+      Smartphones: [
+        "Latest Samsung phones",
+        "Best 5G phones",
+        "Phones under ₹20,000",
+      ],
+      News: [
+        "Latest smartphone news",
+        "Upcoming phone launches",
+        "New phone reviews",
+      ],
       TVs: ["Best smart TVs", "4K TVs", "Samsung TVs"],
     };
     const closeSearchModal = () => {
@@ -2731,7 +2792,10 @@ const Header = () => {
                             />
                           ))
                         ) : (
-                          <SuggestionEmptyState query={query} variant="mobile" />
+                          <SuggestionEmptyState
+                            query={query}
+                            variant="mobile"
+                          />
                         )
                       ) : categoryResults.length ? (
                         <div className="divide-y divide-slate-100 px-2">
@@ -2776,7 +2840,10 @@ const Header = () => {
                           className="mt-2 flex min-h-12 w-full items-center gap-2 border-t border-slate-200 px-3 text-left text-sm font-semibold text-blue-600"
                         >
                           View all results for “{query}”
-                          <FaArrowRight className="h-3 w-3" aria-hidden="true" />
+                          <FaArrowRight
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                          />
                         </button>
                       ) : null}
 
@@ -2812,8 +2879,13 @@ const Header = () => {
                   ) : (
                     <SearchTermSection
                       title={`Popular ${activeSearchCategory.toLowerCase()} searches`}
-                      terms={startSearchesByCategory[activeSearchCategory] || TRENDING_SEARCHES}
-                      icon={activeSearchCategory === "News" ? FaNewspaper : FaFire}
+                      terms={
+                        startSearchesByCategory[activeSearchCategory] ||
+                        TRENDING_SEARCHES
+                      }
+                      icon={
+                        activeSearchCategory === "News" ? FaNewspaper : FaFire
+                      }
                       onSelect={searchForTerm}
                     />
                   )}
@@ -2827,10 +2899,22 @@ const Header = () => {
   };
 
   const mobileQuickLinks = [
-    { label: "Latest", href: "/smartphones/filter/new", icon: FaCalendarAlt },
-    { label: "Upcoming", href: "/smartphones/upcoming", icon: FaBolt },
-    { label: "Finder", href: "/phone-finder", icon: FaMobileAlt },
-    { label: "Trending", href: "/trending/smartphones", icon: FaStar },
+    {
+      label: "Latest",
+      href: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
+      icon: FaCalendarAlt,
+    },
+    {
+      label: "Upcoming",
+      href: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
+      icon: FaBolt,
+    },
+    { label: "Finder", href: "/tech/phonefinder", icon: FaMobileAlt },
+    {
+      label: "Trending",
+      href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
+      icon: FaStar,
+    },
     { label: "TVs", href: "/tvs", icon: FaTv },
   ];
 
@@ -2848,13 +2932,12 @@ const Header = () => {
             aria-label="MobilesX home"
           >
             <BrandIdentity variant="mobile" />
-            <small className="hidden md:block">Device intelligence</small>{" "}
           </Link>
 
           <div className="flex items-center gap-[0.45rem]">
             <button
               type="button"
-                  onClick={openSearchOverlay}
+              onClick={openSearchOverlay}
               className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] text-[var(--hooks-text-soft)] transition-all duration-[170ms] hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--hooks-brand)_40%,var(--hooks-line))] hover:text-[var(--hooks-brand)]"
               aria-label="Search MobilesX"
             >
@@ -2918,7 +3001,7 @@ const Header = () => {
               type="button"
               className={desktopNavLinkClass(
                 activeDesktopMenu === "explore" ||
-                  currentPath.startsWith("/smartphones"),
+                  currentPath.startsWith("/smartphones/"),
               )}
               onMouseEnter={() => setActiveDesktopMenu("explore")}
               onFocus={() => setActiveDesktopMenu("explore")}
@@ -2990,7 +3073,9 @@ const Header = () => {
                     }
                   }}
                   className="inline-flex h-[42px] w-[42px] items-center justify-center border-0 bg-transparent text-[var(--hooks-text-soft)] transition-all hover:-translate-y-px hover:text-[var(--hooks-brand)]"
-                  aria-label={searchQuery.trim() ? "Clear search" : "Close search"}
+                  aria-label={
+                    searchQuery.trim() ? "Clear search" : "Close search"
+                  }
                 >
                   <FaTimes aria-hidden="true" />
                 </button>
@@ -3015,80 +3100,66 @@ const Header = () => {
     </>
   );
 
-  // Full-screen mobile explore menu
+  // Compact, editorial-style mobile navigation drawer.
   const MobileMenuDrawer = () => {
-    const categoryCards = [
-      {
-        title: "Best Phones by Price",
-        icon: FaTag,
-        href: buildSmartphoneFilterPath("under-20000"),
-        surface: "bg-amber-50",
-        color: "text-amber-600",
-        iconSurface: "bg-amber-100",
-      },
-      {
-        title: "Popular Brands",
-        icon: FaStore,
-        href: "/brands",
-        surface: "bg-rose-50",
-        color: "text-rose-600",
-        iconSurface: "bg-rose-100",
-      },
-      {
-        title: "Browse by Feature",
-        icon: FaBolt,
-        href: buildFeatureListingPath("5g"),
-        surface: "bg-violet-50",
-        color: "text-violet-600",
-        iconSurface: "bg-violet-100",
-      },
-      {
-        title: "Smartphones",
-        icon: FaMobileAlt,
-        href: "/smartphones",
-        surface: "bg-emerald-50",
-        color: "text-emerald-600",
-        iconSurface: "bg-emerald-100",
-      },
-      {
-        title: "TVs",
-        icon: FaTv,
-        href: "/tvs",
-        surface: "bg-blue-50",
-        color: "text-blue-600",
-        iconSurface: "bg-blue-100",
-      },
-      {
-        title: "Guides & Articles",
-        icon: FaNewspaper,
-        href: "/news",
-        surface: "bg-orange-50",
-        color: "text-orange-600",
-        iconSurface: "bg-orange-100",
-      },
+    const quickLinks = [
+      { title: "Phone Finder", icon: FaMobileAlt, href: "/tech/phonefinder" },
+      { title: "Compare", icon: FaAlignJustify, href: "/tech/compare" },
     ];
 
-    const quickLinks = [
+    const menuSections = [
       {
-        title: "Phone Finder",
-        icon: FaMobileAlt,
-        href: "/phone-finder",
-        surface: "bg-blue-50",
-        color: "text-blue-600",
-        iconSurface: "bg-blue-100",
+        title: "Devices",
+        items: [
+          {
+            title: "Smartphones",
+            icon: FaMobileAlt,
+            href: SMARTPHONE_CANONICAL_LISTING_PATHS.all,
+          },
+          { title: "TVs", icon: FaTv, href: "/tvs" },
+          { title: "Popular Brands", icon: FaStore, href: "/brands" },
+        ],
       },
       {
-        title: "Compare",
-        icon: FaAlignJustify,
-        href: "/compare",
-        surface: "bg-violet-50",
-        color: "text-violet-600",
-        iconSurface: "bg-violet-100",
+        title: "Latest & News",
+        items: [
+          {
+            title: "Latest Mobiles",
+            icon: FaMobileAlt,
+            href: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
+          },
+          {
+            title: "Upcoming Mobiles",
+            icon: FaCalendarAlt,
+            href: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
+          },
+          {
+            title: "Trending Mobiles",
+            icon: FaFire,
+            href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
+          },
+          { title: "News & Reviews", icon: FaNewspaper, href: "/news" },
+        ],
+      },
+      {
+        title: "Tools & Buying Guides",
+        items: [
+          {
+            title: "Best Phones by Price",
+            icon: FaTag,
+            href: buildSmartphoneFilterPath("under-20000"),
+          },
+          {
+            title: "Browse by Feature",
+            icon: FaBolt,
+            href: buildFeatureListingPath("5g"),
+          },
+        ],
       },
     ];
 
     return isMenuOpen ? (
-      <div className="fixed inset-0 z-[120] overflow-hidden bg-slate-950/55 lg:hidden">
+      <div className="fixed inset-0 z-[120] overflow-hidden bg-slate-950/45 lg:hidden">
         <button
           type="button"
           className="absolute inset-0 h-full w-full border-0 bg-transparent"
@@ -3096,146 +3167,147 @@ const Header = () => {
           aria-label="Close navigation"
         />
         <aside
-          className="absolute inset-y-0 right-0 h-[100dvh] w-[calc(100%-16px)] overflow-x-hidden overflow-y-auto overscroll-contain bg-white text-slate-950"
+          className="absolute inset-y-0 right-0 flex h-[100dvh] w-[min(420px,calc(100%-16px))] flex-col overflow-hidden bg-white text-slate-950 shadow-2xl"
           role="dialog"
           aria-modal="true"
           aria-label="Explore MobilesX"
         >
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-white px-5 pb-4 pt-[max(1.1rem,env(safe-area-inset-top))] sm:px-8 sm:pb-5 sm:pt-7">
+          <header className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 bg-white px-4 pb-3 pt-[max(0.9rem,env(safe-area-inset-top))] sm:px-6">
             <Link
               to="/"
               onClick={() => setIsMenuOpen(false)}
               className="flex min-w-0 items-center gap-3 text-slate-950 no-underline"
+              aria-label="MobilesX home"
             >
-              <BrandIdentity variant="desktop" />
-              <span className="min-w-0">
-                <strong className="block truncate text-[1.35rem] font-black leading-none tracking-[-0.04em] text-slate-950 sm:text-3xl">
-                  Mobiles<span className="text-blue-600">X</span>
-                </strong>
-              </span>
+              <BrandIdentity variant="drawer" />
             </Link>
             <button
               type="button"
               onClick={() => setIsMenuOpen(false)}
               aria-label="Close menu"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-0 bg-blue-50 text-[1.2rem] text-slate-950 transition-colors hover:bg-blue-100"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-0 bg-slate-100 text-base text-slate-700 transition-colors hover:bg-slate-200"
             >
               <FaTimes aria-hidden="true" />
             </button>
           </header>
 
-          <main className="px-5 pb-5 sm:px-8 sm:pb-7">
-            <section className="pt-5 sm:pt-8">
-              <h1 className="max-w-[700px] text-[1.8rem] font-black leading-[1.08] tracking-[-0.04em] sm:text-5xl">
-                What are you researching <span className="text-blue-600">today?</span>
+          <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
+            <section className="pt-4">
+              <h1 className="text-[1.15rem] font-extrabold leading-tight tracking-[-0.025em] text-slate-950">
+                Explore MobilesX
               </h1>
-              <p className="mt-3 text-sm leading-6 text-slate-500 sm:mt-4 sm:text-lg sm:leading-7">
-                Search phones, brands, specifications or buying guides.
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                Phones, comparisons and the latest tech updates.
               </p>
 
               <button
                 type="button"
-                className="mt-6 grid min-h-[56px] w-full grid-cols-[22px_minmax(0,1fr)_42px] items-center gap-3 rounded-full border border-blue-200 bg-white px-3 text-left text-slate-500 shadow-[0_8px_20px_rgba(37,99,235,0.08)] transition-colors hover:border-blue-400 sm:mt-8 sm:min-h-[70px] sm:px-5"
+                className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 text-left text-slate-500 transition-colors hover:border-blue-300 hover:bg-white"
                 onClick={() => {
                   setIsMenuOpen(false);
                   openSearchOverlay();
                 }}
               >
-                <FaSearch className="ml-1 text-lg text-blue-600" aria-hidden="true" />
-                <span className="truncate text-[0.78rem] sm:text-base">
-                  Search phones, brands or specifications...
+                <FaSearch
+                  className="shrink-0 text-sm text-blue-600"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1 truncate text-xs">
+                  Search phones, brands and specifications
                 </span>
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-blue-600 text-lg text-white sm:h-12 sm:w-12">
-                  <FaArrowRight aria-hidden="true" />
-                </span>
+                <FaArrowRight
+                  className="shrink-0 text-xs text-slate-400"
+                  aria-hidden="true"
+                />
               </button>
             </section>
 
-            <section className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5">
+            <section
+              className="mt-3 grid grid-cols-2 gap-2"
+              aria-label="Quick links"
+            >
               {quickLinks.map((item) => {
                 const ItemIcon = item.icon;
-                const { color: iconColor, iconSurface } = item;
                 return (
                   <Link
                     key={item.title}
                     to={toCanonicalPagePath(item.href)}
                     onClick={() => setIsMenuOpen(false)}
-                    className={`group relative grid min-h-[72px] grid-cols-[40px_minmax(0,1fr)] items-center gap-2.5 rounded-2xl p-3 text-slate-950 no-underline transition-transform hover:-translate-y-0.5 sm:min-h-[84px] sm:grid-cols-[58px_minmax(0,1fr)] sm:gap-3 sm:p-4 ${item.surface}`}
+                    className="flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-800 no-underline transition-colors hover:border-blue-200 hover:bg-blue-50"
                   >
-                    <span className={`grid h-10 w-10 place-items-center rounded-xl text-base sm:h-[58px] sm:w-[58px] sm:rounded-2xl sm:text-2xl ${iconColor} ${iconSurface}`}>
-                      <ItemIcon aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 pr-4">
-                      <b className="block text-[0.82rem] font-black leading-4 sm:text-lg sm:leading-6">
-                        {item.title}
-                      </b>
-                    </span>
-                    <FaChevronRight className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.65rem] text-slate-700 sm:right-4 sm:text-base" aria-hidden="true" />
+                    <ItemIcon
+                      className="text-sm text-blue-600"
+                      aria-hidden="true"
+                    />
+                    <span className="flex-1">{item.title}</span>
+                    <FaChevronRight
+                      className="text-[0.6rem] text-slate-400"
+                      aria-hidden="true"
+                    />
                   </Link>
                 );
               })}
             </section>
 
-            <div className="my-6 border-t border-slate-200 sm:my-8" />
-
-            <section>
-              <h2 className="text-xl font-black tracking-tight sm:text-3xl">
-                Browse Categories
-              </h2>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-5">
-                {categoryCards.map((item) => {
-                  const ItemIcon = item.icon;
-                  const { surface, color: iconColor, iconSurface } = item;
-                  return (
-                    <Link
-                      key={item.title}
-                      to={toCanonicalPagePath(item.href)}
-                      onClick={() => setIsMenuOpen(false)}
-                      className={`group relative grid min-h-[88px] grid-cols-[40px_minmax(0,1fr)] items-center gap-3 rounded-2xl p-3 text-slate-950 no-underline transition-transform hover:-translate-y-0.5 sm:min-h-[96px] sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-4 sm:p-5 ${surface}`}
-                    >
-                      <span className={`grid h-10 w-10 place-items-center rounded-xl text-base sm:h-16 sm:w-16 sm:rounded-2xl sm:text-3xl ${iconColor} ${iconSurface}`}>
-                        <ItemIcon aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 pr-2">
-                        <b className="block text-[0.78rem] font-black leading-[1.3] sm:text-lg sm:leading-6">
+            {menuSections.map((section) => (
+              <section key={section.title} className="mt-5">
+                <h2 className="mb-1 text-[0.68rem] font-extrabold uppercase tracking-[0.09em] text-slate-500">
+                  {section.title}
+                </h2>
+                <div className="divide-y divide-slate-100 border-y border-slate-100">
+                  {section.items.map((item) => {
+                    const ItemIcon = item.icon;
+                    return (
+                      <Link
+                        key={item.title}
+                        to={toCanonicalPagePath(item.href)}
+                        onClick={() => setIsMenuOpen(false)}
+                        className="group flex min-h-[44px] items-center gap-3 py-2 text-slate-900 no-underline transition-colors hover:text-blue-700"
+                      >
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-100 text-[0.8rem] text-slate-600 transition-colors group-hover:bg-blue-50 group-hover:text-blue-600">
+                          <ItemIcon aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1 text-[0.82rem] font-semibold">
                           {item.title}
-                        </b>
-                      </span>
-                      <span className={`absolute bottom-2 right-2 grid h-5 w-5 place-items-center rounded-full bg-white/70 sm:bottom-4 sm:right-4 sm:h-9 sm:w-9 ${iconColor}`}>
-                        <FaChevronRight className="text-[0.55rem] sm:text-sm" aria-hidden="true" />
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
+                        </span>
+                        <FaChevronRight
+                          className="mr-1 shrink-0 text-[0.6rem] text-slate-400"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </main>
 
-          <footer className="mt-6 border-t border-slate-200 px-5 pb-[max(1.1rem,env(safe-area-inset-bottom))] pt-5 sm:mx-8 sm:mb-6 sm:px-0 sm:py-6">
-            <div className="grid grid-cols-[42px_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl bg-blue-50 p-4 sm:grid-cols-[64px_minmax(0,1fr)_auto] sm:gap-4 sm:p-5">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-slate-950 sm:h-16 sm:w-16">
-                <span className="scale-[0.74] sm:scale-100"><BrandIdentity variant="drawer" darkBackground /></span>
+          <footer className="shrink-0 border-t border-slate-200 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false);
+                window.dispatchEvent(new Event(MOBILE_OPEN_ASSISTANT_EVENT));
+              }}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 px-3 text-left transition-colors hover:bg-blue-100"
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-950 text-white">
+                <span className="scale-[0.55]">
+                  <BrandIdentity variant="drawer" darkBackground />
+                </span>
               </span>
-              <span className="min-w-0">
-                <b className="block truncate text-sm font-black tracking-tight sm:text-2xl">
+              <span className="min-w-0 flex-1">
+                <b className="block text-xs font-extrabold text-slate-900">
                   MobilesX Assistant
                 </b>
-                <small className="mt-1 block text-[0.72rem] leading-4 text-slate-600 sm:text-base sm:leading-6">
-                  Get quick answers, compare phones and find the best deals.
+                <small className="block text-[0.66rem] text-slate-500">
+                  Ask about phones and comparisons
                 </small>
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMenuOpen(false);
-                  window.dispatchEvent(new Event(MOBILE_OPEN_ASSISTANT_EVENT));
-                }}
-                className="col-span-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-0 bg-blue-600 px-4 text-xs font-bold text-white transition-colors hover:bg-blue-700 sm:col-span-1 sm:min-h-[58px] sm:px-6 sm:text-base"
-              >
-                <FaComments aria-hidden="true" />
-                Start Chat
-              </button>
-            </div>
+              <span className="rounded-full bg-blue-600 px-3 py-1.5 text-[0.68rem] font-bold text-white">
+                Chat
+              </span>
+            </button>
           </footer>
         </aside>
       </div>

@@ -7,9 +7,9 @@ import {
 export const NEWS_SITE_ORIGIN = "https://mobilesx.in";
 
 export const NEWS_LISTING_SEO = Object.freeze({
-  title: "Tech News, Gadget Launches, Reviews & Buying Guides | MobilesX",
+  title: "Latest Tech News, Launches & Reviews | MobilesX",
   description:
-    "Stay updated with the latest smartphone, laptop, TV and gadget launches, reviews, comparisons, buying guides and AI-powered insights from MobilesX.",
+    "Read the latest tech news on smartphone and gadget launches, product updates, reviews and buying guides, with clear context from MobilesX.",
   keywords:
     "tech news, mobile news, gadget launches, smartphone updates, laptop news, tv news, buying guides, MobilesX News",
   canonicalPath: "/news",

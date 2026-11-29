@@ -4,6 +4,14 @@ import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { createBreadcrumbSchema } from "../utils/schemaGenerators";
 import { toCanonicalPagePath, toCanonicalPageUrl } from "../utils/publicUrl";
+import {
+  SMARTPHONE_CANONICAL_LISTING_PATHS,
+  buildSmartphoneBrandPath,
+  getSmartphoneFeatureRouteMeta,
+  parseSmartphoneDetailPath,
+  parseSmartphoneListingPath,
+  toReadableListingLabel,
+} from "../utils/smartphoneListingRoutes";
 
 const decodeSegment = (value = "") => {
   try {
@@ -72,6 +80,53 @@ const resolveVisibleHeading = () => {
 const buildCrumbs = (pathname, dynamicHeading) => {
   const cleanPath = String(pathname || "/").replace(/\/+$/g, "") || "/";
   if (cleanPath === "/") return [];
+
+  const smartphoneListing = parseSmartphoneListingPath(cleanPath);
+  if (smartphoneListing) {
+    const crumbs = [
+      { label: "Home", path: "/" },
+      { label: "Phones", path: SMARTPHONE_CANONICAL_LISTING_PATHS.all },
+    ];
+    if (smartphoneListing.brandSlug) {
+      crumbs.push({
+        label: `${toReadableListingLabel(smartphoneListing.brandSlug)} phones`,
+        path: buildSmartphoneBrandPath(smartphoneListing.brandSlug),
+      });
+    }
+    if (smartphoneListing.featureSlug) {
+      const feature = getSmartphoneFeatureRouteMeta(smartphoneListing.featureSlug);
+      crumbs.push({
+        label: `${feature?.name || toReadableListingLabel(smartphoneListing.featureSlug)} phones`,
+        path: smartphoneListing.canonicalPath,
+      });
+    } else if (smartphoneListing.filterSlug) {
+      const label =
+        smartphoneListing.filterSlug === "new"
+          ? "Latest phones"
+          : smartphoneListing.filterSlug === "trending"
+            ? "Trending phones"
+            : smartphoneListing.filterSlug === "upcoming"
+              ? "Upcoming phones"
+              : filterLabels[smartphoneListing.filterSlug] || toReadableListingLabel(smartphoneListing.filterSlug);
+      crumbs.push({ label, path: smartphoneListing.canonicalPath });
+    }
+    return crumbs;
+  }
+
+  const smartphoneDetail = parseSmartphoneDetailPath(cleanPath);
+  if (smartphoneDetail) {
+    const brandLabel = toReadableListingLabel(smartphoneDetail.brandSlug);
+    const modelLabel = dynamicHeading || toReadableListingLabel(smartphoneDetail.modelSlug);
+    return [
+      { label: "Home", path: "/" },
+      { label: "Phones", path: SMARTPHONE_CANONICAL_LISTING_PATHS.all },
+      {
+        label: `${brandLabel} phones`,
+        path: buildSmartphoneBrandPath(smartphoneDetail.brandSlug),
+      },
+      { label: modelLabel, path: smartphoneDetail.canonicalPath },
+    ];
+  }
 
   const segments = cleanPath.split("/").filter(Boolean);
   const crumbs = [{ label: "Home", path: "/" }];
@@ -158,26 +213,35 @@ const Breadcrumbs = ({ variant = "default" }) => {
     [crumbs],
   );
 
-  const isPlain = variant === "plain";
+  const isDetail = variant === "detail";
+  const isPlain = variant === "plain" || isDetail;
   const isCompareRoute =
-    location.pathname === "/compare" ||
-    location.pathname.startsWith("/compare/");
+    location.pathname === "/tech/compare" ||
+    location.pathname.startsWith("/tech/compare/");
 
   if (crumbs.length <= 1 || (!isPlain && isCompareRoute)) return null;
 
   return (
-    <div className={isPlain ? "bg-transparent" : "hooks-breadcrumb-wrap"}>
+      <div className={isPlain ? "bg-transparent" : "hooks-breadcrumb-wrap"}>
       <Helmet>
         <script type="application/ld+json" data-hooks-breadcrumb-schema="true">
           {JSON.stringify(schema)}
         </script>
       </Helmet>
 
-      <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">
+      <div
+        className={
+          isDetail
+            ? "mx-auto w-full max-w-5xl px-3 sm:px-6 lg:px-0"
+            : "mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8"
+        }
+      >
         <nav
           aria-label="Breadcrumb"
           className={
-            isPlain
+            isDetail
+              ? "no-scrollbar flex min-h-10 items-center gap-2.5 overflow-x-auto py-3 text-[13px] sm:text-sm"
+              : isPlain
               ? " no-scrollbar flex min-h-10 items-center gap-2 overflow-x-auto py-2.5 text-xs sm:text-sm"
               : "hooks-breadcrumbs no-scrollbar flex items-center gap-1 overflow-x-auto py-1.5"
           }
@@ -187,7 +251,12 @@ const Breadcrumbs = ({ variant = "default" }) => {
             return (
               <React.Fragment key={`${crumb.path}-${index}`}>
                 {index > 0 ? (
-                  isPlain ? (
+                  isDetail ? (
+                    <FaChevronRight
+                      className="h-2.5 w-2.5 shrink-0 text-slate-300"
+                      aria-hidden="true"
+                    />
+                  ) : isPlain ? (
                     <span
                       className="shrink-0 text-slate-300 "
                       aria-hidden="true"
@@ -205,7 +274,9 @@ const Breadcrumbs = ({ variant = "default" }) => {
                 {isLast ? (
                   <span
                     className={
-                      isPlain
+                      isDetail
+                        ? "max-w-[19rem] shrink-0 truncate font-semibold text-slate-900"
+                        : isPlain
                         ? "max-w-[19rem] shrink-0 truncate font-semibold text-slate-900 "
                         : "hooks-breadcrumb-current max-w-[19rem] shrink-0 truncate"
                     }
@@ -220,7 +291,9 @@ const Breadcrumbs = ({ variant = "default" }) => {
                   <Link
                     to={crumb.path}
                     className={
-                      isPlain
+                      isDetail
+                        ? "max-w-[15rem] shrink-0 truncate font-medium text-slate-500 transition-colors hover:text-blue-600"
+                        : isPlain
                         ? "max-w-[15rem] shrink-0 truncate font-medium text-slate-500 transition-colors hover:text-blue-600  "
                         : "hooks-breadcrumb-link max-w-[15rem] shrink-0 truncate"
                     }

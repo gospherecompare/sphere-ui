@@ -15,21 +15,21 @@ const links = [
   {
     title: "Find your next phone",
     copy: "Explore current models by budget, brand, display, battery and camera priorities.",
-    to: "/smartphones",
+    to: "/smartphones/directory/all-models/list",
     icon: FaSearch,
     art: "radial-gradient(circle at 20% 20%, rgba(37,99,235,.24), transparent 42%), linear-gradient(135deg,#eff6ff,#f8fafc)",
   },
   {
     title: "Compare devices",
     copy: "Put phones side by side and focus on the differences that change everyday use.",
-    to: "/compare",
+    to: "/tech/compare",
     icon: FaChartLine,
     art: "radial-gradient(circle at 80% 20%, rgba(124,58,237,.22), transparent 42%), linear-gradient(135deg,#f5f3ff,#fafafa)",
   },
   {
     title: "Latest smartphones",
     copy: "See new launches, price positioning and the models gaining attention now.",
-    to: "/smartphones/filter/new",
+    to: "/smartphones/discover/latest/launches",
     icon: FaMobileAlt,
     art: "radial-gradient(circle at 70% 75%, rgba(14,165,233,.22), transparent 42%), linear-gradient(135deg,#ecfeff,#f8fafc)",
   },
@@ -43,7 +43,7 @@ const links = [
   {
     title: "Trending technology",
     copy: "Discover products people are researching and comparing across MobilesX.",
-    to: "/trending/smartphones",
+    to: "/tech/trending/smartphones",
     icon: FaBolt,
     art: "radial-gradient(circle at 75% 30%, rgba(245,158,11,.22), transparent 42%), linear-gradient(135deg,#fffbeb,#f8fafc)",
   },
@@ -60,9 +60,9 @@ const directoryGroups = [
   {
     title: "Discover products",
     links: [
-      ["All smartphones", "/smartphones"],
-      ["Latest smartphones", "/smartphones/filter/new"],
-      ["Trending smartphones", "/trending/smartphones"],
+      ["All smartphones", "/smartphones/directory/all-models/list"],
+      ["Latest smartphones", "/smartphones/discover/latest/launches"],
+      ["Trending smartphones", "/tech/trending/smartphones"],
       ["Smart TVs", "/tvs"],
       ["Networking", "/networking"],
     ],
@@ -70,11 +70,11 @@ const directoryGroups = [
   {
     title: "Compare and decide",
     links: [
-      ["Create a comparison", "/compare"],
+      ["Create a comparison", "/tech/compare"],
       ["Popular comparisons", "/popular-comparisons"],
-      ["Phones under ₹15,000", "/smartphones/filter/under-15000"],
-      ["Phones under ₹25,000", "/smartphones/filter/under-25000"],
-      ["Phones under ₹40,000", "/smartphones/filter/under-40000"],
+      ["Phones under ₹15,000", "/smartphones/price-range/under-15000/phones"],
+      ["Phones under ₹25,000", "/smartphones/price-range/under-25000/phones"],
+      ["Phones under ₹40,000", "/smartphones/price-range/under-40000/phones"],
     ],
   },
   {

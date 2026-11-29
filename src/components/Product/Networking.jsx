@@ -2378,7 +2378,7 @@ const Networking = () => {
               </p>
             </div>
             <button
-              onClick={() => navigate("/compare")}
+              onClick={() => navigate("/tech/compare")}
               className="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-blue-600 transition-all duration-200 shadow-lg whitespace-nowrap"
             >
               Compare Devices

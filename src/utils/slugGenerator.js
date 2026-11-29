@@ -1,4 +1,5 @@
 import { toCanonicalPagePath } from "./publicUrl";
+import { buildSmartphoneDetailPath } from "./smartphoneListingRoutes";
 
 // src/utils/slugGenerator.js
 
@@ -24,10 +25,13 @@ export const stripSmartphoneSeoSuffix = (value = "") => {
   return slug.replace(/-price-in-indi(?:a)?$/i, "").replace(/-+$/g, "");
 };
 
-export const createSmartphoneDetailPath = (productName) => {
+export const createSmartphoneDetailPath = (productName, brandName = "") => {
   const baseSlug = stripSmartphoneSeoSuffix(productName);
-  const detailPath = baseSlug ? `/smartphones/${baseSlug}-price-in-india` : "/smartphones";
-  return toCanonicalPagePath(detailPath);
+  return toCanonicalPagePath(
+    baseSlug
+      ? buildSmartphoneDetailPath(baseSlug, brandName)
+      : "/smartphones/directory/all-models/list",
+  );
 };
 
 /**
@@ -36,7 +40,7 @@ export const createSmartphoneDetailPath = (productName) => {
  * @param {string} productName - Product name/model
  * @returns {string} - Complete URL path
  */
-export const createProductPath = (category, productName) => {
+export const createProductPath = (category, productName, brandName = "") => {
   const normalizedCategory = String(category || "")
     .replace(/^\/+|\/+$/g, "")
     .toLowerCase();
@@ -44,12 +48,18 @@ export const createProductPath = (category, productName) => {
     normalizedCategory === "smartphones" ||
     normalizedCategory === "smartphone" ||
     normalizedCategory === "mobiles" ||
-    normalizedCategory === "mobile";
+    normalizedCategory === "mobile" ||
+    normalizedCategory.startsWith("smartphones/") ||
+    normalizedCategory.startsWith("india/smartphones/");
   const baseCategory = normalizedCategory || "smartphones";
   const slug = generateSlug(productName);
-  if (!slug) return toCanonicalPagePath(`/${baseCategory}`);
+  if (!slug) {
+    return isSmartphoneCategory
+      ? toCanonicalPagePath("/smartphones/directory/all-models/list")
+      : toCanonicalPagePath(`/${baseCategory}`);
+  }
   if (isSmartphoneCategory) {
-    return createSmartphoneDetailPath(productName);
+    return createSmartphoneDetailPath(productName, brandName);
   }
   return toCanonicalPagePath(`/${baseCategory}/${slug}`);
 };

@@ -2,7 +2,23 @@ import { describe, expect, it } from "vitest";
 import {
   normalizeLegacySiteUrls,
 } from "./publicUrl";
-import { sanitizeNewsArticleHtml } from "./newsSeo";
+import {
+  NEWS_LISTING_SEO,
+  buildNewsArticleCanonicalPath,
+  sanitizeNewsArticleHtml,
+} from "./newsSeo";
+
+describe("news canonical routes", () => {
+  it("uses the existing news prefix for the listing and article pages", () => {
+    expect(NEWS_LISTING_SEO.canonicalPath).toBe("/news");
+    expect(NEWS_LISTING_SEO.title).toBe(
+      "Latest Tech News, Launches & Reviews | MobilesX",
+    );
+    expect(buildNewsArticleCanonicalPath("sample-story")).toBe(
+      "/news/sample-story",
+    );
+  });
+});
 
 describe("normalizeLegacySiteUrls", () => {
   it("rewrites legacy site hosts while retaining paths", () => {

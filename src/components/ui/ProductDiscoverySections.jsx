@@ -87,7 +87,7 @@ const getEntityConfig = (entityType) => {
 
   return {
     type: "smartphones",
-    basePath: "/smartphones",
+    basePath: "/smartphones/directory/all-models/list",
     pluralTitle: "Phones",
     singularTitle: "Phone",
     itemNounLower: "smartphone",
@@ -95,7 +95,7 @@ const getEntityConfig = (entityType) => {
     defaultPriceLabel: "Under \u20B920,000",
     secondaryPopularLabel: "{brand} 5G Phones",
     secondaryPopularPath: (brand) =>
-      buildSmartphoneBrandPath(brand, { network: "5G" }),
+      buildSmartphoneListingPath({ brand, feature: "5g" }),
   };
 };
 
@@ -114,9 +114,9 @@ const toProductPath = (item, entityType = "smartphones") => {
 
 const normalizeSmartphoneDetailPath = (pathname = "") => {
   const normalizedPath =
-    String(pathname || "").replace(/\/+$/g, "") || "/smartphones";
-  if (!normalizedPath.startsWith("/smartphones/")) return normalizedPath;
-  const tail = normalizedPath.slice("/smartphones/".length);
+    String(pathname || "").replace(/\/+$/g, "") || "/smartphones/directory/all-models/list";
+  if (!normalizedPath.startsWith("/smartphones/directory/all-models/list/")) return normalizedPath;
+  const tail = normalizedPath.slice("/smartphones/directory/all-models/list/".length);
   if (!tail || tail.includes("/")) return normalizedPath;
   if (SMARTPHONE_DETAIL_RESERVED_SEGMENTS.has(tail.toLowerCase())) {
     return normalizedPath;
@@ -802,7 +802,7 @@ const SmartphoneDiscoveryPanelHeader = ({
         <strong className="block text-base font-black tracking-tight text-slate-950 sm:text-xl">
           {title}
         </strong>
-        <span className="mt-1 block text-xs leading-5 text-slate-500 sm:text-sm">
+        <span className="mt-1 hidden text-xs leading-5 text-slate-500 sm:block sm:text-sm">
           {subtitle}
         </span>
       </span>
@@ -820,12 +820,12 @@ const PRICE_TILE_THEMES = [
 ];
 
 const PRICE_TILE_SUBTITLES = [
-  "Budget-friendly picks",
-  "Everyday value",
-  "Value for money",
-  "Popular mid-range",
-  "Premium performance",
-  "Explore all phones",
+  "Budget picks",
+  "Daily value",
+  "Best value",
+  "Popular picks",
+  "Top tier",
+  "All phones",
 ];
 
 const PHONE_COLOR_PAIRS = [
@@ -897,12 +897,12 @@ const SmartphoneDiscoveryPricePanel = ({
               key={`${item.path || item.label || "price"}-${index}`}
               to={normalizeDiscoveryPath(item.path || "", entityType)}
               aria-label={`Explore smartphones: ${label}`}
-              className={`group relative isolate flex min-h-[150px] min-w-0 overflow-hidden rounded-[18px] border p-3.5 text-slate-900 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:min-h-[176px] sm:p-4 ${PRICE_TILE_THEMES[index % PRICE_TILE_THEMES.length]}`}
+              className={`group relative isolate grid min-h-[150px] min-w-0 grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-start overflow-hidden rounded-[18px] border p-3.5 text-slate-900 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:min-h-[176px] sm:p-4 ${PRICE_TILE_THEMES[index % PRICE_TILE_THEMES.length]}`}
             >
-              <span className="relative z-10 block max-w-[72%] text-sm font-black leading-snug tracking-tight sm:text-base">
+              <span className="relative z-10 block min-w-0 text-sm font-black leading-snug tracking-tight sm:text-base">
                 {label}
               </span>
-              <span className="relative z-10 mt-2 block max-w-[70%] text-[11px] leading-4 text-slate-500 sm:text-xs">
+              <span className="relative z-10 mt-1 block min-w-0 break-words text-[10px] leading-3 text-slate-500 sm:text-xs sm:leading-4">
                 {PRICE_TILE_SUBTITLES[index] || "Explore smartphones"}
               </span>
               <span className="absolute bottom-3 left-3.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-slate-800 shadow-sm transition-transform group-hover:translate-x-0.5 sm:bottom-4 sm:left-4 sm:h-9 sm:w-9">
@@ -986,7 +986,7 @@ const SmartphoneDiscoverySearchPanel = ({ items = [], entityType }) => (
     </div>
 
     <Link
-      to="/smartphones"
+      to="/smartphones/directory/all-models/list"
       className="group flex min-h-12 items-center justify-center gap-2 border-t border-violet-100 bg-violet-50/70 px-4 text-xs font-extrabold text-violet-700 no-underline transition-colors hover:bg-violet-100 hover:no-underline     sm:text-sm"
     >
       <FaFire />
@@ -1041,7 +1041,7 @@ export const SmartphoneCompareBanner = () => {
       </div>
 
       <Link
-        to="/compare"
+        to="/tech/compare"
         className="relative z-10 mt-4 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-extrabold text-white no-underline shadow-[0_12px_20px_rgba(37,99,235,0.22)] transition-colors hover:bg-blue-700 hover:no-underline sm:ml-2 sm:mt-0 sm:w-auto lg:ml-0"
       >
         <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-base">
@@ -1060,86 +1060,82 @@ const AdvancedSmartphoneDiscovery = ({
   entityType = "smartphones",
   showComparisonBanner = true,
 }) => {
-  const [activeDiscoveryTab, setActiveDiscoveryTab] = useState("price");
   const entityConfig = getEntityConfig(entityType);
-  const isBrandTab = activeDiscoveryTab === "brand";
 
   return (
-    <div className="smartphones-discovery-section space-y-4 bg-transparent px-2 pt-5 text-slate-950 sm:space-y-5 sm:px-0 sm:pt-7">
+    <div className="smartphones-discovery-section mx-auto w-full max-w-5xl space-y-4 bg-transparent px-2 pt-5 text-slate-950 sm:space-y-5 sm:px-0 sm:pt-7">
       <section aria-labelledby="smartphone-discovery-title">
         <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-blue-600">
-              Discover smartphones
-            </p>
-            <h2
-              id="smartphone-discovery-title"
-              className="mt-1 text-lg font-bold tracking-tight text-slate-950"
-            >
-              {isBrandTab ? "Discover by Brand" : "Discover by Price"}
-            </h2>
+          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
+              <span className="h-3 w-1 rounded-full bg-slate-950" />
+              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="smartphone-discovery-title"
+                className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
+              >
+                Browse by <span className="text-blue-600">Price</span>
+              </h2>
+              <p className="mt-3 hidden text-xs text-slate-500 sm:block">
+                Find smartphones that fit your budget.
+              </p>
+            </div>
           </div>
           <Link
             to={entityConfig.basePath}
             className="hidden items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 sm:inline-flex"
           >
-            {isBrandTab ? "View all brands" : "View all"}
+            View all
             <FaArrowRight className="text-xs" />
           </Link>
         </div>
 
-        <div
-          className="mt-4 flex w-full gap-2 border-b border-slate-300"
-          role="tablist"
-          aria-label="Discover smartphones by price or brand"
-        >
-          {[
-            { id: "price", label: "By price" },
-            { id: "brand", label: "By brand" },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              id={`smartphone-discovery-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={activeDiscoveryTab === tab.id}
-              aria-controls="smartphone-discovery-panel"
-              onClick={() => setActiveDiscoveryTab(tab.id)}
-              className={`min-h-10 border-b-2 px-3 text-sm font-semibold transition ${
-                activeDiscoveryTab === tab.id
-                  ? "border-blue-600 text-blue-700"
-                  : "border-transparent text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <p className="mt-3 text-xs text-slate-500">
-          {isBrandTab
-            ? "Explore smartphones from popular brands."
-            : "Find smartphones that fit your budget."}
-        </p>
-
-        <div
-          id="smartphone-discovery-panel"
-          role="tabpanel"
-          aria-labelledby={`smartphone-discovery-tab-${activeDiscoveryTab}`}
-          className="min-h-[160px]"
-        >
-          {isBrandTab ? (
-            <SmartphoneDiscoveryBrandPanel
-              items={brandItems}
-              entityType={entityType}
-            />
-          ) : (
+        {priceItems.length > 0 ? (
+          <div className="min-h-[160px]">
             <SmartphoneDiscoveryPricePanel
               items={priceItems}
               entityType={entityType}
             />
-          )}
+          </div>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="smartphone-discovery-brand-title">
+        <div className="flex items-end justify-between gap-4">
+          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
+              <span className="h-3 w-1 rounded-full bg-slate-950" />
+              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="smartphone-discovery-brand-title"
+                className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
+              >
+                Browse by <span className="text-blue-600">Brand</span>
+              </h2>
+              <p className="mt-3 hidden text-xs text-slate-500 sm:block">
+                Explore smartphones from popular brands.
+              </p>
+            </div>
+          </div>
+          <Link
+            to={entityConfig.basePath}
+            className="hidden items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 sm:inline-flex"
+          >
+            View all brands
+            <FaArrowRight className="text-xs" />
+          </Link>
         </div>
+
+        {brandItems.length > 0 ? (
+          <SmartphoneDiscoveryBrandPanel
+            items={brandItems}
+            entityType={entityType}
+          />
+        ) : null}
       </section>
       {showComparisonBanner ? <SmartphoneCompareBanner /> : null}
     </div>
@@ -1224,7 +1220,7 @@ const TopBrandsBlock = ({
                 {headingPrefix}{" "}
                 <span className={sectionMeta.accentClass}>{titleText}</span>
               </h4>
-              <p className="mt-1 text-[13px] leading-relaxed text-slate-500 sm:text-sm">
+              <p className="mt-1 hidden text-[13px] leading-relaxed text-slate-500 sm:block sm:text-sm">
                 {subtitleText}
               </p>
             </div>
@@ -1416,19 +1412,19 @@ const ProductDiscoverySections = ({
         budget_segments: [
           {
             label: "Under \u20B915,000",
-            path: "/smartphones/filter/under-15000",
+            path: "/smartphones/price-range/under-15000/phones",
           },
           {
             label: "Under \u20B925,000",
-            path: "/smartphones/filter/under-25000",
+            path: "/smartphones/price-range/under-25000/phones",
           },
           {
             label: "Under \u20B950,000",
-            path: "/smartphones/filter/under-50000",
+            path: "/smartphones/price-range/under-50000/phones",
           },
           {
             label: "Above \u20B950,000",
-            path: "/smartphones/filter/above-50000",
+            path: "/smartphones/price-range/above-50000/phones",
           },
         ],
         brand_hub: brandCatalog
