@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
-  "bulkRedirectsPath": "dist/redirects.json",
   "redirects": [
     {
       "source": "/phone-finder",
@@ -27,6 +26,4206 @@
       "source": "/compare/:path*",
       "destination": "/tech/compare/:path*",
       "permanent": true
+    },
+    {
+      "source": "/smartphones",
+      "destination": "/smartphones/directory/all-models/list",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone",
+      "destination": "/smartphones/directory/all-models/list",
+      "statusCode": 301
+    },
+    {
+      "source": "/mobiles",
+      "destination": "/smartphones/directory/all-models/list",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/latest",
+      "destination": "/smartphones/discover/latest/launches",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/new",
+      "destination": "/smartphones/discover/latest/launches",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/latest",
+      "destination": "/smartphones/discover/latest/launches",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/upcoming",
+      "destination": "/smartphones/discover/upcoming/launches",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/upcoming",
+      "destination": "/smartphones/discover/upcoming/launches",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/top",
+      "destination": "/tech/trending/smartphones",
+      "statusCode": 301
+    },
+    {
+      "source": "/trending/smartphones",
+      "destination": "/tech/trending/smartphones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/discover/trending/weekly",
+      "destination": "/tech/trending/smartphones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/trending",
+      "destination": "/tech/trending/smartphones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/under-10000",
+      "destination": "/smartphones/price-range/under-10000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/under-15000",
+      "destination": "/smartphones/price-range/under-15000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/under-20000",
+      "destination": "/smartphones/price-range/under-20000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/under-25000",
+      "destination": "/smartphones/price-range/under-25000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/under-30000",
+      "destination": "/smartphones/price-range/under-30000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/under-40000",
+      "destination": "/smartphones/price-range/under-40000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/under-50000",
+      "destination": "/smartphones/price-range/under-50000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/filter/above-50000",
+      "destination": "/smartphones/price-range/above-50000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/ai-features",
+      "destination": "/smartphones/features/ai/ai-smartphones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/high-camera",
+      "destination": "/smartphones/features/camera/camera-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/long-battery",
+      "destination": "/smartphones/features/battery/long-battery-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/fast-charging",
+      "destination": "/smartphones/features/charging/fast-charging-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/wireless-charging",
+      "destination": "/smartphones/features/charging/wireless-charging-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/amoled",
+      "destination": "/smartphones/features/display/amoled-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/high-refresh-rate",
+      "destination": "/smartphones/features/display/high-refresh-rate-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/5g",
+      "destination": "/smartphones/features/network/5g-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/wifi-7",
+      "destination": "/smartphones/features/network/wifi-7-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/ip-rating",
+      "destination": "/smartphones/features/durability/ip-rated-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/high-ram",
+      "destination": "/smartphones/features/performance/high-ram-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/gaming",
+      "destination": "/smartphones/features/gaming/gaming-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/esim",
+      "destination": "/smartphones/features/connectivity/esim-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/nfc",
+      "destination": "/smartphones/features/connectivity/nfc-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/ois",
+      "destination": "/smartphones/features/camera/ois-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/periscope",
+      "destination": "/smartphones/features/camera/periscope-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/ufs-4",
+      "destination": "/smartphones/features/storage/ufs-4-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/lpddr5x",
+      "destination": "/smartphones/features/memory/lpddr5x-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/feature/fingerprint",
+      "destination": "/smartphones/features/security/fingerprint-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/directory/all-models/list",
+      "destination": "/smartphones/directory/all-models/list",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/discover/latest/launches",
+      "destination": "/smartphones/discover/latest/launches",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/discover/upcoming/launches",
+      "destination": "/smartphones/discover/upcoming/launches",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/under-10000/phones",
+      "destination": "/smartphones/price-range/under-10000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/under-15000/phones",
+      "destination": "/smartphones/price-range/under-15000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/under-20000/phones",
+      "destination": "/smartphones/price-range/under-20000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/under-25000/phones",
+      "destination": "/smartphones/price-range/under-25000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/under-30000/phones",
+      "destination": "/smartphones/price-range/under-30000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/under-40000/phones",
+      "destination": "/smartphones/price-range/under-40000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/under-50000/phones",
+      "destination": "/smartphones/price-range/under-50000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/price-range/above-50000/phones",
+      "destination": "/smartphones/price-range/above-50000/phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/apple/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/iphone-17",
+      "destination": "/smartphones/brands/apple/iphone-17",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/iphone-17-pro",
+      "destination": "/smartphones/brands/apple/iphone-17-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/iphone-17-pro-max",
+      "destination": "/smartphones/brands/apple/iphone-17-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/iphone-18-pro",
+      "destination": "/smartphones/brands/apple/iphone-18-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/iphone-18-pro-max",
+      "destination": "/smartphones/brands/apple/iphone-18-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/iphone-duo",
+      "destination": "/smartphones/brands/apple/iphone-duo",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/apple/models",
+      "destination": "/smartphones/brands/apple/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/apple",
+      "destination": "/smartphones/brands/apple/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/google/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/google/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/google/models",
+      "destination": "/smartphones/brands/google/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/google",
+      "destination": "/smartphones/brands/google/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/google/pixel-10",
+      "destination": "/smartphones/brands/google/pixel-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/google/pixel-10-pro",
+      "destination": "/smartphones/brands/google/pixel-10-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/google/pixel-10-pro-xl",
+      "destination": "/smartphones/brands/google/pixel-10-pro-xl",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/google/pixel-11",
+      "destination": "/smartphones/brands/google/pixel-11",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/infinix/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/gt-30-pro-5g",
+      "destination": "/smartphones/brands/infinix/gt-30-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/gt-50-pro",
+      "destination": "/smartphones/brands/infinix/gt-50-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/hot-70-pro-5g",
+      "destination": "/smartphones/brands/infinix/hot-70-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/models",
+      "destination": "/smartphones/brands/infinix/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/infinix",
+      "destination": "/smartphones/brands/infinix/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/note-60-pro",
+      "destination": "/smartphones/brands/infinix/note-60-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/note-edge",
+      "destination": "/smartphones/brands/infinix/note-edge",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/infinix/smart-20",
+      "destination": "/smartphones/brands/infinix/smart-20",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/13",
+      "destination": "/smartphones/brands/iqoo/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/15",
+      "destination": "/smartphones/brands/iqoo/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/iqoo/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/models",
+      "destination": "/smartphones/brands/iqoo/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/iqoo",
+      "destination": "/smartphones/brands/iqoo/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/neo-10",
+      "destination": "/smartphones/brands/iqoo/neo-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/z10r-5g",
+      "destination": "/smartphones/brands/iqoo/z10r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/z11-5g",
+      "destination": "/smartphones/brands/iqoo/z11-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/z11-lite-5g",
+      "destination": "/smartphones/brands/iqoo/z11-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/iqoo/z11x-5g",
+      "destination": "/smartphones/brands/iqoo/z11x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/lava/bold-n2",
+      "destination": "/smartphones/brands/lava/bold-n2",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/lava/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/lava/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/lava/models",
+      "destination": "/smartphones/brands/lava/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/lava",
+      "destination": "/smartphones/brands/lava/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/lava/shark-2-pro-5g",
+      "destination": "/smartphones/brands/lava/shark-2-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/lava/virat-v1-5g",
+      "destination": "/smartphones/brands/lava/virat-v1-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/motorola/edge-70-max",
+      "destination": "/smartphones/brands/motorola/edge-70-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/motorola/edge-70-pro",
+      "destination": "/smartphones/brands/motorola/edge-70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/motorola/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/motorola/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/motorola/models",
+      "destination": "/smartphones/brands/motorola/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/motorola",
+      "destination": "/smartphones/brands/motorola/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/motorola/moto-g57-power-5g",
+      "destination": "/smartphones/brands/motorola/moto-g57-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/nothing/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/nothing/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/nothing/models",
+      "destination": "/smartphones/brands/nothing/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/nothing",
+      "destination": "/smartphones/brands/nothing/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/nothing/phone-4a",
+      "destination": "/smartphones/brands/nothing/phone-4a",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/nothing/phone-4a-pro",
+      "destination": "/smartphones/brands/nothing/phone-4a-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/nothing/phone-4b",
+      "destination": "/smartphones/brands/nothing/phone-4b",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/13",
+      "destination": "/smartphones/brands/oneplus/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/13r",
+      "destination": "/smartphones/brands/oneplus/13r",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/13s",
+      "destination": "/smartphones/brands/oneplus/13s",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/15",
+      "destination": "/smartphones/brands/oneplus/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/15r",
+      "destination": "/smartphones/brands/oneplus/15r",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/oneplus/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/models",
+      "destination": "/smartphones/brands/oneplus/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/oneplus",
+      "destination": "/smartphones/brands/oneplus/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/n6",
+      "destination": "/smartphones/brands/oneplus/n6",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/n6x",
+      "destination": "/smartphones/brands/oneplus/n6x",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/nord-5",
+      "destination": "/smartphones/brands/oneplus/nord-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/nord-6",
+      "destination": "/smartphones/brands/oneplus/nord-6",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/nord-ce5",
+      "destination": "/smartphones/brands/oneplus/nord-ce5",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/nord-ce6",
+      "destination": "/smartphones/brands/oneplus/nord-ce6",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oneplus/nord-ce6-lite",
+      "destination": "/smartphones/brands/oneplus/nord-ce6-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/f33-5g",
+      "destination": "/smartphones/brands/oppo/f33-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/f33-pro-5g",
+      "destination": "/smartphones/brands/oppo/f33-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/f35-5g",
+      "destination": "/smartphones/brands/oppo/f35-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/f35-pro-5g",
+      "destination": "/smartphones/brands/oppo/f35-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/oppo/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/find-x10",
+      "destination": "/smartphones/brands/oppo/find-x10",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/find-x10-pro-max",
+      "destination": "/smartphones/brands/oppo/find-x10-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/find-x9",
+      "destination": "/smartphones/brands/oppo/find-x9",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/find-x9-pro",
+      "destination": "/smartphones/brands/oppo/find-x9-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/find-x9-ultra",
+      "destination": "/smartphones/brands/oppo/find-x9-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/find-x9s",
+      "destination": "/smartphones/brands/oppo/find-x9s",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/k14-5g",
+      "destination": "/smartphones/brands/oppo/k14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/k14-lite",
+      "destination": "/smartphones/brands/oppo/k14-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/k14-plus-5g",
+      "destination": "/smartphones/brands/oppo/k14-plus-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/models",
+      "destination": "/smartphones/brands/oppo/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/oppo",
+      "destination": "/smartphones/brands/oppo/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/reno14-5g",
+      "destination": "/smartphones/brands/oppo/reno14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/reno14-pro-5g",
+      "destination": "/smartphones/brands/oppo/reno14-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/reno16-5g",
+      "destination": "/smartphones/brands/oppo/reno16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/oppo/reno16c",
+      "destination": "/smartphones/brands/oppo/reno16c",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/poco/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/poco/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/poco/models",
+      "destination": "/smartphones/brands/poco/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/poco",
+      "destination": "/smartphones/brands/poco/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/poco/x7-pro-5g",
+      "destination": "/smartphones/brands/poco/x7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/poco/x8-5g",
+      "destination": "/smartphones/brands/poco/x8-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/poco/x8-power-5g",
+      "destination": "/smartphones/brands/poco/x8-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/poco/x8-pro",
+      "destination": "/smartphones/brands/poco/x8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/16-5g",
+      "destination": "/smartphones/brands/realme/16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/16-pro",
+      "destination": "/smartphones/brands/realme/16-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/16t-5g",
+      "destination": "/smartphones/brands/realme/16t-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/realme/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/gt-7",
+      "destination": "/smartphones/brands/realme/gt-7",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/gt-8-pro",
+      "destination": "/smartphones/brands/realme/gt-8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/models",
+      "destination": "/smartphones/brands/realme/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/realme",
+      "destination": "/smartphones/brands/realme/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/narzo-100x-5g",
+      "destination": "/smartphones/brands/realme/narzo-100x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/narzo-90",
+      "destination": "/smartphones/brands/realme/narzo-90",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/narzo-90x",
+      "destination": "/smartphones/brands/realme/narzo-90x",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/p4-5g",
+      "destination": "/smartphones/brands/realme/p4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/p4r-5g",
+      "destination": "/smartphones/brands/realme/p4r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/p4s-lite",
+      "destination": "/smartphones/brands/realme/p4s-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/realme/p4x-5g",
+      "destination": "/smartphones/brands/realme/p4x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/15-5g",
+      "destination": "/smartphones/brands/redmi/15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/15c-5g",
+      "destination": "/smartphones/brands/redmi/15c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/17-5g",
+      "destination": "/smartphones/brands/redmi/17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/17c-5g",
+      "destination": "/smartphones/brands/redmi/17c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/redmi/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/models",
+      "destination": "/smartphones/brands/redmi/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/redmi",
+      "destination": "/smartphones/brands/redmi/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/note-15-5g",
+      "destination": "/smartphones/brands/redmi/note-15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/note-15-pro-5g",
+      "destination": "/smartphones/brands/redmi/note-15-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/note-17-5g",
+      "destination": "/smartphones/brands/redmi/note-17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/note-17-pro-5g",
+      "destination": "/smartphones/brands/redmi/note-17-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/redmi/note-17-pro-max-5g",
+      "destination": "/smartphones/brands/redmi/note-17-pro-max-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/samsung/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/samsung/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/samsung/galaxy-a27-5g",
+      "destination": "/smartphones/brands/samsung/galaxy-a27-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/samsung/galaxy-f70-pro",
+      "destination": "/smartphones/brands/samsung/galaxy-f70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/samsung/galaxy-s26-ultra",
+      "destination": "/smartphones/brands/samsung/galaxy-s26-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/samsung/galaxy-z-flip-8",
+      "destination": "/smartphones/brands/samsung/galaxy-z-flip-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/samsung/galaxy-z-fold-8",
+      "destination": "/smartphones/brands/samsung/galaxy-z-fold-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/samsung/models",
+      "destination": "/smartphones/brands/samsung/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/samsung",
+      "destination": "/smartphones/brands/samsung/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/vivo/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/models",
+      "destination": "/smartphones/brands/vivo/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/vivo",
+      "destination": "/smartphones/brands/vivo/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/s2-5g",
+      "destination": "/smartphones/brands/vivo/s2-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/s2-fe",
+      "destination": "/smartphones/brands/vivo/s2-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/t4-5g",
+      "destination": "/smartphones/brands/vivo/t4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/t4-pro-5g",
+      "destination": "/smartphones/brands/vivo/t4-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/t5-5g",
+      "destination": "/smartphones/brands/vivo/t5-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/t5-lite-5g",
+      "destination": "/smartphones/brands/vivo/t5-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/t5-pro-5g",
+      "destination": "/smartphones/brands/vivo/t5-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/t5x",
+      "destination": "/smartphones/brands/vivo/t5x",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v50",
+      "destination": "/smartphones/brands/vivo/v50",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v50e",
+      "destination": "/smartphones/brands/vivo/v50e",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v60",
+      "destination": "/smartphones/brands/vivo/v60",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v60e",
+      "destination": "/smartphones/brands/vivo/v60e",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v70",
+      "destination": "/smartphones/brands/vivo/v70",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v70-elite",
+      "destination": "/smartphones/brands/vivo/v70-elite",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v70-fe",
+      "destination": "/smartphones/brands/vivo/v70-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/v80",
+      "destination": "/smartphones/brands/vivo/v80",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/x-fold6",
+      "destination": "/smartphones/brands/vivo/x-fold6",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/x200-fe",
+      "destination": "/smartphones/brands/vivo/x200-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/x200t",
+      "destination": "/smartphones/brands/vivo/x200t",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/x300",
+      "destination": "/smartphones/brands/vivo/x300",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/x300-fe",
+      "destination": "/smartphones/brands/vivo/x300-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/x300-pro",
+      "destination": "/smartphones/brands/vivo/x300-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/x300-ultra",
+      "destination": "/smartphones/brands/vivo/x300-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/y19s-5g",
+      "destination": "/smartphones/brands/vivo/y19s-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/y31-5g",
+      "destination": "/smartphones/brands/vivo/y31-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/y31-pro-5g",
+      "destination": "/smartphones/brands/vivo/y31-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/vivo/y400-5g",
+      "destination": "/smartphones/brands/vivo/y400-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/xiaomi/17t",
+      "destination": "/smartphones/brands/xiaomi/17t",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/xiaomi/features/5g-phones/undefined",
+      "destination": "/smartphones/brands/xiaomi/features/5g-phones/undefined",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/xiaomi/models",
+      "destination": "/smartphones/brands/xiaomi/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/brand/xiaomi",
+      "destination": "/smartphones/brands/xiaomi/models",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/xiaomi/redmi-a7-pro-5g",
+      "destination": "/smartphones/brands/xiaomi/redmi-a7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/brands/xiaomi/redmi-turbo-5",
+      "destination": "/smartphones/brands/xiaomi/redmi-turbo-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/ai/ai-smartphones",
+      "destination": "/smartphones/features/ai/ai-smartphones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/battery/long-battery-phones",
+      "destination": "/smartphones/features/battery/long-battery-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/camera/camera-phones",
+      "destination": "/smartphones/features/camera/camera-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/camera/ois-phones",
+      "destination": "/smartphones/features/camera/ois-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/camera/periscope-phones",
+      "destination": "/smartphones/features/camera/periscope-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/charging/fast-charging-phones",
+      "destination": "/smartphones/features/charging/fast-charging-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/charging/wireless-charging-phones",
+      "destination": "/smartphones/features/charging/wireless-charging-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/connectivity/esim-phones",
+      "destination": "/smartphones/features/connectivity/esim-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/connectivity/nfc-phones",
+      "destination": "/smartphones/features/connectivity/nfc-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/display/amoled-phones",
+      "destination": "/smartphones/features/display/amoled-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/display/high-refresh-rate-phones",
+      "destination": "/smartphones/features/display/high-refresh-rate-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/durability/ip-rated-phones",
+      "destination": "/smartphones/features/durability/ip-rated-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/gaming/gaming-phones",
+      "destination": "/smartphones/features/gaming/gaming-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/memory/lpddr5x-phones",
+      "destination": "/smartphones/features/memory/lpddr5x-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/network/5g-phones",
+      "destination": "/smartphones/features/network/5g-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/network/wifi-7-phones",
+      "destination": "/smartphones/features/network/wifi-7-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/performance/high-ram-phones",
+      "destination": "/smartphones/features/performance/high-ram-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/security/fingerprint-phones",
+      "destination": "/smartphones/features/security/fingerprint-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/india/smartphones/features/storage/ufs-4-phones",
+      "destination": "/smartphones/features/storage/ufs-4-phones",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-k14-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-k14-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-k14-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-k14-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/k14-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-k14-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/k14-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-5-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-5-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-nord-5-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-5-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-5/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-5-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-5/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y31-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y31-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y31-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y31-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-y31-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y31-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y31-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y31-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y31-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y31-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/xiaomi-17t-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/17t",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/xiaomi-17t-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/17t",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/xiaomi-17t-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/17t",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/xiaomi-17t-price-in-india/price-history",
+      "destination": "/smartphones/brands/xiaomi/17t/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/xiaomi-17t-price-in-india/price-history",
+      "destination": "/smartphones/brands/xiaomi/17t/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f33-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f33-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f33-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f33-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-f33-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f33-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f33-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f33-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f33-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f33-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-15-price-in-india",
+      "destination": "/smartphones/brands/iqoo/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-15-price-in-india",
+      "destination": "/smartphones/brands/iqoo/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/iqoo-15-price-in-india",
+      "destination": "/smartphones/brands/iqoo/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-15-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/15/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-15-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/15/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-ultra-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-ultra-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-x300-ultra-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-ultra-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300-ultra/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-ultra-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300-ultra/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-15-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-15-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-15-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-15-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-note-15-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-15-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-15-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-15-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-15-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-15-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-pro-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-pro-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-x300-pro-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-17-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-17-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-note-17-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-17-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-17-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-17-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-17-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4x-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4x-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-p4x-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4x-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4x-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4x-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4x-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-13-price-in-india",
+      "destination": "/smartphones/brands/iqoo/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-13-price-in-india",
+      "destination": "/smartphones/brands/iqoo/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/iqoo-13-price-in-india",
+      "destination": "/smartphones/brands/iqoo/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-13-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/13/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-13-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/13/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v70-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v70-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v70-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v70-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v70-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v70-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v70-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-15-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-15-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-note-15-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-15-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-15-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-15-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-15-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y31-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y31-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y31-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y31-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-y31-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y31-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y31-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y31-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y31-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y31-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-p4-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-a7-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/redmi-a7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-a7-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/redmi-a7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-a7-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/redmi-a7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-a7-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/xiaomi/redmi-a7-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-a7-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/xiaomi/redmi-a7-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-16-pro-price-in-india",
+      "destination": "/smartphones/brands/realme/16-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-16-pro-price-in-india",
+      "destination": "/smartphones/brands/realme/16-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-16-pro-price-in-india",
+      "destination": "/smartphones/brands/realme/16-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-16-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/16-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-16-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/16-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-n6x-price-in-india",
+      "destination": "/smartphones/brands/oneplus/n6x",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-n6x-price-in-india",
+      "destination": "/smartphones/brands/oneplus/n6x",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-n6x-price-in-india",
+      "destination": "/smartphones/brands/oneplus/n6x",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-n6x-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/n6x/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-n6x-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/n6x/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/moto-g57-power-5g-price-in-india",
+      "destination": "/smartphones/brands/motorola/moto-g57-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/moto-g57-power-5g-price-in-india",
+      "destination": "/smartphones/brands/motorola/moto-g57-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/moto-g57-power-5g-price-in-india",
+      "destination": "/smartphones/brands/motorola/moto-g57-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/moto-g57-power-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/motorola/moto-g57-power-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/moto-g57-power-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/motorola/moto-g57-power-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/motorola-edge-70-pro-price-in-india",
+      "destination": "/smartphones/brands/motorola/edge-70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/motorola-edge-70-pro-price-in-india",
+      "destination": "/smartphones/brands/motorola/edge-70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/motorola-edge-70-pro-price-in-india",
+      "destination": "/smartphones/brands/motorola/edge-70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/motorola-edge-70-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/motorola/edge-70-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/motorola-edge-70-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/motorola/edge-70-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f33-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f33-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f33-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f33-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-f33-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f33-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f33-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f33-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f33-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f33-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-t5-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-15c-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/15c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-15c-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/15c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-15c-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/15c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-15c-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/15c-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-15c-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/15c-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-15r-price-in-india",
+      "destination": "/smartphones/brands/oneplus/15r",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-15r-price-in-india",
+      "destination": "/smartphones/brands/oneplus/15r",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-15r-price-in-india",
+      "destination": "/smartphones/brands/oneplus/15r",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-15r-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/15r/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-15r-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/15r/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/pixel-10-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/pixel-10-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/pixel-10-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/pixel-10-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-10/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/pixel-10-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-10/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-narzo-90-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-90",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-narzo-90-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-90",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-narzo-90-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-90",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-narzo-90-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/narzo-90/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-narzo-90-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/narzo-90/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-x300-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-ce6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-ce6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce6",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-nord-ce6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-ce6-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-ce6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-ce6-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-ce6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x7-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x7-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/poco-x7-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x7-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x7-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x7-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x7-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x7-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v70-elite-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70-elite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v70-elite-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70-elite",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v70-elite-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70-elite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v70-elite-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v70-elite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v70-elite-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v70-elite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-t5-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/google-pixel-11-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-11",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/google-pixel-11-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-11",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/google-pixel-11-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-11",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/google-pixel-11-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-11/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/google-pixel-11-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-11/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-s26-ultra-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-s26-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-s26-ultra-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-s26-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/samsung-galaxy-s26-ultra-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-s26-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-s26-ultra-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-s26-ultra/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-s26-ultra-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-s26-ultra/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-x300-price-in-india",
+      "destination": "/smartphones/brands/vivo/x300",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x300-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x300-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x300/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y19s-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y19s-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y19s-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y19s-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-y19s-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y19s-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y19s-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y19s-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y19s-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y19s-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-narzo-90x-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-90x",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-narzo-90x-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-90x",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-narzo-90x-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-90x",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-narzo-90x-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/narzo-90x/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-narzo-90x-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/narzo-90x/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5x-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5x",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5x-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5x",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-t5x-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5x",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5x-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5x/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5x-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5x/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-find-x9-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-15-price-in-india",
+      "destination": "/smartphones/brands/oneplus/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-15-price-in-india",
+      "destination": "/smartphones/brands/oneplus/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-15-price-in-india",
+      "destination": "/smartphones/brands/oneplus/15",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-15-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/15/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-15-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/15/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-gt-8-pro-price-in-india",
+      "destination": "/smartphones/brands/realme/gt-8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-gt-8-pro-price-in-india",
+      "destination": "/smartphones/brands/realme/gt-8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-gt-8-pro-price-in-india",
+      "destination": "/smartphones/brands/realme/gt-8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-gt-8-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/gt-8-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-gt-8-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/gt-8-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v50-price-in-india",
+      "destination": "/smartphones/brands/vivo/v50",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v50-price-in-india",
+      "destination": "/smartphones/brands/vivo/v50",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v50-price-in-india",
+      "destination": "/smartphones/brands/vivo/v50",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v50-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v50/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v50-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v50/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9-ultra-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9-ultra-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-find-x9-ultra-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9-ultra",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9-ultra-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9-ultra/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9-ultra-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9-ultra/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-smart-20-price-in-india",
+      "destination": "/smartphones/brands/infinix/smart-20",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-smart-20-price-in-india",
+      "destination": "/smartphones/brands/infinix/smart-20",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/infinix-smart-20-price-in-india",
+      "destination": "/smartphones/brands/infinix/smart-20",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-smart-20-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/smart-20/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-smart-20-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/smart-20/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z11-lite-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z11-lite-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/iqoo-z11-lite-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z11-lite-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z11-lite-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z11-lite-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z11-lite-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/nothing-phone-4b-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4b",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/nothing-phone-4b-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4b",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/nothing-phone-4b-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4b",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/nothing-phone-4b-price-in-india/price-history",
+      "destination": "/smartphones/brands/nothing/phone-4b/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/nothing-phone-4b-price-in-india/price-history",
+      "destination": "/smartphones/brands/nothing/phone-4b/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/motorola-edge-70-max-price-in-india",
+      "destination": "/smartphones/brands/motorola/edge-70-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/motorola-edge-70-max-price-in-india",
+      "destination": "/smartphones/brands/motorola/edge-70-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/motorola-edge-70-max-price-in-india",
+      "destination": "/smartphones/brands/motorola/edge-70-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/motorola-edge-70-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/motorola/edge-70-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/motorola-edge-70-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/motorola/edge-70-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-s2-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/s2-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-s2-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/s2-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-s2-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/s2-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-s2-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/s2-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-s2-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/s2-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-f70-pro-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-f70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-f70-pro-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-f70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/samsung-galaxy-f70-pro-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-f70-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-f70-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-f70-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-f70-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-f70-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/pixel-10-pro-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/pixel-10-pro-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/pixel-10-pro-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/pixel-10-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-10-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/pixel-10-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-10-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-neo-10-price-in-india",
+      "destination": "/smartphones/brands/iqoo/neo-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-neo-10-price-in-india",
+      "destination": "/smartphones/brands/iqoo/neo-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/iqoo-neo-10-price-in-india",
+      "destination": "/smartphones/brands/iqoo/neo-10",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-neo-10-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/neo-10/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-neo-10-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/neo-10/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-15-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-15-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-15-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/15-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-15-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/15-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-15-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/15-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z10r-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z10r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z10r-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z10r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/iqoo-z10r-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z10r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z10r-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z10r-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z10r-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z10r-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/pixel-10-pro-xl-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10-pro-xl",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/pixel-10-pro-xl-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10-pro-xl",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/pixel-10-pro-xl-price-in-india",
+      "destination": "/smartphones/brands/google/pixel-10-pro-xl",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/pixel-10-pro-xl-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-10-pro-xl/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/pixel-10-pro-xl-price-in-india/price-history",
+      "destination": "/smartphones/brands/google/pixel-10-pro-xl/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5-lite-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5-lite-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-t5-lite-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t5-lite-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t5-lite-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5-lite-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t5-lite-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t5-lite-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y400-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y400-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y400-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y400-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-y400-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/y400-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-y400-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y400-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-y400-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/y400-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-narzo-100x-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-100x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-narzo-100x-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-100x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-narzo-100x-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/narzo-100x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-narzo-100x-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/narzo-100x-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-narzo-100x-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/narzo-100x-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z11-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z11-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/iqoo-z11-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z11-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z11-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z11-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z11-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-n6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/n6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-n6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/n6",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-n6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/n6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-n6-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/n6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-n6-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/n6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-turbo-5-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/redmi-turbo-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-turbo-5-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/redmi-turbo-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-turbo-5-price-in-india",
+      "destination": "/smartphones/brands/xiaomi/redmi-turbo-5",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-turbo-5-price-in-india/price-history",
+      "destination": "/smartphones/brands/xiaomi/redmi-turbo-5/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-turbo-5-price-in-india/price-history",
+      "destination": "/smartphones/brands/xiaomi/redmi-turbo-5/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-17-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-17-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-17-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/17-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-17-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/17-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-17-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/17-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/lava-bold-n2-price-in-india",
+      "destination": "/smartphones/brands/lava/bold-n2",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/lava-bold-n2-price-in-india",
+      "destination": "/smartphones/brands/lava/bold-n2",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/lava-bold-n2-price-in-india",
+      "destination": "/smartphones/brands/lava/bold-n2",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/lava-bold-n2-price-in-india/price-history",
+      "destination": "/smartphones/brands/lava/bold-n2/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/lava-bold-n2-price-in-india/price-history",
+      "destination": "/smartphones/brands/lava/bold-n2/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-hot-70-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/infinix/hot-70-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-hot-70-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/infinix/hot-70-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/infinix-hot-70-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/infinix/hot-70-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-hot-70-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/hot-70-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-hot-70-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/hot-70-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno14-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno14-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno14-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno14-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-reno14-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno14-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno14-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno14-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno14-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno14-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-6",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-nord-6-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-6-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-6-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-k14-lite-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-k14-lite-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-k14-lite-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-k14-lite-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/k14-lite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-k14-lite-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/k14-lite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-18-pro-max-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-18-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-18-pro-max-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-18-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/apple-iphone-18-pro-max-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-18-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-18-pro-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-18-pro-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-18-pro-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-18-pro-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-note-edge-price-in-india",
+      "destination": "/smartphones/brands/infinix/note-edge",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-note-edge-price-in-india",
+      "destination": "/smartphones/brands/infinix/note-edge",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/infinix-note-edge-price-in-india",
+      "destination": "/smartphones/brands/infinix/note-edge",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-note-edge-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/note-edge/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-note-edge-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/note-edge/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x8-pro-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x8-pro-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/poco-x8-pro-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x8-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x8-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x8-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x8-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-z-flip-8-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-z-flip-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-z-flip-8-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-z-flip-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/samsung-galaxy-z-flip-8-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-z-flip-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-z-flip-8-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-z-flip-8/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-z-flip-8-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-z-flip-8/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-16t-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/16t-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-16t-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/16t-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-16t-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/16t-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-16t-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/16t-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-16t-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/16t-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9s-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9s",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9s-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9s",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-find-x9s-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9s",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9s-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9s/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9s-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9s/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/nothing-phone-4a-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4a",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/nothing-phone-4a-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4a",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/nothing-phone-4a-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4a",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/nothing-phone-4a-price-in-india/price-history",
+      "destination": "/smartphones/brands/nothing/phone-4a/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/nothing-phone-4a-price-in-india/price-history",
+      "destination": "/smartphones/brands/nothing/phone-4a/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/lava-virat-v1-5g-price-in-india",
+      "destination": "/smartphones/brands/lava/virat-v1-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/lava-virat-v1-5g-price-in-india",
+      "destination": "/smartphones/brands/lava/virat-v1-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/lava-virat-v1-5g-price-in-india",
+      "destination": "/smartphones/brands/lava/virat-v1-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/lava-virat-v1-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/lava/virat-v1-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/lava-virat-v1-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/lava/virat-v1-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9-pro-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9-pro-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-find-x9-pro-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x9-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x9-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x9-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x9-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-13-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-13-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-13-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-13-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/13/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-13-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/13/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-gt-7-price-in-india",
+      "destination": "/smartphones/brands/realme/gt-7",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-gt-7-price-in-india",
+      "destination": "/smartphones/brands/realme/gt-7",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-gt-7-price-in-india",
+      "destination": "/smartphones/brands/realme/gt-7",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-gt-7-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/gt-7/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-gt-7-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/gt-7/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z11x-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z11x-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/iqoo-z11x-5g-price-in-india",
+      "destination": "/smartphones/brands/iqoo/z11x-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/iqoo-z11x-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z11x-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/iqoo-z11x-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/iqoo/z11x-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/nothing-phone-4a-pro-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4a-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/nothing-phone-4a-pro-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4a-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/nothing-phone-4a-pro-price-in-india",
+      "destination": "/smartphones/brands/nothing/phone-4a-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/nothing-phone-4a-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/nothing/phone-4a-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/nothing-phone-4a-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/nothing/phone-4a-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-18-pro-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-18-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-18-pro-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-18-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/apple-iphone-18-pro-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-18-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-18-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-18-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-18-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-18-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-z-fold-8-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-z-fold-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-z-fold-8-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-z-fold-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/samsung-galaxy-z-fold-8-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-z-fold-8",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-z-fold-8-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-z-fold-8/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-z-fold-8-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-z-fold-8/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4r-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4r-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-p4r-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/p4r-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4r-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4r-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4r-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4r-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-ce5-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce5",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-ce5-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce5",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-nord-ce5-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce5",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-ce5-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-ce5/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-ce5-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-ce5/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x8-power-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x8-power-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/poco-x8-power-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-power-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x8-power-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x8-power-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x8-power-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x8-power-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno16-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno16-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-reno16-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno16-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno16-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno16-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno16-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-note-60-pro-price-in-india",
+      "destination": "/smartphones/brands/infinix/note-60-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-note-60-pro-price-in-india",
+      "destination": "/smartphones/brands/infinix/note-60-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/infinix-note-60-pro-price-in-india",
+      "destination": "/smartphones/brands/infinix/note-60-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-note-60-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/note-60-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-note-60-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/note-60-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x200t-price-in-india",
+      "destination": "/smartphones/brands/vivo/x200t",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x200t-price-in-india",
+      "destination": "/smartphones/brands/vivo/x200t",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-x200t-price-in-india",
+      "destination": "/smartphones/brands/vivo/x200t",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x200t-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x200t/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x200t-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x200t/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-ce6-lite-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce6-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-ce6-lite-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce6-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-nord-ce6-lite-price-in-india",
+      "destination": "/smartphones/brands/oneplus/nord-ce6-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-nord-ce6-lite-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-ce6-lite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-nord-ce6-lite-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/nord-ce6-lite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-16-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-16-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-16-5g-price-in-india",
+      "destination": "/smartphones/brands/realme/16-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-16-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/16-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-16-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/16-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v60e-price-in-india",
+      "destination": "/smartphones/brands/vivo/v60e",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v60e-price-in-india",
+      "destination": "/smartphones/brands/vivo/v60e",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v60e-price-in-india",
+      "destination": "/smartphones/brands/vivo/v60e",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v60e-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v60e/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v60e-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v60e/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-gt-30-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/infinix/gt-30-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-gt-30-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/infinix/gt-30-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/infinix-gt-30-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/infinix/gt-30-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-gt-30-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/gt-30-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-gt-30-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/gt-30-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x8-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x8-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/poco-x8-5g-price-in-india",
+      "destination": "/smartphones/brands/poco/x8-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/poco-x8-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x8-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/poco-x8-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/poco/x8-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno16c-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno16c",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno16c-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno16c",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-reno16c-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno16c",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno16c-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno16c/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno16c-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno16c/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v70-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v70-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v70-price-in-india",
+      "destination": "/smartphones/brands/vivo/v70",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v70-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v70/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v70-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v70/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x200-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/x200-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x200-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/x200-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-x200-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/x200-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x200-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x200-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x200-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x200-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t4-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t4-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t4-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t4-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-t4-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t4-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t4-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t4-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t4-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t4-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v60-price-in-india",
+      "destination": "/smartphones/brands/vivo/v60",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v60-price-in-india",
+      "destination": "/smartphones/brands/vivo/v60",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v60-price-in-india",
+      "destination": "/smartphones/brands/vivo/v60",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v60-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v60/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v60-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v60/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-a27-5g-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-a27-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-a27-5g-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-a27-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/samsung-galaxy-a27-5g-price-in-india",
+      "destination": "/smartphones/brands/samsung/galaxy-a27-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/samsung-galaxy-a27-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-a27-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/samsung-galaxy-a27-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/samsung/galaxy-a27-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t4-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t4-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-t4-5g-price-in-india",
+      "destination": "/smartphones/brands/vivo/t4-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-t4-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t4-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-t4-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/t4-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v50e-price-in-india",
+      "destination": "/smartphones/brands/vivo/v50e",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v50e-price-in-india",
+      "destination": "/smartphones/brands/vivo/v50e",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v50e-price-in-india",
+      "destination": "/smartphones/brands/vivo/v50e",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v50e-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v50e/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v50e-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v50e/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-13r-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13r",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-13r-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13r",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-13r-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13r",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-13r-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/13r/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-13r-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/13r/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno14-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno14-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-reno14-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/reno14-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-reno14-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno14-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-reno14-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/reno14-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-13s-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13s",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-13s-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13s",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oneplus-13s-price-in-india",
+      "destination": "/smartphones/brands/oneplus/13s",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oneplus-13s-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/13s/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oneplus-13s-price-in-india/price-history",
+      "destination": "/smartphones/brands/oneplus/13s/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-gt-50-pro-price-in-india",
+      "destination": "/smartphones/brands/infinix/gt-50-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-gt-50-pro-price-in-india",
+      "destination": "/smartphones/brands/infinix/gt-50-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/infinix-gt-50-pro-price-in-india",
+      "destination": "/smartphones/brands/infinix/gt-50-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/infinix-gt-50-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/gt-50-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/infinix-gt-50-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/infinix/gt-50-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-duo-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-duo",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-duo-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-duo",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/apple-iphone-duo-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-duo",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-duo-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-duo/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-duo-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-duo/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x10-pro-max-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x10-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x10-pro-max-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x10-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-find-x10-pro-max-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x10-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x10-pro-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x10-pro-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x10-pro-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x10-pro-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x10-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x10",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x10-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x10",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-find-x10-price-in-india",
+      "destination": "/smartphones/brands/oppo/find-x10",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-find-x10-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x10/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-find-x10-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/find-x10/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-s2-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/s2-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-s2-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/s2-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-s2-fe-price-in-india",
+      "destination": "/smartphones/brands/vivo/s2-fe",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-s2-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/s2-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-s2-fe-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/s2-fe/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v80-price-in-india",
+      "destination": "/smartphones/brands/vivo/v80",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v80-price-in-india",
+      "destination": "/smartphones/brands/vivo/v80",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-v80-price-in-india",
+      "destination": "/smartphones/brands/vivo/v80",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-v80-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v80/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-v80-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/v80/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x-fold6-price-in-india",
+      "destination": "/smartphones/brands/vivo/x-fold6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x-fold6-price-in-india",
+      "destination": "/smartphones/brands/vivo/x-fold6",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/vivo-x-fold6-price-in-india",
+      "destination": "/smartphones/brands/vivo/x-fold6",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/vivo-x-fold6-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x-fold6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/vivo-x-fold6-price-in-india/price-history",
+      "destination": "/smartphones/brands/vivo/x-fold6/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4s-lite-price-in-india",
+      "destination": "/smartphones/brands/realme/p4s-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4s-lite-price-in-india",
+      "destination": "/smartphones/brands/realme/p4s-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/realme-p4s-lite-price-in-india",
+      "destination": "/smartphones/brands/realme/p4s-lite",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/realme-p4s-lite-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4s-lite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/realme-p4s-lite-price-in-india/price-history",
+      "destination": "/smartphones/brands/realme/p4s-lite/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f35-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f35-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f35-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f35-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-f35-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f35-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f35-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f35-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f35-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f35-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f35-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f35-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f35-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f35-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-f35-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/f35-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-f35-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f35-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-f35-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/f35-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-17c-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/17c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-17c-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/17c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-17c-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/17c-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-17c-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/17c-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-17c-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/17c-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/lava-shark-2-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/lava/shark-2-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/lava-shark-2-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/lava/shark-2-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/lava-shark-2-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/lava/shark-2-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/lava-shark-2-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/lava/shark-2-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/lava-shark-2-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/lava/shark-2-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-k14-plus-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-plus-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-k14-plus-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-plus-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/oppo-k14-plus-5g-price-in-india",
+      "destination": "/smartphones/brands/oppo/k14-plus-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/oppo-k14-plus-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/k14-plus-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/oppo-k14-plus-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/oppo/k14-plus-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-17-pro-max-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-pro-max-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-17-pro-max-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-pro-max-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-note-17-pro-max-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-pro-max-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-17-pro-max-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-17-pro-max-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-17-pro-max-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-17-pro-max-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-17-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-17-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/redmi-note-17-pro-5g-price-in-india",
+      "destination": "/smartphones/brands/redmi/note-17-pro-5g",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/redmi-note-17-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-17-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/redmi-note-17-pro-5g-price-in-india/price-history",
+      "destination": "/smartphones/brands/redmi/note-17-pro-5g/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-17-pro-max-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-17-pro-max-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/apple-iphone-17-pro-max-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17-pro-max",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-17-pro-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-17-pro-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-17-pro-max-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-17-pro-max/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-17-pro-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-17-pro-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/apple-iphone-17-pro-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17-pro",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-17-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-17-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-17-pro-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-17-pro/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-17-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-17-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17",
+      "statusCode": 301
+    },
+    {
+      "source": "/devices/smartphones/apple-iphone-17-price-in-india",
+      "destination": "/smartphones/brands/apple/iphone-17",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphones/apple-iphone-17-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-17/price-history",
+      "statusCode": 301
+    },
+    {
+      "source": "/smartphone/apple-iphone-17-price-in-india/price-history",
+      "destination": "/smartphones/brands/apple/iphone-17/price-history",
+      "statusCode": 301
     }
   ],
   "rewrites": [
