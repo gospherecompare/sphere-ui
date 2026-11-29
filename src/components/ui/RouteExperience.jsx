@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 const resolveRouteGroup = (pathname = "/") => {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/news")) return "news";
-  if (pathname.startsWith("/compare") || pathname.startsWith("/popular-comparisons")) {
+  if (pathname.startsWith("/tech/compare") || pathname.startsWith("/popular-comparisons")) {
     return "compare";
   }
   if (/^\/(smartphones|laptops|tvs|networking)\/[^/]+\/?$/.test(pathname)) {

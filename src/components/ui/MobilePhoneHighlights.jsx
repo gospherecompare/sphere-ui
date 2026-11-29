@@ -192,37 +192,37 @@ const HIGHLIGHT_ROWS = {
     accentClass: "bg-blue-600",
     surfaceClass: "bg-blue-50/80 ",
     iconClass: "bg-blue-100 text-blue-600  ",
-    textClass: "text-blue-700 ",
+    textClass: "text-slate-950 ",
     viewAllPath: buildSmartphoneFilterPath("upcoming"),
   },
   trending: {
     title: "Trending Phones",
     subtitle: "Most explored right now",
     Icon: FaFireAlt,
-    accentClass: "bg-emerald-500",
-    surfaceClass: "bg-emerald-50/80 ",
-    iconClass: "bg-emerald-100 text-emerald-600  ",
-    textClass: "text-emerald-700 ",
+    accentClass: "bg-blue-600",
+    surfaceClass: "bg-blue-50/80 ",
+    iconClass: "bg-blue-100 text-blue-600  ",
+    textClass: "text-slate-950 ",
     viewAllPath: buildSmartphoneFilterPath("trending"),
   },
   latest: {
     title: "Latest Phones",
     subtitle: "Recently launched models",
     Icon: FaStar,
-    accentClass: "bg-amber-500",
-    surfaceClass: "bg-amber-50/80 ",
-    iconClass: "bg-amber-100 text-amber-600  ",
-    textClass: "text-amber-700 ",
+    accentClass: "bg-blue-600",
+    surfaceClass: "bg-blue-50/80 ",
+    iconClass: "bg-blue-100 text-blue-600  ",
+    textClass: "text-slate-950 ",
     viewAllPath: buildSmartphoneFilterPath("new"),
   },
   popular: {
     title: "Popular Picks",
     subtitle: "Useful ways to discover",
     Icon: FaMobileAlt,
-    accentClass: "bg-violet-500",
-    surfaceClass: "bg-violet-50/80 ",
-    iconClass: "bg-violet-100 text-violet-600  ",
-    textClass: "text-violet-700 ",
+    accentClass: "bg-blue-600",
+    surfaceClass: "bg-blue-50/80 ",
+    iconClass: "bg-blue-100 text-blue-600  ",
+    textClass: "text-slate-950 ",
     viewAllPath: "/smartphones",
   },
 };
@@ -233,14 +233,14 @@ const POPULAR_PICKS = [
     copy: "Highly scored phones",
     Icon: FaTrophy,
     path: "/smartphones",
-    iconClass: "bg-violet-100 text-violet-600  ",
+    iconClass: "bg-blue-100 text-blue-600  ",
   },
   {
     label: "Best Value",
     copy: "Strong features for less",
     Icon: FaTag,
     path: buildSmartphoneFeaturePath("high-ram"),
-    iconClass: "bg-rose-100 text-rose-600  ",
+    iconClass: "bg-blue-100 text-blue-600  ",
   },
   {
     label: "Best Camera",
@@ -254,14 +254,14 @@ const POPULAR_PICKS = [
     copy: "Long-lasting performance",
     Icon: FaBatteryFull,
     path: buildSmartphoneFeaturePath("long-battery"),
-    iconClass: "bg-emerald-100 text-emerald-600  ",
+    iconClass: "bg-blue-100 text-blue-600  ",
   },
   {
     label: "Best for Gaming",
     copy: "Performance for gamers",
     Icon: FaGamepad,
     path: buildSmartphoneFeaturePath("gaming"),
-    iconClass: "bg-orange-100 text-orange-600  ",
+    iconClass: "bg-blue-100 text-blue-600  ",
   },
 ];
 
@@ -410,7 +410,7 @@ const ArtPhoneTile = ({ phone, mode = "latest", featured = false }) => {
 
       <span className="min-w-0 flex-1">
         <strong
-          className={`block truncate text-slate-950 group-hover:text-blue-700   ${
+          className={`block break-words leading-4 text-slate-950 group-hover:text-blue-700   ${
             featured ? "text-sm font-black" : "text-xs font-extrabold"
           }`}
           title={name}
@@ -419,7 +419,7 @@ const ArtPhoneTile = ({ phone, mode = "latest", featured = false }) => {
         </strong>
 
         <span
-          className={`mt-1 flex items-center gap-1 truncate font-bold ${
+          className={`mt-1 flex flex-wrap items-center gap-1 font-bold ${
             featured ? "text-[10px]" : "text-[9px]"
           } ${mode === "trending" ? "text-emerald-600 " : "text-slate-500 "}`}
         >
@@ -549,13 +549,13 @@ const MobileUpcomingText = ({ phone }) => {
   );
 };
 
-const PopularArtTile = ({ item }) => {
+const PopularArtTile = ({ item, className = "" }) => {
   const Icon = item.Icon;
 
   return (
     <Link
       to={item.path}
-      className="group flex min-w-0 items-center gap-2.5 rounded-xl  bg-slate-50/70 p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/60    "
+      className={`group flex min-w-0 items-center gap-2.5 rounded-xl bg-slate-50/70 p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/60 ${className}`}
     >
       <span
         className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.iconClass}`}
@@ -563,10 +563,10 @@ const PopularArtTile = ({ item }) => {
         <Icon className="text-xs" />
       </span>
       <span className="min-w-0 flex-1">
-        <strong className="block truncate text-[12px] font-black text-slate-900 group-hover:text-blue-700  ">
+        <strong className="block truncate text-[12px] font-black leading-4 text-slate-900 group-hover:text-blue-700">
           {item.label}
         </strong>
-        <span className="mt-0.5 block truncate text-[10px] font-medium text-slate-500 ">
+        <span className="mt-0.5 line-clamp-2 text-[10px] font-medium leading-4 text-slate-500">
           {item.copy}
         </span>
       </span>
@@ -723,24 +723,35 @@ const MobilePhoneHighlights = ({
     context === "upcoming"
       ? "Track expected launches and phones gaining attention before release."
       : context === "latest"
-        ? "Quick snapshot across trending and latest phones."
-        : "Explore notable phones across launch, popularity and catalogue signals.";
+        ? "A quick look at trending phones and recent launches."
+        : "Explore phones that are trending, newly launched, and popular with buyers.";
+  const highlightTitleWords = highlightTitle.split(/\s+/).filter(Boolean);
+  const highlightTitleAccent =
+    highlightTitleWords.length > 1 ? highlightTitleWords.pop() : "";
 
   if (!allPhones.length) return null;
 
   return (
-    <div className={`mx-auto w-full max-w-7xl ${className}`}>
+    <div className={`mx-auto w-full max-w-5xl ${className}`}>
       <section className="overflow-hidden bg-transparent px-1 py-5 sm:px-6 sm:py-7">
         <header className="max-w-3xl">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-blue-600 sm:text-[11px]">
-            Key highlights
-          </p>
-          <h2 className="mt-2 text-xl font-black tracking-tight text-slate-950 sm:text-2xl ">
-            {highlightTitle}
-          </h2>
-          <p className="mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm sm:leading-6 ">
-            {highlightCopy}
-          </p>
+          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-4">
+            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
+              <span className="h-3 w-1 rounded-full bg-slate-950" />
+              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+                {highlightTitleWords.join(" ")}{" "}
+                {highlightTitleAccent ? (
+                  <span className="text-blue-600">{highlightTitleAccent}</span>
+                ) : null}
+              </h2>
+              <p className="mt-2 hidden text-xs leading-5 text-slate-500 sm:block sm:text-sm sm:leading-6">
+                {highlightCopy}
+              </p>
+            </div>
+          </div>
         </header>
 
         <div className="mt-6 hidden overflow-hidden rounded-2xl lg:block  ">
@@ -761,8 +772,8 @@ const MobilePhoneHighlights = ({
                     meta={HIGHLIGHT_ROWS.trending}
                     viewAllPath={HIGHLIGHT_ROWS.trending.viewAllPath}
                   >
-                    <div className="grid grid-flow-col auto-cols-fr gap-2">
-                      {trendingPhones.map((phone) => (
+                    <div className="grid grid-cols-3 gap-2">
+                      {trendingPhones.slice(0, 3).map((phone) => (
                         <ArtPhoneTile
                           key={`trending-${getPhoneKey(phone)}`}
                           phone={phone}
@@ -778,8 +789,8 @@ const MobilePhoneHighlights = ({
                     meta={HIGHLIGHT_ROWS.latest}
                     viewAllPath={HIGHLIGHT_ROWS.latest.viewAllPath}
                   >
-                    <div className="grid grid-flow-col auto-cols-fr gap-2">
-                      {latestPhones.map((phone) => (
+                    <div className="grid grid-cols-3 gap-2">
+                      {latestPhones.slice(0, 3).map((phone) => (
                         <ArtPhoneTile
                           key={`latest-${getPhoneKey(phone)}`}
                           phone={phone}
@@ -794,8 +805,8 @@ const MobilePhoneHighlights = ({
                   meta={HIGHLIGHT_ROWS.popular}
                   viewAllPath={HIGHLIGHT_ROWS.popular.viewAllPath}
                 >
-                  <div className="grid grid-flow-col auto-cols-fr gap-2">
-                    {POPULAR_PICKS.map((item) => (
+                  <div className="grid grid-cols-3 gap-2">
+                    {POPULAR_PICKS.slice(0, 3).map((item) => (
                       <PopularArtTile key={item.label} item={item} />
                     ))}
                   </div>
@@ -855,7 +866,11 @@ const MobilePhoneHighlights = ({
           >
             <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {POPULAR_PICKS.map((item) => (
-                <PopularArtTile key={item.label} item={item} />
+                <PopularArtTile
+                  key={item.label}
+                  item={item}
+                  className="w-[180px] shrink-0"
+                />
               ))}
             </div>
           </MobileTableRow>
@@ -863,7 +878,7 @@ const MobilePhoneHighlights = ({
 
         {showCompareLink ? (
           <Link
-            to="/compare"
+            to="/tech/compare"
             className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50/40 px-4 text-xs font-extrabold text-blue-600 transition-colors hover:bg-blue-50 sm:text-sm    "
           >
             <FaMobileAlt className="text-[11px]" />

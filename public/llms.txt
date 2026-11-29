@@ -6,7 +6,7 @@
 
 - [Home](https://mobilesx.in/): Technology research and device discovery.
 - [Smartphones](https://mobilesx.in/smartphones): Smartphone listings, specifications, prices, and comparisons.
-- [Compare](https://mobilesx.in/compare): Side-by-side device comparisons.
+- [Compare](https://mobilesx.in/tech/compare): Side-by-side device comparisons.
 - [News](https://mobilesx.in/news): Technology news, product launches, and editorial coverage.
 
 ## Machine-readable indexes

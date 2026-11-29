@@ -418,7 +418,7 @@ export const createWebApplicationSchema = ({
     description:
       description ||
       "Compare smartphones, laptops, TVs, and networking devices side-by-side",
-    url: toAbsolutePageUrl(url || "/compare"),
+    url: toAbsolutePageUrl(url || "/tech/compare"),
     applicationCategory: applicationCategory,
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",

@@ -15,7 +15,7 @@ const researchPaths = [
   {
     title: "Smartphone finder",
     copy: "Filter the live catalogue by budget, brand, camera, battery and the features you actually need.",
-    to: "/smartphones",
+    to: "/smartphones/directory/all-models/list",
     icon: FaMobileAlt,
     statKey: "smartphones",
     statLabel: "phones to explore",
@@ -26,7 +26,7 @@ const researchPaths = [
   {
     title: "Price-first picks",
     copy: "Choose a budget first, then see where each phone wins on performance, display and long-term value.",
-    to: "/smartphones/filter/under-30000",
+    to: "/smartphones/price-range/under-30000/phones",
     icon: FaRupeeSign,
     statValue: "₹30K",
     statLabel: "popular budget",
@@ -37,7 +37,7 @@ const researchPaths = [
   {
     title: "Side-by-side compare",
     copy: "Put specifications, prices and practical differences in one view instead of opening separate tabs.",
-    to: "/compare",
+    to: "/tech/compare",
     icon: FaExchangeAlt,
     statKey: "comparisons",
     statLabel: "live matchups",

@@ -17,7 +17,7 @@ import {
   FaStore,
   FaMoneyBill,
   FaWeight,
-  FaShoppingBag,
+  FaDatabase,
   FaCalendarAlt,
   FaMobileAlt,
   FaInfoCircle,
@@ -25,6 +25,7 @@ import {
   FaChevronRight,
   FaExternalLinkAlt,
   FaPlus,
+  FaCheck,
 } from "react-icons/fa";
 import { useDevice } from "../../hooks/useDevice";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
@@ -50,11 +51,17 @@ import MobilePhoneHighlights from "../ui/MobilePhoneHighlights";
 import MobileListingControls, {
   MobileSortSheet,
 } from "../ui/MobileListingControls";
-import { generateSlug } from "../../utils/slugGenerator";
+import { createSmartphoneDetailPath, generateSlug } from "../../utils/slugGenerator";
 import {
   formatSmartphoneBadgeScore,
   resolveSmartphoneBadgeScore,
 } from "../../utils/smartphoneBadgeScore";
+import {
+  buildSmartphoneHeaderSummary,
+  getCompactDisplayLabel,
+  getCompactProcessorLabel,
+  normalizeMemoryLabel,
+} from "../../utils/smartphoneHeaderSummary";
 import {
   createCollectionSchema,
   createItemListSchema,
@@ -69,9 +76,11 @@ import {
   SMARTPHONE_FEATURE_CATALOG,
 } from "../../utils/smartphonePopularFeatures";
 import {
+  SMARTPHONE_CANONICAL_LISTING_PATHS,
   buildPublicSmartphoneListingPath as buildSmartphoneListingPath,
   getSmartphoneFeatureRouteMeta,
   normalizeSmartphoneListingSlug,
+  parseSmartphoneListingPath,
   stripSmartphoneSeoQueryParams,
 } from "../../utils/smartphoneListingRoutes";
 import { buildCanonicalComparePathFromDevices } from "../../utils/compareRoutes";
@@ -369,17 +378,17 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   });
   const { smartphone, smartphoneAll, smartphonePagination } =
     deviceContext || {};
-  const {
-    filterSlug,
-    brandSlug: routeBrandSlug = "",
-    featureSlug: routeFeatureSlug = "",
-  } = useParams();
+  const routeParams = useParams();
+  const parsedListingRoute = parseSmartphoneListingPath(location.pathname);
   const params = useMemo(
     () => new URLSearchParams(location.search || ""),
     [location.search],
   );
   const legacyBrandParam = params.get("brand");
   const legacyFeatureParam = params.get("feature");
+  const filterSlug = parsedListingRoute?.filterSlug || routeParams.priceSlug || routeParams.filterSlug || "";
+  const routeBrandSlug = parsedListingRoute?.brandSlug || routeParams.brandSlug || "";
+  const routeFeatureSlug = parsedListingRoute?.featureSlug || routeParams.featureSlug || "";
   const normalizedFilterSlug = String(filterSlug || "")
     .trim()
     .toLowerCase();
@@ -387,11 +396,13 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     .replace(/\/+$/, "")
     .toLowerCase();
   const listFilter =
-    onlyUpcoming || normalizedRoutePathname === "/smartphones/upcoming"
+    onlyUpcoming || parsedListingRoute?.filterSlug === "upcoming"
       ? "upcoming"
-      : normalizedRoutePathname === "/trending/smartphones"
+      : parsedListingRoute?.filterSlug === "trending"
         ? "trending"
-        : normalizedFilterSlug;
+        : parsedListingRoute?.filterSlug === "new"
+          ? "new"
+          : normalizedFilterSlug;
   const normalizedBrandSlug = normalizeSmartphoneListingSlug(
     routeBrandSlug || legacyBrandParam || "",
   );
@@ -399,7 +410,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     routeFeatureSlug || legacyFeatureParam || "",
   );
   const shouldUseServerPagination =
-    normalizedRoutePathname === "/smartphones" &&
+    normalizedRoutePathname === SMARTPHONE_CANONICAL_LISTING_PATHS.all &&
     !location.search &&
     !onlyUpcoming;
   const isListFilter =
@@ -657,12 +668,12 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           device?.price,
       ) || fallbackNumericPrice;
     if (originalNumeric > 0) {
-      return `₹ ${originalNumeric.toLocaleString("en-IN")}`;
+      return `\u20B9 ${originalNumeric.toLocaleString("en-IN")}`;
     }
 
     const expected = resolveUpcomingExpectedPriceMeta(device);
     if (expected.numeric > 0) {
-      return `₹ ${expected.numeric.toLocaleString("en-IN")}`;
+      return `\u20B9 ${expected.numeric.toLocaleString("en-IN")}`;
     }
 
     return "Price not confirmed";
@@ -865,7 +876,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                 display_store_name:
                   sp.display_store_name || sp.displayStoreName || storeName,
                 storeObj: getStore ? getStore(storeName) : null,
-                // do not persist logo here â€” resolve at render time via getLogo()
+                // do not persist logo here Ã¢â‚¬â€ resolve at render time via getLogo()
                 price: sp.price,
                 url: sp.url || sp.url_link || sp.link,
                 last_updated: sp.last_updated || sp.lastUpdated,
@@ -1063,7 +1074,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     const otg = connectivity.otg || "";
     const usb = connectivity.usb || "";
 
-    // Network support (5G / 4G) â€” keep this human-readable for filters/UI
+    // Network support (5G / 4G) Ã¢â‚¬â€ keep this human-readable for filters/UI
     const supports5g = () => {
       const sources = [
         apiDevice.connectivity_network,
@@ -1368,6 +1379,20 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       productType: "smartphone",
       name: pick(toString(apiDevice.name), toString(apiDevice.model), "") || "",
       model: toString(apiDevice.model) || "",
+      summary: pick(
+        apiDevice.description,
+        apiDevice.product_description,
+        apiDevice.productDescription,
+        apiDevice.short_description,
+        apiDevice.shortDescription,
+        apiDevice.summary,
+        apiDevice.overview,
+        "",
+      ),
+      pros: apiDevice.pros ?? apiDevice.advantages ?? null,
+      cons: apiDevice.cons ?? apiDevice.disadvantages ?? null,
+      expertRating:
+        apiDevice.expert_rating ?? apiDevice.expertRating ?? null,
       brand: pick(
         toString(apiDevice.brand_name),
         toString(apiDevice.brand),
@@ -1606,7 +1631,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       overall_score: overallScoreRaw,
       overall_score_display:
         overallScoreDisplay != null ? overallScoreDisplay : overallScoreRaw,
-      price: numericPrice > 0 ? `₹ ${numericPrice.toLocaleString()}` : "",
+      price: numericPrice > 0 ? `\u20B9 ${numericPrice.toLocaleString()}` : "",
       numericPrice: numericPrice,
       basePrice: numericPrice,
       numericBasePrice: numericPrice,
@@ -1615,13 +1640,27 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         apiDevice.reviews && typeof apiDevice.reviews === "number"
           ? `${apiDevice.reviews} reviews`
           : apiDevice.reviews || "",
+      antutuScore:
+        apiDevice.antutu_score ??
+        apiDevice.antutuScore ??
+        apiDevice.antutu ??
+        apiDevice.benchmark_score ??
+        apiDevice.benchmarkScore ??
+        apiDevice.benchmark?.antutu_score ??
+        apiDevice.benchmark?.antutuScore ??
+        apiDevice.benchmark?.antutu ??
+        apiDevice.performance?.antutu_score ??
+        apiDevice.performance?.antutuScore ??
+        apiDevice.performance?.antutu ??
+        apiDevice.benchmarks?.antutu?.score ??
+        null,
       image: images[0] || "",
       images: images,
       bestPrice:
         serverBestPriceNumeric > 0
-          ? `₹ ${serverBestPriceNumeric.toLocaleString()}`
+          ? `\u20B9 ${serverBestPriceNumeric.toLocaleString()}`
           : numericPrice > 0
-            ? `₹ ${numericPrice.toLocaleString()}`
+            ? `\u20B9 ${numericPrice.toLocaleString()}`
             : "",
       bestPriceValue:
         serverBestPriceNumeric > 0
@@ -1722,18 +1761,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       ),
     [devices],
   );
-  const [selectedVariantByProduct, setSelectedVariantByProduct] = useState({});
-
-  const getSmartphoneProductKey = (device) =>
-    String(
-      device?.productId ??
-        device?.product_id ??
-        device?.baseId ??
-        device?.variantProductKey ??
-        device?.id ??
-        device?.model ??
-        "",
-    );
 
   const getVariantIdentity = (variant, variantIndex = 0) =>
     String(
@@ -1775,16 +1802,28 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     });
 
     const variantBaseNumeric = extractNumericPrice(
-      variant?.base_price || variant?.basePrice || variant?.base,
+      variant?.base_price ||
+        variant?.basePrice ||
+        variant?.base ||
+        variant?.price ||
+        variant?.selling_price ||
+        variant?.sellingPrice,
     );
-    let resolvedNumericPrice = 0;
-    if (variantBaseNumeric > 0) resolvedNumericPrice = variantBaseNumeric;
-    else if (device.numericPrice > 0)
-      resolvedNumericPrice = device.numericPrice;
+    const storeNumericPrices = getAvailabilityState(
+      mappedVariantStores,
+      device.brand,
+    ).stores
+      .map((store) => extractNumericPrice(store.price))
+      .filter((price) => price > 0);
+    const bestStoreNumericPrice = storeNumericPrices.length
+      ? Math.min(...storeNumericPrices)
+      : 0;
+    const resolvedNumericPrice =
+      bestStoreNumericPrice || variantBaseNumeric || device.numericPrice || 0;
 
     const priceDisplay =
       resolvedNumericPrice > 0
-        ? `₹ ${resolvedNumericPrice.toLocaleString()}`
+        ? `\u20B9 ${resolvedNumericPrice.toLocaleString()}`
         : "";
     const variantRam = variant?.ram || variant?.RAM || "";
     const variantStorage =
@@ -1816,70 +1855,115 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       storePrices: mappedVariantStores,
       price: priceDisplay,
       numericPrice: resolvedNumericPrice,
+      hasVariantSpecificPrice:
+        bestStoreNumericPrice > 0 || variantBaseNumeric > 0,
       saleStartDate: variantSaleStartDate,
     };
   };
 
   const getDefaultVariantOption = (options) => {
     if (!options.length) return null;
-    const pricedOptions = options.filter((option) => option.numericPrice > 0);
+    const variantPricedOptions = options.filter(
+      (option) => option.hasVariantSpecificPrice && option.numericPrice > 0,
+    );
+    const pricedOptions = variantPricedOptions.length
+      ? variantPricedOptions
+      : options.filter((option) => option.numericPrice > 0);
     if (!pricedOptions.length) return options[0];
     return pricedOptions.reduce((best, option) =>
       option.numericPrice < best.numericPrice ? option : best,
     );
   };
 
-  // Build one product card and let the card switch RAM/storage dynamically.
+  // Render each RAM/storage variant as its own card while retaining the full
+  // variant collection for RAM and storage filter choices.
   const variantCards = useMemo(() => {
-    return devices.map((device) => {
+    return devices.flatMap((device) => {
       const vars =
         Array.isArray(device.variants) && device.variants.length
           ? device.variants
           : [];
 
       if (vars.length === 0) {
-        const productKey = getSmartphoneProductKey(device);
-        return {
-          ...device,
-          id: `${device.id}-product`,
-          variantProductKey: productKey,
-          variantOptions: [],
-          selectedVariantIndex: 0,
-        };
+        return [
+          {
+            ...device,
+            id: `${device.id}-product`,
+            variantOptions: [],
+            selectedVariantIndex: 0,
+          },
+        ];
       }
 
       const variantOptions = vars.map((variant, variantIndex) =>
         resolveVariantCardData(device, variant, variantIndex),
       );
-      const productKey = getSmartphoneProductKey(device);
-      const selectedVariantId = selectedVariantByProduct[productKey];
-      const selectedOption =
-        variantOptions.find(
-          (option) => String(option.variantId) === String(selectedVariantId),
-        ) || getDefaultVariantOption(variantOptions);
+      const optionsByMemory = new Map();
+      variantOptions.forEach((option) => {
+        const ramKey = String(option.ram || "")
+          .trim()
+          .replace(/\s+/g, " ")
+          .toLowerCase();
+        const storageKey = String(option.storage || "")
+          .trim()
+          .replace(/\s+/g, " ")
+          .toLowerCase();
+        const memoryKey =
+          [ramKey, storageKey].filter(Boolean).join("|") || option.variantId;
+        const existing = optionsByMemory.get(memoryKey);
+        const hasSpecificPrice =
+          option.hasVariantSpecificPrice && option.numericPrice > 0;
+        const existingHasSpecificPrice =
+          existing?.hasVariantSpecificPrice && existing.numericPrice > 0;
+        if (
+          !existing ||
+          (hasSpecificPrice && !existingHasSpecificPrice) ||
+          (hasSpecificPrice === existingHasSpecificPrice &&
+            option.numericPrice > 0 &&
+            (existing.numericPrice <= 0 ||
+              option.numericPrice < existing.numericPrice))
+        ) {
+          optionsByMemory.set(memoryKey, option);
+        }
+      });
+      const cardOptions = Array.from(optionsByMemory.values()).sort(
+        (left, right) => {
+          const leftPrice =
+            left.numericPrice > 0
+              ? left.numericPrice
+              : Number.MAX_SAFE_INTEGER;
+          const rightPrice =
+            right.numericPrice > 0
+              ? right.numericPrice
+              : Number.MAX_SAFE_INTEGER;
+          return leftPrice - rightPrice;
+        },
+      );
+      const startingOption = getDefaultVariantOption(cardOptions);
+      const startingVariantIndex = startingOption?.variantIndex ?? 0;
 
-      return {
+      return cardOptions.map((option) => ({
         ...device,
-        id: `${device.id}-product`,
-        variantProductKey: productKey,
-        variantIndex: selectedOption?.variantIndex ?? 0,
-        selectedVariantIndex: selectedOption?.variantIndex ?? 0,
-        selectedVariantId: selectedOption?.variantId ?? null,
-        variant: selectedOption?.variant ?? null,
-        variantOptions,
+        id: `${device.id}-variant-${option.variantId || option.variantIndex}`,
+        variantIndex: option.variantIndex,
+        selectedVariantIndex: option.variantIndex,
+        variant: option.variant,
+        variantOptions: [option],
         specs: {
           ...device.specs,
-          ram: selectedOption?.ram || device.specs.ram,
-          storage: selectedOption?.storage || device.specs.storage,
+          ram: option.ram || device.specs.ram,
+          storage: option.storage || device.specs.storage,
         },
-        storePrices: selectedOption?.storePrices || [],
-        price: selectedOption?.price || device.price,
-        numericPrice: selectedOption?.numericPrice || device.numericPrice,
-        saleStartDate: selectedOption?.saleStartDate || device.saleStartDate,
+        storePrices: option.storePrices || [],
+        price: option.price || device.price,
+        numericPrice: option.numericPrice || device.numericPrice,
+        saleStartDate: option.saleStartDate || device.saleStartDate,
+        isStartingVariant: option.variantIndex === startingVariantIndex,
+        hasVariantSiblings: cardOptions.length > 1,
         cardTitle: device.name || device.model || "Unnamed",
-      };
+      }));
     });
-  }, [devices, getStore, selectedVariantByProduct]);
+  }, [devices, getStore]);
 
   // Unique filter lists derived from all variants
   const uniqueRams = [
@@ -2344,12 +2428,29 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const [openDesktopFilterSection, setOpenDesktopFilterSection] =
     useState("Search & Brands");
   const [openMobileFilterSection, setOpenMobileFilterSection] = useState("");
+  const [expandedSidebarFilters, setExpandedSidebarFilters] = useState(
+    () =>
+      new Set([
+        "Search & Brands",
+        "Price Range",
+        "Memory (RAM)",
+        "Storage Capacity",
+        "Battery Features",
+        "Processor",
+        "Network",
+        "Refresh Rate",
+        "Display",
+        "Additional Features",
+        "Camera",
+      ]),
+  );
   const [showAllDesktopBrands, setShowAllDesktopBrands] = useState(false);
   const [showPopularFeaturePicker, setShowPopularFeaturePicker] =
     useState(false);
   const [pendingPopularFeature, setPendingPopularFeature] = useState("");
   const [showHeroDescription, setShowHeroDescription] = useState(false);
   const [compareItems, setCompareItems] = useState([]);
+  const [expandedCardDescriptions, setExpandedCardDescriptions] = useState({});
 
   useEffect(() => {
     if (!shouldUseServerPagination) return;
@@ -2637,7 +2738,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       .replace(/^\?+/, "")
       .trim(),
   );
-  const isSingleSmartphonePath = pathname === "/smartphone";
+  const isSingleSmartphonePath =
+    normalizedRoutePathname === SMARTPHONE_CANONICAL_LISTING_PATHS.all;
   const isNewFilterPath = listFilter === "new";
   const isTrendingFilterPath = listFilter === "trending";
   const isUpcomingFilterPath = listFilter === "upcoming";
@@ -2646,22 +2748,40 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     month: "long",
     year: "numeric",
   }).format(new Date());
+  const currentDateLabel = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date());
   const priceFilterMap = {
-    "under-10000": { min: 0, max: 10000, label: "Under ₹ 10,000" },
-    "under-15000": { min: 0, max: 15000, label: "Under ₹ 15,000" },
-    "under-20000": { min: 0, max: 20000, label: "Under ₹ 20,000" },
-    "under-25000": { min: 0, max: 25000, label: "Under ₹ 25,000" },
-    "under-30000": { min: 0, max: 30000, label: "Under ₹ 30,000" },
-    "under-40000": { min: 0, max: 40000, label: "Under ₹ 40,000" },
-    "under-50000": { min: 0, max: 50000, label: "Under ₹ 50,000" },
-    "above-50000": { min: 50001, max: MAX_PRICE, label: "Above ₹ 50,000" },
+    "under-10000": { min: 0, max: 10000, label: "Under \u20B9 10,000" },
+    "under-15000": { min: 0, max: 15000, label: "Under \u20B9 15,000" },
+    "under-20000": { min: 0, max: 20000, label: "Under \u20B9 20,000" },
+    "under-25000": { min: 0, max: 25000, label: "Under \u20B9 25,000" },
+    "under-30000": { min: 0, max: 30000, label: "Under \u20B9 30,000" },
+    "under-40000": { min: 0, max: 40000, label: "Under \u20B9 40,000" },
+    "under-50000": { min: 0, max: 50000, label: "Under \u20B9 50,000" },
+    "above-50000": { min: 50001, max: MAX_PRICE, label: "Above \u20B9 50,000" },
   };
   const priceFilter = priceFilterMap[normalizedFilterSlug] || null;
+  const isGeneralSmartphoneCollectionRoute =
+    normalizedRoutePathname === SMARTPHONE_CANONICAL_LISTING_PATHS.all &&
+    !isNewFilterPath &&
+    !isTrendingFilterPath &&
+    !isUpcomingFilterPath &&
+    !normalizedBrandSlug &&
+    !normalizedFeature &&
+    !priceFilter;
+  const priceFilterDisplayLabel = priceFilter
+    ? priceFilter.max === MAX_PRICE
+      ? `Above \u20B9${(priceFilter.min - 1).toLocaleString("en-IN")}`
+      : `Under \u20B9${priceFilter.max.toLocaleString("en-IN")}`
+    : "";
   const isBudgetCollectionRoute = Boolean(priceFilter);
   const shouldHideInteractiveFilters = false;
   const shouldShowAllMatches = isBudgetCollectionRoute;
   const seoPriceFilterLabel = priceFilter
-    ? toSeoTextWithoutCommas(priceFilter.label)
+    ? toSeoTextWithoutCommas(priceFilterDisplayLabel)
     : "";
   const currentFeatureMeta = useMemo(() => {
     if (!normalizedFeature) return null;
@@ -2692,63 +2812,80 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       .replace(/<[^>]*>/g, "")
       .replace(/\s+/g, " ")
       .trim();
-    return text.length > 180 ? `${text.slice(0, 177)}...` : text;
+    if (text.length <= 180) return text;
+    const shortened = text.slice(0, 177);
+    const lastWordBoundary = shortened.lastIndexOf(" ");
+    return `${shortened.slice(0, lastWordBoundary > 0 ? lastWordBoundary : 177).trimEnd()}...`;
   };
 
   let seoTitle = `Mobile Phones in India (${currentMonthYear}) | MobilesX`;
   let seoDescription = sanitizeDescription(
-    "Explore the latest smartphones with prices in India, full specifications, features, reviews, comparisons, images, and buying guides on MobilesX.",
+    "Browse smartphones in India by brand, budget and features. Compare specifications, variants and prices to find the right phone on MobilesX.",
   );
   const featureHeroText = currentFeatureMeta
-    ? `Browse smartphones focused on ${currentFeatureMeta.name.toLowerCase()} and compare how different brands approach this feature across budget, mid-range, and flagship models. This page helps you review battery life, charging behavior, display quality, chipset efficiency, camera tradeoffs, RAM, storage, and software support so you can shortlist phones that suit your needs without opening multiple product pages. Use the feature cards to spot the models that stand out, then open the listings that match your priority.`
+    ? `Compare ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones with ${currentFeatureMeta.name.toLowerCase()}${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Browse product photos, key specifications, variants, spec scores, and seller prices, then compare camera, display, battery, and performance details.`
     : "";
 
   if (isSingleSmartphonePath) {
-    seoTitle = `Mobile Phones in India (${currentMonthYear}) | MobilesX`;
+    seoTitle = `Explore Mobile Phones in India (${currentYear}) | Prices & Specifications | MobilesX`;
     seoDescription =
-      "Explore the latest smartphones with prices in India, full specifications, features, reviews, comparisons, images, and buying guides on MobilesX.";
+      "Browse smartphones in India by brand, budget and features. Compare specifications, variants and prices to find the right phone on MobilesX.";
   } else if (isNewFilterPath) {
-    seoTitle = `Latest Mobile Phones in India (${currentMonthYear}) | MobilesX`;
-    seoDescription =
-      "Browse the latest smartphones across camera, battery, display, and performance with updated prices, full specifications, and launch details on MobilesX.";
+    seoTitle = currentBrandObj
+      ? `${currentBrandObj.name} Latest Mobile Phones in India (${currentMonthYear}) | MobilesX`
+      : `Latest Smartphones in India ${currentYear} | MobilesX`;
+    seoDescription = sanitizeDescription(
+      `See the latest ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Compare launch details, specifications, variants and prices on MobilesX.`,
+    );
   } else if (isTrendingFilterPath) {
-    seoTitle = `Trending Mobile Phones in India (${currentMonthYear}) | MobilesX`;
-    seoDescription =
-      "Browse trending smartphones in India with updated prices, full specifications, and key features across camera, battery, display, performance, RAM, storage, and network support on MobilesX.";
+    seoTitle = currentBrandObj
+      ? `${currentBrandObj.name} Trending Mobile Phones in India (${currentMonthYear}) | MobilesX`
+      : `Trending Smartphones in India This Week (${currentMonthYear}) | MobilesX`;
+    seoDescription = sanitizeDescription(
+      `Explore trending ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Compare popular models by key specifications, features and prices on MobilesX.`,
+    );
   } else if (isUpcomingFilterPath) {
-    seoTitle = `Upcoming Mobile Phones in India (${currentMonthYear}) | MobilesX`;
-    seoDescription =
-      "Browse upcoming smartphones in India, track expected launch timelines, compare preview specifications, and watch preorder-ready devices before they arrive on MobilesX.";
+    seoTitle = currentBrandObj
+      ? `${currentBrandObj.name} Upcoming Mobile Phones in India (${currentMonthYear}) | MobilesX`
+      : `Upcoming Mobile Phones in India – ${currentMonthYear} | MobilesX`;
+    seoDescription = sanitizeDescription(
+      `Track upcoming ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Check expected launch dates, preview specs and reported prices on MobilesX.`,
+    );
   } else if (currentFeatureMeta) {
-    const featureContextParts = [
-      currentBrandObj?.name ? `${currentBrandObj.name}` : "",
-      currentFeatureMeta.name,
-      "Smartphones",
-      seoPriceFilterLabel,
-    ].filter(Boolean);
-    const featureContext = featureContextParts.join(" ");
-    const featureLabel = currentFeatureMeta.name.toLowerCase();
     const featureTitle = getSmartphoneFeatureTitle(currentFeatureMeta.name).replace(
       /\s+(?:phones|smartphones)$/i,
       "",
     );
-    const featureDescription = currentFeatureMeta.description
-      ? `${currentFeatureMeta.description.toLowerCase()}`
-      : featureLabel;
+    const featurePricePhrase = seoPriceFilterLabel
+      ? ` ${seoPriceFilterLabel.toLowerCase()}`
+      : "";
 
+    const featureTitleBySlug = {
+      "5g": `5G Mobile Phones in India (${currentMonthYear}) | MobilesX`,
+      "high-camera": `Best Camera Mobile Phones in India (${currentMonthYear}) | MobilesX`,
+      "long-battery": `Best Battery Backup Smartphones in India (${currentMonthYear}) | MobilesX`,
+      amoled: `Mobile Phones with AMOLED Display in India (${currentMonthYear}) | MobilesX`,
+      gaming: "Gaming Mobile Phones in India | MobilesX",
+    };
     seoTitle = currentBrandObj
-      ? `Best ${currentBrandObj.name} ${featureTitle} Mobile Phones in India (${currentMonthYear}) | MobilesX`
-      : `Best ${featureTitle} Mobile Phones in India (${currentMonthYear}) | MobilesX`;
+      ? `Best ${currentBrandObj.name} ${featureTitle} Mobile Phones${featurePricePhrase} in India (${currentMonthYear}) | MobilesX`
+      : featureTitleBySlug[currentFeatureMeta.id] ||
+        `Best ${featureTitle} Mobile Phones${featurePricePhrase} in India (${currentMonthYear}) | MobilesX`;
     seoDescription = sanitizeDescription(
-      `Explore ${featureContext.toLowerCase()} in India with updated prices and detailed specifications covering battery camera display and performance comparisons on MobilesX. Discover phones focused on ${featureDescription}.`,
+      `Find ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones with ${currentFeatureMeta.name}${featurePricePhrase} in India. Compare key specifications and prices on MobilesX.`,
     );
   } else if (priceFilter) {
-    const priceLabel = priceFilter.max.toLocaleString("en-IN");
-    seoTitle =
-      priceFilter.max === MAX_PRICE
-        ? `Best Mobile Phones Above ₹${priceFilter.min.toLocaleString("en-IN")} in India (${currentMonthYear}) | MobilesX`
-        : `Best Mobile Phones Under ₹${priceLabel} in India (${currentMonthYear}) | MobilesX`;
-    seoDescription = `Explore the best smartphones ${seoPriceFilterLabel.toLowerCase()} with detailed specs, latest prices, reviews, and comparisons to choose the right phone for your budget on MobilesX.`;
+    const pricePhrase = seoPriceFilterLabel.toLowerCase();
+    const brandPrefix = currentBrandObj?.name ? `${currentBrandObj.name} ` : "";
+    const budgetPrice = priceFilterDisplayLabel
+      .replace(/^Under\s+/i, "")
+      .trim();
+    seoTitle = priceFilter.min === 0 && !currentBrandObj
+      ? `Best Mobile Phones Under ${budgetPrice} in India – ${currentMonthYear} | MobilesX`
+      : `Best ${brandPrefix}Mobile Phones ${pricePhrase} in India (${currentMonthYear}) | MobilesX`;
+    seoDescription = sanitizeDescription(
+      `Compare ${brandPrefix}smartphones ${pricePhrase} in India. Review key specifications, RAM and storage options, and prices on MobilesX.`,
+    );
   } else if (currentBrandObj) {
     const brandTitle =
       currentBrandObj.name.toLowerCase() === "apple"
@@ -2756,8 +2893,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         : currentBrandObj.name;
     seoTitle = `${brandTitle} Mobile Phones in India (${currentMonthYear}) | MobilesX`;
     seoDescription = sanitizeDescription(
-      currentBrandObj.description ||
-        `Discover the latest ${currentBrandObj.name} smartphones with prices, specifications, launches, reviews, comparisons, news, and buying guides on MobilesX.`,
+      `Explore ${brandTitle} smartphones in India. Compare models by specifications, features, variants and prices on MobilesX.`,
     );
   }
   // Heading label: prefer new launches, then price-filtered collection
@@ -2768,45 +2904,87 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         .includes("newlaunch")) ||
     listFilter === "new";
   const headerLabel = isNewLaunchHeading
-    ? "LATEST SMARTPHONES"
+    ? `${currentBrandObj?.name ? `${currentBrandObj.name.toUpperCase()} ` : ""}LATEST SMARTPHONES`
     : isTrendingFilterPath
-      ? "TRENDING SMARTPHONES"
+      ? `${currentBrandObj?.name ? `${currentBrandObj.name.toUpperCase()} ` : ""}TRENDING SMARTPHONES`
       : isUpcomingFilterPath
-        ? "UPCOMING SMARTPHONES"
+        ? `${currentBrandObj?.name ? `${currentBrandObj.name.toUpperCase()} ` : ""}UPCOMING SMARTPHONES`
         : currentFeatureMeta
-          ? `${currentFeatureMeta.name.toUpperCase()} SMARTPHONES`
+          ? `${currentBrandObj?.name ? `${currentBrandObj.name.toUpperCase()} ` : ""}${currentFeatureMeta.name.toUpperCase()} SMARTPHONES`
           : priceFilter
-            ? `BEST SMARTPHONE ${priceFilter.label.toUpperCase()}`
-            : "SMARTPHONE COLLECTION";
+            ? `${currentBrandObj?.name ? `${currentBrandObj.name.toUpperCase()} ` : ""}BEST SMARTPHONE ${priceFilterDisplayLabel.toUpperCase()}`
+            : currentBrandObj
+              ? `${currentBrandObj.name.toUpperCase()} SMARTPHONES`
+              : "SMARTPHONE COLLECTION";
   const heroTitleText = isNewFilterPath
-    ? "Latest Smartphones"
+    ? `${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}Latest Phones`
     : isTrendingFilterPath
-      ? "Trending Smartphones"
+      ? `${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}Trending Phones`
       : isUpcomingFilterPath
-        ? "Upcoming Smartphones"
+        ? `${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}Upcoming Phones`
         : currentFeatureMeta
-          ? `${currentFeatureMeta.name} Smartphones`
+          ? `${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}${currentFeatureMeta.name} Phones`
           : priceFilter
-            ? `${priceFilter.label} Smartphones in India`
-            : "Popular Mobile Phone";
+            ? `${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}${priceFilterDisplayLabel} Phones in India`
+            : currentBrandObj
+              ? `${currentBrandObj.name} Phones in India`
+              : "Popular Phones in India";
   const isExpandedHeroDescriptionPath =
     isNewFilterPath ||
     isListFilter ||
     Boolean(currentFeatureMeta) ||
     Boolean(priceFilter) ||
-    pathname === "/smartphones" ||
-    pathname === "/mobiles";
+    normalizedRoutePathname === SMARTPHONE_CANONICAL_LISTING_PATHS.all;
+  const brandHeroText = currentBrandObj
+    ? `Explore ${currentBrandObj.name} smartphones in India. Compare current prices, specifications, available variants, cameras, displays, battery life, and seller offers to find the right ${currentBrandObj.name} phone.`
+    : "";
+  const priceHeroText = priceFilter
+    ? `Compare the best ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones ${seoPriceFilterLabel.toLowerCase()} in India. Review current prices, full specifications, variants, cameras, displays, battery life, and performance to find a phone that fits your budget.`
+    : "";
   const heroSubtitleText = isNewFilterPath
-    ? "Browse the latest smartphones in India and keep up with new launches as they arrive, all in one place. This page brings together updated prices, fresh variants, and the key specifications people care about most, including camera quality, low-light results, portrait shots, video stability, battery life, charging speed, display brightness, refresh rate, chipset performance, RAM, storage, software experience, and long-term update support. Use it to scan the newest phones from leading brands, spot which models are getting attention, and quickly narrow your shortlist without opening dozens of tabs. If you are looking for a flagship camera phone, a balanced all-rounder, a battery-first option, or a gaming-ready device, the latest collection helps you focus on the right candidates at a glance. The filters and product cards make it easy to sort by brand, price, and feature, while the latest-launch focus keeps the page current as new phones arrive. You can also check live prices, offers, and variants so you can judge value before you buy."
+    ? `Browse the latest ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Compare current prices, launch dates, available variants, cameras, displays, processors, RAM, storage, and battery features, then review seller offers to find the right new phone.`
     : isTrendingFilterPath
-      ? "Browse trending smartphones in India with updated prices, specifications, and buying signals from models people are actively comparing. Use the filters to narrow popular phones by brand, budget, RAM, storage, processor, network support, battery features, refresh rate, and camera resolution so the trending list stays useful instead of becoming a mixed feed."
+      ? `Explore trending ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones in India${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""}. Compare prices, specifications, variants, and popular camera, display, battery, and performance features across leading brands.`
       : isUpcomingFilterPath
-        ? "Browse upcoming smartphones in India and keep track of devices that are expected to launch soon, all in one place. This page helps you follow new phone announcements, rumored launch windows, preorder-ready models, and early specification leaks without jumping between multiple news posts. Use it to scan expected camera setups, battery sizes, charging speeds, display details, chipset hints, storage variants, and brand lineups so you can plan your next upgrade with a clearer view of what is coming. Whether you are waiting for a flagship launch, a battery-focused phone, a gaming-ready model, or a balanced everyday device, the upcoming collection gives you an easy way to watch the next wave of releases as they build up. You can also use the filters and product cards to follow the brands and categories that matter most, then return later when launch details and prices are confirmed."
+        ? `Track upcoming ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India with expected launch dates, preview specifications, and reported prices. Compare camera, display, processor, battery, RAM, and storage details before release, then check updates as brands confirm availability.`
         : currentFeatureMeta
           ? featureHeroText
-          : priceFilter || currentBrandObj
-            ? seoDescription
-            : "Compare live prices, key specifications, variants and seller options across popular smartphones in India.";
+          : priceFilter
+            ? priceHeroText
+            : currentBrandObj
+              ? brandHeroText
+              : isGeneralSmartphoneCollectionRoute
+                ? "The Indian smartphone market offers strong choices across every segment, from gaming phones and camera flagships to value-focused models. Compare performance, camera quality, battery life, software, and overall value, then review the product photos, key specifications, variants, spec scores, and seller prices below."
+                : seoDescription;
+  const heroGuideTitle = isTrendingFilterPath
+    ? `Trending Smartphones in India (${currentMonthYear})`
+    : isUpcomingFilterPath
+      ? `Upcoming Smartphones in India (${currentMonthYear})`
+      : isNewFilterPath
+        ? `Latest Smartphones in India (${currentMonthYear})`
+        : currentFeatureMeta
+          ? `${currentFeatureMeta.name} Smartphones in India (${currentMonthYear})`
+          : priceFilter
+            ? `Best Smartphones ${priceFilterDisplayLabel} in India (${currentMonthYear})`
+            : currentBrandObj
+              ? `${currentBrandObj.name} Smartphones in India (${currentMonthYear})`
+              : `Best Mobile Phones in India (${currentMonthYear})`;
+  const heroGuideDateLine = isUpcomingFilterPath
+    ? `Listing updated as of ${currentDateLabel}`
+    : `Prices as of ${currentDateLabel}`;
+  const heroGuideIntro = isTrendingFilterPath
+    ? `This trending collection brings together smartphones people are comparing in India. Review product photos, current seller prices, RAM and storage variants, key specifications, and spec scores where available, then compare models across camera, display, battery, and performance.`
+    : isUpcomingFilterPath
+      ? `Track upcoming smartphones in India with expected launch dates, preview specifications, variants, and reported prices. Use each listing to compare the details announced so far, then check back as brands confirm full specifications and availability.`
+      : isNewFilterPath
+        ? `Browse recent smartphone launches in India with launch details, product photos, current prices, variants, key specifications, and spec scores where available. Compare camera, display, performance, and battery features, then review seller offers on listed models.`
+        : currentFeatureMeta
+          ? `This collection focuses on ${currentFeatureMeta.name.toLowerCase()}. Compare matching smartphone listings by price, product photos, key specifications, variants, spec scores, and seller offers, then review related camera, display, battery, and performance details.`
+          : priceFilter
+            ? `This collection focuses on smartphones ${seoPriceFilterLabel.toLowerCase()}. Compare product photos, base prices, RAM and storage variants, key specifications, spec scores, and seller prices to find a phone that fits your budget.`
+            : currentBrandObj
+              ? `Explore ${currentBrandObj.name} smartphone listings in India. Compare photos, launch information, variants, key specifications, spec scores, base prices, and seller offers across the brand's models.`
+              : `The Indian smartphone market has strong options across every segment, from gaming phones and camera flagships to value-for-money devices. Our picks consider performance, camera quality, battery life, software experience, and overall value. Prices are checked against Amazon India and Flipkart as of ${currentDateLabel}.`;
   const heroSubtitleStyle =
     isExpandedHeroDescriptionPath && !showHeroDescription
       ? {
@@ -2819,7 +2997,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const heroContentWidthClass = "max-w-7xl";
   const heroTitleWidthClass = "max-w-7xl";
   const heroSubtitleWidthClass = "max-w-7xl";
-  const productColumnWidthClass = "w-full";
+  const productColumnWidthClass = "min-w-0 w-full lg:order-2 lg:flex-1";
   useEffect(() => {
     if (isExpandedHeroDescriptionPath) {
       setShowHeroDescription(false);
@@ -2836,9 +3014,9 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     Number(filters.priceRange.min) !== MIN_PRICE ||
     Number(filters.priceRange.max) !== MAX_PRICE
       ? priceFilter
-        ? priceFilter.label
-        : `₹ ${filters.priceRange.min?.toLocaleString()} - ₹ ${filters.priceRange.max?.toLocaleString()}`
-      : `₹ ${filters.priceRange.min?.toLocaleString()} - ₹ ${filters.priceRange.max?.toLocaleString()}`;
+        ? priceFilterDisplayLabel
+        : `\u20B9 ${filters.priceRange.min?.toLocaleString()} - \u20B9 ${filters.priceRange.max?.toLocaleString()}`
+      : `\u20B9 ${filters.priceRange.min?.toLocaleString()} - \u20B9 ${filters.priceRange.max?.toLocaleString()}`;
 
   const hasUrlDrivenFilters = useMemo(() => {
     const qp = new URLSearchParams(search || "");
@@ -3085,8 +3263,12 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     addToHistory?.({ id: device.id, model: device.model, variantId, storeId });
 
     // Generate clean SEO URL (avoid variant/store query params in detail URLs)
-    const productSlug = generateSlug(device.model || device.name || device.id);
-    navigate(`/smartphones/${productSlug}-price-in-india`);
+    navigate(
+      createSmartphoneDetailPath(
+        device.name || device.model || device.id,
+        device.brand_name || device.brand?.name || device.brand || "",
+      ),
+    );
   };
 
   const getCompareProductId = (device) => {
@@ -3269,7 +3451,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   // Filter logic (operates on variant-level cards) - memoized so it updates
   // when device data, filters, searchQuery or feature change.
   const filteredVariants = React.useMemo(() => {
-    // Do not attempt to apply feature filters while data is loading â€”
+    // Do not attempt to apply feature filters while data is loading Ã¢â‚¬â€
     // wait for server response to avoid empty results on first render.
     if (loading) return [];
 
@@ -3854,9 +4036,13 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
 
       // Refresh rate filter
       if (filters.refreshRate && filters.refreshRate.length > 0) {
-        const rr = String(device.specs.refreshRate || "").toLowerCase();
+        const normalizeRefreshRate = (value) =>
+          String(value || "")
+            .toLowerCase()
+            .replace(/\s+/g, "");
+        const rr = normalizeRefreshRate(device.specs.refreshRate);
         const hasRR = filters.refreshRate.some((r) =>
-          rr.includes(r.toLowerCase()),
+          rr.includes(normalizeRefreshRate(r)),
         );
         if (!hasRR) return false;
       }
@@ -4202,6 +4388,48 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     shouldShowAllMatches || shouldUseServerPagination
       ? sortedVariants
       : paginatedVariants;
+  const guideSpecText = (value) =>
+    typeof value === "string" || typeof value === "number"
+      ? String(value)
+      : value && typeof value === "object"
+        ? String(
+            value.label ||
+              value.value ||
+              value.name ||
+              value.size ||
+              value.type ||
+              "",
+          )
+        : "";
+  const heroListingExamples = visibleVariants
+    .slice(0, 5)
+    .map((listedPhone) => {
+      const name = listedPhone.name || listedPhone.model || "Smartphone";
+      const specs = [
+        listedPhone.specs?.processor || listedPhone.processor,
+        listedPhone.specs?.ram || listedPhone.ram,
+        listedPhone.specs?.storage || listedPhone.storage,
+      ]
+        .map(guideSpecText)
+        .filter(Boolean)
+        .join(" / ");
+      const rawPrice = isUpcomingFilterPath
+        ? listedPhone.expectedPrice ||
+          listedPhone.expected_price ||
+          listedPhone.price
+        : listedPhone.numericPrice ||
+          listedPhone.price ||
+          listedPhone.bestPriceValue;
+      const price = extractNumericPrice(rawPrice);
+      return `${name}${specs ? ` (${specs})` : ""}${price > 0 ? `, ${isUpcomingFilterPath ? "expected price" : "listed price"} ₹${price.toLocaleString("en-IN")}` : ""}`;
+    })
+    .join("; ");
+  const heroGuideBody = isGeneralSmartphoneCollectionRoute
+    ? `Our top picks include OPPO Find X10 Pro Max for overall balance (8.7/10), camera (9/10), and performance (9/10), Motorola Edge 70 Max for gaming (9/10), and vivo X300 FE for software (8.9/10). The OPPO pairs a Dimensity 9600 Pro chipset with a 144 Hz AMOLED display, 8000 mAh battery, and 1 hour 22 minute charging time; its camera setup includes a 200 MP main camera and 8K video, while the performance configuration offers 12 GB LPDDR5X RAM and 512 GB UFS 4.1 storage. Motorola features Snapdragon 8 Gen 5 and a 144 Hz Extreme AMOLED display, while vivo runs Android 16 with Origin OS and offers five years of OS updates plus seven years of security updates. Product listings include photos, specifications, memory variants, spec scores, base prices, and seller offers. Our recommendations use category scores, listed specifications, available variants, and current Amazon India and Flipkart prices.`
+    : isUpcomingFilterPath
+      ? `${heroGuideIntro}${heroListingExamples ? ` Models currently shown include ${heroListingExamples}.` : ""} Upcoming listings focus on expected launch timing, preview specifications, and reported prices, which may change as brands confirm details.`
+      : `${heroGuideIntro}${heroListingExamples ? ` Phones currently shown include ${heroListingExamples}.` : ""} Each listing includes product photos, key specifications, memory variants, original or base price where available, spec scores, and seller offers. Compare models using their listed features, variants, and current prices.`;
+  const heroGuideFullDescription = `${heroGuideTitle}. ${heroGuideDateLine}. ${heroGuideBody}`;
   const visibleResultsStart = sortedVariants.length
     ? shouldShowAllMatches
       ? 1
@@ -4291,7 +4519,9 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         ],
         contextTerms: [
           isNewFilterPath ? "latest smartphones" : "",
-          priceFilter ? `best smartphones ${priceFilter.label}` : "",
+          isTrendingFilterPath ? "trending smartphones" : "",
+          isUpcomingFilterPath ? "upcoming smartphones" : "",
+          priceFilter ? `best smartphones ${priceFilterDisplayLabel}` : "",
           currentBrandObj?.name ? `${currentBrandObj.name} smartphones` : "",
           currentFeatureMeta?.name
             ? `${currentFeatureMeta.name} smartphones`
@@ -4304,6 +4534,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     [
       currentYear,
       isNewFilterPath,
+      isTrendingFilterPath,
+      isUpcomingFilterPath,
       priceFilter,
       currentBrandObj,
       currentFeatureMeta,
@@ -4472,7 +4704,9 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                     : "border-slate-300 bg-white text-transparent group-hover:border-blue-300"
                 }`}
               >
-                ✓
+                {selected ? (
+                  <FaCheck className="h-2 w-2" aria-hidden="true" />
+                ) : null}
               </span>
               <input
                 type="checkbox"
@@ -4720,6 +4954,76 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     );
   };
 
+  const renderSidebarFilterBlock = ({
+    title,
+    badge = 0,
+    children,
+  }) => {
+    const isExpanded = expandedSidebarFilters.has(title);
+    const displayTitle =
+      title === "Price Range"
+        ? "Price"
+        : title === "Additional Features"
+          ? "Featured Searches"
+          : title;
+    const sectionOrder = {
+      "Price Range": 0,
+      "Additional Features": 1,
+      "Search & Brands": 2,
+      "Memory (RAM)": 3,
+      "Storage Capacity": 4,
+      "Battery Features": 5,
+      Processor: 6,
+      Network: 7,
+      "Refresh Rate": 8,
+      Display: 9,
+      Camera: 10,
+    };
+    const panelId = `smartphone-sidebar-filter-${title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")}`;
+
+    return (
+      <section
+        key={title}
+        style={{ order: sectionOrder[title] ?? 20 }}
+        className="overflow-hidden rounded-lg border border-slate-200 bg-white"
+      >
+        <button
+          type="button"
+          className="flex min-h-10 w-full items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5 text-left"
+          onClick={() =>
+            setExpandedSidebarFilters((current) => {
+              const next = new Set(current);
+              if (next.has(title)) next.delete(title);
+              else next.add(title);
+              return next;
+            })
+          }
+          aria-expanded={isExpanded}
+          aria-controls={panelId}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <strong className="truncate text-sm font-bold text-slate-950">
+              {displayTitle}
+            </strong>
+            {badge > 0 ? renderFilterBadge(badge) : null}
+          </span>
+          <FaChevronDown
+            className={`shrink-0 text-sm text-black transition-transform ${
+              isExpanded ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        {isExpanded ? (
+          <div id={panelId} className="bg-white p-2.5">
+            {children}
+          </div>
+        ) : null}
+      </section>
+    );
+  };
+
   const renderSelectedFiltersSummary = ({ compact = false } = {}) => {
     const chips = [];
     const push = (label, key) =>
@@ -4751,7 +5055,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       filters.priceRange.max < MAX_PRICE
     ) {
       push(
-        `₹${Number(filters.priceRange.min).toLocaleString()} – ₹${Number(filters.priceRange.max).toLocaleString()}`,
+        `\u20B9${Number(filters.priceRange.min).toLocaleString()} â€“ \u20B9${Number(filters.priceRange.max).toLocaleString()}`,
         "price",
       );
     }
@@ -4798,7 +5102,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     );
   };
 
-  const renderFilterSections = (renderBlock) => (
+  const renderFilterSections = (renderBlock, { desktopSidebar = false } = {}) => (
     <>
       {renderBlock({
         title: "Search & Brands",
@@ -4807,14 +5111,16 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         icon: FaSearch,
         children: (
           <div className="space-y-4">
-            <div>
-              {renderFilterSearchInput({
-                value: searchQuery,
-                onChange: setSearchQuery,
-                placeholder: "Model, name, or brand",
-                clearLabel: "Clear smartphone search",
-              })}
-            </div>
+            {!desktopSidebar ? (
+              <div>
+                {renderFilterSearchInput({
+                  value: searchQuery,
+                  onChange: setSearchQuery,
+                  placeholder: "Model, name, or brand",
+                  clearLabel: "Clear smartphone search",
+                })}
+              </div>
+            ) : null}
             <div>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
@@ -4853,7 +5159,9 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             ? 1
             : 0,
         icon: FaMoneyBill,
-        children: renderPriceRangeControl(),
+        children: desktopSidebar
+          ? renderSidebarPriceRangeControl()
+          : renderPriceRangeControl(),
       })}
 
       {renderBlock({
@@ -4863,12 +5171,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         icon: FaMemory,
         children: (
           <>
-            {renderFilterSearchInput({
-              value: ramFilterQuery,
-              onChange: setRamFilterQuery,
-              placeholder: "Search RAM",
-              clearLabel: "Clear RAM search",
-            })}
+            {!desktopSidebar
+              ? renderFilterSearchInput({
+                  value: ramFilterQuery,
+                  onChange: setRamFilterQuery,
+                  placeholder: "Search RAM",
+                  clearLabel: "Clear RAM search",
+                })
+              : null}
             {renderFilterOptionList({
               items: filteredRamOptions,
               emptyText: "No RAM options found",
@@ -4886,15 +5196,17 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         title: "Storage Capacity",
         subtitle: "Apps, media and files",
         badge: filters.storage.length,
-        icon: FaShoppingBag,
+        icon: FaDatabase,
         children: (
           <>
-            {renderFilterSearchInput({
-              value: storageFilterQuery,
-              onChange: setStorageFilterQuery,
-              placeholder: "Search storage",
-              clearLabel: "Clear storage search",
-            })}
+            {!desktopSidebar
+              ? renderFilterSearchInput({
+                  value: storageFilterQuery,
+                  onChange: setStorageFilterQuery,
+                  placeholder: "Search storage",
+                  clearLabel: "Clear storage search",
+                })
+              : null}
             {renderFilterOptionList({
               items: filteredStorageOptions,
               emptyText: "No storage options found",
@@ -4916,12 +5228,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         icon: FaBatteryFull,
         children: (
           <>
-            {renderFilterSearchInput({
-              value: batteryFilterQuery,
-              onChange: setBatteryFilterQuery,
-              placeholder: "Search battery features",
-              clearLabel: "Clear battery search",
-            })}
+            {!desktopSidebar
+              ? renderFilterSearchInput({
+                  value: batteryFilterQuery,
+                  onChange: setBatteryFilterQuery,
+                  placeholder: "Search battery features",
+                  clearLabel: "Clear battery search",
+                })
+              : null}
             {renderFilterOptionList({
               items: filteredBatteryFeatures,
               emptyText: "No battery options found",
@@ -4939,15 +5253,17 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             title: "Processor",
             subtitle: "Chipset family",
             badge: filters.processor.length,
-            icon: FaRobot,
+            icon: FaMicrochip,
             children: (
               <>
-                {renderFilterSearchInput({
-                  value: processorFilterQuery,
-                  onChange: setProcessorFilterQuery,
-                  placeholder: "Search processor",
-                  clearLabel: "Clear processor search",
-                })}
+                {!desktopSidebar
+                  ? renderFilterSearchInput({
+                      value: processorFilterQuery,
+                      onChange: setProcessorFilterQuery,
+                      placeholder: "Search processor",
+                      clearLabel: "Clear processor search",
+                    })
+                  : null}
                 {renderFilterOptionList({
                   items: filteredProcessorOptions,
                   emptyText: "No processor options found",
@@ -4969,12 +5285,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             icon: FaWifi,
             children: (
               <>
-                {renderFilterSearchInput({
-                  value: networkFilterQuery,
-                  onChange: setNetworkFilterQuery,
-                  placeholder: "Search network",
-                  clearLabel: "Clear network search",
-                })}
+                {!desktopSidebar
+                  ? renderFilterSearchInput({
+                      value: networkFilterQuery,
+                      onChange: setNetworkFilterQuery,
+                      placeholder: "Search network",
+                      clearLabel: "Clear network search",
+                    })
+                  : null}
                 {renderFilterOptionList({
                   items: filteredNetworkOptions,
                   emptyText: "No network options found",
@@ -4994,12 +5312,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             icon: FaSyncAlt,
             children: (
               <>
-                {renderFilterSearchInput({
-                  value: refreshRateFilterQuery,
-                  onChange: setRefreshRateFilterQuery,
-                  placeholder: "Search refresh rate",
-                  clearLabel: "Clear refresh rate search",
-                })}
+                {!desktopSidebar
+                  ? renderFilterSearchInput({
+                      value: refreshRateFilterQuery,
+                      onChange: setRefreshRateFilterQuery,
+                      placeholder: "Search refresh rate",
+                      clearLabel: "Clear refresh rate search",
+                    })
+                  : null}
                 {renderFilterOptionList({
                   items: filteredRefreshRateOptions,
                   emptyText: "No refresh rate options found",
@@ -5019,12 +5339,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             icon: FaMobileAlt,
             children: (
               <>
-                {renderFilterSearchInput({
-                  value: displayFilterQuery,
-                  onChange: setDisplayFilterQuery,
-                  placeholder: "Search display",
-                  clearLabel: "Clear display search",
-                })}
+                {!desktopSidebar
+                  ? renderFilterSearchInput({
+                      value: displayFilterQuery,
+                      onChange: setDisplayFilterQuery,
+                      placeholder: "Search display",
+                      clearLabel: "Clear display search",
+                    })
+                  : null}
                 {renderFilterOptionList({
                   items: filteredDisplayOptions,
                   emptyText: "No display options found",
@@ -5063,12 +5385,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             icon: FaStar,
             children: (
               <>
-                {renderFilterSearchInput({
-                  value: additionalFeatureQuery,
-                  onChange: setAdditionalFeatureQuery,
-                  placeholder: "Search features",
-                  clearLabel: "Clear feature search",
-                })}
+                {!desktopSidebar
+                  ? renderFilterSearchInput({
+                      value: additionalFeatureQuery,
+                      onChange: setAdditionalFeatureQuery,
+                      placeholder: "Search features",
+                      clearLabel: "Clear feature search",
+                    })
+                  : null}
                 {renderFilterOptionList({
                   items: additionalFeatureOptions,
                   emptyText: "No additional features found",
@@ -5097,7 +5421,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             title: "Camera",
             subtitle: "Rear and selfie resolution",
             badge: filters.rearCamera.length + filters.frontCamera.length,
-            icon: FaMobileAlt,
+            icon: FaCamera,
             children: (
               <div className="space-y-5">
                 {rearCameraOptions.length > 0 ? (
@@ -5105,12 +5429,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                     <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
                       Rear camera
                     </label>
-                    {renderFilterSearchInput({
-                      value: rearCameraFilterQuery,
-                      onChange: setRearCameraFilterQuery,
-                      placeholder: "Search rear camera",
-                      clearLabel: "Clear rear camera search",
-                    })}
+                    {!desktopSidebar
+                      ? renderFilterSearchInput({
+                          value: rearCameraFilterQuery,
+                          onChange: setRearCameraFilterQuery,
+                          placeholder: "Search rear camera",
+                          clearLabel: "Clear rear camera search",
+                        })
+                      : null}
                     {renderFilterOptionList({
                       items: filteredRearCameraOptions,
                       emptyText: "No rear camera options found",
@@ -5126,12 +5452,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                     <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
                       Front camera
                     </label>
-                    {renderFilterSearchInput({
-                      value: frontCameraFilterQuery,
-                      onChange: setFrontCameraFilterQuery,
-                      placeholder: "Search front camera",
-                      clearLabel: "Clear front camera search",
-                    })}
+                    {!desktopSidebar
+                      ? renderFilterSearchInput({
+                          value: frontCameraFilterQuery,
+                          onChange: setFrontCameraFilterQuery,
+                          placeholder: "Search front camera",
+                          clearLabel: "Clear front camera search",
+                        })
+                      : null}
                     {renderFilterOptionList({
                       items: filteredFrontCameraOptions,
                       emptyText: "No front camera options found",
@@ -5162,8 +5490,37 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         });
         return null;
       },
+      { desktopSidebar: true },
     );
-    return collected;
+    const sectionOrder = [
+      "Price Range",
+      "Additional Features",
+      "Search & Brands",
+      "Memory (RAM)",
+      "Storage Capacity",
+      "Battery Features",
+      "Processor",
+      "Network",
+      "Refresh Rate",
+      "Display",
+      "Camera",
+    ];
+    const displayTitle = (title) =>
+      title === "Price Range"
+        ? "Price"
+        : title === "Additional Features"
+          ? "Featured Searches"
+          : title;
+
+    return collected
+      .sort(
+        (left, right) =>
+          sectionOrder.indexOf(left.title) - sectionOrder.indexOf(right.title),
+      )
+      .map((section) => ({
+        ...section,
+        title: displayTitle(section.title),
+      }));
   };
 
   const filterSectionDefinitions = [
@@ -5192,7 +5549,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       id: "Storage Capacity",
       title: "Storage Capacity",
       badge: filters.storage.length,
-      icon: FaShoppingBag,
+      icon: FaDatabase,
     },
     {
       id: "Display",
@@ -5205,14 +5562,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       id: "Processor",
       title: "Processor",
       badge: filters.processor.length,
-      icon: FaRobot,
+      icon: FaMicrochip,
       hidden: processorOptions.length === 0,
     },
     {
       id: "Camera",
       title: "Camera",
       badge: filters.rearCamera.length + filters.frontCamera.length,
-      icon: FaMobileAlt,
+      icon: FaCamera,
       hidden: rearCameraOptions.length === 0 && frontCameraOptions.length === 0,
     },
     {
@@ -5315,6 +5672,132 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     );
   };
 
+  const renderSidebarPriceRangeControl = () => {
+    const priceMin = Number(filters.priceRange?.min ?? MIN_PRICE);
+    const priceMax = Number(filters.priceRange?.max ?? MAX_PRICE);
+    const minPercent = Math.max(
+      0,
+      Math.min(100, ((priceMin || 0) / (MAX_PRICE || 1)) * 100),
+    );
+    const rangePercent = Math.max(
+      0,
+      Math.min(100, ((priceMax - priceMin) / (MAX_PRICE || 1)) * 100),
+    );
+    const priceBands = [
+      { label: "₹10,000 & below", min: 0, max: 10000 },
+      { label: "₹10,000 - ₹20,000", min: 10000, max: 20000 },
+      { label: "₹20,000 - ₹30,000", min: 20000, max: 30000 },
+      { label: "₹30,000 - ₹40,000", min: 30000, max: 40000 },
+      { label: "₹40,000 - ₹60,000", min: 40000, max: 60000 },
+      { label: "₹60,000 - ₹1,00,000", min: 60000, max: 100000 },
+      { label: "₹1,00,000 & above", min: 100000, max: MAX_PRICE },
+    ];
+    const countInPriceBand = (min, max) =>
+      devices.filter((device) => {
+        const price = extractNumericPrice(
+          device.numericPrice || device.price || device.bestPriceValue,
+        );
+        return price > 0 && price >= min && price <= max;
+      }).length;
+
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+          <span aria-hidden="true">₹</span>
+          <input
+            type="number"
+            min={MIN_PRICE}
+            max={MAX_PRICE}
+            value={priceMin}
+            onChange={(event) =>
+              updatePriceRange(Number(event.target.value), priceMax)
+            }
+            aria-label="Minimum price"
+            className="h-8 w-20 rounded-md border border-slate-200 bg-white px-2 text-center text-xs text-slate-700 outline-none focus:border-blue-500"
+          />
+          <span>-</span>
+          <span aria-hidden="true">₹</span>
+          <input
+            type="number"
+            min={MIN_PRICE}
+            max={MAX_PRICE}
+            value={priceMax}
+            onChange={(event) =>
+              updatePriceRange(priceMin, Number(event.target.value))
+            }
+            aria-label="Maximum price"
+            className="h-8 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 text-center text-xs text-slate-700 outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div className="relative h-8 px-1">
+          <div className="absolute left-1 right-1 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200" />
+          <div
+            className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-blue-600"
+            style={{ left: `${minPercent}%`, width: `${rangePercent}%` }}
+          />
+          <input
+            type="range"
+            min={MIN_PRICE}
+            max={MAX_PRICE}
+            value={priceMin}
+            onChange={(event) =>
+              updatePriceRange(Number(event.target.value), priceMax)
+            }
+            aria-label="Minimum price slider"
+            className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-600 [&::-webkit-slider-thumb]:bg-white"
+          />
+          <input
+            type="range"
+            min={MIN_PRICE}
+            max={MAX_PRICE}
+            value={priceMax}
+            onChange={(event) =>
+              updatePriceRange(priceMin, Number(event.target.value))
+            }
+            aria-label="Maximum price slider"
+            className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-600 [&::-webkit-slider-thumb]:bg-white"
+          />
+        </div>
+
+        <div className="space-y-1.5 pt-1">
+          {priceBands.map((band) => {
+            const isSelected =
+              priceMin === band.min && priceMax === band.max;
+            const count = countInPriceBand(band.min, band.max);
+            return (
+              <label
+                key={band.label}
+                className={`flex min-h-7 cursor-pointer items-center gap-2 text-[13px] ${
+                  count === 0 ? "text-slate-400" : "text-slate-800"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="smartphone-price-band"
+                  checked={isSelected}
+                  onChange={() => updatePriceRange(band.min, band.max)}
+                  className="sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-[3px] ${
+                    isSelected ? "border-blue-600" : "border-slate-400"
+                  }`}
+                >
+                  {isSelected ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                  ) : null}
+                </span>
+                <span className="min-w-0 flex-1">{band.label}</span>
+                <span className="shrink-0 text-xs text-slate-400">({count})</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
   // Expand/collapse removed: details are always shown by default.
 
   const trackFeatureClick = (featureId) => {
@@ -5443,20 +5926,15 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     : "index, follow, max-image-preview:large";
 
   const listSchemaUrl = useMemo(() => {
-    const basePath = hasSearchParams
-      ? toCanonicalPagePath(location?.pathname || "/smartphones")
-      : normalizedBrandSlug || normalizedFeature
-        ? buildSmartphoneListingPath({
-            brand: normalizedBrandSlug,
-            feature: normalizedFeature,
-          })
-        : toCanonicalPagePath(location?.pathname || "/smartphones");
+    const basePath =
+      parsedListingRoute?.canonicalPath ||
+      toCanonicalPagePath(
+        location?.pathname || SMARTPHONE_CANONICAL_LISTING_PATHS.all,
+      );
     return `${SITE_ORIGIN}${basePath}`;
   }, [
-    hasSearchParams,
     location?.pathname,
-    normalizedBrandSlug,
-    normalizedFeature,
+    parsedListingRoute?.canonicalPath,
   ]);
 
   const listSchemaItems = useMemo(() => {
@@ -5465,15 +5943,15 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         device?.name || device?.model || device?.title || "",
       ).trim();
       if (!name) return null;
-      const slug = generateSlug(device?.model || device?.name || device?.id);
       const imageRaw = Array.isArray(device?.images)
         ? device.images.find(Boolean)
         : device?.image;
       const image = normalizeAssetUrl(imageRaw) || undefined;
       return {
         name,
-        url: `${SITE_ORIGIN}${toCanonicalPagePath(
-          `/smartphones/${slug}-price-in-india`,
+        url: `${SITE_ORIGIN}${createSmartphoneDetailPath(
+          name || device?.id,
+          device?.brand_name || device?.brand?.name || device?.brand || "",
         )}`,
         image,
       };
@@ -5484,7 +5962,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const listSchema = useMemo(() => {
     const collectionSchema = createCollectionSchema({
       name: normalizedSeoTitle,
-      description: seoDescription,
+      description: heroGuideFullDescription,
       url: listSchemaUrl,
       image: listOgImageMeta || undefined,
     });
@@ -5496,7 +5974,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     return [collectionSchema, itemListSchema];
   }, [
     normalizedSeoTitle,
-    seoDescription,
+    heroGuideFullDescription,
     listSchemaUrl,
     listOgImageMeta,
     listSchemaItems,
@@ -5504,7 +5982,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
 
   return (
     <div
-      className="hooks-smartphones-page min-h-screen bg-[#f3f6fb] text-[#0f172a]  "
+      className="hooks-smartphones-page min-h-screen bg-white text-[#0f172a]  "
       data-page-label={headerLabel}
     >
       <SEO
@@ -5519,7 +5997,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       {/* Main Content */}
       <div className="relative mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
         <div className="relative">
-          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-gradient-to-b from-white via-blue-50/70 to-[#f3f6fb]   ">
+          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-white   ">
             {normalizedRoutePathname === "/smartphones" ? (
               <Breadcrumbs variant="plain" />
             ) : null}
@@ -5545,14 +6023,19 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       {heroSubtitleText}
                     </p>
 
+                    {isExpandedHeroDescriptionPath && showHeroDescription ? (
+                      <section className="mt-5 max-w-3xl text-sm leading-6 text-slate-600">
+                        <h2 className="text-base font-bold leading-6 text-slate-900">
+                          {heroGuideTitle}
+                        </h2>
+                        <p className="mt-1 text-xs font-semibold text-slate-500">
+                          {heroGuideDateLine}
+                        </p>
+                        <p className="mt-2">{heroGuideBody}</p>
+                      </section>
+                    ) : null}
+
                     <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setShowFilters(true)}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
-                      >
-                        <FaFilter /> Refine phones
-                      </button>
                       <button
                         type="button"
                         onClick={() => setShowSort(true)}
@@ -5570,8 +6053,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           aria-expanded={showHeroDescription}
                         >
                           {showHeroDescription
-                            ? "Show less"
-                            : "Read buying context"}
+                            ? "Read less"
+                            : "Read more"}
                           <FaChevronRight />
                         </button>
                       ) : null}
@@ -5657,38 +6140,37 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       onClick={() => setShowPopularFeaturePicker(false)}
                     />
 
-                    <div className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[30px] bg-white sm:max-h-[84vh] sm:max-w-5xl sm:rounded-[30px]">
-                      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
-                        <div className="flex min-w-0 items-start gap-3">
-                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600">
-                            <FaStar className="text-sm" />
-                          </span>
+                    <div className="relative flex h-[92dvh] max-h-[92dvh] min-h-0 w-full flex-col overflow-hidden border-t border-slate-200 bg-white sm:h-[min(84vh,760px)] sm:max-w-2xl sm:border sm:border-slate-200">
+                      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-4 py-3.5 sm:px-6">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <FaStar className="shrink-0 text-blue-600" />
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <h3
                                 id="popular-feature-filter-title"
-                                className="text-lg font-black tracking-tight text-slate-950 sm:text-2xl"
+                                className="text-base font-black tracking-tight text-slate-950"
                               >
                                 {isUpcomingFilterPath
                                   ? "Launch Signal Filter"
                                   : "Popular Feature Filter"}
                               </h3>
-                              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-blue-700">
+                              <span className="border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
                                 {pendingPopularFeature
                                   ? "1 selected"
                                   : "None selected"}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-                              Select one feature, review the selection, and
-                              apply it to the smartphone catalogue.
+                            <p className="mt-0.5 text-xs text-slate-500">
+                              {isUpcomingFilterPath
+                                ? "Choose one launch signal for upcoming phones."
+                                : "Choose one feature to narrow the phone list."}
                             </p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowPopularFeaturePicker(false)}
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-950"
+                          className="grid h-9 w-9 shrink-0 place-items-center border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-slate-950"
                           aria-label="Close popular feature filter"
                         >
                           <FaTimes />
@@ -5696,53 +6178,45 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       </div>
 
                       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
-                        <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
-                          <aside className="rounded-3xl bg-slate-50 p-4 lg:sticky lg:top-0 lg:self-start">
-                            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-700">
-                              Feature filter
-                            </span>
-                            <h4 className="mt-2 text-lg font-black tracking-tight text-slate-950">
-                              Choose one priority
-                            </h4>
-                            <p className="mt-2 text-xs leading-5 text-slate-500">
-                              The catalogue supports one popular-feature route
-                              at a time. Your choice is applied only after
-                              pressing the Apply button.
-                            </p>
-
-                            <div className="mt-4 rounded-2xl bg-white p-3">
-                              <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
-                                Pending selection
-                              </span>
-                              <span className="mt-1 block text-sm font-bold text-slate-800">
-                                {popularFeatures.find(
-                                  (item) => item.id === pendingPopularFeature,
-                                )?.name || "All popular features"}
-                              </span>
-                            </div>
-                          </aside>
-
+                        <div className="mb-4 flex items-center justify-between gap-3 border border-slate-200 px-3 py-2.5">
                           <div className="min-w-0">
-                            <div className="mb-3 flex items-center justify-between gap-3">
+                            <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                              Current selection
+                            </span>
+                            <span className="mt-0.5 block truncate text-sm font-bold text-slate-900">
+                              {popularFeatures.find(
+                                (item) => item.id === pendingPopularFeature,
+                              )?.name || "No feature selected"}
+                            </span>
+                          </div>
+                          {pendingPopularFeature ? (
+                            <button
+                              type="button"
+                              onClick={() => setPendingPopularFeature("")}
+                              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 px-2 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                            >
+                              <FaTimes className="text-[10px]" />
+                              Clear
+                            </button>
+                          ) : null}
+                        </div>
+
+                        <div className="block">
+                          <div className="min-w-0">
+                            <div className="mb-2">
                               <div>
-                                <h4 className="text-sm font-black text-slate-950 sm:text-base">
-                                  Available features
+                                <h4 className="text-sm font-black text-slate-950">
+                                  {isUpcomingFilterPath
+                                    ? "Available launch signals"
+                                    : "Available features"}
                                 </h4>
-                                <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
-                                  Tap an option to stage it for filtering.
+                                <p className="mt-0.5 text-[11px] text-slate-500">
+                                  Tap one option, then apply your choice.
                                 </p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => setPendingPopularFeature("")}
-                                className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-slate-100 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-200"
-                              >
-                                <FaSyncAlt className="text-[10px]" />
-                                Clear
-                              </button>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="divide-y divide-slate-200 border-y border-slate-200">
                               {popularFeatures.map((pf) => {
                                 const isSelected =
                                   pendingPopularFeature === pf.id;
@@ -5757,45 +6231,36 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                         isSelected ? "" : pf.id,
                                       )
                                     }
-                                    className={`group flex min-h-[72px] min-w-0 items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors ${
+                                    className={`group flex min-h-16 min-w-0 w-full items-center gap-3 border-l-2 px-2.5 py-3 text-left transition-colors ${
                                       isSelected
-                                        ? "bg-blue-600 text-white"
-                                        : "bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-800"
+                                        ? "border-l-blue-600 bg-[#eef5ff] text-blue-800"
+                                        : "border-l-transparent bg-white text-slate-800 hover:bg-slate-50"
                                     }`}
                                   >
-                                    <span
-                                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm transition-colors ${
+                                    <Icon
+                                      className={`shrink-0 text-sm ${
                                         isSelected
-                                          ? "bg-white/15 text-white"
-                                          : "bg-white text-blue-600 group-hover:bg-blue-100"
+                                          ? "text-blue-700"
+                                          : "text-blue-600"
                                       }`}
-                                    >
-                                      {Icon ? <Icon /> : <FaStar />}
-                                    </span>
+                                      aria-hidden="true"
+                                    />
                                     <span className="min-w-0 flex-1">
-                                      <span className="block text-sm font-bold leading-5">
+                                      <span className="block text-[13px] font-bold leading-5">
                                         {pf.name}
                                       </span>
-                                      <span
-                                        className={`mt-0.5 block text-[10px] font-medium ${
-                                          isSelected
-                                            ? "text-blue-100"
-                                            : "text-slate-400"
-                                        }`}
-                                      >
-                                        {isSelected
-                                          ? "Ready to apply"
-                                          : "Select feature"}
+                                      <span className="mt-0.5 line-clamp-2 block text-[11px] leading-4 text-slate-500">
+                                        {pf.description || "Filter by this feature"}
                                       </span>
                                     </span>
                                     <span
-                                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] ${
+                                      className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[9px] ${
                                         isSelected
-                                          ? "bg-white text-blue-600"
-                                          : "bg-slate-100 text-slate-400 group-hover:bg-blue-100 group-hover:text-blue-600"
+                                          ? "border-blue-600 bg-blue-600 text-white"
+                                          : "border-slate-300 bg-white text-transparent"
                                       }`}
                                     >
-                                      {isSelected ? "✓" : <FaPlus />}
+                                      {isSelected ? <FaCheck /> : null}
                                     </span>
                                   </button>
                                 );
@@ -5805,14 +6270,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-100 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:justify-end sm:px-6 sm:py-4">
+                      <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:justify-end sm:px-6 sm:py-4">
                         <button
                           type="button"
                           onClick={() => {
                             setPendingPopularFeature(normalizedFeature || "");
                             setShowPopularFeaturePicker(false);
                           }}
-                          className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-slate-100 px-5 text-sm font-extrabold text-slate-700 transition hover:bg-slate-200"
+                          className="inline-flex min-h-10 items-center justify-center border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                         >
                           Cancel
                         </button>
@@ -5822,12 +6287,12 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                             setFeatureParam(pendingPopularFeature || null);
                             setShowPopularFeaturePicker(false);
                           }}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-sm font-extrabold text-white transition hover:bg-blue-700"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 bg-blue-600 px-6 text-sm font-extrabold text-white transition hover:bg-blue-700"
                         >
                           <FaFilter className="text-xs" />
                           {pendingPopularFeature
                             ? "Apply feature filter"
-                            : "Show all features"}
+                            : "Show all phones"}
                         </button>
                       </div>
                     </div>
@@ -5836,7 +6301,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
               </>
             ) : null}
             <section className="smartphones-toolbar space-y-4">
-              <div className="hidden items-center gap-3 py-2 lg:flex">
+              <div className="hidden">
                 <button
                   type="button"
                   onClick={() => setShowFilters(true)}
@@ -5905,15 +6370,19 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                   <FaChevronDown className="pointer-events-none shrink-0 text-[10px] text-slate-500" />
                 </label>
               </div>
-              <div className="mt-4 flex flex-col gap-5 md:gap-6 lg:flex-row">
+              <div className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 md:gap-6 lg:flex-row">
                 {/* Products List */}
                 <div className={productColumnWidthClass}>
                   {/* Products Grid */}
                   {loading && !smartphonesForList.length ? (
                     <SmartphoneGridSkeleton />
                   ) : (
-                    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:items-stretch md:gap-5 md:auto-rows-fr xl:grid-cols-3 xl:gap-6">
+                    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:items-stretch md:gap-5 md:auto-rows-fr lg:grid-cols-1 lg:items-start lg:auto-rows-auto lg:gap-4">
                       {visibleVariants.map((device, _idx) => {
+                        const cardDescriptionKey = `${device.id ?? device.model ?? "phone"}-${_idx}`;
+                        const isCardDescriptionExpanded = Boolean(
+                          expandedCardDescriptions[cardDescriptionKey],
+                        );
                         const devicePolicy = resolveDevicePolicy(device);
                         const availabilityState = getAvailabilityState(
                           device.storePrices || [],
@@ -5992,12 +6461,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           compareLimit,
                           deviceCompareLimit,
                         );
-                        const brandStoreUrl =
-                          availabilityState.stores?.find(
-                            (sp) =>
-                              typeof sp?.url === "string" &&
-                              sp.url.trim().length > 0,
-                          )?.url || null;
                         const brandLogoSrc = normalizeAssetUrl(
                           device.brandLogo || device.brandLogoUrl || null,
                         );
@@ -6019,7 +6482,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                 display_store_name: device.brand || "Brand",
                                 logo: brandLogoSrc,
                                 price: device.price || brandPriceNumeric,
-                                cta_label: "Brand price",
+                                cta_label: "Listed price",
                                 is_brand_price: true,
                               }
                             : null;
@@ -6042,25 +6505,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                 is_expected_price: true,
                               }
                             : null;
-                        const primaryStoreRow = storeRowsForDisplay[0] || null;
-                        const primaryStoreName =
-                          primaryStoreRow?.display_store_name ||
-                          primaryStoreRow?.store ||
-                          primaryStoreRow?.store_name ||
-                          primaryStoreRow?.storeName ||
-                          "";
-                        const primaryStoreLogo = normalizeAssetUrl(
-                          primaryStoreRow?.logo ||
-                            (primaryStoreName
-                              ? getStoreLogo
-                                ? getStoreLogo(primaryStoreName)
-                                : getLogo(primaryStoreName)
-                              : null) ||
-                            brandLogoSrc ||
-                            null,
-                        );
-                        const primaryStoreUrl =
-                          primaryStoreRow?.url || brandStoreUrl || null;
                         const storePriceRowsForDisplay = isUpcomingCard
                           ? []
                           : storeRowsForDisplay
@@ -6082,16 +6526,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                               : expectedPriceFallbackRow
                                 ? [expectedPriceFallbackRow]
                                 : [];
-                        const isBrandPriceOnly =
-                          priceRowsForDisplay.length > 0 &&
-                          priceRowsForDisplay.every(
-                            (row) => row?.is_brand_price,
-                          );
-                        const isExpectedPriceOnly =
-                          priceRowsForDisplay.length > 0 &&
-                          priceRowsForDisplay.every(
-                            (row) => row?.is_expected_price,
-                          );
                         const hasListedPrice =
                           brandPriceNumeric > 0 ||
                           priceRowsForDisplay.some(
@@ -6104,11 +6538,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           : upcomingExpectedPrice.numeric > 0
                             ? "Expected price"
                             : "Price";
-                        const pricePanelTitle = isBrandPriceOnly
-                          ? "Brand Price"
-                          : isExpectedPriceOnly
-                            ? "Expected Price"
-                            : "Check Price On";
                         const upcomingPriceLabel = isUpcomingCard
                           ? resolveUpcomingPriceLabel(device, brandPriceNumeric)
                           : "";
@@ -6119,6 +6548,26 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           upcomingPriceLabel !== "Price not confirmed"
                             ? upcomingPriceLabel
                             : "");
+                        const originalPriceNumeric = extractNumericPrice(
+                          device.original_price || device.originalPrice,
+                        );
+                        const basePriceNumeric =
+                          originalPriceNumeric ||
+                          extractNumericPrice(
+                            device.base_price ||
+                              device.basePrice ||
+                              device.starting_price ||
+                              device.startingPrice ||
+                              device.numericBasePrice ||
+                              device.numericPrice ||
+                              device.price,
+                          );
+                        const basePriceLabel =
+                          basePriceNumeric > 0
+                            ? `\u20B9 ${basePriceNumeric.toLocaleString("en-IN")}`
+                            : "";
+                        const basePriceCaption =
+                          originalPriceNumeric > 0 ? "Original price" : "Base price";
                         const availableDateRaw =
                           device.saleStartDate ||
                           device.sale_start_date ||
@@ -6207,6 +6656,311 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                             Icon: FaMicrochip,
                           },
                         ];
+                        const normalizeCardText = (value) => {
+                          if (Array.isArray(value)) {
+                            return value
+                              .map((item) => normalizeCardText(item))
+                              .filter(Boolean)
+                              .join(" Â· ");
+                          }
+                          if (value && typeof value === "object") {
+                            return normalizeCardText(
+                              value.text ||
+                                value.summary ||
+                                value.description ||
+                                value.value ||
+                                "",
+                            );
+                          }
+                          return String(value || "")
+                            .replace(/<[^>]*>/g, "")
+                            .replace(/\s+/g, " ")
+                            .trim();
+                        };
+                        const hasRamValue = Boolean(
+                          device.variant?.ram ||
+                            device.ram ||
+                            device.specs?.ram,
+                        );
+                        const hasStorageValue = Boolean(
+                          device.variant?.storage ||
+                            device.storage ||
+                            device.specs?.storage,
+                        );
+                        const detailedMemorySummary = [
+                          hasRamValue ? `${ramValue} RAM` : "",
+                          hasStorageValue ? `${storageValue} Storage` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" | ");
+                        const rawCameraSummary = normalizeCardText(
+                          device.specs?.camera,
+                        );
+                        const getCameraLensText = (lens) => {
+                          if (typeof lens === "string" || typeof lens === "number") {
+                            return String(lens).trim();
+                          }
+                          if (!lens || typeof lens !== "object") return "";
+                          return normalizeCardText(
+                            lens.resolution ||
+                              lens.resolution_mp ||
+                              lens.megapixels ||
+                              lens.mp ||
+                              lens.res ||
+                              "",
+                          );
+                        };
+                        const structuredRearCamera =
+                          device.camera?.rear_camera &&
+                          typeof device.camera.rear_camera === "object"
+                            ? device.camera.rear_camera
+                            : null;
+                        const detailedRearCameraParts = (
+                          structuredRearCamera
+                            ? Object.values(structuredRearCamera)
+                            : [
+                                device.camera?.main_camera_megapixels ||
+                                  device.camera?.main_camera,
+                                device.camera?.ultrawide_camera_megapixels ||
+                                  device.camera?.ultrawide_camera,
+                                device.camera?.telephoto_camera_megapixels ||
+                                  device.camera?.telephoto_camera,
+                                device.camera?.periscope_telephoto?.resolution ||
+                                  device.camera?.periscope_telephoto?.megapixels,
+                              ]
+                        )
+                          .map(getCameraLensText)
+                          .filter(Boolean);
+                        const rearCameraBase = (
+                          detailedRearCameraParts.length
+                            ? Array.from(new Set(detailedRearCameraParts)).join(" + ")
+                            : rawCameraSummary.split(
+                                /\s*\|\s*Front\s*:\s*/i,
+                              )[0]
+                        )
+                          .replace(/\s*\|\s*/g, " + ")
+                          .trim();
+                        const detailedRearCamera = rearCameraBase
+                          ? /rear camera/i.test(rearCameraBase)
+                            ? rearCameraBase
+                            : `${rearCameraBase} Rear Camera`
+                          : "";
+                        const rawFrontCamera = normalizeCardText(
+                          device.specs?.frontCameraResolution ||
+                            device.camera?.front_camera?.resolution ||
+                            device.camera?.front_camera?.megapixels ||
+                            device.camera?.front?.resolution ||
+                            device.camera?.front_camera_megapixels ||
+                            rawCameraSummary.match(/Front\s*:\s*([^|]+)/i)?.[1],
+                        );
+                        const detailedFrontCamera = rawFrontCamera
+                          ? /front camera/i.test(rawFrontCamera)
+                            ? rawFrontCamera
+                            : `${rawFrontCamera} Front Camera`
+                          : "";
+                        const rawBatterySummary = normalizeCardText(
+                          device.specs?.battery,
+                        );
+                        const batteryCapacityText = batteryCapacity
+                          ? `${batteryCapacity} mAh`
+                          : rawBatterySummary.match(/\d[\d,]*\s*mAh/i)?.[0] ||
+                            "";
+                        const chargeWatt = getFastChargeWatt(device);
+                        const chargingSummary =
+                          rawBatterySummary.match(
+                            /\d+(?:\.\d+)?\s*W(?:\s+[A-Za-z-]+){0,3}/i,
+                          )?.[0] ||
+                          (chargeWatt ? `${chargeWatt}W Fast Charging` : "");
+                        const detailedBatterySummary = [
+                          batteryCapacityText,
+                          chargingSummary,
+                        ]
+                          .filter(Boolean)
+                          .join(" | ") || rawBatterySummary;
+                        const detailedDisplaySummary =
+                          normalizeCardText(device.specs?.display) ||
+                          (displaySummary !== "Display Info"
+                            ? displaySummary
+                            : "");
+                        const antutuRawValue = normalizeCardText(
+                          device.antutuScore ||
+                            device.antutu_score ||
+                            device.performance?.antutu_score ||
+                            device.performance?.antutuScore ||
+                            device.performance?.antutu ||
+                            device.benchmarks?.antutu?.score,
+                        );
+                        const antutuSummary = antutuRawValue
+                          ? /antutu/i.test(antutuRawValue)
+                            ? antutuRawValue
+                            : `AnTuTu Score ${antutuRawValue}`
+                          : "";
+                        const detailedSpecItems = [
+                          {
+                            label: "Chipset",
+                            value: processorSummary,
+                            Icon: FaMicrochip,
+                          },
+                          {
+                            label: "Memory",
+                            value: detailedMemorySummary,
+                            Icon: FaMemory,
+                          },
+                          {
+                            label: "Rear Camera",
+                            value: detailedRearCamera,
+                            Icon: FaCamera,
+                          },
+                          ...(detailedFrontCamera
+                            ? [
+                                {
+                                  label: "Front Camera",
+                                  value: detailedFrontCamera,
+                                  Icon: FaCamera,
+                                },
+                              ]
+                            : []),
+                          {
+                            label: "Battery",
+                            value: detailedBatterySummary,
+                            Icon: FaBatteryFull,
+                          },
+                          {
+                            label: "Display",
+                            value: detailedDisplaySummary,
+                            Icon: FaMobileAlt,
+                          },
+                          ...(antutuSummary
+                            ? [
+                                {
+                                  label: "Benchmark",
+                                  value: antutuSummary,
+                                  Icon: FaInfoCircle,
+                                },
+                              ]
+                            : []),
+                        ].filter(
+                          (item) =>
+                            item.value &&
+                            ![
+                              "Processor Info",
+                              "Display Info",
+                              "Camera Info",
+                            ].includes(item.value),
+                        );
+                        const summaryProcessorRaw =
+                          device.variant?.processor ||
+                          device.performance?.processor ||
+                          device.processor ||
+                          device.cpu ||
+                          "";
+                        const summaryDisplayRaw =
+                          device.display?.size ??
+                          device.display_json?.size ??
+                          device.specs?.display ??
+                          (typeof device.display === "string"
+                            ? device.display
+                            : "");
+                        const summaryRamRaw =
+                          device.variant?.ram ||
+                          device.performance?.ram ||
+                          device.ram ||
+                          device.specs?.ram ||
+                          "";
+                        const summaryStorageRaw =
+                          device.variant?.storage ||
+                          device.performance?.storage ||
+                          device.performance?.ROM_storage ||
+                          device.storage ||
+                          device.specs?.storage ||
+                          "";
+                        const summaryVariantLabel = [
+                          normalizeMemoryLabel(summaryRamRaw),
+                          normalizeMemoryLabel(summaryStorageRaw),
+                        ]
+                          .filter(Boolean)
+                          .join(" / ");
+                        const summaryTitleRaw =
+                          device.name ||
+                          device.title ||
+                          device.model ||
+                          [device.brand, device.name].filter(Boolean).join(" ") ||
+                          "This phone";
+                        const summaryTitle =
+                          summaryTitleRaw.charAt(0).toUpperCase() +
+                          summaryTitleRaw.slice(1);
+                        const cardTitleText = String(
+                          device.name || device.title || device.model || "Phone",
+                        ).trim();
+                        const cardBrandName = String(device.brand || "").trim();
+                        const cardTitlePrefix =
+                          cardBrandName &&
+                          cardTitleText
+                            .toLowerCase()
+                            .startsWith(`${cardBrandName.toLowerCase()} `)
+                            ? cardBrandName
+                            : cardTitleText.split(/\s+/)[0];
+                        const cardTitleModel = cardTitleText
+                          .slice(cardTitlePrefix.length)
+                          .trim();
+                        const mobileDescription = buildSmartphoneHeaderSummary({
+                          headerTitle: summaryTitle,
+                          headerProcessor:
+                            typeof summaryProcessorRaw === "string" ||
+                            typeof summaryProcessorRaw === "number"
+                              ? getCompactProcessorLabel(summaryProcessorRaw)
+                              : "",
+                          headerDisplay:
+                            typeof summaryDisplayRaw === "string" ||
+                            typeof summaryDisplayRaw === "number"
+                              ? getCompactDisplayLabel(summaryDisplayRaw)
+                              : "",
+                          currentVariantLabel: summaryVariantLabel,
+                          currentMainCameraMp: getRearCameraMp(device),
+                          batteryForShare: batteryCapacity
+                            ? `${batteryCapacity}mAh`
+                            : "",
+                        });
+                        const mobileDescriptionHasMore =
+                          mobileDescription.length > 120;
+                        const renderCardDescription = () => (
+                          <div className="mt-2 pl-3 text-xs leading-5 text-slate-600">
+                            <p
+                              className={
+                                isCardDescriptionExpanded ? "" : "line-clamp-2"
+                              }
+                            >
+                              {mobileDescription}
+                            </p>
+                            {mobileDescriptionHasMore ? (
+                              <button
+                                type="button"
+                                aria-expanded={isCardDescriptionExpanded}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setExpandedCardDescriptions((previous) => ({
+                                    ...previous,
+                                    [cardDescriptionKey]:
+                                      !previous[cardDescriptionKey],
+                                  }));
+                                }}
+                                className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900"
+                              >
+                                {isCardDescriptionExpanded
+                                  ? "Read less"
+                                  : "Read more"}
+                                <FaChevronDown
+                                  className={`text-[9px] transition-transform ${isCardDescriptionExpanded ? "rotate-180" : ""}`}
+                                />
+                              </button>
+                            ) : null}
+                          </div>
+                        );
+                        const normalizedPros = normalizeCardText(device.pros);
+                        const normalizedCons = normalizeCardText(device.cons);
+                        const normalizedExpertRating = normalizeCardText(
+                          device.expertRating,
+                        );
                         const formatStorePrice = (price) => {
                           if (
                             price == null ||
@@ -6217,105 +6971,10 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           }
                           const numeric = extractNumericPrice(price);
                           if (numeric > 0)
-                            return `₹ ${numeric.toLocaleString("en-IN")}`;
+                            return `\u20B9 ${numeric.toLocaleString("en-IN")}`;
                           const raw = String(price).trim();
-                          return raw.startsWith("₹") ? raw : `₹ ${raw}`;
-                        };
-                        const variantOptions = Array.isArray(
-                          device.variantOptions,
-                        )
-                          ? device.variantOptions
-                          : [];
-                        const selectedVariantId = String(
-                          device.selectedVariantId ?? "",
-                        );
-                        const renderVariantSelector = (
-                          mode = "desktop",
-                          className = "",
-                        ) => {
-                          if (variantOptions.length <= 1) return null;
-
-                          const isCompact = mode === "compact";
-                          const isMobile = mode === "mobile";
-                          const wrapperSpacing = isCompact
-                            ? "mt-2"
-                            : isMobile
-                              ? "mt-3"
-                              : "mt-5";
-                          const labelClass =
-                            isCompact || isMobile
-                              ? "mb-2 block text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500 sm:text-xs"
-                              : "mb-2 block text-xs font-extrabold uppercase tracking-[0.14em] text-slate-500";
-                          const gridClass =
-                            isCompact || isMobile
-                              ? "grid grid-cols-2 gap-1.5"
-                              : "grid gap-2 sm:grid-cols-2";
-
-                          return (
-                            <div
-                              className={`${wrapperSpacing} ${className}`}
-                              onClick={(event) => event.stopPropagation()}
-                            >
-                              <span className={labelClass}>Select variant</span>
-                              <div className={gridClass}>
-                                {variantOptions.map((option) => {
-                                  const isSelected =
-                                    String(option.variantId) ===
-                                      selectedVariantId ||
-                                    option.variantIndex ===
-                                      device.selectedVariantIndex;
-                                  const baseClass = isCompact
-                                    ? "flex min-h-11 min-w-0 items-center justify-between gap-1 rounded-lg px-3 text-left text-xs font-extrabold transition"
-                                    : isMobile
-                                      ? "flex min-h-11 min-w-0 items-center justify-between gap-1 rounded-lg px-3 text-left text-[11px] font-bold transition sm:text-xs"
-                                      : "flex min-h-11 items-center justify-between rounded-xl px-4 text-left text-sm font-bold transition";
-                                  const selectedClass = isCompact
-                                    ? "bg-blue-100 text-blue-700"
-                                    : "bg-blue-600 text-white";
-                                  const idleClass = isCompact
-                                    ? "bg-slate-100 text-slate-600 hover:bg-slate-100"
-                                    : "bg-slate-100 text-slate-700 hover:bg-slate-100";
-
-                                  return (
-                                    <button
-                                      key={`${device.id}-variant-${option.variantId}`}
-                                      type="button"
-                                      aria-pressed={isSelected}
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        const productKey =
-                                          getSmartphoneProductKey(device);
-                                        if (!productKey) return;
-                                        setSelectedVariantByProduct((prev) => ({
-                                          ...prev,
-                                          [productKey]: option.variantId,
-                                        }));
-                                      }}
-                                      className={`${baseClass} ${
-                                        isSelected ? selectedClass : idleClass
-                                      }`}
-                                    >
-                                      <span className="min-w-0 truncate">
-                                        {option.label}
-                                      </span>
-                                      {isSelected ? (
-                                        <span
-                                          className={`grid shrink-0 place-items-center rounded-full text-[8px] ${
-                                            isCompact
-                                              ? "h-5 w-5 bg-blue-600 text-white"
-                                              : "h-6 w-6 bg-white/20 text-white"
-                                          }`}
-                                          aria-hidden="true"
-                                        >
-                                          ✓
-                                        </span>
-                                      ) : null}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          );
+                          const amount = raw.match(/[0-9][0-9,]*(?:\.[0-9]+)?/)?.[0];
+                          return amount ? `\u20B9 ${amount}` : raw;
                         };
                         const renderSpecScore = (compact = false) => (
                           <MobilesXSpecScore
@@ -6323,10 +6982,38 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                             compact={compact}
                           />
                         );
+                        const renderScoreAndRating = () => (
+                          <div className="flex flex-wrap items-center gap-2">
+                            {scoreValue ? renderSpecScore(true) : null}
+                            <span
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 text-xs text-slate-700"
+                              aria-label="Sample rating 4.5 out of 5, 128 reviews"
+                            >
+                              <FaStar className="text-amber-500" aria-hidden="true" />
+                              <strong className="font-extrabold text-slate-900">
+                                4.5/5
+                              </strong>
+                              <span className="text-[10px] font-medium text-slate-500">
+                                128 reviews · Sample
+                              </span>
+                            </span>
+                          </div>
+                        );
+                        const renderCardBasePrice = () =>
+                          basePriceLabel ? (
+                            <div className="mb-2 flex items-baseline gap-1.5 text-xs">
+                              <span className="font-medium text-slate-500">
+                                {basePriceCaption}
+                              </span>
+                              <strong className="font-bold text-slate-900">
+                                {basePriceLabel}
+                              </strong>
+                            </div>
+                          ) : null;
 
                         const renderStoreRows = (compact = false) => (
                           <div
-                            className={compact ? "space-y-1.5" : "space-y-2"}
+                            className={compact ? "space-y-2" : "space-y-2.5"}
                           >
                             {priceRowsForDisplay.map((storePrice, i) => {
                               const storeObj =
@@ -6366,17 +7053,17 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                   key={`${
                                     device.id ?? device.model ?? ""
                                   }-${compact ? "mobile-" : ""}price-${i}`}
-                                  className={`flex items-center justify-between gap-2 bg-white ${
+                                  className={`smartphone-store-row flex items-center justify-between gap-2 bg-white ${
                                     compact
-                                      ? "min-h-12 rounded-lg px-2.5 py-2"
-                                      : "min-h-14 rounded-lg px-3 py-2"
+                                      ? "min-h-10 rounded-lg px-2 py-1.5"
+                                      : "min-h-11 rounded-lg px-2.5 py-1.5"
                                   }`}
                                 >
-                                  <div className="flex min-w-0 items-center gap-2">
+                                  <div className="flex min-w-0 items-center gap-1.5">
                                     {logoSrc ? (
                                       <div
                                         className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ${
-                                          compact ? "h-8 w-8" : "h-9 w-9"
+                                          compact ? "h-7 w-7" : "h-8 w-8"
                                         }`}
                                       >
                                         <img
@@ -6390,23 +7077,23 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                     ) : (
                                       <div
                                         className={`flex shrink-0 items-center justify-center rounded-lg bg-blue-50 ${
-                                          compact ? "h-8 w-8" : "h-9 w-9"
+                                          compact ? "h-7 w-7" : "h-8 w-8"
                                         }`}
                                       >
                                         <FaStore className="text-[9px] text-slate-400" />
                                       </div>
                                     )}
                                     <span
-                                      className={`truncate font-semibold text-slate-700 ${
+                                      className={`min-w-0 truncate font-semibold text-slate-700 ${
                                         compact
-                                          ? "max-w-28 text-[11px] sm:text-xs"
+                                          ? "text-[11px] sm:text-xs"
                                           : "text-xs sm:text-sm"
                                       }`}
                                     >
                                       {storeNameCandidate || "Online Store"}
                                     </span>
                                   </div>
-                                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+                                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                                     <span
                                       className={`whitespace-nowrap font-extrabold text-emerald-600 ${
                                         compact
@@ -6594,8 +7281,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                     </div>
                                   </div>
 
-                                  {renderVariantSelector("desktop")}
-
                                   {availableOnText ? (
                                     <div className="mt-4 flex items-center gap-1.5 text-sm text-slate-700">
                                       <FaCalendarAlt className="text-slate-400" />
@@ -6609,28 +7294,74 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                   ) : null}
 
                                   {priceRowsForDisplay.length > 0 ? (
-                                    <div className="mt-5 rounded-xl bg-slate-50 p-3">
-                                      <div className="mb-2 flex items-center justify-between gap-3 px-1">
-                                        <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 [&_svg]:text-emerald-500">
-                                          <FaStore />
-                                          {pricePanelTitle}
-                                        </span>
-                                        <span className="text-[9px] font-semibold text-slate-400">
-                                          Best prices · Trusted stores
-                                        </span>
-                                      </div>
+                                    <div className="smartphone-price-panel mt-3 rounded-xl bg-slate-50 p-2">
                                       {renderStoreRows(false)}
                                     </div>
                                   ) : null}
                                 </div>
                               </div>
 
-                              <div className="flex-1">
-                                <div className="grid grid-cols-[116px_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-4 sm:p-4 xl:grid-cols-[148px_minmax(0,1fr)]">
-                                  <div className="min-w-0">
-                                    <div className="smartphone-card-media relative flex min-h-[190px] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[210px] xl:min-h-[226px]    ">
+                              <div className="block">
+                                <div className="mb-3 px-1">
+                                  <div className="flex items-start justify-between gap-4">
+                                    <h3 className="flex min-w-0 items-start gap-2 text-base font-black leading-6 text-slate-950">
+                                      <span className="mt-1 inline-flex h-4 shrink-0 items-center gap-1" aria-hidden="true">
+                                        <span className="h-2.5 w-1 rounded-full bg-slate-950" />
+                                        <span className="h-4 w-1.5 rounded-full bg-blue-600" />
+                                      </span>
+                                      <span className="min-w-0">
+                                        {cardTitleModel ? (
+                                          <>
+                                            {cardTitlePrefix}{" "}
+                                            <span className="text-blue-600">
+                                              {cardTitleModel}
+                                            </span>
+                                          </>
+                                        ) : (
+                                          cardTitleText
+                                        )}
+                                      </span>
+                                    </h3>
+                                    <button
+                                      type="button"
+                                      disabled={
+                                        compareDisabled ||
+                                        (!compareSelected &&
+                                          compareItems.length >=
+                                            effectiveCompareLimit)
+                                      }
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleCompareToggle(device, event);
+                                      }}
+                                      className="shrink-0 text-xs font-bold text-blue-700 transition hover:text-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                      {compareSelected ? (
+                                        <>
+                                          <FaCheck
+                                            className="mr-1 inline-block text-[10px]"
+                                            aria-hidden="true"
+                                          />
+                                          Comparing
+                                        </>
+                                      ) : "+ Compare"}
+                                    </button>
+                                  </div>
+                                  {hasLaunchDate ? (
+                                    <p className="mt-1 pl-3 text-xs text-slate-500">
+                                      {launchDateLabel}: {launchDateText}
+                                    </p>
+                                  ) : null}
+                                  {mobileDescription ? (
+                                    renderCardDescription()
+                                  ) : null}
+                                </div>
+
+                                <div className="grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3 sm:p-3">
+                                  <div className="flex min-w-0 flex-col">
+                                    <div className="smartphone-card-media relative flex min-h-[132px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[220px]">
                                       {cardBadgeLabel ? (
-                                        <span className="smartphone-card-ai-badge absolute left-2 top-2 z-10 inline-flex max-w-[110px] items-center gap-1 truncate rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold text-white sm:max-w-[124px] sm:text-[9px]">
+                                        <span className="smartphone-card-ai-badge absolute right-2 top-2 z-10 inline-flex max-w-[110px] items-center gap-1 truncate rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold text-white">
                                           <FaRobot aria-hidden="true" />
                                           {cardBadgeLabel}
                                         </span>
@@ -6643,9 +7374,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                         compact
                                         priority={_idx < 4}
                                         altText={
-                                          device.name ||
-                                          device.model ||
-                                          "Smartphone"
+                                          device.name || device.model || "Smartphone"
                                         }
                                       />
                                     </div>
@@ -6656,7 +7385,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                           event.stopPropagation();
                                           setImageGalleryDevice(device);
                                         }}
-                                        className="mt-1.5 flex min-h-8 w-full items-center justify-center gap-1 text-xs font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800"
+                                        className="mt-2 flex min-h-8 w-full items-center justify-center text-xs font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800"
                                         aria-haspopup="dialog"
                                       >
                                         View Photos ({cardPhotoCount})
@@ -6664,128 +7393,93 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                     ) : null}
                                   </div>
 
-                                  <div className="min-w-0 pt-0.5">
-                                    {device.brand ? (
-                                      <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700 sm:text-[11px]">
-                                        {device.brand}
+                                  <div className="min-w-0">
+                                    <h4 className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                                      Key Specifications
+                                    </h4>
+                                    <div className="space-y-2">
+                                      {detailedSpecItems.map(
+                                        ({ label, value, Icon }) => (
+                                          <div
+                                            key={`detail-${label}`}
+                                            aria-label={`${label}: ${value}`}
+                                            className="flex min-w-0 items-start gap-2 text-xs leading-4 text-slate-800"
+                                          >
+                                            <Icon className="mt-0.5 w-3.5 shrink-0 text-slate-400" />
+                                            <span
+                                              className="line-clamp-2 min-w-0 font-medium"
+                                              title={value}
+                                            >
+                                              {value}
+                                            </span>
+                                          </div>
+                                        ),
+                                      )}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(event) =>
+                                        handleView(device, event)
+                                      }
+                                      className="ml-auto mt-2 block text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                                    >
+                                      View All Specs
+                                    </button>
+
+                                    {normalizedExpertRating && (
+                                      <div className="mt-3 space-y-2 border-t border-slate-200 pt-3 text-xs">
+                                        {normalizedExpertRating ? (
+                                          <div className="flex items-center gap-2 text-slate-600">
+                                            <span className="w-[98px] shrink-0">Expert Rating</span>
+                                            <FaStar className="text-amber-400" />
+                                            <strong className="text-slate-800">
+                                              {/\//.test(normalizedExpertRating)
+                                                ? normalizedExpertRating
+                                                : `${normalizedExpertRating}/10`}
+                                            </strong>
+                                          </div>
+                                        ) : null}
+                                      </div>
+                                    )}
+
+                                    {normalizedPros || normalizedCons ? (
+                                      <div className="mt-3 space-y-2 border-t border-slate-200 pt-3 text-xs leading-5">
+                                        {normalizedPros ? (
+                                          <p className="text-slate-700">
+                                            <strong className="mr-2 text-emerald-600">Pros:</strong>
+                                            {normalizedPros}
+                                          </p>
+                                        ) : null}
+                                        {normalizedCons ? (
+                                          <p className="text-slate-700">
+                                            <strong className="mr-2 text-rose-600">Cons:</strong>
+                                            {normalizedCons}
+                                          </p>
+                                        ) : null}
+                                      </div>
+                                    ) : null}
+
+                                    {availableOnText ? (
+                                      <p className="mt-3 text-xs font-medium text-slate-600">
+                                        Available on: {availableOnText}
                                       </p>
                                     ) : null}
-                                    <h3 className="mt-1 line-clamp-2 text-base font-black leading-5 tracking-tight text-slate-950 sm:text-lg sm:leading-6 xl:text-xl xl:leading-7">
-                                      {device.name || device.model}
-                                    </h3>
-
-                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                      {renderSpecScore(true)}
+                                    {renderCardBasePrice()}
+                                    <div className="mt-3 mb-2">
+                                      {renderScoreAndRating()}
                                     </div>
-
-                                    <div className="mt-2 space-y-1 text-[11px] font-semibold text-slate-500 sm:text-xs">
-                                      <div>
-                                        Market status:{" "}
-                                        <span className="font-bold text-slate-700">
-                                          {marketStatusLabel}
-                                        </span>
-                                      </div>
-                                      {hasLaunchDate ? (
-                                        <div className="flex items-center gap-1.5">
-                                          <FaCalendarAlt className="text-slate-400" />
-                                          <span>
-                                            {launchDateLabel}:{" "}
-                                            <span className="font-bold text-slate-700">
-                                              {launchDateText}
-                                            </span>
-                                          </span>
-                                        </div>
-                                      ) : null}
-                                    </div>
-
-                                    {cardPriceLabel ? (
-                                      <div className="mt-3 text-xl font-black leading-none tracking-tight text-slate-950 sm:text-2xl">
-                                        {cardPriceLabel}
+                                    {priceRowsForDisplay.length > 0 ? (
+                                      <div className="smartphone-price-panel mt-3 hidden rounded-lg bg-slate-100 p-2 sm:block">
+                                        {renderStoreRows(true)}
                                       </div>
                                     ) : null}
                                   </div>
                                 </div>
-
-                                <div className="smartphone-card-spec-highlights mx-2.5 grid grid-cols-4 divide-x divide-slate-200/70 overflow-hidden rounded-xl sm:mx-3">
-                                  {specHighlights.map(
-                                    ({ label, value, Icon }) => (
-                                      <div
-                                        className="flex min-w-0 flex-col items-center px-1 py-2 text-center sm:px-2 sm:py-2.5"
-                                        key={`mobile-${label}`}
-                                      >
-                                        <span className="mb-1 grid h-9 w-9 place-items-center rounded-full bg-white/80 text-[13px] text-blue-600 ring-1 ring-blue-100 sm:text-sm">
-                                          <Icon />
-                                        </span>
-                                        <small className="text-[8px] font-bold uppercase tracking-[0.04em] text-slate-500 sm:text-[9px]">
-                                          {label}
-                                        </small>
-                                        <strong className="mt-1 line-clamp-3 w-full break-words text-[9px] font-bold leading-[11px] text-slate-800 sm:text-[10px] sm:leading-[12px]">
-                                          {value}
-                                        </strong>
-                                      </div>
-                                    ),
-                                  )}
-                                </div>
-
-                                <div className="px-2.5 pb-2.5 sm:px-3 sm:pb-3">
-                                  {renderVariantSelector("mobile")}
-
-                                  {availableOnText ? (
-                                    <div className="mt-3 flex items-center gap-1.5 text-[10px] text-slate-600">
-                                      <FaCalendarAlt className="text-slate-400" />
-                                      <span>
-                                        Available on:{" "}
-                                        <span className="font-semibold text-slate-900">
-                                          {availableOnText}
-                                        </span>
-                                      </span>
-                                    </div>
-                                  ) : null}
-
-                                  {priceRowsForDisplay.length > 0 ? (
-                                    <div className="mt-3 rounded-xl bg-slate-50 p-2">
-                                      <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
-                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800 sm:text-xs [&_svg]:text-emerald-500">
-                                          <FaStore />
-                                          {pricePanelTitle}
-                                        </span>
-                                        <span className="text-[9px] font-semibold text-slate-400 sm:text-[10px]">
-                                          Best prices
-                                        </span>
-                                      </div>
-                                      {renderStoreRows(true)}
-                                    </div>
-                                  ) : null}
-                                </div>
-                              </div>
-
-                              <div className="smartphone-card-footer mt-1 flex min-h-10 items-center justify-between gap-2 px-3 py-2 md:mt-auto xl:min-h-12 xl:px-4 xl:py-3">
-                                <label
-                                  className={`flex cursor-pointer items-center gap-2 ${compareDisabled ? "cursor-not-allowed opacity-50" : ""}`}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={compareSelected}
-                                    disabled={
-                                      compareDisabled ||
-                                      (!compareSelected &&
-                                        compareItems.length >=
-                                          effectiveCompareLimit)
-                                    }
-                                    onClick={(e) => e.stopPropagation()}
-                                    onChange={(e) =>
-                                      handleCompareToggle(device, e)
-                                    }
-                                    className="h-4 w-4 appearance-none rounded border border-slate-300 bg-white transition-all duration-200 checked:border-emerald-600 checked:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-1 disabled:cursor-not-allowed"
-                                  />
-                                  <span className="text-sm font-semibold text-slate-700">
-                                    Compare
-                                  </span>
-                                </label>
-                                <span className="inline-flex items-center gap-1 text-sm font-bold text-blue-700">
-                                  View full details <FaChevronRight />
-                                </span>
+                                {priceRowsForDisplay.length > 0 ? (
+                                  <div className="smartphone-price-panel mt-2 rounded-lg bg-slate-100 p-2 sm:hidden">
+                                    {renderStoreRows(true)}
+                                  </div>
+                                ) : null}
                               </div>
                             </div>
                             <div className="hidden" />
@@ -6942,6 +7636,35 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                     </div>
                   )}
                 </div>
+                {(!shouldHideInteractiveFilters &&
+                  (loading || sortedVariants.length > 0)) ? (
+                  <aside className="hidden w-full shrink-0 lg:order-1 lg:block lg:w-[300px]">
+                    <div className="flex flex-col">
+                      <div className="mb-3 flex items-center justify-between gap-3 px-1">
+                        <h2 className="text-lg font-black tracking-tight text-slate-950">
+                          Filter By
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={clearFilters}
+                          className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-blue-700 transition hover:bg-blue-50"
+                        >
+                          Reset All
+                        </button>
+                      </div>
+                      <div
+                        aria-label="Smartphone filters"
+                        className="smartphone-sidebar-filter-content"
+                      >
+                        <div className="flex flex-col gap-3">
+                          {renderFilterSections(renderSidebarFilterBlock, {
+                            desktopSidebar: true,
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </aside>
+                ) : null}
               </div>
 
               {!isUpcomingFilterPath && sortedVariants.length > 1 ? (
@@ -6973,6 +7696,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                 options={SMARTPHONE_MOBILE_SORT_OPTIONS}
                 sortBy={sortBy}
                 subtitle="Arrange smartphones by preference"
+                styleVariant="smartphone"
               />
 
               {/* Responsive filter workspace */}
@@ -6997,8 +7721,13 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                     {renderFilterSections(renderDesktopFilterPanel)}
                   </div>
                 }
-                selectedSummary={renderSelectedFiltersSummary()}
+                selectedSummary={
+                  getActiveFiltersCount() > 0
+                    ? renderSelectedFiltersSummary()
+                    : null
+                }
                 mobileSections={buildMobileFilterSections()}
+                mobileFilterStyle="smartphone"
               />
             </section>
           </div>

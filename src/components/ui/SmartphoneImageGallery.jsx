@@ -30,11 +30,13 @@ const firstImageList = (...values) => {
 };
 
 export const buildSmartphoneImageGroups = (device = {}, fallbackImages = []) => {
+  const source =
+    device && typeof device === "object" && !Array.isArray(device) ? device : {};
   const productImages = firstImageList(
-    device.product_images,
-    device.productImages,
+    source.product_images,
+    source.productImages,
     fallbackImages,
-    device.images,
+    source.images,
   );
   const groups = [
     { id: "product", label: "Product Images", images: productImages },
@@ -42,39 +44,39 @@ export const buildSmartphoneImageGroups = (device = {}, fallbackImages = []) => 
       id: "design",
       label: "Design Images",
       images: firstImageList(
-        device.design_images,
-        device.designImages,
-        device.build_design?.images,
-        device.design?.images,
+        source.design_images,
+        source.designImages,
+        source.build_design?.images,
+        source.design?.images,
       ),
     },
     {
       id: "rear-camera",
       label: "Rear Camera Images",
       images: firstImageList(
-        device.rear_camera_images,
-        device.rearCameraImages,
-        device.camera?.rear_camera?.images,
-        device.camera?.rearCamera?.images,
+        source.rear_camera_images,
+        source.rearCameraImages,
+        source.camera?.rear_camera?.images,
+        source.camera?.rearCamera?.images,
       ),
     },
     {
       id: "360-view",
       label: "360 View",
       images: firstImageList(
-        device.view_360_images,
-        device.images_360,
-        device.view360Images,
-        device.camera?.view_360_images,
+        source.view_360_images,
+        source.images_360,
+        source.view360Images,
+        source.camera?.view_360_images,
       ),
     },
     {
       id: "ui-screenshots",
       label: "UI Screenshot Images",
       images: firstImageList(
-        device.ui_screenshot_images,
-        device.uiScreenshots,
-        device.software?.screenshots,
+        source.ui_screenshot_images,
+        source.uiScreenshots,
+        source.software?.screenshots,
       ),
     },
   ];

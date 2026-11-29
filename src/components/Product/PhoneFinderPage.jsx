@@ -270,9 +270,9 @@ export default function PhoneFinderPage() {
   return (
     <main className="hooks-smartphone-finder-page min-h-screen bg-[#f3f6fb] text-[#0f172a]">
       <SEO
-        title="Phone Finder India | Find the Right Smartphone for You | MobilesX"
+        title="Phone Finder: Find Your Best-Fit Smartphone | MobilesX"
         description="Find the best smartphone for your needs in India. Choose your budget, priorities and must-have features to get personalized smartphone matches from MobilesX."
-        url="https://mobilesx.in/phone-finder"
+        url="https://mobilesx.in/tech/phonefinder"
       />
       <section className="relative isolate overflow-hidden border-b border-blue-100/80 bg-transparent">
         <div className="pointer-events-none absolute -left-24 top-6 h-64 w-64 rounded-full bg-blue-100/60 blur-3xl" />
@@ -615,7 +615,7 @@ export default function PhoneFinderPage() {
                         href={
                           topMatch.compareUrl ||
                           topMatch.comparePath ||
-                          "/compare"
+                          "/tech/compare"
                         }
                         className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50"
                       >

@@ -39,13 +39,13 @@ const NotFound = () => {
               Return home
             </Link>
             <Link
-              to="/trending/smartphones"
+              to="/tech/trending/smartphones"
               className="px-4 py-2 rounded-lg border border-purple-200 text-purple-700 text-sm font-semibold hover:bg-purple-50 transition"
             >
               Explore trending
             </Link>
             <Link
-              to="/smartphones"
+              to="/smartphones/directory/all-models/list"
               className="px-4 py-2 rounded-lg border border-gray-200 text-gray-700 text-sm font-semibold hover:bg-gray-50 transition"
             >
               Browse phones

@@ -58,7 +58,7 @@ const Home = () => {
     <>
       <SEO
         title="Mobile Phones & TVs | AI-Powered Comparisons & Insights | MobilesX"
-        description="Explore mobile phones and TVs with AI-powered comparisons, summaries and insights, plus the latest technology information on MobilesX."
+        description="Explore smartphones, laptops and TVs on MobilesX. Compare prices, specifications and features, then read the latest technology news and buying guides."
         url="https://mobilesx.in/"
       />
       <HomeDataProvider>

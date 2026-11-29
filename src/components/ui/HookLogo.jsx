@@ -49,7 +49,7 @@ export default function MobilesXWordmark({
         x="110"
         y="60"
         dominantBaseline="middle"
-        fontFamily="Poppins, Inter, Arial, sans-serif"
+        fontFamily="Space Grotesk, ui-sans-serif, system-ui, sans-serif"
         fontSize="50"
         fontWeight="800"
         letterSpacing="2"

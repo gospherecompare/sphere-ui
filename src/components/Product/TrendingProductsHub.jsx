@@ -19,7 +19,7 @@ import ProductDiscoverySections from "../ui/ProductDiscoverySections";
 import PopularMobileComparisonsStrip from "../ui/PopularMobileComparisonsStrip";
 import MobilePhoneHighlights from "../ui/MobilePhoneHighlights";
 import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
-import { createProductPath, generateSlug } from "../../utils/slugGenerator";
+import { createProductPath } from "../../utils/slugGenerator";
 import { buildCanonicalComparePathFromDevices } from "../../utils/compareRoutes";
 import {
   createCollectionSchema,
@@ -64,7 +64,7 @@ const CATEGORIES = {
     description:
       "Browse trending smartphones across camera, battery, display, and performance so you can quickly spot which device truly fits your needs. Each phone can be evaluated by day-to-day photography, low-light shots, portrait quality, video stabilization, charging speed, chipset performance, RAM, storage, refresh rate, brightness, speaker quality, software experience, and long-term update support. This page brings those details together in one place, along with live prices from trusted online stores, so you do not have to jump between dozens of product pages or reviews. Whether you are searching for a flagship camera phone, a battery-focused budget pick, a gaming-ready powerhouse, or a balanced all-rounder for everyday use, the trending list helps you narrow the field quickly. Use the filters and product cards to sort by brand, price, or feature, then open the models that are gaining the most attention right now. You can also identify phones with fast charging, 5G support, AMOLED or OLED displays, high refresh rates, and generous storage options. The goal is simple: reduce confusion, highlight the strongest contenders, and help you choose a smartphone with confidence, value, and the right blend of performance and features. You can also review warranties, exchange offers, discounts, and color variants to find the best total value before you buy, and every week new launches reshuffle the lineup, so checking trends keeps you current.",
     endpoint: "/api/public/trending/smartphones?limit=120",
-    detailPath: "/smartphones",
+    detailPath: "/tech/trending/smartphones",
     icon: FaMobileAlt,
     metaTitle: `Trending Smartphones in India (${CURRENT_MONTH_YEAR})`,
     metaDescription:
@@ -920,7 +920,7 @@ const TrendingProductsHub = () => {
 
   useEffect(() => {
     if (isRemovedLaptopCategory) {
-      navigate("/trending/smartphones", { replace: true });
+      navigate("/tech/trending/smartphones", { replace: true });
     }
   }, [isRemovedLaptopCategory, navigate]);
 
@@ -1241,7 +1241,7 @@ const TrendingProductsHub = () => {
 
   const openDetail = (p) => {
     const detailPath = createProductPath(
-      p.detailPath || "/smartphones",
+      activeCategory,
       p.name || `product-${p.id || ""}`,
     );
     navigate(detailPath);
@@ -1340,11 +1340,10 @@ const TrendingProductsHub = () => {
     const items = base.slice(0, 20).map((p) => {
       const name = text(p?.name);
       if (!name) return null;
-      const slug = generateSlug(name || `product-${p?.id || ""}`);
-      const detailPath =
-        p?.detailPath === "/smartphones"
-          ? `/smartphones/${slug}-price-in-india`
-          : `${p?.detailPath || "/smartphones"}/${slug}`;
+      const detailPath = createProductPath(
+        activeCategory,
+        name || `product-${p?.id || ""}`,
+      );
       return {
         name,
         url: toCanonicalPageUrl(detailPath, SITE_ORIGIN),
@@ -1352,7 +1351,7 @@ const TrendingProductsHub = () => {
       };
     });
     return items.filter(Boolean);
-  }, [visible, products]);
+  }, [activeCategory, visible, products]);
 
   const listSchema = useMemo(() => {
     const collectionSchema = createCollectionSchema({

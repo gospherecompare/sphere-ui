@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /smartphones/
 
 Sitemap: https://mobilesx.in/sitemap.xml
 Sitemap: https://mobilesx.in/news-sitemap.xml

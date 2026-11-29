@@ -12,6 +12,11 @@ import { FaInstagram, FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import { buildApiUrl } from "../../utils/apiUrl";
 import { toCanonicalPagePath } from "../../utils/publicUrl";
+import {
+  SMARTPHONE_CANONICAL_LISTING_PATHS,
+  buildSmartphoneFeaturePath,
+  buildSmartphoneFilterPath,
+} from "../../utils/smartphoneListingRoutes";
 import MobilesXLogo from "../ui/MobileX";
 import "./footer.css";
 
@@ -19,22 +24,22 @@ const footerSections = [
   {
     title: "Discover",
     links: [
-      { label: "All smartphones", href: "/smartphones" },
-      { label: "Latest smartphones", href: "/smartphones/filter/new" },
-      { label: "Upcoming smartphones", href: "/smartphones/upcoming" },
+      { label: "All smartphones", href: SMARTPHONE_CANONICAL_LISTING_PATHS.all },
+      { label: "Latest smartphones", href: SMARTPHONE_CANONICAL_LISTING_PATHS.latest },
+      { label: "Upcoming smartphones", href: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming },
       { label: "Internet speed test", href: "/speed-test" },
       { label: "TV buying discovery", href: "/tvs" },
-      { label: "Trending technology", href: "/trending/smartphones" },
+      { label: "Trending technology", href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending },
     ],
   },
   {
     title: "Research",
     links: [
-      { label: "Compare devices", href: "/compare" },
+      { label: "Compare devices", href: "/tech/compare" },
       { label: "Popular comparisons", href: "/popular-comparisons" },
-      { label: "Phones under ₹15,000", href: "/smartphones/filter/under-15000" },
-      { label: "Phones under ₹25,000", href: "/smartphones/filter/under-25000" },
-      { label: "5G smartphones", href: "/smartphones/feature/5g" },
+      { label: "Phones under ₹15,000", href: "/smartphones/price-range/under-15000/phones" },
+      { label: "Phones under ₹25,000", href: "/smartphones/price-range/under-25000/phones" },
+      { label: "5G smartphones", href: "/smartphones/features/network/5g-phones" },
     ],
   },
   {

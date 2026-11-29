@@ -30,6 +30,8 @@ const SmartphoneFaqSection = ({
 
   if (!faqs.length) return null;
 
+  const faqTitleWords = String(title || "").trim().split(/\s+/).filter(Boolean);
+  const titleAccent = faqTitleWords.length > 1 ? faqTitleWords.pop() : "";
   const visibleLimit = Math.max(1, Number(initialLimit) || 6);
   const visibleFaqs = showAll ? faqs : faqs.slice(0, visibleLimit);
   const hasMore = faqs.length > visibleLimit;
@@ -90,28 +92,34 @@ const SmartphoneFaqSection = ({
     <section
       className={`overflow-hidden rounded-[20px] bg-transparent  ${className}`}
     >
-      <header className="flex flex-col gap-2 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-blue-600  sm:text-[11px]">
-            Helpful answers
-          </p>
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-950 ">
-            {title}
-          </h2>
-          <p className="mt-1 text-sm leading-6 text-slate-500 ">
-            Quick answers about price, launch status, specifications, and everyday use.
-          </p>
+      <header className="flex flex-col gap-2 py-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+          <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
+            <span className="h-3 w-1 rounded-full bg-slate-950" />
+            <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+              {faqTitleWords.join(" ")}{" "}
+              {titleAccent ? (
+                <span className="text-blue-600">{titleAccent}</span>
+              ) : null}
+            </h2>
+            <p className="mt-1 hidden text-sm leading-6 text-slate-500 sm:block">
+              Clear answers about price, launch details, specifications, and everyday performance.
+            </p>
+          </div>
         </div>
-        <span className="text-xs font-semibold text-slate-400">
+        <span className="hidden text-xs font-semibold text-slate-400 sm:inline">
           {faqs.length} questions
         </span>
       </header>
 
-      <div className="flex flex-col gap-0 px-4 pb-4 sm:px-6 sm:pb-6 lg:hidden">
+      <div className="flex flex-col gap-0 pb-4 sm:pb-6 lg:hidden">
         {visibleFaqs.map(renderFaqCard)}
       </div>
 
-      <div className="hidden grid-cols-2 items-start gap-4 px-6 pb-6 lg:grid">
+      <div className="hidden grid-cols-2 items-start gap-4 pb-6 lg:grid">
         <div>
           {visibleFaqs.filter((_, index) => index % 2 === 0).map(renderFaqCard)}
         </div>
@@ -121,7 +129,7 @@ const SmartphoneFaqSection = ({
       </div>
 
       {hasMore ? (
-        <div className="flex justify-center px-4 pb-5 sm:px-6">
+        <div className="flex justify-center pb-5">
           <button
             type="button"
             onClick={() => setShowAll((current) => !current)}

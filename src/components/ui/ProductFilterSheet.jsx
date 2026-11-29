@@ -6,25 +6,37 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
-const SectionRow = ({ section, active = false, onClick }) => {
+const SectionRow = ({
+  section,
+  active = false,
+  onClick,
+  mobileStyle = "default",
+}) => {
   const Icon = section?.icon || FaFilter;
   const badge = Number(section?.badge || 0);
+  const useSmartphoneStyle = mobileStyle === "smartphone";
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left shadow-none transition-colors ${
-        active
-          ? "border-blue-500 bg-blue-50 text-blue-700"
-          : "border-blue-200 bg-transparent text-slate-700 hover:border-blue-300 hover:bg-blue-50/30"
+      className={`flex min-h-12 w-full items-center justify-between gap-3 border px-3.5 py-2.5 text-left shadow-none transition-colors ${
+        useSmartphoneStyle
+          ? active
+            ? "rounded-none border-blue-500 bg-[#eef5ff] text-blue-700"
+            : "rounded-none border-slate-200 bg-white text-slate-900 hover:border-blue-300 hover:bg-[#f7faff]"
+          : active
+            ? "rounded-xl border-blue-500 bg-blue-50 text-blue-700"
+            : "rounded-xl border-blue-200 bg-transparent text-slate-700 hover:border-blue-300 hover:bg-blue-50/30"
       }`}
       aria-current={active ? "page" : undefined}
     >
       <span className="flex min-w-0 items-center gap-3">
         <span
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
-            active ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"
+          className={`grid h-8 w-8 shrink-0 place-items-center ${
+            useSmartphoneStyle
+              ? "bg-transparent text-blue-600"
+              : `rounded-lg ${active ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"}`
           }`}
         >
           <Icon className="text-[11px]" />
@@ -70,6 +82,7 @@ const ProductFilterSheet = ({
   mobileContent,
   mobileSections = [],
   selectedSummary,
+  mobileFilterStyle = "default",
 }) => {
   const normalizedSections = useMemo(
     () => sections.filter((section) => section && !section.hidden),
@@ -123,11 +136,21 @@ const ProductFilterSheet = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative flex h-full w-full flex-col overflow-hidden bg-white ring-1 ring-blue-200 sm:my-3 sm:h-[calc(100%-1.5rem)] sm:max-w-md sm:rounded-[24px] lg:h-[min(820px,calc(100vh-3rem))] lg:w-[min(1180px,calc(100vw-3rem))] lg:max-w-none lg:rounded-[24px]"
+        className={`smartphone-filter-sheet relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-white ring-1 ring-blue-200 sm:my-3 sm:h-[calc(100%-1.5rem)] sm:max-w-md lg:h-[min(820px,calc(100vh-3rem))] lg:w-[min(1180px,calc(100vw-3rem))] lg:max-w-none ${
+          mobileFilterStyle === "smartphone"
+            ? "rounded-none sm:rounded-none lg:rounded-[24px]"
+            : "sm:rounded-[24px] lg:rounded-[24px]"
+        }`}
       >
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-blue-200 bg-white px-4 py-3.5 sm:px-5 lg:px-7 lg:py-5">
           <div className="flex min-w-0 items-center gap-3 lg:gap-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 lg:h-12 lg:w-12 lg:rounded-2xl">
+            <span
+              className={`grid h-10 w-10 shrink-0 place-items-center text-blue-600 lg:h-12 lg:w-12 ${
+                mobileFilterStyle === "smartphone"
+                  ? "bg-transparent"
+                  : "rounded-xl bg-blue-50 lg:rounded-2xl"
+              }`}
+            >
               <FaFilter className="text-sm lg:text-base" />
             </span>
             <div className="min-w-0">
@@ -191,28 +214,41 @@ const ProductFilterSheet = ({
           {hasMobileSectionSystem ? (
             <>
               {!selectedMobileSection ? (
-                <div className="space-y-2.5 bg-transparent px-3.5 py-3.5 sm:px-4">
+                <div className="space-y-2 bg-transparent px-3.5 py-3.5 sm:px-4">
                   {normalizedMobileSections.map((section) => (
                     <SectionRow
                       key={section.id}
                       section={section}
                       onClick={() => setMobileSectionId(section.id)}
+                      mobileStyle={mobileFilterStyle}
                     />
                   ))}
 
                   {selectedSummary ? (
-                    <div className="mt-3 rounded-2xl border border-blue-200 bg-transparent p-4 shadow-none">
+                    <div
+                      className={`mt-3 border border-slate-200 bg-white p-4 shadow-none ${
+                        mobileFilterStyle === "smartphone"
+                          ? "rounded-none"
+                          : "rounded-2xl border-blue-200 bg-transparent"
+                      }`}
+                    >
                       {selectedSummary}
                     </div>
                   ) : null}
                 </div>
               ) : (
                 <div className="min-h-full">
-                  <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-blue-200 bg-transparent px-4 py-3.5 backdrop-blur sm:px-5">
+                  <div
+                    className={`sticky top-0 z-10 flex items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-5 ${
+                      mobileFilterStyle === "smartphone"
+                        ? "border-slate-200 bg-[#eef5ff]"
+                        : "border-blue-200 bg-transparent backdrop-blur"
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => setMobileSectionId(null)}
-                      className="inline-flex items-center gap-2 text-[12px] font-black text-slate-700"
+                      className={`inline-flex items-center gap-2 text-[12px] font-black ${mobileFilterStyle === "smartphone" ? "text-blue-700" : "text-slate-700"}`}
                     >
                       <FaChevronLeft className="text-[10px]" />
                       Filters
@@ -225,14 +261,20 @@ const ProductFilterSheet = ({
                     <button
                       type="button"
                       onClick={onReset}
-                      className="text-[11px] font-bold text-blue-600"
+                      className="text-[11px] font-bold text-blue-700"
                     >
                       Clear
                     </button>
                   </div>
 
-                  <div className="bg-transparent px-3.5 py-4 sm:px-4">
-                    <div className="rounded-2xl border border-blue-200 bg-transparent p-4 shadow-none sm:p-5">
+                  <div className="bg-white px-3.5 py-4 sm:px-4">
+                    <div
+                      className={`border border-slate-200 bg-white p-3 shadow-none sm:p-4 ${
+                        mobileFilterStyle === "smartphone"
+                          ? "smartphone-sidebar-filter-content rounded-none"
+                          : "rounded-2xl border-blue-200 bg-transparent sm:p-5"
+                      }`}
+                    >
                       {selectedMobileSection.content}
                     </div>
                   </div>
@@ -244,18 +286,30 @@ const ProductFilterSheet = ({
           )}
         </div>
 
-        <footer className="grid shrink-0 grid-cols-2 gap-2.5 border-t border-blue-200 bg-white px-3.5 py-3.5 sm:px-4 lg:gap-3 lg:px-7 lg:py-4">
+        <footer
+          className={`relative z-20 grid shrink-0 grid-cols-2 gap-2.5 border-t bg-white px-3.5 py-3.5 sm:px-4 lg:gap-3 lg:px-7 lg:py-4 ${
+            mobileFilterStyle === "smartphone"
+              ? "border-slate-200"
+              : "border-blue-200"
+          }`}
+        >
           <button
             type="button"
             onClick={onReset}
-            className="min-h-11 rounded-xl bg-slate-100 px-4 py-3 text-[12px] font-bold text-slate-700 transition hover:bg-slate-200 lg:text-[13px]"
+            className={`min-h-11 px-4 py-3 text-[12px] font-bold transition lg:text-[13px] ${
+              mobileFilterStyle === "smartphone"
+                ? "rounded-none border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                : "rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
           >
             Reset all
           </button>
           <button
             type="button"
             onClick={onApply}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-[12px] font-black text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 lg:text-[13px]"
+            className={`inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 text-[12px] font-black text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 lg:text-[13px] ${
+              mobileFilterStyle === "smartphone" ? "rounded-none" : "rounded-xl"
+            }`}
           >
             <FaFilter className="text-[10px]" />
             <span>{applyLabel}</span>

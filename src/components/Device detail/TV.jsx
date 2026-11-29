@@ -3367,7 +3367,7 @@ const TVDetailCard = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate("/compare")}
+                      onClick={() => navigate("/tech/compare")}
                       className="hidden h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700 sm:inline-flex"
                     >
                       <FaPlus className="text-xs" />
@@ -3470,7 +3470,7 @@ const TVDetailCard = () => {
 
                 <button
                   type="button"
-                  onClick={() => navigate("/compare")}
+                  onClick={() => navigate("/tech/compare")}
                   className="relative z-[1] mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700 sm:hidden"
                 >
                   <FaBalanceScale className="text-sm" />

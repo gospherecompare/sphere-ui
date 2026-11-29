@@ -153,7 +153,7 @@ const LatestNewsRouteSection = ({
   className = "",
   limit = 4,
   title = "Latest News",
-  subtitle = "Fresh mobile launches, product updates, and buying context from the MobilesX news desk.",
+  subtitle = "Latest phone launches, product updates, and buying insights from MobilesX.",
   productId = null,
   productType = "",
   newsLinkLabel = "",
@@ -179,22 +179,24 @@ const LatestNewsRouteSection = ({
 
   return (
     <section
-      className={`smartphones-news-section mx-auto w-full max-w-7xl rounded-[20px] bg-transparent p-0           sm:p-6 ${className}`}
+      className={`smartphones-news-section mx-auto w-full max-w-5xl rounded-[20px] bg-transparent p-0 ${className}`}
     >
       <div className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-blue-700 sm:text-[11px]">
-              Latest Updates
-            </p>
+          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
+              <span className="h-3 w-1 rounded-full bg-slate-950" />
+              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-black tracking-[-0.025em] text-slate-950 sm:text-2xl lg:text-3xl">
+                {title}
+              </h2>
+              <p className="mt-1.5 hidden max-w-2xl text-xs leading-5 text-slate-600 sm:block sm:text-sm sm:leading-6">
+                {subtitle}
+              </p>
+            </div>
           </div>
-          <h2 className="mt-2 text-xl font-black tracking-[-0.025em] text-slate-950 sm:text-2xl lg:text-3xl">
-            {title}
-          </h2>
-          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
-            {subtitle}
-          </p>
         </div>
 
         <Link

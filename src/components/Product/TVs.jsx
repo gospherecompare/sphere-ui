@@ -3227,16 +3227,16 @@ const TVs = () => {
 
   let seoTitle = `Best TVs in India (${currentMonthYear}) | MobilesX`;
   let seoDescription =
-    "Browse the best TVs in India ranked using buyer interest, trend momentum, and freshness signals. Compare updated prices, screen sizes, display specifications, and smart TV features on MobilesX.";
+    "Compare TVs in India by screen size, picture quality and smart features. Review specifications and prices to find the right TV on MobilesX.";
 
   if (filter === "trending") {
     seoTitle = `Trending TVs in India (${currentMonthYear}) | MobilesX`;
     seoDescription =
-      "Browse trending TVs with rising demand, key specifications, and latest prices to find the right smart TV on MobilesX.";
+      "Explore trending TVs in India. Compare popular models by screen size, display features and current prices on MobilesX.";
   } else if (filter === "new") {
     seoTitle = `Latest TVs in India (${currentMonthYear}) | MobilesX`;
     seoDescription =
-      "Browse newly launched TVs with updated specifications, panel details, refresh rates, and best store prices on MobilesX.";
+      "See the latest TV launches in India with screen sizes, display specifications and current prices on MobilesX.";
   }
 
   if (routeFeatureMeta) {
@@ -3247,7 +3247,7 @@ const TVs = () => {
           ? "Smart"
           : routeFeatureSeoName;
     seoTitle = `Best ${featureTitle} TVs in India (${currentMonthYear}) | MobilesX`;
-    seoDescription = `Browse the best ${routeFeatureSeoName} TVs in India with updated prices, display specifications, screen sizes, smart features, and store availability on MobilesX.`;
+    seoDescription = `Find ${routeFeatureSeoName} TVs in India. Compare screen sizes, display specifications, smart features and prices on MobilesX.`;
   }
 
   if (currentBrandObj && !routeFeatureMeta) {

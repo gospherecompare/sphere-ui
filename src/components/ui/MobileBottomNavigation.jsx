@@ -124,8 +124,8 @@ const MobileBottomNavigation = () => {
     {
       label: "Compare",
       icon: FaExchangeAlt,
-      href: "/compare",
-      active: pathname === "/compare" || pathname.startsWith("/compare/"),
+      href: "/tech/compare",
+      active: pathname === "/tech/compare" || pathname.startsWith("/tech/compare/"),
     },
     {
       label: "News",

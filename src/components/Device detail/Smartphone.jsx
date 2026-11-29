@@ -28,7 +28,6 @@ import {
   FaVolumeUp,
   FaGamepad,
   FaBalanceScale,
-  FaCalendarAlt,
   FaArrowRight,
   FaChevronLeft,
   FaChevronRight,
@@ -36,6 +35,7 @@ import {
   FaTag,
   FaCopy,
   FaCheck,
+  FaStar,
   FaPlus,
   FaShareAlt,
   FaInfoCircle,
@@ -49,16 +49,19 @@ import {
 } from "react-icons/fa";
 import "../../styles/hideScrollbar.css";
 import Spinner from "../ui/Spinner";
+import MobilesXSpecScore from "../ui/MobileXSpecScore";
 import NotFound from "../Static/NotFound";
 import Breadcrumbs from "../Breadcrumbs";
-import ProductAiSummary from "../Product/ProductAiSummary";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import SEO from "../SEO";
 import { smartphoneMeta } from "../../constants/meta";
 import {
-  generateSlug,
-  extractNameFromSlug,
-} from "../../utils/slugGenerator";
+  buildSmartphoneLongDescription,
+  getCompactDisplayLabel,
+  getCompactProcessorLabel,
+  normalizeMemoryLabel,
+} from "../../utils/smartphoneHeaderSummary";
+import { generateSlug, extractNameFromSlug } from "../../utils/slugGenerator";
 import { buildCanonicalComparePath } from "../../utils/compareRoutes";
 import {
   createWebPageSchema,
@@ -88,26 +91,6 @@ import {
   toCloudinaryResponsiveImage,
   toCloudinaryResponsiveSrcSet,
 } from "../../utils/cloudinaryImage";
-
-const MobilesXScoreLogo = ({ className }) => (
-  <svg
-    viewBox="0 0 874 420"
-    className={className}
-    preserveAspectRatio="xMidYMid meet"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    role="img"
-    aria-label="MobilesX"
-  >
-    <path
-      fill="#111318"
-      d="M0 419H99L101 142L288 327L471 145L400 75L288 185L101 0H0V419Z"
-    />
-    <path fill="#111318" d="M365 0L568 202L357 419H476L689 202L488 0H365Z" />
-    <path fill="#2563EB" d="M868 0H746L639 117L700 179L868 0Z" />
-    <path fill="#2563EB" d="M631 298L746 420H874L694 235L631 298Z" />
-  </svg>
-);
 
 const SMARTPHONE_SEO_SUFFIX = "-price-in-india";
 const SMARTPHONE_SEO_SUFFIX_ALIAS = "-price-in-indi";
@@ -389,6 +372,12 @@ const ContinueBrowsingSmartphones = React.lazy(
 const ProductDiscoverySections = React.lazy(
   () => import("../ui/ProductDiscoverySections"),
 );
+const SmartphoneRelatedSections = React.lazy(
+  () => import("../ui/SmartphoneRelatedSections"),
+);
+const ProductAiSummary = React.lazy(
+  () => import("../Product/ProductAiSummary"),
+);
 
 const DeferredSection = ({
   children,
@@ -585,157 +574,23 @@ const LinkedNewsStoryCard = ({ story }) => {
   );
 };
 
-const SmartphoneOrbitArtwork = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-  >
-    <div className="absolute left-[12%] top-[10%] h-32 w-32 rounded-full bg-blue-400/10 blur-3xl  sm:h-44 sm:w-44" />
-    <div className="absolute bottom-[8%] right-[8%] h-36 w-36 rounded-full bg-indigo-400/10 blur-3xl  sm:h-52 sm:w-52" />
-
-    <svg
-      viewBox="0 0 620 500"
-      fill="none"
-      className="absolute inset-0 h-full w-full text-blue-500/20 "
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <ellipse
-        cx="310"
-        cy="250"
-        rx="198"
-        ry="154"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeDasharray="8 12"
-      />
-      <ellipse
-        cx="310"
-        cy="250"
-        rx="148"
-        ry="204"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeDasharray="3 13"
-        transform="rotate(22 310 250)"
-      />
-      <path
-        d="M74 357C160 314 191 349 244 316C302 281 288 210 360 183C417 161 463 185 550 133"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M102 117H174L197 140H247"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M445 374H512L534 352H574"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <circle cx="102" cy="117" r="4" fill="currentColor" />
-      <circle cx="247" cy="140" r="4" fill="currentColor" />
-      <circle cx="74" cy="357" r="4" fill="currentColor" />
-      <circle cx="360" cy="183" r="4" fill="currentColor" />
-      <circle cx="550" cy="133" r="4" fill="currentColor" />
-      <circle cx="445" cy="374" r="4" fill="currentColor" />
-      <circle cx="574" cy="352" r="4" fill="currentColor" />
-    </svg>
-
-    <div className="absolute left-5 top-5 hidden items-center gap-1.5 sm:flex">
-      <span className="h-1.5 w-8 rounded-full bg-blue-600/35 " />
-      <span className="h-1.5 w-3 rounded-full bg-blue-400/25 " />
-      <span className="h-1.5 w-1.5 rounded-full bg-indigo-500/30 " />
-    </div>
-    <div className="absolute bottom-7 right-6 hidden grid-cols-3 gap-1.5 sm:grid">
-      {Array.from({ length: 9 }).map((_, index) => (
-        <span
-          key={index}
-          className={`h-1.5 w-1.5 rounded-full ${
-            index === 4 ? "bg-blue-600/40 " : "bg-slate-400/20 "
-          }`}
-        />
-      ))}
-    </div>
-  </div>
-);
-
-const SmartphoneDetailArtwork = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute -right-8 top-10 z-0 hidden h-64 w-72 overflow-hidden lg:block xl:-right-2"
-  >
-    <svg
-      viewBox="0 0 320 280"
-      fill="none"
-      className="h-full w-full text-blue-500/15 "
-    >
-      <path
-        d="M32 210C87 174 116 195 154 165C201 128 189 79 272 34"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeDasharray="7 11"
-      />
-      <path d="M62 58H126L145 77H198" stroke="currentColor" strokeWidth="1.2" />
-      <rect
-        x="182"
-        y="74"
-        width="82"
-        height="144"
-        rx="20"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
-      <rect
-        x="193"
-        y="90"
-        width="60"
-        height="102"
-        rx="13"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeDasharray="4 7"
-      />
-      <circle cx="223" cy="204" r="4" fill="currentColor" />
-      <circle cx="62" cy="58" r="4" fill="currentColor" />
-      <circle cx="198" cy="77" r="4" fill="currentColor" />
-      <circle cx="32" cy="210" r="4" fill="currentColor" />
-      <circle cx="272" cy="34" r="4" fill="currentColor" />
-      <path
-        d="M278 132H306M292 118V146"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
-    <div className="absolute right-10 top-4 h-20 w-20 rounded-full border border-blue-400/10 " />
-    <div className="absolute right-16 top-10 h-8 w-8 rounded-full border border-indigo-400/10 " />
-  </div>
-);
-
 const MobileDetailCard = () => {
   const [activeTab, setActiveTab] = useState("specifications");
   const [activeImage, setActiveImage] = useState(0);
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [showAllSpecs, setShowAllSpecs] = useState(false);
   const [expandedSpecSections, setExpandedSpecSections] = useState({});
-  const [showHeaderSummaryFull, setShowHeaderSummaryFull] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState(0);
+  const [isPhoneDescriptionExpanded, setIsPhoneDescriptionExpanded] =
+    useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [activePageSection, setActivePageSection] = useState("detail-overview");
   const [shouldLoadLinkedNews, setShouldLoadLinkedNews] = useState(false);
   const variantInitKeyRef = useRef("");
   const detailFetchKeyRef = useRef("");
-  const {
-    selectedDevice,
-    fetchDevice,
-    loading,
-    error,
-    smartphone,
-  } = useDevice({ resources: [] });
+  const { selectedDevice, fetchDevice, loading, error, smartphone } = useDevice(
+    { resources: [] },
+  );
   const { getLogo, getStore, getStoreLogo } = useStoreLogos();
   const navigate = useNavigate();
 
@@ -1887,7 +1742,9 @@ const MobileDetailCard = () => {
     imageGalleryGroups.flatMap((group) => group.images),
   ).size;
   const activeCarouselImage =
-    carouselImages[activeImage] || carouselImages[0] || "/placeholder-image.jpg";
+    carouselImages[activeImage] ||
+    carouselImages[0] ||
+    "/placeholder-image.jpg";
 
   const closeImageGallery = useCallback(() => {
     setShowImageGallery(false);
@@ -2007,39 +1864,13 @@ const MobileDetailCard = () => {
   const compareDisabled = compareLimit === 0;
   const allowSpecScore = serverPolicy.allowSpecScore === true;
   const SpecScoreBadge = allowSpecScore ? BaseSpecScoreBadge : HiddenScoreBadge;
-  const headerSpecScoreValue = useMemo(() => {
+  const heroPhotoSpecScore = useMemo(() => {
     if (!allowSpecScore || !scoreSourceData) return null;
-    const resolvedValue = resolveVisibleSpecScore(scoreSourceData);
-    if (resolvedValue == null) return null;
-    const rawValue = Number(resolvedValue);
-    return Number.isFinite(rawValue)
-      ? formatSmartphoneBadgeScore(rawValue)
-      : null;
+    const resolvedScore = resolveVisibleSpecScore(scoreSourceData);
+    const numericScore = Number(resolvedScore);
+    if (!Number.isFinite(numericScore) || numericScore <= 0) return null;
+    return formatSmartphoneBadgeScore(numericScore);
   }, [allowSpecScore, scoreSourceData]);
-  const headerSpecScoreBlock =
-    headerSpecScoreValue != null ? (
-      <div
-        className="flex items-end gap-1.5 leading-none"
-        aria-label={`Spec score ${headerSpecScoreValue} out of 100`}
-      >
-        <div className="flex items-baseline leading-none">
-          <span className="text-3xl font-semibold leading-none text-blue-600">
-            {headerSpecScoreValue}
-          </span>
-          <span className="ml-0.5 text-[13px] font-semibold leading-none text-blue-500">
-            /100
-          </span>
-        </div>
-        <div className="mb-0.5 flex flex-col items-start leading-none">
-          <span className="text-[8px] font-semibold uppercase tracking-[0.32em] text-blue-400">
-            Spec
-          </span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-blue-500">
-            Score
-          </span>
-        </div>
-      </div>
-    ) : null;
   const pickScore100 = useCallback((...values) => {
     for (const value of values) {
       const normalized = normalizeScore100(value);
@@ -2301,10 +2132,7 @@ const MobileDetailCard = () => {
     () => ({
       id: currentProductId,
       name:
-        mobileData?.name ||
-        mobileData?.model ||
-        mobileData?.brand ||
-        "Device",
+        mobileData?.name || mobileData?.model || mobileData?.brand || "Device",
       brand:
         mobileData?.brand ||
         mobileData?.brand_name ||
@@ -2316,8 +2144,18 @@ const MobileDetailCard = () => {
         mobileData?.image_url ||
         "",
       price: currentPriceDisplay || null,
+      allow_spec_score: allowSpecScore,
+      spec_score: allowSpecScore
+        ? resolveVisibleSpecScore(scoreSourceData || mobileData)
+        : null,
     }),
-    [currentProductId, currentPriceDisplay, mobileData],
+    [
+      allowSpecScore,
+      currentProductId,
+      currentPriceDisplay,
+      mobileData,
+      scoreSourceData,
+    ],
   );
   const isCompleteUpcomingForCompetitors = useMemo(() => {
     if (launchStatus !== "upcoming") return false;
@@ -2864,42 +2702,6 @@ const MobileDetailCard = () => {
     });
   };
 
-  const getCompactProcessorLabel = (raw) => {
-    const text = String(raw || "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!text) return "";
-
-    const dimensity = text.match(/Dimensity\s+\d+\w*(?:[-\s]?Ultra)?/i);
-    if (dimensity) return dimensity[0].trim();
-
-    const snapdragon = text.match(
-      /Snapdragon\s+[A-Za-z0-9+\-]+(?:\s+Gen\s+\d+)?/i,
-    );
-    if (snapdragon) return snapdragon[0].trim();
-
-    const tensor = text.match(/Tensor\s+G\d+/i);
-    if (tensor) return tensor[0].trim();
-
-    const exynos = text.match(/Exynos\s+\d+/i);
-    if (exynos) return exynos[0].trim();
-
-    const apple = text.match(/A\d+\s*Bionic/i);
-    if (apple) return apple[0].trim();
-
-    return text.split(" ").slice(0, 4).join(" ");
-  };
-
-  const getCompactDisplayLabel = (raw) => {
-    const text = String(raw || "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!text) return "";
-    const match = text.match(/(\d+(?:\.\d+)?)\s*(?:inch|inches|in|")/i);
-    if (match) return `${match[1]}"`;
-    return text;
-  };
-
   const capitalizeFirst = (raw) => {
     const text = String(raw || "").trim();
     if (!text) return "";
@@ -2926,6 +2728,14 @@ const MobileDetailCard = () => {
     getDisplayProductName(mobileData) ||
       [mobileData?.brand, mobileData?.name].filter(Boolean).join(" "),
   );
+  const headerBrand = String(
+    mobileData?.brand || mobileData?.brand_name || "",
+  ).trim();
+  const headerModel =
+    headerBrand &&
+    headerTitle.toLowerCase().startsWith(`${headerBrand.toLowerCase()} `)
+      ? headerTitle.slice(headerBrand.length).trim()
+      : "";
   const headerType = toNormalCase(
     mobileData?.product_type || mobileData?.category || "Smartphone",
   );
@@ -4082,15 +3892,8 @@ Price: ${price}
           ? `${metaName || mobileData?.name || "This phone"} specifications cover ${fullSpecHighlightFormatter.format(fullSpecHighlights)}.`
           : "Browse the full hardware, software, battery, and connectivity details below.";
         const renderSectionCard = (sectionId, title, content) => (
-          <section
-            id={sectionId}
-            className={sectionCardClass}
-          >
-            <div className="flex items-center gap-3  bg-blue-50/60 px-4 py-4   sm:px-5 sm:py-3.5">
-              <span
-                className="h-6 w-1 rounded-full bg-blue-600"
-                aria-hidden="true"
-              />
+          <section id={sectionId} className={sectionCardClass}>
+            <div className="bg-blue-50/60 px-4 py-4 sm:px-5 sm:py-3.5">
               <h4 className="text-[17px] font-bold tracking-tight text-slate-950  sm:text-base">
                 {title}
               </h4>
@@ -4108,17 +3911,24 @@ Price: ${price}
           >
             <section className="rounded-[20px] bg-transparent px-0 py-2  sm:py-3">
               <div className="max-w-4xl pb-2">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-blue-600  sm:text-[11px]">
-                    Full specifications
-                  </p>
-                  <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-950  sm:text-2xl">
-                    Complete hardware and software details
-                  </h2>
+                <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+                  <span
+                    className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
+                    aria-hidden="true"
+                  >
+                    <span className="h-3 w-1 rounded-full bg-slate-950" />
+                    <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
+                      Detailed{" "}
+                      <span className="text-blue-600">Specifications</span>
+                    </h2>
+                    <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
+                      {fullSpecIntroText}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500 ">
-                  {fullSpecIntroText}
-                </p>
               </div>
 
               <div className="mt-5 grid gap-5 lg:grid-cols-2 lg:items-start">
@@ -4432,21 +4242,6 @@ Price: ${price}
     .join(" / ");
   const metaTitle = metaTitleBase;
 
-  const normalizeMemoryLabel = (raw) => {
-    const text = String(raw || "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!text) return "";
-
-    const cleaned = text
-      .replace(/\b(RAM|Storage)\b/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!cleaned) return "";
-    return cleaned.toUpperCase().includes("GB") ? cleaned : `${cleaned}GB`;
-  };
-
   const metaDescription =
     buildMetaDescription(mobileData, currentVariant) ||
     smartphoneMeta.description({
@@ -4464,48 +4259,22 @@ Price: ${price}
         .filter(Boolean)
         .slice(0, 3),
     });
-  const headerSummary = useMemo(() => {
-    const processorText = headerProcessor || "a capable chipset";
-    const displayText = headerDisplay
-      ? `a ${headerDisplay} display`
-      : "a clear display";
-    const variantText = currentVariantLabel
-      ? `the ${currentVariantLabel} configuration`
-      : "multiple memory options";
-    const cameraText = currentMainCameraMp
-      ? `${currentMainCameraMp} MP main camera`
-      : "balanced camera hardware";
-    const batteryText = batteryForShare
-      ? `${batteryForShare} battery`
-      : "reliable battery life";
-
-    const intro = `${headerTitle} is powered by ${processorText} and brings ${displayText}, ${variantText}, ${cameraText}, and ${batteryText} together in one balanced package.`;
-    const closing =
-      "It is designed for smooth everyday performance, clear media viewing, dependable photography, and all-day battery life.";
-
-    return `${intro} ${closing}`;
-  }, [
-    batteryForShare,
-    currentMainCameraMp,
-    currentVariantLabel,
-    headerDisplay,
+  const sourcePhoneDescription = [
+    mobileData?.description,
+    mobileData?.product_description,
+    mobileData?.productDescription,
+    mobileData?.summary,
+    mobileData?.overview,
+  ].find((value) => typeof value === "string" && value.trim());
+  const phoneDescription = buildSmartphoneLongDescription({
+    phoneName: headerTitle || metaName,
+    sourceDescription: sourcePhoneDescription,
     headerProcessor,
-    headerTitle,
-  ]);
-  const headerSummaryWords = headerSummary.trim().split(/\s+/).filter(Boolean);
-  const headerSummaryLimit = 50;
-  const headerSummaryHasMore = headerSummaryWords.length > headerSummaryLimit;
-  const headerSummaryPreview = headerSummaryHasMore
-    ? `${headerSummaryWords.slice(0, headerSummaryLimit).join(" ")}...`
-    : headerSummary;
-  const visibleHeaderSummary = showHeaderSummaryFull
-    ? headerSummary
-    : headerSummaryPreview;
-
-  useEffect(() => {
-    setShowHeaderSummaryFull(false);
-  }, [mobileData?.id, currentVariant?.ram, currentVariant?.storage]);
-
+    headerDisplay,
+    currentVariantLabel,
+    currentMainCameraMp,
+    batteryForShare,
+  });
   const primaryImage = Array.isArray(mobileData?.images)
     ? mobileData.images[0]
     : null;
@@ -4652,7 +4421,7 @@ Price: ${price}
     pushLink(
       launchStatus === "upcoming"
         ? "/smartphones/upcoming"
-        : "/trending/smartphones",
+        : "/tech/trending/smartphones",
       launchStatus === "upcoming"
         ? "Upcoming smartphones"
         : "Trending smartphones in India",
@@ -4678,7 +4447,7 @@ Price: ${price}
         `Compare ${shortProductName || "this phone"} with ${otherName}`,
       );
     } else {
-      pushLink("/compare", "Compare smartphones side by side");
+      pushLink("/tech/compare", "Compare smartphones side by side");
     }
 
     pushLink("/news", "Smartphone news and launch updates");
@@ -4703,13 +4472,32 @@ Price: ${price}
     mobileData,
   ]);
 
+  const rawBenchmarkValue =
+    mobileData?.antutu_score ??
+    mobileData?.antutuScore ??
+    mobileData?.antutu ??
+    mobileData?.benchmark_score ??
+    mobileData?.benchmarkScore ??
+    mobileData?.benchmark?.antutu_score ??
+    mobileData?.benchmark?.antutuScore ??
+    mobileData?.benchmarks?.antutu?.score ??
+    null;
+  const benchmarkValue =
+    typeof rawBenchmarkValue === "number" ||
+    typeof rawBenchmarkValue === "string"
+      ? String(rawBenchmarkValue).trim()
+      : "";
+  const hasBenchmarks = Boolean(benchmarkValue);
+
   const detailPageSections = useMemo(
     () =>
       [
-        { id: "detail-overview", label: "Overview", Icon: FaInfoCircle },
+        { id: "detail-overview", label: "Info", Icon: FaInfoCircle },
+        { id: "detail-store-prices", label: "Prices", Icon: FaTag },
         mobileData
-          ? { id: "detail-highlights", label: "Key Specs", Icon: FaMicrochip }
+          ? { id: "detail-highlights", label: "Specs", Icon: FaMicrochip }
           : null,
+        { id: "detail-photos", label: "Photos", Icon: FaCamera },
         competitorLimit > 0
           ? {
               id: "detail-competitors",
@@ -4717,17 +4505,11 @@ Price: ${price}
               Icon: FaBalanceScale,
             }
           : null,
-        {
-          id: "spec-specifications",
-          label: "Specifications",
-          Icon: FaMemory,
-        },
-        { id: "detail-news", label: "News", Icon: FaFilm },
-        smartphoneFaqItems.length > 0
-          ? { id: "detail-faqs", label: "FAQs", Icon: FaInfoCircle }
+        hasBenchmarks
+          ? { id: "detail-benchmarks", label: "Benchmarks", Icon: FaMicrochip }
           : null,
       ].filter(Boolean),
-    [competitorLimit, mobileData, smartphoneFaqItems.length],
+    [competitorLimit, hasBenchmarks, mobileData],
   );
 
   const scrollToDetailSection = useCallback((sectionId) => {
@@ -5146,130 +4928,6 @@ Price: ${price}
   );
 
   const detailInfoSections = infoKeySections.filter(Boolean);
-  const detailInfoSectionByKey = detailInfoSections.reduce((acc, section) => {
-    acc[section.key] = section;
-    return acc;
-  }, {});
-  const shouldUseTallMobileCameraCard = Boolean(
-    detailInfoSectionByKey.camera &&
-    detailInfoSectionByKey.display &&
-    detailInfoSectionByKey.memory,
-  );
-
-  const detailInfoCardToneMap = {
-    performance: "from-[#eef4ff] via-[#ffffff] to-[#f5f0ff]",
-    memory: "from-[#f2f6ff] via-[#ffffff] to-[#f3efff]",
-    display: "from-[#edf5ff] via-[#ffffff] to-[#f0f4ff]",
-    camera: "from-[#eef3ff] via-[#ffffff] to-[#f6f0ff]",
-    "camera-front": "from-[#f1f6ff] via-[#ffffff] to-[#f3f0ff]",
-    battery: "from-[#edf4ff] via-[#ffffff] to-[#f0f2ff]",
-    design: "from-[#eef2ff] via-[#ffffff] to-[#f5efff]",
-    os: "from-[#f1f5ff] via-[#ffffff] to-[#f3f0ff]",
-  };
-
-  const renderDetailInfoCard = (section, layoutClass = "") => {
-    if (!section) return null;
-
-    const iconMeta = highlightIconMap[section.key];
-    const Icon = iconMeta?.Icon;
-    const cardTitle = section.title;
-    const leadPoint = section.leadPoint || section.points?.[0] || null;
-    const bulletPoints = section.leadPoint
-      ? section.points
-      : section.points?.slice(1) || [];
-    const toneClass =
-      detailInfoCardToneMap[section.key] ||
-      "from-[#eef4ff] via-[#ffffff] to-[#f4efff]";
-
-    return (
-      <div
-        key={section.key}
-        className={`hooks-spec-card flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white px-3.5 py-4  transition-all duration-200 sm:px-4 md:px-5 md:py-5 ${layoutClass}`}
-      >
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#dce6f3] bg-[#f8fbff] md:h-8 md:w-8">
-            {Icon ? <Icon className={`text-[11px] ${iconMeta.color}`} /> : null}
-          </div>
-          <div className="min-w-0">
-            <h4 className="text-[13px] font-medium leading-tight text-[#455a7c] md:text-[14px]">
-              {cardTitle}
-            </h4>
-          </div>
-        </div>
-        {leadPoint ? (
-          <div className="mt-3 min-w-0 break-words text-[0.98rem] font-semibold leading-[1.45] tracking-tight text-[#082c78] min-[420px]:text-[1rem] md:mt-4 md:text-[1.18rem] lg:text-[1.24rem]">
-            {formatSpecValue(leadPoint, section.title)}
-          </div>
-        ) : null}
-        {bulletPoints.length > 0 ? (
-          <ul className="mt-3 space-y-1.5 md:mt-4 md:space-y-2">
-            {bulletPoints.slice(0, 4).map((point, idx) => (
-              <li
-                key={idx}
-                className="flex min-w-0 items-start gap-2 text-[13px] leading-5 text-[#5f6f8f] md:gap-2.5 md:text-[14px] md:leading-6"
-              >
-                <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#7b8ca8] md:mt-[9px]" />
-                <span className="min-w-0 break-words">
-                  {formatSpecValue(point, section.title)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    );
-  };
-
-  const heroQuickSpecs = [
-    {
-      key: "display",
-      label: "Display",
-      value: headerDisplay || detailInfoSectionByKey.display?.leadPoint,
-      sub:
-        detailInfoSectionByKey.display?.points?.[0] || "Screen & refresh rate",
-      Icon: FaExpand,
-    },
-    {
-      key: "performance",
-      label: "Processor",
-      value: headerProcessor || detailInfoSectionByKey.performance?.leadPoint,
-      sub:
-        detailInfoSectionByKey.performance?.points?.[0] ||
-        "Chipset performance",
-      Icon: FaMicrochip,
-    },
-    {
-      key: "camera",
-      label: "Rear camera",
-      value:
-        detailInfoSectionByKey.camera?.leadPoint ||
-        (currentMainCameraMp ? `${currentMainCameraMp} MP` : "Camera details"),
-      sub: detailInfoSectionByKey.camera?.points?.[0] || "Photo & video",
-      Icon: FaCamera,
-    },
-    {
-      key: "battery",
-      label: "Battery",
-      value: detailInfoSectionByKey.battery?.leadPoint || batteryForShare,
-      sub: detailInfoSectionByKey.battery?.points?.[0] || "Life & charging",
-      Icon: FaBatteryFull,
-    },
-    {
-      key: "memory",
-      label: "RAM / Storage",
-      value: currentVariantLabel || detailInfoSectionByKey.memory?.leadPoint,
-      sub:
-        detailInfoSectionByKey.memory?.points?.[0] || "Selected configuration",
-      Icon: FaMemory,
-    },
-    {
-      key: "os",
-      label: "Software",
-      value: detailInfoSectionByKey.os?.leadPoint || "Software details",
-      sub: detailInfoSectionByKey.os?.points?.[0] || "Operating system",
-      Icon: FaMobile,
-    },
-  ].filter((item) => hasContent(item.value));
 
   const formattedHeroLaunchDate = hasLaunchDate
     ? launchDateParsed.toLocaleDateString("en-IN", {
@@ -5290,6 +4948,27 @@ Price: ${price}
         year: "numeric",
       })
     : formattedHeroLaunchDate;
+  const rawHeroRating = mobileData?.avg_rating ?? mobileData?.rating;
+  const parsedHeroRating =
+    rawHeroRating == null || rawHeroRating === ""
+      ? null
+      : Number(rawHeroRating);
+  const heroRatingValue =
+    Number.isFinite(parsedHeroRating) &&
+    parsedHeroRating > 0 &&
+    parsedHeroRating <= 5
+      ? parsedHeroRating
+      : null;
+  const rawHeroRatingCount =
+    mobileData?.rating_count ??
+    mobileData?.ratings_count ??
+    mobileData?.reviews_count;
+  const heroRatingCount = Number.isFinite(Number(rawHeroRatingCount))
+    ? Number(rawHeroRatingCount)
+    : null;
+  const heroMemorySection = detailInfoSections.find(
+    (section) => section.key === "memory",
+  );
 
   if (shouldRenderAliasNotFound) {
     return <NotFound />;
@@ -5298,7 +4977,7 @@ Price: ${price}
   // If initial loading state (no mobileData yet), render spinner now
   if (showInitialLoading) {
     return (
-      <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-5xl p-4 sm:p-6 lg:p-8">
         <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
           <Spinner />
           <div className="text-sm text-gray-500 mt-3">Please wait</div>
@@ -5323,7 +5002,7 @@ Price: ${price}
         schema={pageSchema}
       />
       {isSharedLink && (
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="mb-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 rounded">
             Shared link detected â€” showing the shared product details.
           </div>
@@ -5399,193 +5078,38 @@ Price: ${price}
           <Breadcrumbs variant="plain" />
 
           <div className="mx-auto w-full max-w-[1440px] px-3 pb-7 pt-5 sm:px-6 sm:pb-9 sm:pt-7 lg:px-8">
-            <div className="relative mx-auto w-full max-w-7xl bg-transparent ">
-              <div className="mx-product-hero grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-7">
-                <div className="rounded-[24px] bg-transparent p-3 sm:p-5 lg:p-6">
-                  <div className="grid gap-3 sm:grid-cols-[68px_minmax(0,1fr)]">
-                    {carouselImages.length > 1 ? (
-                      <div className="no-scrollbar hidden snap-x snap-mandatory scroll-px-1 gap-2 overflow-x-auto px-1 py-1 sm:order-1 sm:flex sm:flex-col sm:overflow-visible">
-                        {carouselImages.slice(0, 6).map((image, index) => (
-                          <button
-                            key={`${image}-${index}`}
-                            type="button"
-                            onClick={() => setActiveImage(index)}
-                            aria-label={`View ${headerTitle} image ${index + 1}`}
-                            className={`flex h-16 w-16 shrink-0 snap-start items-center justify-center overflow-hidden rounded-xl border-2 bg-[#ffffff] p-1.5 transition-all ${
-                              activeImage === index
-                                ? "border-blue-500 shadow-sm"
-                                : "border-transparent hover:border-blue-200 hover:bg-blue-50"
-                            }`}
-                          >
-                            <img
-                              src={toCloudinaryResponsiveImage(image, 128)}
-                              alt={`${headerTitle} view ${index + 1}`}
-                              loading="lazy"
-                              decoding="async"
-                              className="h-full w-full object-contain"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
+            <div className="relative mx-auto w-full max-w-5xl bg-transparent ">
+              <div className="mb-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h1 className="flex min-w-0 items-start gap-3 text-[1.45rem] font-bold leading-[1.12] tracking-[-0.035em] text-slate-950 sm:text-[2.1rem]">
+                    <span
+                      className="mt-1 inline-flex h-7 shrink-0 items-center gap-1 sm:h-9"
+                      aria-hidden="true"
+                    >
+                      <span className="h-3 w-1 rounded-full bg-slate-950 sm:h-4" />
+                      <span className="h-6 w-1.5 rounded-full bg-blue-600 sm:h-8" />
+                    </span>
+                    <span className="min-w-0">
+                      {headerModel ? (
+                        <>
+                          {headerTitle.slice(0, headerBrand.length)}{" "}
+                          <span className="text-blue-600">{headerModel}</span>
+                        </>
+                      ) : (
+                        headerTitle
+                      )}
+                    </span>
+                  </h1>
 
-                    <div className="order-1 sm:order-2">
-                      <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-4 sm:min-h-[430px] sm:p-8">
-                        <SmartphoneOrbitArtwork />
-                        {carouselImages.length > 1 ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={goToPreviousImage}
-                              aria-label="Previous product image"
-                              className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2.5 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700"
-                            >
-                              <FaChevronLeft className="text-xs" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={goToNextImage}
-                              aria-label="Next product image"
-                              className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2.5 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700"
-                            >
-                              <FaChevronRight className="text-xs" />
-                            </button>
-                          </>
-                        ) : null}
-
-                        <img
-                          src={toCloudinaryResponsiveImage(activeCarouselImage, 640)}
-                          srcSet={toCloudinaryResponsiveSrcSet(activeCarouselImage)}
-                          sizes="(max-width: 640px) 260px, 330px"
-                          alt={`${headerTitle} product image`}
-                          loading="eager"
-                          fetchpriority="high"
-                          decoding="async"
-                          className="relative z-[1] max-h-[240px] w-full max-w-[260px] object-contain sm:max-h-[390px] sm:max-w-[330px]"
-                          onError={(event) => {
-                            event.currentTarget.src =
-                              "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Crect width='360' height='360' rx='28' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-size='18' fill='%2394a3b8'%3EPhone image%3C/text%3E%3C/svg%3E";
-                          }}
-                        />
-
-                        {carouselImages.length > 1 ? (
-                          <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5">
-                            {carouselImages.slice(0, 8).map((_, index) => (
-                              <button
-                                key={index}
-                                type="button"
-                                onClick={() => setActiveImage(index)}
-                                aria-label={`Open product image ${index + 1}`}
-                                className={`h-1.5 rounded-full transition-all ${
-                                  activeImage === index
-                                    ? "w-7 bg-blue-600"
-                                    : "w-1.5 bg-slate-300"
-                                }`}
-                              />
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                      {imageGalleryCount > 0 ? (
-                        <div className="mt-2 flex flex-col items-center gap-1.5">
-                          {carouselImages.length > 0 ? (
-                            <p className="text-center text-[11px] font-medium text-slate-500">
-                              {activeImage + 1} / {carouselImages.length}
-                            </p>
-                          ) : null}
-                          <button
-                            type="button"
-                            onClick={() => setShowImageGallery(true)}
-                            className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-400 hover:text-blue-700"
-                            aria-haspopup="dialog"
-                          >
-                            View all photos ({imageGalleryCount})
-                          </button>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="relative isolate min-w-0 overflow-hidden rounded-[24px] bg-transparent p-4 sm:p-6 lg:p-7">
-                  <SmartphoneDetailArtwork />
-                  <div className="relative z-[1] flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold leading-none ring-1 ${
-                            displayState.isUpcoming
-                              ? "bg-violet-50 text-violet-700 ring-violet-100   "
-                              : "bg-emerald-50 text-emerald-700 ring-emerald-100   "
-                          }`}
-                        >
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              displayState.isUpcoming
-                                ? "bg-violet-500"
-                                : "bg-emerald-500"
-                            }`}
-                          />
-                          {heroMarketLabel}
-                        </span>
-                        {mobileData?.isAiPhone ? (
-                          <span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-700 ring-1 ring-blue-100   ">
-                            AI phone
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.2em] text-blue-600">
-                        {mobileData?.brand || metaBrand || "Smartphone"}
-                      </p>
-                      <h1 className="mt-1 text-[1.45rem] font-bold leading-[1.12] tracking-[-0.035em] text-slate-950 sm:text-[2.1rem]">
-                        {headerTitle}
-                      </h1>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleShare}
-                        aria-label="Share smartphone"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/70 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700   "
-                      >
-                        <FaShareAlt className="text-sm" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {headerSummary ? (
-                    <div className="relative z-[1] mt-4">
-                      <p
-                        className={`text-[14px] leading-[1.65] text-[#5c6f8d] sm:text-[15px] ${
-                          showHeaderSummaryFull ? "" : "line-clamp-3"
-                        }`}
-                      >
-                        {visibleHeaderSummary}
-                      </p>
-                      {headerSummaryHasMore ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowHeaderSummaryFull((value) => !value)
+                  <div className="flex shrink-0 items-center gap-1">
+                    {mobileData?.aiSummary || mobileData?.ai_summary ? (
+                      <React.Suspense fallback={null}>
+                        <ProductAiSummary
+                          summary={
+                            mobileData.aiSummary || mobileData.ai_summary
                           }
-                          className="mt-1 text-sm font-bold text-blue-600 hover:text-blue-700 "
-                        >
-                          {showHeaderSummaryFull ? "Show less" : "Read more"}
-                          <FaChevronDown
-                            className={`ml-1 inline h-3 w-3 transition-transform ${showHeaderSummaryFull ? "rotate-180" : ""}`}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  <div
-                    className="relative z-[1] mt-4 flex flex-wrap items-center gap-2"
-                  >
-                    {mobileData?.aiSummary ? (
-                      <ProductAiSummary summary={mobileData.aiSummary} />
+                        />
+                      </React.Suspense>
                     ) : null}
                     <button
                       type="button"
@@ -5595,220 +5119,372 @@ Price: ${price}
                           handlePopularCompare(compareTarget);
                           return;
                         }
-                        navigate("/compare");
+                        navigate("/tech/compare");
                       }}
-                      className={`mx-primary-button inline-flex min-h-10 min-w-[144px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${mobileData?.aiSummary ? "" : "w-full sm:w-auto"}`}
+                      className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <FaPlus className="text-xs" aria-hidden="true" />
+                      <FaPlus className="text-[10px]" aria-hidden="true" />
                       Compare
                     </button>
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      aria-label="Share smartphone"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <FaShareAlt className="text-sm" />
+                    </button>
                   </div>
+                </div>
 
-                  <div className="mx-product-summary-card relative z-[1] mt-5 grid grid-cols-2 gap-0 overflow-hidden rounded-[18px] p-2 sm:p-3 lg:grid-cols-3">
-                    {headerSpecScoreValue != null ? (
-                      <div className="mx-summary-cell order-1 flex min-w-0 items-center gap-2 border-r border-[#e2eaf5] p-2 sm:gap-3 sm:p-3">
-                        <MobilesXScoreLogo className="h-11 w-11 shrink-0 rounded-xl object-cover" />
-                        <div>
-                          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 ">
-                            Spec score
-                          </p>
-                          <div className="mt-1 flex items-end gap-1">
-                            <span className="text-3xl font-black leading-none text-slate-950 ">
-                              {headerSpecScoreValue}
-                            </span>
-                            <span className="pb-0.5 text-sm font-semibold text-slate-500">
-                              /100
-                            </span>
-                          </div>
-                          <p className="mt-1 text-[11px] text-slate-500 ">
-                            Based on specifications
-                          </p>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <div className="mx-summary-cell order-2 min-w-0 border-r border-[#e2eaf5] p-2 sm:p-3">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        Market status
-                      </p>
-                      <p
-                        className={`mt-1 truncate text-base font-black ${displayState.isUpcoming ? "text-violet-600" : "text-emerald-600"}`}
-                      >
-                        {heroMarketLabel}
-                      </p>
-                    </div>
-
-                    <div className="mx-summary-cell order-4 min-w-0 border-t border-[#e2eaf5] p-2 sm:p-3 lg:order-3 lg:border-t-0">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        {heroDateLabel}
-                      </p>
-                      <p className="mt-1 inline-flex min-w-0 items-center gap-2 truncate text-sm font-bold text-slate-800 sm:text-base">
-                        <FaCalendarAlt
-                          className="shrink-0 text-blue-600"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{heroDateText}</span>
-                      </p>
-                    </div>
-
-                    <div className="mx-summary-cell order-3 min-w-0 border-t border-[#e2eaf5] p-2 sm:p-3 lg:order-4">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        {displayState.isUpcoming
-                          ? "Expected price"
-                          : "Starting price"}
-                      </p>
-                      <p className="mt-1 truncate text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
-                        {currentPriceDisplay || "Price not announced"}
-                      </p>
-                    </div>
-                    <div className="mx-summary-cell mx-summary-stores order-5 col-span-2 min-w-0 border-t border-[#e2eaf5] px-2 py-2.5 lg:col-span-2 lg:border-l lg:border-t-0">
-                      <div className="flex flex-wrap items-center justify-start gap-3">
-                        <p className="shrink-0 text-[10px] font-semibold text-slate-500">
-                          Check prices on
-                        </p>
-                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                          {currentVariantStoreRows.slice(0, 2).map((storePrice, index) => {
-                            const storeName =
-                              storePrice.display_store_name ||
-                              storePrice.store ||
-                              storePrice.store_name ||
-                              storePrice.storeName ||
-                              "Online store";
-                            const rawLogo =
-                              getStoreLogo?.(storeName) ||
-                              storePrice.logo ||
-                              getLogo?.(storeName) ||
-                              "";
-                            const logo = rawLogo ? toAbsoluteUrl(rawLogo) : "";
-                            const key = `${storePrice.id || storeName}-summary-${index}`;
-                            const chip = (
-                              <>
-                                {logo ? (
-                                  <img src={logo} alt="" className="h-5 w-5 shrink-0 object-contain" />
-                                ) : (
-                                  <FaStore className="shrink-0 text-[11px] text-slate-400" aria-hidden="true" />
-                                )}
-                                <span className="max-w-[76px] truncate">{storeName}</span>
-                              </>
-                            );
-                            const chipClass = "inline-flex h-9 max-w-[132px] items-center gap-1.5 rounded-lg border border-[#e2eaf5] bg-white px-2 text-[10px] font-semibold text-[#0b1635] no-underline transition hover:border-blue-300 sm:text-[11px]";
-
-                            return storePrice.url ? (
-                              <a
-                                key={key}
-                                href={toAbsoluteUrl(storePrice.url)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={chipClass}
-                                title={storeName}
-                              >
-                                {chip}
-                              </a>
-                            ) : (
-                              <span key={key} className={chipClass} title={storeName}>
-                                {chip}
-                              </span>
-                            );
-                          })}
-                          {currentVariantStoreRows.length > 2 ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                document
-                                  .getElementById("detail-store-prices")
-                                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
-                              }
-                              className="inline-flex h-9 shrink-0 items-center rounded-lg bg-blue-50 px-2 text-[10px] font-semibold text-blue-700 transition hover:bg-blue-100 sm:text-[11px]"
-                            >
-                              +{currentVariantStoreRows.length - 2} more
-                            </button>
-                          ) : null}
-                          {currentVariantStoreRows.length === 0 ? (
-                            <span className="text-[10px] text-slate-500">Offers not available</span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 pl-4 text-xs text-slate-500 sm:text-[13px]">
+                  <span>
+                    <span className="font-semibold">{heroDateLabel}:</span>{" "}
+                    {heroDateText}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${displayState.isUpcoming ? "bg-violet-500" : "bg-emerald-500"}`}
+                      aria-hidden="true"
+                    />
+                    {heroMarketLabel}
+                  </span>
+                  {heroRatingValue != null ? (
+                    <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                      <FaStar className="text-amber-500" aria-hidden="true" />
+                      {heroRatingValue.toFixed(1)}/5
+                      {heroRatingCount != null && heroRatingCount > 0 ? (
+                        <span className="font-normal text-slate-500">
+                          ({heroRatingCount} ratings)
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
                 </div>
               </div>
 
-              <section
-                id="detail-highlights"
-                className="scroll-mt-[136px] mt-5 rounded-2xl border border-slate-200 bg-transparent p-3 sm:scroll-mt-[148px] sm:p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-black tracking-tight text-slate-950">
-                    Key Specifications
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => handleTabClick("specifications")}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 transition hover:text-blue-700 sm:text-sm"
-                  >
-                    View full specifications
-                    <FaArrowRight className="text-[10px]" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
-                  {heroQuickSpecs.slice(0, 6).map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() =>
-                        handleTabClick(
-                          item.key === "memory" || item.key === "os"
-                            ? "specifications"
-                            : item.key,
-                        )
-                      }
-                      className="group flex min-h-[76px] min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-blue-200 hover:bg-blue-50/30 sm:min-h-[86px] sm:p-4"
-                    >
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:h-10 sm:w-10">
-                        <item.Icon className="text-sm" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-semibold text-slate-500 sm:text-xs">
-                          {item.label}
-                        </span>
-                        <span className="mt-1 block truncate text-sm font-black text-slate-950 sm:text-base">
-                          {formatSpecValue(item.value, item.label)}
-                        </span>
-                        <span className="mt-0.5 block truncate text-[10px] text-slate-500 sm:text-[11px]">
-                          {formatSpecValue(item.sub, item.label)}
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  disabled={compareDisabled}
-                  onClick={() => {
-                    if (compareTarget) {
-                      handlePopularCompare(compareTarget);
-                      return;
-                    }
-                    navigate("/compare");
-                  }}
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40 lg:hidden"
+              <div className="mx-product-hero grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(230px,0.34fr)_minmax(0,0.66fr)] lg:gap-7">
+                <div
+                  id="detail-photos"
+                  className="rounded-[24px] bg-transparent p-3 sm:p-5 lg:p-6"
                 >
-                  <FaBalanceScale className="text-sm" />
-                  Compare with another phone
-                </button>
-              </section>
+                  <div>
+                    <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-4 sm:min-h-[430px] sm:p-8">
+                      {heroPhotoSpecScore != null || mobileData?.isAiPhone ? (
+                        <div className="absolute left-3 top-3 z-20 flex flex-col items-start gap-2">
+                          {heroPhotoSpecScore != null ? (
+                            <MobilesXSpecScore
+                              score={heroPhotoSpecScore}
+                              compact
+                              showLabel={false}
+                            />
+                          ) : null}
+                          {mobileData?.isAiPhone ? (
+                            <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">
+                              AI Phone
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {carouselImages.length > 1 ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={goToPreviousImage}
+                            aria-label="Previous product image"
+                            className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2.5 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700"
+                          >
+                            <FaChevronLeft className="text-xs" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={goToNextImage}
+                            aria-label="Next product image"
+                            className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2.5 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700"
+                          >
+                            <FaChevronRight className="text-xs" />
+                          </button>
+                        </>
+                      ) : null}
+
+                      <img
+                        src={toCloudinaryResponsiveImage(
+                          activeCarouselImage,
+                          640,
+                        )}
+                        srcSet={toCloudinaryResponsiveSrcSet(
+                          activeCarouselImage,
+                        )}
+                        sizes="(max-width: 640px) 260px, 330px"
+                        alt={`${headerTitle} product image`}
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="async"
+                        className="relative z-[1] max-h-[240px] w-full max-w-[260px] object-contain sm:max-h-[390px] sm:max-w-[330px]"
+                        onError={(event) => {
+                          event.currentTarget.src =
+                            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Crect width='360' height='360' rx='28' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-size='18' fill='%2394a3b8'%3EPhone image%3C/text%3E%3C/svg%3E";
+                        }}
+                      />
+
+                      {carouselImages.length > 1 ? (
+                        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5">
+                          {carouselImages.slice(0, 8).map((_, index) => (
+                            <button
+                              key={index}
+                              type="button"
+                              onClick={() => setActiveImage(index)}
+                              aria-label={`Open product image ${index + 1}`}
+                              className={`h-1.5 rounded-full transition-all ${
+                                activeImage === index
+                                  ? "w-7 bg-blue-600"
+                                  : "w-1.5 bg-slate-300"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                    {imageGalleryCount > 0 ? (
+                      <div className="mt-2 flex flex-col items-center gap-1.5">
+                        {carouselImages.length > 0 ? (
+                          <p className="text-center text-[11px] font-medium text-slate-500">
+                            {activeImage + 1} / {carouselImages.length}
+                          </p>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => setShowImageGallery(true)}
+                          className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-slate-100 bg-white px-3 text-xs font-semibold text-slate-700  transition hover:border-blue-400 hover:text-blue-700"
+                          aria-haspopup="dialog"
+                        >
+                          View all photos ({imageGalleryCount})
+                        </button>
+                      </div>
+                    ) : null}
+                    {carouselImages.length > 1 ? (
+                      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center">
+                        {carouselImages.slice(0, 6).map((image, index) => (
+                          <button
+                            key={`${image}-${index}`}
+                            type="button"
+                            onClick={() => setActiveImage(index)}
+                            aria-label={`View ${headerTitle} image ${index + 1}`}
+                            className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-white p-1 transition-all ${
+                              activeImage === index
+                                ? "border-blue-500"
+                                : "border-transparent hover:border-blue-200"
+                            }`}
+                          >
+                            <img
+                              src={toCloudinaryResponsiveImage(image, 128)}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-contain"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+
+                <section
+                  id="detail-highlights"
+                  className="scroll-mt-[136px] min-w-0 bg-transparent p-0 sm:scroll-mt-[148px]"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
+                      Key Specs
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => handleTabClick("specifications")}
+                      className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 sm:text-sm"
+                    >
+                      View all specs
+                      <FaArrowRight
+                        className="text-[10px]"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+
+                  <div className="mt-3">
+                    {detailInfoSections
+                      .filter(
+                        (section) => !["os", "memory"].includes(section.key),
+                      )
+                      .map((section) => {
+                        const iconMeta = highlightIconMap[section.key];
+                        const Icon = iconMeta?.Icon;
+                        const sectionScore = section.scoreKey
+                          ? getSectionScore(section.scoreKey)
+                          : null;
+                        const sectionTitle =
+                          section.key === "performance"
+                            ? "Performance"
+                            : section.key === "design"
+                              ? "General"
+                              : section.title;
+                        const formatMemorySpec = (value, label) => {
+                          const text = (
+                            normalizePointText(value) || ""
+                          ).replace(
+                            /\b(\d+(?:\.\d+)?)\s*(GB|MB|TB)\b/gi,
+                            "$1 $2",
+                          );
+                          return text ? withPrefix(text, label) : null;
+                        };
+                        const performancePoints =
+                          section.key === "performance"
+                            ? [
+                                formatMemorySpec(
+                                  heroMemorySection?.leadPoint,
+                                  "RAM",
+                                ),
+                                ...(heroMemorySection?.points || []).map(
+                                  (point) => formatMemorySpec(point, "Storage"),
+                                ),
+                              ]
+                            : [];
+                        const generalPoints =
+                          section.key === "design"
+                            ? [
+                                withPrefix(
+                                  mobileData?.network?.sim_type ||
+                                    mobileData?.sim,
+                                  "SIM",
+                                ),
+                                withPrefix(
+                                  mobileData?.network?.technology ||
+                                    mobileData?.network?.network_type,
+                                  "Network",
+                                ),
+                              ]
+                            : [];
+                        const isWeightValue = (value) =>
+                          /^\s*(?:weight\s*:\s*)?\d+(?:\.\d+)?\s*(?:g|kg)\s*$/i.test(
+                            String(value || ""),
+                          );
+                        const dimensionText =
+                          section.key === "design"
+                            ? formatDimensionHeadline(buildDesignData)
+                            : null;
+                        const leadPoint =
+                          section.key === "design" &&
+                          isWeightValue(section.leadPoint)
+                            ? null
+                            : section.key === "battery" && section.leadPoint
+                              ? withPrefix(
+                                  normalizePointText(section.leadPoint).replace(
+                                    /\b(\d+(?:\.\d+)?)\s*mAh\b/gi,
+                                    "$1 mAh",
+                                  ),
+                                  "Capacity",
+                                )
+                              : section.key === "camera-front" &&
+                                  section.leadPoint
+                                ? withPrefix(section.leadPoint, "Resolution")
+                                : section.key === "design" && dimensionText
+                                  ? withPrefix(dimensionText, "Dimensions")
+                                  : section.leadPoint;
+                        const sectionPoints =
+                          section.key === "design"
+                            ? (section.points || []).filter(
+                                (point) => !isWeightValue(point),
+                              )
+                            : section.points || [];
+                        const points = [
+                          leadPoint,
+                          ...performancePoints,
+                          ...sectionPoints,
+                          ...generalPoints,
+                        ]
+                          .filter(Boolean)
+                          .slice(0, 5);
+
+                        return (
+                          <div
+                            key={section.key}
+                            className="border-b border-slate-200 py-4 first:pt-3 last:border-b-0 last:pb-3"
+                          >
+                            <h3 className="flex items-center justify-between gap-3 text-[13px] font-semibold text-slate-800 sm:text-sm">
+                              <span className="flex min-w-0 items-center gap-2">
+                                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-50">
+                                  {Icon ? (
+                                    <Icon
+                                      className={
+                                        "text-[13px] " + iconMeta.color
+                                      }
+                                      aria-hidden="true"
+                                    />
+                                  ) : null}
+                                </span>
+                                <span>{sectionTitle}</span>
+                              </span>
+                              {sectionScore != null ? (
+                                <span className="flex shrink-0 items-center gap-2">
+                                  <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 sm:w-20">
+                                    <span
+                                      className="block h-full rounded-full bg-blue-500"
+                                      style={{
+                                        width: `${Math.max(0, Math.min(100, Number(sectionScore)))}%`,
+                                      }}
+                                    />
+                                  </span>
+                                  <span className="text-[10px] font-medium text-slate-500">
+                                    {Math.round(Number(sectionScore))}/100
+                                  </span>
+                                </span>
+                              ) : null}
+                            </h3>
+                            <ul className="mt-2 space-y-1.5 pl-1">
+                              {points.map((point, index) => (
+                                <li
+                                  key={section.key + "-" + index}
+                                  className="flex min-w-0 items-start gap-2 text-[13px] leading-[1.55] text-slate-600"
+                                >
+                                  <span
+                                    className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="min-w-0 break-words">
+                                    {formatSpecValue(point, section.title)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </section>
+              </div>
+
+              {hasBenchmarks ? (
+                <section
+                  id="detail-benchmarks"
+                  className="mt-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+                >
+                  <h2 className="text-base font-bold text-slate-900">
+                    Benchmarks
+                  </h2>
+                  <div className="mt-3 flex items-center justify-between gap-4 border-t border-slate-100 pt-3 text-sm">
+                    <span className="text-slate-600">AnTuTu score</span>
+                    <span className="font-bold text-slate-900">
+                      {benchmarkValue}
+                    </span>
+                  </div>
+                </section>
+              ) : null}
 
               <div className="mx-0 mb-4 mt-5   sm:mb-6">
                 <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.12fr)_minmax(330px,0.88fr)] lg:divide-x lg:divide-slate-200/80 ">
                   <div className="min-w-0 p-4 sm:p-6">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-600 ">
-                          Select variant
-                        </p>
                         <h2 className="mt-1 text-lg font-black text-slate-950 ">
                           Choose RAM and storage
                         </h2>
@@ -5866,12 +5542,12 @@ Price: ${price}
                     )}
                   </div>
 
-                  <div id="detail-store-prices" className="min-w-0 p-4 sm:p-6 lg:pl-7">
+                  <div
+                    id="detail-store-prices"
+                    className="min-w-0 p-4 sm:p-6 lg:pl-7"
+                  >
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-600 ">
-                          Best prices
-                        </p>
                         <h2 className="mt-1 text-lg font-black text-slate-950 ">
                           Buy from trusted stores
                         </h2>
@@ -5973,7 +5649,6 @@ Price: ${price}
                   </div>
                 </div>
               </div>
-
             </div>
           </div>
         </section>
@@ -5983,7 +5658,7 @@ Price: ${price}
           className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white "
         >
           <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-            <div className="mx-auto w-full max-w-7xl space-y-4 sm:space-y-6">
+            <div className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-6">
               {competitorLimit > 0 ? (
                 <DeferredSection minHeight={220}>
                   <CompetitorCards
@@ -6014,11 +5689,74 @@ Price: ${price}
           </div>
         </div>
 
+        {currentProductId && mobileData ? (
+          <section
+            id="related-smartphones"
+            className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white"
+          >
+            <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
+              <div className="mx-auto w-full max-w-5xl">
+                <DeferredSection minHeight={220}>
+                  <SmartphoneRelatedSections
+                    currentDevice={mobileData}
+                    currentPrice={resolvedCurrentNumericPrice}
+                    productId={currentProductId}
+                  />
+                </DeferredSection>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         <div className="w-full bg-white ">
           <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
-            <div className="mx-auto w-full max-w-7xl">{renderTabContent()}</div>
+            <div className="mx-auto w-full max-w-5xl">{renderTabContent()}</div>
           </div>
         </div>
+
+        <section
+          id="detail-about-phone"
+          className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white"
+        >
+          <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
+            <div className="mx-auto w-full max-w-5xl">
+              <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+                <span
+                  className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
+                  aria-hidden="true"
+                >
+                  <span className="h-3 w-1 rounded-full bg-slate-950" />
+                  <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
+                    About{" "}
+                    <span className="text-blue-600">
+                      {headerTitle || metaName}
+                    </span>
+                  </h2>
+                  <p
+                    className={`mt-2 whitespace-pre-line text-sm leading-6 text-slate-600 ${
+                      !isPhoneDescriptionExpanded ? "line-clamp-2" : ""
+                    }`}
+                  >
+                    {phoneDescription}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setIsPhoneDescriptionExpanded((expanded) => !expanded)
+                    }
+                    className="mt-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                    aria-expanded={isPhoneDescriptionExpanded}
+                  >
+                    {isPhoneDescriptionExpanded ? "Read less" : "Read more"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <div
           id="detail-news"
@@ -6029,51 +5767,56 @@ Price: ${price}
             onVisible={() => setShouldLoadLinkedNews(true)}
           >
             {shouldShowLinkedNews ? (
-            <div className="w-full">
-              <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-                <section className="mx-auto w-full max-w-7xl bg-transparent ">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.34em] text-blue-600  sm:text-[11px]">
-                        Related News
-                      </p>
-                      <h2 className="mt-1 text-base font-semibold tracking-tight text-slate-900 sm:mt-2 sm:text-lg md:text-xl">
-                        {linkedNewsHeading} <span className="">Coverage</span>
-                      </h2>
-                      <p className="mt-2 max-w-2xl text-sm text-[#5f6d8f]">
-                        Product-linked launch stories, updates, and buying
-                        context for this smartphone.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-5" />
-
-                  <div className="no-scrollbar mt-6 flex snap-x snap-mandatory flex-nowrap items-stretch gap-4 overflow-x-auto pb-2 pr-6">
-                    {linkedNewsDisplayStories.map((story) => (
-                      <div
-                        key={story.slug}
-                        className="w-[min(76vw,264px)] shrink-0 snap-start sm:w-[264px] lg:w-[280px]"
+              <div className="w-full">
+                <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
+                  <section className="mx-auto w-full max-w-5xl bg-transparent ">
+                    <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+                      <span
+                        className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
+                        aria-hidden="true"
                       >
-                        <LinkedNewsStoryCard story={story} />
+                        <span className="h-3 w-1 rounded-full bg-slate-950" />
+                        <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+                      </span>
+                      <div className="min-w-0">
+                        <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
+                          {linkedNewsHeading}{" "}
+                          <span className="text-blue-600">Coverage</span>
+                        </h2>
+                        <p className="mt-2 max-w-2xl text-sm text-[#5f6d8f]">
+                          Product-linked launch stories, updates, and buying
+                          context for this smartphone.
+                        </p>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                    <div className="mt-5" />
 
-                  <div className="mt-8 flex justify-center">
-                    <Link
-                      to="/news"
-                      className="inline-flex items-center gap-3 text-base font-bold text-blue-600 transition-colors hover:text-blue-700  "
-                    >
-                      More smartphone news
-                      <FaArrowRight className="text-base" />
-                    </Link>
-                  </div>
-                </section>
+                    <div className="no-scrollbar mt-6 flex snap-x snap-mandatory flex-nowrap items-stretch gap-4 overflow-x-auto pb-2 pr-6">
+                      {linkedNewsDisplayStories.map((story) => (
+                        <div
+                          key={story.slug}
+                          className="w-[min(76vw,264px)] shrink-0 snap-start sm:w-[264px] lg:w-[280px]"
+                        >
+                          <LinkedNewsStoryCard story={story} />
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-8 flex justify-center">
+                      <Link
+                        to="/news"
+                        className="inline-flex items-center gap-3 text-base font-bold text-blue-600 transition-colors hover:text-blue-700  "
+                      >
+                        More smartphone news
+                        <FaArrowRight className="text-base" />
+                      </Link>
+                    </div>
+                  </section>
+                </div>
               </div>
-            </div>
             ) : null}
             <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-              <div className="mx-auto w-full max-w-7xl">
+              <div className="mx-auto w-full max-w-5xl">
                 <LatestNewsRouteSection newsLinkLabel="More smartphone news" />
               </div>
             </div>
@@ -6087,7 +5830,7 @@ Price: ${price}
           >
             <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
               <DeferredSection minHeight={120}>
-                <div className="mx-auto w-full max-w-7xl">
+                <div className="mx-auto w-full max-w-5xl">
                   <SmartphoneFaqSection
                     items={smartphoneFaqItems}
                     initialLimit={6}
@@ -6112,7 +5855,9 @@ Price: ${price}
 
         {currentProductId ? (
           <DeferredSection minHeight={140}>
-            <ContinueBrowsingSmartphones currentProduct={currentBrowsingProduct} />
+            <ContinueBrowsingSmartphones
+              currentProduct={currentBrowsingProduct}
+            />
           </DeferredSection>
         ) : null}
       </main>
