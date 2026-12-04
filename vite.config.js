@@ -1438,9 +1438,6 @@ const fetchDetailRoutesFromApi = async () => {
             updatedAt,
             ...(source.basePath === "/smartphones"
               ? {
-                  legacyPath: `/smartphones/${toSmartphoneSeoSlug(
-                    toSlug(source.getName(row)),
-                  )}`,
                 fallbackProduct: row,
                 }
               : {}),
@@ -2191,134 +2188,6 @@ const writeNewsSitemapFile = (outputPath) => {
   fs.writeFileSync(outputPath, xml, "utf8");
   return outputPath;
 };
-
-const LEGACY_SMARTPHONE_REDIRECTS = new Map([
-  ["/smartphones", SMARTPHONE_CANONICAL_LISTING_PATHS.all],
-  ["/smartphone", SMARTPHONE_CANONICAL_LISTING_PATHS.all],
-  ["/mobiles", SMARTPHONE_CANONICAL_LISTING_PATHS.all],
-  ["/smartphones/latest", SMARTPHONE_CANONICAL_LISTING_PATHS.latest],
-  ["/smartphones/filter/new", SMARTPHONE_CANONICAL_LISTING_PATHS.latest],
-  ["/smartphones/filter/latest", SMARTPHONE_CANONICAL_LISTING_PATHS.latest],
-  ["/smartphones/upcoming", SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming],
-  ["/smartphones/filter/upcoming", SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming],
-  ["/smartphones/top", SMARTPHONE_CANONICAL_LISTING_PATHS.trending],
-  ["/trending/smartphones", SMARTPHONE_CANONICAL_LISTING_PATHS.trending],
-  [
-    "/india/smartphones/discover/trending/weekly",
-    SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
-  ],
-  ["/smartphones/filter/trending", SMARTPHONE_CANONICAL_LISTING_PATHS.trending],
-  ...SMARTPHONE_PRICE_FILTERS.map((slug) => [
-    `/smartphones/filter/${slug}`,
-    buildSmartphoneFilterPath(slug),
-  ]),
-  ...Object.entries(SMARTPHONE_FEATURE_ROUTE_META).map(([featureId]) => [
-    `/smartphones/feature/${featureId}`,
-    buildSmartphoneFeaturePath(featureId),
-  ]),
-]);
-
-const escapeHtmlAttribute = (value = "") =>
-  String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-
-const writeLegacyAliasPage = (outputDir, source, destination) => {
-  const sourcePath = new URL(source, SITE_ORIGIN).pathname;
-  const sourceSegments = sourcePath
-    .split("/")
-    .filter(Boolean)
-    .map((segment) => decodeURIComponent(segment));
-  const outputRoot = path.resolve(outputDir);
-  const aliasFileName = `${sourceSegments.pop()}.html`;
-  const outputPath = path.resolve(outputRoot, ...sourceSegments, aliasFileName);
-  if (!outputPath.toLowerCase().startsWith(`${outputRoot}${path.sep}`.toLowerCase())) {
-    throw new Error(`Refusing to emit a redirect outside dist: ${source}`);
-  }
-
-  const targetPath = toCanonicalPath(destination);
-  const canonicalUrl = toCanonicalPageUrl(targetPath, SITE_ORIGIN);
-  const escapedTarget = escapeHtmlAttribute(targetPath);
-  const scriptTarget = JSON.stringify(targetPath).replace(/</g, "\\u003c");
-  const html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex,follow">\n<link rel="canonical" href="${escapeHtmlAttribute(canonicalUrl)}">\n<meta http-equiv="refresh" content="0;url=${escapedTarget}">\n<title>Page moved | MobilesX</title>\n<script>window.location.replace(${scriptTarget}+window.location.search+window.location.hash);</script>\n</head>\n<body><p>This page moved. <a href="${escapedTarget}">Continue to the new page</a>.</p></body>\n</html>\n`;
-
-  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, html, "utf8");
-};
-
-const createLegacyAliasPagesPlugin = (routes = []) => ({
-  name: "MobilesX-generate-legacy-alias-pages",
-  apply: "build",
-  closeBundle() {
-    const outputDir = path.join(__dirname, "dist");
-    const redirects = new Map(LEGACY_SMARTPHONE_REDIRECTS);
-
-    for (const routePath of routes) {
-      if (routePath.startsWith("/smartphones/")) {
-        redirects.set(`/india${routePath}`, routePath);
-      } else if (routePath === SMARTPHONE_CANONICAL_LISTING_PATHS.trending) {
-        redirects.set("/trending/smartphones", routePath);
-        redirects.set("/india/smartphones/discover/trending/weekly", routePath);
-      }
-
-      const brandListing = String(routePath || "").match(
-        /^\/smartphones\/brands\/([^/]+)\/models$/i,
-      );
-      if (brandListing) {
-        redirects.set(`/smartphones/brand/${brandListing[1]}`, routePath);
-      }
-
-      const brandFeatureListing = String(routePath || "").match(
-        /^\/smartphones\/brands\/([^/]+)\/features\/([^/]+)\/([^/]+)$/i,
-      );
-      if (brandFeatureListing) {
-        const [, brandSlug, featureCategory, featureUrlSlug] = brandFeatureListing;
-        const featureMeta = Object.entries(SMARTPHONE_FEATURE_ROUTE_META).find(
-          ([, meta]) =>
-            meta.category === featureCategory && meta.urlSlug === featureUrlSlug,
-        );
-        if (featureMeta) {
-          const [featureId] = featureMeta;
-          redirects.set(
-            `/smartphones/brand/${brandSlug}/feature/${featureId}`,
-            routePath,
-          );
-          redirects.set(
-            `/smartphones/feature/${featureId}/brand/${brandSlug}`,
-            routePath,
-          );
-        }
-      }
-    }
-    for (const [canonicalPath, metadata] of publishedProductRouteMeta.entries()) {
-      if (metadata?.legacyPath && canonicalPath.startsWith("/smartphones/brands/")) {
-        redirects.set(metadata.legacyPath, canonicalPath);
-        const legacySuffix = metadata.legacyPath.replace(/^\/smartphones\//i, "");
-        redirects.set(`/smartphone/${legacySuffix}`, canonicalPath);
-        redirects.set(`/devices/smartphones/${legacySuffix}`, canonicalPath);
-        redirects.set(
-          `${metadata.legacyPath}/price-history`,
-          `${canonicalPath}/price-history`,
-        );
-        redirects.set(
-          `/smartphone/${legacySuffix}/price-history`,
-          `${canonicalPath}/price-history`,
-        );
-      }
-    }
-
-    for (const [source, destination] of redirects.entries()) {
-      if (source !== destination) {
-        writeLegacyAliasPage(outputDir, source, destination);
-      }
-    }
-    console.log(
-      `[legacy-aliases] Generated ${redirects.size} static legacy URL pages for Amplify Hosting.`,
-    );
-  },
-});
 
 const syncPublicNewsSitemap = () =>
   writeNewsSitemapFile(path.join(__dirname, "public", "news-sitemap.xml"));
@@ -4748,8 +4617,6 @@ const applySeoToHtml = (html, routePath, preloadedApiPayload) => {
     }
   }
   const canonicalUrl = toCanonicalPageUrl(seo.canonicalPath, SITE_ORIGIN);
-  const normalizedRoute = normalizePath(routePath || "/");
-  const isAliasRoute = normalizedRoute !== seo.canonicalPath;
   let next = html;
 
   next = next.replace(
@@ -4801,14 +4668,6 @@ const applySeoToHtml = (html, routePath, preloadedApiPayload) => {
     /<link\s+rel=["']canonical["'][^>]*>/i,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">`,
   );
-
-  if (isAliasRoute) {
-    next = replaceMetaTag(
-      next,
-      /<meta\s+http-equiv=["']refresh["'][^>]*>/i,
-      `<meta http-equiv="refresh" content="0;url=${escapeHtml(canonicalUrl)}">`,
-    );
-  }
 
   return next;
 };
@@ -5104,7 +4963,6 @@ export default defineConfig(async ({ command }) => {
       }),
       createSitemapPlugin(prerenderRoutes),
       createNewsSitemapPlugin(),
-      createLegacyAliasPagesPlugin(prerenderRoutes),
     ],
     server: {
       port: 3000,

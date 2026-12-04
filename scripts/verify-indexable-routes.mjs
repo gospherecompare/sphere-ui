@@ -1069,42 +1069,6 @@ const run = async () => {
     "robots.txt is missing the production sitemap location",
   );
 
-  const legacyAliasTargets = new Map([
-    ["/smartphones", "/smartphones/directory/all-models/list"],
-    ["/smartphones/filter/new", "/smartphones/discover/latest/launches"],
-    [
-      "/smartphones/filter/under-20000",
-      "/smartphones/price-range/under-20000/phones",
-    ],
-    ["/smartphones/feature/5g", "/smartphones/features/network/5g-phones"],
-    [
-      "/india/smartphones/directory/all-models/list",
-      "/smartphones/directory/all-models/list",
-    ],
-    [
-      "/india/smartphones/discover/trending/weekly",
-      "/tech/trending/smartphones",
-    ],
-    ["/trending/smartphones", "/tech/trending/smartphones"],
-  ]);
-  for (const [source, destination] of legacyAliasTargets) {
-    const html = await readRouteHtml(`${SITE_ORIGIN}${source}`);
-    const redirectTarget = extract(
-      html,
-      /<meta\s+http-equiv=["']refresh["'][^>]*content=["']0;url=([^"']+)["']/i,
-      `${source} refresh destination`,
-    );
-    assert(
-      /<meta\s+name=["']robots["'][^>]*content=["']noindex,follow["']/i.test(html),
-      `${source} is missing noindex on its legacy alias page`,
-    );
-    assert(redirectTarget === destination, `${source} points to ${redirectTarget}`);
-    assert(
-      html.includes(`<link rel="canonical" href="${SITE_ORIGIN}${destination}">`),
-      `${source} is missing the canonical destination URL`,
-    );
-  }
-
   const compareUrls = urls.filter((url) =>
     /^\/tech\/compare\/[^/]+$/.test(new URL(url).pathname),
   );

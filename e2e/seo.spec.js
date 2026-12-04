@@ -25,6 +25,29 @@ const getSitemapPaths = async (filename = "sitemap.xml") => {
   );
 };
 
+const getGeneratedPagePaths = async () => {
+  const files = [];
+  const visit = async (directory, relativeDirectory = "") => {
+    const entries = await fs.readdir(directory, { withFileTypes: true });
+    for (const entry of entries) {
+      const relativePath = path.posix.join(relativeDirectory, entry.name);
+      const absolutePath = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        await visit(absolutePath, relativePath);
+      } else if (entry.isFile() && entry.name.endsWith(".html")) {
+        files.push(
+          relativePath === "index.html"
+            ? "/"
+            : `/${relativePath.replace(/\.html$/i, "")}`,
+        );
+      }
+    }
+  };
+
+  await visit(distDir);
+  return files;
+};
+
 const canonicalTestPaths = async () => {
   const paths = await getSitemapPaths();
   const product = paths.find((pathname) =>
@@ -179,24 +202,57 @@ test("sitemaps and robots use only the non-www MobilesX origin", async ({ reques
   assertNoLegacyHost(newsSitemap, "news-sitemap.xml");
 });
 
-test("Amplify redirect rules never target the retired host", async () => {
-  const rules = JSON.parse(
-    await fs.readFile(path.join(testDir, "../amplify-redirects.json"), "utf8"),
-  );
-  expect(rules.length).toBeGreaterThan(0);
-  for (const rule of rules) {
-    assertNoLegacyHost(JSON.stringify(rule), "Amplify redirect rule");
-    if (/^https?:\/\//i.test(rule.target)) {
-      expect(new URL(rule.target).hostname).toBe("mobilesx.in");
-    }
+test("every generated app URL serves directly without an HTTP redirect", async ({ request }) => {
+  const sitemapPaths = await getSitemapPaths();
+  const generatedPaths = await getGeneratedPagePaths();
+  const generatedPathSet = new Set(generatedPaths);
+  expect(generatedPaths.length).toBeGreaterThan(0);
+  expect(sitemapPaths.filter((pathname) => !generatedPathSet.has(pathname))).toEqual([]);
+
+  const failures = [];
+  const batchSize = 40;
+
+  for (let start = 0; start < generatedPaths.length; start += batchSize) {
+    const batch = generatedPaths.slice(start, start + batchSize);
+    const responses = await Promise.all(
+      batch.map(async (pathname) => {
+        const response = await request.get(`${PREVIEW_ORIGIN}${pathname}`, {
+          maxRedirects: 0,
+        });
+        return {
+          pathname,
+          status: response.status(),
+          location: response.headers().location || "",
+        };
+      }),
+    );
+
+    failures.push(
+      ...responses.filter(
+        (response) => response.status !== 200 || response.location,
+      ),
+    );
   }
-  expect(rules).toContainEqual(
-    expect.objectContaining({
-      source: "https://www.mobilesx.in",
-      status: "301",
-      target: "https://mobilesx.in",
-    }),
+
+  expect(failures, "sitemap URLs must return 200 with no Location header").toEqual([]);
+});
+
+test("Amplify build emits canonical pages without redirect configuration", async () => {
+  const redirectConfigPaths = [
+    path.join(testDir, "../amplify-redirects.json"),
+    path.join(testDir, "../public/_redirects"),
+  ];
+  for (const redirectConfigPath of redirectConfigPaths) {
+    await expect(fs.access(redirectConfigPath)).rejects.toThrow();
+  }
+
+  const canonicalHtml = await fs.readFile(
+    path.join(distDir, "smartphones/directory/all-models/list.html"),
+    "utf8",
   );
+  expect(canonicalHtml).not.toMatch(/<meta\s+http-equiv=["']refresh["']/i);
+  expect(canonicalHtml).not.toMatch(/window\.location\.replace\(/i);
+  await expect(fs.access(path.join(distDir, "smartphones.html"))).rejects.toThrow();
 });
 
 test("prerendered listing links agree with the route payload", async ({ page }) => {
