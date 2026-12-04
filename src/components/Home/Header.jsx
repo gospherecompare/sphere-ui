@@ -43,7 +43,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useDevice } from "../../hooks/useDevice";
+import { buildApiUrl } from "../../utils/apiUrl";
 import { createProductPath } from "../../utils/slugGenerator";
+import { parseSearchIntent } from "../../utils/searchQuery";
 import {
   SMARTPHONE_CANONICAL_LISTING_PATHS,
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
@@ -672,8 +674,13 @@ const Header = () => {
   const buildFeatureListingPath = (featureId) =>
     buildSmartphoneFeaturePath(featureId);
 
-  const buildKeywordSearchPath = (query, ptype) =>
-    buildCatalogPath(ptype, { q: query });
+  const buildKeywordSearchPath = (query, ptype) => {
+    const intent = parseSearchIntent(query);
+    return buildCatalogPath(intent.productType || ptype, {
+      q: intent.query,
+      maxPrice: intent.maxPrice,
+    });
+  };
 
   const resolveProductSuggestionPath = (item) => {
     const directPath = readFirstText(
@@ -1022,22 +1029,62 @@ const Header = () => {
     debounceRef.current = setTimeout(async () => {
       const q = value.trim();
       const qLower = q.toLowerCase();
+      const intent = parseSearchIntent(q);
       const controller = new AbortController();
       abortRef.current = controller;
       setIsSearching(true);
       setShowSearchSuggestions(true);
       try {
-        const url = `https://api.apisphere.in/api/search?q=${encodeURIComponent(
-          q,
-        )}&limit=${SEARCH_SUGGESTION_LIMIT}`;
+        const url = new URL(buildApiUrl("/search"));
+        url.searchParams.set("q", intent.query);
+        url.searchParams.set("limit", String(SEARCH_SUGGESTION_LIMIT));
         const r = await fetch(url, {
           signal: controller.signal,
         });
         if (!r.ok) throw new Error(`Search failed: ${r.status}`);
         const json = await r.json();
-        const apiResults = (json.results || [])
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(json?.results)) {
+          throw new Error("Search returned an invalid response");
+        }
+        const apiResults = json.results
           .filter((item) => isPublishedProduct(item))
-          .map((it) => enrichApiSuggestion(it));
+          .map((it) => enrichApiSuggestion(it))
+          .filter((item) => {
+            if (normalizeText(item?.type) === "brand") return true;
+
+            const productType = normalizeText(
+              item?.product_type || item?.productType || item?.category,
+            );
+            if (
+              intent.productType === "tv" &&
+              !/tv|television/.test(productType)
+            ) {
+              return false;
+            }
+            if (
+              intent.productType === "laptop" &&
+              !/laptop|notebook/.test(productType)
+            ) {
+              return false;
+            }
+            if (
+              intent.productType === "smartphone" &&
+              !/phone|mobile|smart/.test(productType)
+            ) {
+              return false;
+            }
+            if (intent.maxPrice === null) return true;
+
+            const price = Number(
+              item?.min_price ??
+                item?.minPrice ??
+                item?.starting_price ??
+                item?.startingPrice ??
+                item?.price,
+            );
+            return Number.isFinite(price) && price <= intent.maxPrice;
+          });
 
         const localMatches = localSearchSuggestions
           .filter((item) => item.searchable_text.includes(qLower))
@@ -1073,7 +1120,7 @@ const Header = () => {
         const cleaned = stripSuggestionInternals(localMatches);
         setSearchSuggestions(cleaned);
       } finally {
-        setIsSearching(false);
+        if (!controller.signal.aborted) setIsSearching(false);
       }
     }, 250);
   };
@@ -1098,13 +1145,13 @@ const Header = () => {
       if (typeof navigator !== "undefined" && navigator.sendBeacon) {
         const blob = new Blob([body], { type: "application/json" });
         const queued = navigator.sendBeacon(
-          "https://api.apisphere.in/api/public/search-interest",
+          buildApiUrl("/public/search-interest"),
           blob,
         );
         if (queued) return;
       }
 
-      fetch("https://api.apisphere.in/api/public/search-interest", {
+      fetch(buildApiUrl("/public/search-interest"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
@@ -2053,7 +2100,7 @@ const Header = () => {
         {title}
       </h3>
       <div className="px-2 pb-2">
-        {terms.map((term) => (
+        {[...new Set(terms)].map((term) => (
           <button
             key={`${title}-${term}`}
             type="button"
@@ -2339,6 +2386,7 @@ const Header = () => {
     const brandKey = normalizeText(name).replace(/[^a-z0-9]/g, "");
     return (
       brandKey.includes(queryKey) ||
+      queryKey.includes(brandKey) ||
       queryKey.startsWith(brandKey) ||
       getBrandAliases(name).some((alias) => {
         const aliasKey = normalizeText(alias).replace(/[^a-z0-9]/g, "");
@@ -2356,14 +2404,13 @@ const Header = () => {
       .map((item) => getSuggestionBrandAndModel(item).brand)
       .filter(Boolean);
     const catalogNames = desktopBrandMenuItems.map((item) => item.label);
+    const matchingCatalogNames = query.trim()
+      ? catalogNames.filter((name) => brandNameMatchesQuery(name, query))
+      : catalogNames;
     const candidateNames = [
       ...apiBrands.map((item) => readFirstText(item.name, item.brand_name)),
       ...matchedProductBrands,
-      ...catalogNames.filter(
-        (name) =>
-          !String(query || "").trim() || brandNameMatchesQuery(name, query),
-      ),
-      ...catalogNames,
+      ...matchingCatalogNames,
     ].filter(Boolean);
     const uniqueNames = Array.from(
       new Map(
@@ -2452,7 +2499,10 @@ const Header = () => {
       return Array.from(new Set(productTerms)).slice(0, 5);
 
     const base =
-      cleanQuery.replace(/\s+(phones?|mobiles?)$/i, "") || cleanQuery;
+      parseSearchIntent(cleanQuery).query.replace(
+        /\s+(phones?|mobiles?)$/i,
+        "",
+      ) || cleanQuery;
     return [
       `${base} phones`,
       `${base} upcoming phones`,
@@ -3192,7 +3242,7 @@ const Header = () => {
             </button>
           </header>
 
-          <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 sm:px-6">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white px-4 pb-5 sm:px-6">
             <section className="pt-4">
               <h1 className="text-[1.15rem] font-extrabold leading-tight tracking-[-0.025em] text-slate-950">
                 Explore MobilesX
@@ -3281,7 +3331,7 @@ const Header = () => {
                 </div>
               </section>
             ))}
-          </main>
+          </div>
 
           <footer className="shrink-0 border-t border-slate-200 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
             <button

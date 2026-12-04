@@ -91,7 +91,7 @@ const MobileFeaturesFinder = () => {
     (async () => {
       try {
         const data = await fetchPublicJson(
-          "https://api.apisphere.in/api/public/popular-features?deviceType=smartphone&days=7&limit=16",
+          "https://api.mobilesx.in/api/public/popular-features?deviceType=smartphone&days=7&limit=16",
           { signal: controller?.signal },
         );
         const order = Array.isArray(data?.results)
@@ -155,7 +155,7 @@ const MobileFeaturesFinder = () => {
 
   const trackFeatureClick = (featureId) => {
     try {
-      const url = "https://api.apisphere.in/api/public/feature-click";
+      const url = "https://api.mobilesx.in/api/public/feature-click";
       const body = new URLSearchParams({
         device_type: "smartphone",
         feature_id: featureId,
@@ -169,7 +169,7 @@ const MobileFeaturesFinder = () => {
     }
 
     try {
-      fetch("https://api.apisphere.in/api/public/feature-click", {
+      fetch("https://api.mobilesx.in/api/public/feature-click", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",

@@ -136,7 +136,7 @@ const ProductFilterSheet = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`smartphone-filter-sheet relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-white ring-1 ring-blue-200 sm:my-3 sm:h-[calc(100%-1.5rem)] sm:max-w-md lg:h-[min(820px,calc(100vh-3rem))] lg:w-[min(1180px,calc(100vw-3rem))] lg:max-w-none ${
+        className={`product-filter-sheet-ui smartphone-filter-sheet relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-white ring-1 ring-blue-200 sm:my-3 sm:h-[calc(100%-1.5rem)] sm:max-w-md lg:h-[min(820px,calc(100vh-3rem))] lg:w-[min(1180px,calc(100vw-3rem))] lg:max-w-none ${
           mobileFilterStyle === "smartphone"
             ? "rounded-none sm:rounded-none lg:rounded-[24px]"
             : "sm:rounded-[24px] lg:rounded-[24px]"
@@ -271,7 +271,7 @@ const ProductFilterSheet = ({
                     <div
                       className={`border border-slate-200 bg-white p-3 shadow-none sm:p-4 ${
                         mobileFilterStyle === "smartphone"
-                          ? "smartphone-sidebar-filter-content rounded-none"
+                          ? "product-filter-ui smartphone-sidebar-filter-content rounded-none"
                           : "rounded-2xl border-blue-200 bg-transparent sm:p-5"
                       }`}
                     >

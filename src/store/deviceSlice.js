@@ -731,7 +731,7 @@ export const fetchTrendingNetworking = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await fetch(
-        "https://api.apisphere.in/api/public/trending/networking",
+        "https://api.mobilesx.in/api/public/trending/networking",
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = await res.json();
@@ -757,7 +757,7 @@ export const fetchNewLaunchNetworking = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await fetch(
-        "https://api.apisphere.in/api/public/new/networking",
+        "https://api.mobilesx.in/api/public/new/networking",
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = await res.json();
@@ -804,7 +804,7 @@ export const fetchTrendingLaptops = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await fetch(
-        "https://api.apisphere.in/api/public/trending/laptops",
+        "https://api.mobilesx.in/api/public/trending/laptops",
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = await res.json();
@@ -832,7 +832,7 @@ export const fetchNewLaunchLaptops = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await fetch(
-        "https://api.apisphere.in/api/public/new/laptops",
+        "https://api.mobilesx.in/api/public/new/laptops",
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = await res.json();

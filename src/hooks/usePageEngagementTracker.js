@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const API_URL = "https://api.apisphere.in/api/public/page-engagement";
+const API_URL = "https://api.mobilesx.in/api/public/page-engagement";
 const MAX_DURATION_MS = 30 * 60 * 1000;
 const isLocalDevHost =
   typeof window !== "undefined" &&

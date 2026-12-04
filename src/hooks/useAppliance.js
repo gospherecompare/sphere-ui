@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 
-const BASE = "https://api.apisphere.in/api/public/appliance";
+const BASE = "https://api.mobilesx.in/api/public/appliance";
 
 export function useAppliance() {
   const [selectedAppliance, setSelectedAppliance] = useState(null);

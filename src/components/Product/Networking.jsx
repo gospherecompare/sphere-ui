@@ -886,7 +886,7 @@ const Networking = () => {
       const rawPid = device.product_id ?? device.productId ?? device.id;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.apisphere.in/api/public/product/${pid}/view`, {
+        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
           method: "POST",
         }).catch(() => {});
       }
@@ -1246,7 +1246,7 @@ const Networking = () => {
 
         <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 md:gap-6">
           {/* Desktop Filter Sidebar */}
-          <div className="hidden lg:block lg:w-80 flex-shrink-0">
+          <div className="product-filter-ui product-filter-ui-networking hidden lg:block lg:w-80 flex-shrink-0">
             <div className="p-4 md:p-5 lg:p-6 sticky top-6">
               {/* Filters Header */}
               <div
@@ -2077,13 +2077,13 @@ const Networking = () => {
 
         {/* Mobile Filter Overlay */}
         {showFilters && (
-          <div className="lg:hidden fixed inset-0 z-50">
+          <div className="product-filter-overlay lg:hidden fixed inset-0 z-50">
             <div
               className="absolute inset-0 bg-black bg-opacity-50 transition-opacity duration-300"
               onClick={() => setShowFilters(false)}
             ></div>
 
-            <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl transform transition-transform duration-300 max-h-[90vh] overflow-hidden">
+            <div className="product-filter-sheet-ui product-filter-sheet-networking absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl transform transition-transform duration-300 max-h-[90vh] overflow-hidden">
               <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-white">
                 <div className="flex items-center gap-3">
                   <FaFilter className="text-purple-600 text-xl" />
