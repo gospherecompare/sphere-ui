@@ -49,7 +49,7 @@ const ROUTE_FEED_CACHE_KEY = "hooks_smartphone_route_feed_v1";
 const TRENDING_PRODUCTS_PER_PAGE = 20;
 const MAX_COMPARE_ITEMS = 4;
 const RUPEE = "\u20B9";
-const API_BASE = "https://api.apisphere.in";
+const API_BASE = "https://api.mobilesx.in";
 const SITE_ORIGIN = "https://mobilesx.in";
 const CURRENT_MONTH_YEAR = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -1664,7 +1664,7 @@ const TrendingProductsHub = () => {
           </div>
 
           <div className="mt-4 flex flex-col gap-4 lg:flex-row md:gap-6">
-            <div className="hidden lg:block lg:w-72 flex-shrink-0">
+            <div className="product-filter-ui product-filter-ui-trending hidden lg:block lg:w-72 flex-shrink-0">
               <div className="sticky top-6 rounded-2xl border border-white bg-transparent p-5 lg:p-6">
                 <div className="mb-6 flex items-center justify-between border-b border-slate-200 px-2 pb-4 sm:mb-8 sm:px-3 md:px-4">
                   <div>
@@ -2529,7 +2529,7 @@ const TrendingProductsHub = () => {
                 onClick={() => setShowFilters(false)}
               />
 
-              <div className="absolute bottom-0 left-0 right-0 flex max-h-[90vh] flex-col overflow-hidden rounded-t-3xl bg-white">
+              <div className="product-filter-sheet-ui product-filter-sheet-trending absolute bottom-0 left-0 right-0 flex max-h-[90vh] flex-col overflow-hidden rounded-t-3xl bg-white">
                 <div className="flex items-center justify-between border-b border-slate-200 p-6">
                   <div>
                     <h3 className="text-xl font-bold text-slate-900">

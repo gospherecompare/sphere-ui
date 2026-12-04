@@ -367,7 +367,7 @@ const mapScoreToDisplayBand = (score, minTarget = 80, maxTarget = 98) => {
   return Number(mapped.toFixed(1));
 };
 
-const API_ASSET_ORIGIN = "https://api.apisphere.in";
+const API_ASSET_ORIGIN = "https://api.mobilesx.in";
 const SITE_ORIGIN = "https://mobilesx.in";
 
 const Smartphones = ({ onlyUpcoming = false } = {}) => {
@@ -440,7 +440,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     (async () => {
       try {
         const data = await fetchPublicJson(
-          "https://api.apisphere.in/api/public/popular-features?deviceType=smartphone&days=7&limit=16",
+          "https://api.mobilesx.in/api/public/popular-features?deviceType=smartphone&days=7&limit=16",
           { signal: controller?.signal },
         );
         const order = Array.isArray(data?.results)
@@ -3248,7 +3248,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         device.product_id ?? device.productId ?? device.id ?? identifier;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.apisphere.in/api/public/product/${pid}/view`, {
+        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
           method: "POST",
         }).catch(() => {});
       }
@@ -5802,7 +5802,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
 
   const trackFeatureClick = (featureId) => {
     try {
-      const url = "https://api.apisphere.in/api/public/feature-click";
+      const url = "https://api.mobilesx.in/api/public/feature-click";
       const body = new URLSearchParams({
         device_type: "smartphone",
         feature_id: featureId,
@@ -5816,7 +5816,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     }
 
     try {
-      fetch("https://api.apisphere.in/api/public/feature-click", {
+      fetch("https://api.mobilesx.in/api/public/feature-click", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
@@ -7654,7 +7654,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       </div>
                       <div
                         aria-label="Smartphone filters"
-                        className="smartphone-sidebar-filter-content"
+                        className="product-filter-ui smartphone-sidebar-filter-content"
                       >
                         <div className="flex flex-col gap-3">
                           {renderFilterSections(renderSidebarFilterBlock, {

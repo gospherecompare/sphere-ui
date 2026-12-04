@@ -281,7 +281,7 @@ const Laptops = () => {
       for (const deviceType of deviceTypeCandidates) {
         try {
           const data = await fetchPublicJson(
-            `https://api.apisphere.in/api/public/popular-features?deviceType=${encodeURIComponent(deviceType)}&days=7&limit=16`,
+            `https://api.mobilesx.in/api/public/popular-features?deviceType=${encodeURIComponent(deviceType)}&days=7&limit=16`,
             { signal: controller?.signal },
           );
           const order = Array.isArray(data?.results)
@@ -1443,7 +1443,7 @@ const Laptops = () => {
 
   const trackFeatureClick = (featureId) => {
     try {
-      const url = "https://api.apisphere.in/api/public/feature-click";
+      const url = "https://api.mobilesx.in/api/public/feature-click";
       const body = new URLSearchParams({
         device_type: "laptop",
         feature_id: featureId,
@@ -1457,7 +1457,7 @@ const Laptops = () => {
     }
 
     try {
-      fetch("https://api.apisphere.in/api/public/feature-click", {
+      fetch("https://api.mobilesx.in/api/public/feature-click", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
@@ -1503,7 +1503,7 @@ const Laptops = () => {
       const rawPid = device.product_id ?? device.productId ?? device.id;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.apisphere.in/api/public/product/${pid}/view`, {
+        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
           method: "POST",
         }).catch(() => {});
       }
@@ -1860,7 +1860,7 @@ const Laptops = () => {
 
           <div className="flex flex-col gap-4 lg:flex-row md:gap-6">
             {/* Desktop Filter Sidebar */}
-            <div className="hidden lg:block lg:w-72 flex-shrink-0 ">
+            <div className="product-filter-ui product-filter-ui-laptop hidden lg:block lg:w-72 flex-shrink-0 ">
               <div className="sticky top-6 rounded-2xl border border-white p-5 shadow-[0_2px_4px_rgba(0,0,0,0.1)] lg:p-6">
                 {/* Filters Header */}
                 <div className="mb-6 flex items-center justify-between border-b border-slate-200 px-2 pb-4 sm:mb-8 sm:px-3 md:px-4">
@@ -2666,13 +2666,13 @@ const Laptops = () => {
 
           {/* Mobile Filter Overlay */}
           {showFilters && (
-            <div className="lg:hidden fixed inset-0 z-50">
+            <div className="product-filter-overlay lg:hidden fixed inset-0 z-50">
               <div
                 className="absolute inset-0 bg-black bg-opacity-50 transition-opacity duration-300"
                 onClick={() => setShowFilters(false)}
               ></div>
 
-              <div className="absolute bottom-0 left-0 right-0 flex max-h-[90vh] transform flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl transition-transform duration-300">
+              <div className="product-filter-sheet-ui product-filter-sheet-laptop absolute bottom-0 left-0 right-0 flex max-h-[90vh] transform flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl transition-transform duration-300">
                 <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-white">
                   <div className="flex items-center gap-3">
                     <div>

@@ -1,4 +1,4 @@
-﻿import { defineConfig } from "vite";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { Buffer } from "node:buffer";
@@ -53,7 +53,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SITE_ORIGIN = "https://mobilesx.in";
-const DEFAULT_REMOTE_API_BASE_URL = "https://api.apisphere.in/api";
+const DEFAULT_REMOTE_API_BASE_URL = "https://api.mobilesx.in/api";
 const DEFAULT_LOCAL_API_BASE_URL = "http://localhost:5000/api";
 const trimTrailingSlash = (value = "") =>
   String(value || "").replace(/\/+$/g, "");

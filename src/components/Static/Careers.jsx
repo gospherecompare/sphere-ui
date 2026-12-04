@@ -396,7 +396,7 @@ function SelectField({
           </svg>
         </button>
         {isOpen ? (
-          <div className="absolute z-30 mt-1 w-full border border-slate-200 bg-white shadow-md">
+          <div className="absolute z-30 mt-1 w-full border border-slate-200 bg-white">
             <div className="border-b border-slate-200 p-2">
               <input
                 ref={searchRef}
@@ -905,7 +905,7 @@ const Careers = () => {
         ) : null}
       </Helmet>
 
-      <main className="min-h-screen bg-white text-slate-900">
+      <main className="careers-page min-h-screen bg-white text-slate-900">
         <div className="mx-auto w-full max-w-6xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
           <header className="mb-5 pb-1 sm:mb-8 sm:pb-2">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
@@ -932,7 +932,7 @@ const Careers = () => {
 
           {submitted ? (
             <section
-              className="mx-auto max-w-2xl rounded-2xl bg-white p-6 text-center shadow-lg shadow-slate-200/50 ring-1 ring-slate-200 sm:p-10"
+              className="mx-auto max-w-2xl rounded-2xl bg-white p-6 text-center ring-1 ring-slate-200 sm:p-10"
               role="status"
               aria-live="polite"
             >
@@ -1032,7 +1032,7 @@ const Careers = () => {
                 </div>
               </aside>
 
-              <section className="min-w-0 bg-white shadow-md">
+              <section className="min-w-0 bg-white">
                 <div className="px-4 py-4 sm:px-7 sm:py-6">
                   <div className="flex items-start justify-between gap-4">
                     <div>
@@ -1373,7 +1373,7 @@ const Careers = () => {
                           {summaryRows.map(([label, value]) => (
                             <div
                               key={label}
-                              className="min-w-0 rounded-lg bg-white px-3 py-3 shadow-sm shadow-slate-200/30 ring-1 ring-slate-100"
+                              className="min-w-0 rounded-lg bg-white px-3 py-3 ring-1 ring-slate-100"
                             >
                               <dt className="text-xs font-medium text-slate-500">
                                 {label}

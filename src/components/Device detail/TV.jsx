@@ -768,7 +768,7 @@ const TVDetailCard = () => {
       if (!selected && requestedProductId) {
         try {
           const response = await fetch(
-            `https://api.apisphere.in/api/public/product/${encodeURIComponent(
+            `https://api.mobilesx.in/api/public/product/${encodeURIComponent(
               requestedProductId,
             )}`,
             { cache: "no-store" },
@@ -918,7 +918,7 @@ const TVDetailCard = () => {
       )
         return;
 
-      fetch(`https://api.apisphere.in/api/public/product/${pid}/view`, {
+      fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),

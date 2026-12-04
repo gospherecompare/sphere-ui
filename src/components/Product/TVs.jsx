@@ -3,7 +3,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import SEO from "../SEO";
 import {
   FaHome,
-  FaFilter,
   FaTimes,
   FaSearch,
   FaStore,
@@ -30,6 +29,7 @@ import {
   FaUtensils,
   FaFan,
   FaSyncAlt,
+  FaChevronDown,
   FaChevronRight,
   FaExpand,
   FaWifi,
@@ -81,12 +81,8 @@ import MobileListingControls, {
 import MobilesXSpecScore from "../ui/MobileXSpecScore";
 import CategoryListingShell from "../ui/CategoryListingShell";
 import ProductListingCard from "../ui/ProductListingCard";
-import ProductHighlightStrip from "../ui/ProductHighlightStrip";
 import ProductFilterSheet from "../ui/ProductFilterSheet";
 import PopularFeatureFilterSheet from "../ui/PopularFeatureFilterSheet";
-import ProductCardMedia from "../ui/ProductCardMedia";
-import ProductCardIdentity from "../ui/ProductCardIdentity";
-import ProductCardFooter from "../ui/ProductCardFooter";
 import ProductVariantSelector from "../ui/ProductVariantSelector";
 import Breadcrumbs from "../Breadcrumbs";
 
@@ -168,10 +164,11 @@ const TV_MOBILE_SORT_OPTIONS = [
 ];
 
 // Enhanced Image Carousel
-const ImageCarousel = ({ images = [] }) => {
+const ImageCarousel = ({ images = [], compact = false, altText = "TV" }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const imageFrameClass =
-    "relative flex h-[190px] w-full items-center justify-center overflow-hidden sm:h-[210px] xl:h-[226px]";
+  const imageFrameClass = compact
+    ? "relative flex h-[132px] w-full items-center justify-center overflow-hidden sm:h-[220px]"
+    : "relative flex h-[190px] w-full items-center justify-center overflow-hidden sm:h-[210px] xl:h-[226px]";
   const imageClass = "h-full w-full object-contain p-2";
 
   useEffect(() => {
@@ -199,7 +196,7 @@ const ImageCarousel = ({ images = [] }) => {
         <div className={imageFrameClass}>
           <img
             src={images[0]}
-            alt="product"
+            alt={altText}
             className={imageClass}
             loading="lazy"
           />
@@ -216,7 +213,7 @@ const ImageCarousel = ({ images = [] }) => {
         <div className={`${imageFrameClass} relative`}>
           <img
             src={images[currentIndex]}
-            alt={`product-view-${currentIndex + 1}`}
+            alt={`${altText}, photo ${currentIndex + 1}`}
             className={imageClass}
             loading="lazy"
           />
@@ -1930,6 +1927,12 @@ const TVs = () => {
   const [releaseYearFilterQuery, setReleaseYearFilterQuery] = useState("");
   const [activeTvFilterSection, setActiveTvFilterSection] =
     useState("Search & Brands");
+  const [expandedTvSidebarSections, setExpandedTvSidebarSections] = useState(
+    () => new Set(["Price Range", "Additional Features"]),
+  );
+  const [expandedTvCardDescriptions, setExpandedTvCardDescriptions] =
+    useState({});
+  const [compareItems, setCompareItems] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
   const [showSort, setShowSort] = useState(false);
   const [showPopularFeaturePicker, setShowPopularFeaturePicker] =
@@ -2014,7 +2017,7 @@ const TVs = () => {
       for (const deviceType of deviceTypeCandidates) {
         try {
           const data = await fetchPublicJson(
-            `https://api.apisphere.in/api/public/popular-features?deviceType=${encodeURIComponent(deviceType)}&days=7&limit=16`,
+            `https://api.mobilesx.in/api/public/popular-features?deviceType=${encodeURIComponent(deviceType)}&days=7&limit=16`,
             { signal: controller?.signal },
           );
           const order = Array.isArray(data?.results)
@@ -2624,39 +2627,41 @@ const TVs = () => {
       );
     }
     return (
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-2">
         {items.map((item) => {
           const value = typeof item === "object" ? item.value : item;
           const label = typeof item === "object" ? item.label : item;
           const selected = selectedValues.includes(value);
           const meta = metaFor ? metaFor(item) : null;
           return (
-            <button
+            <label
               key={String(value)}
-              type="button"
-              onClick={() => onToggle(value)}
-              className={`flex min-h-11 items-center justify-between gap-3 rounded-xl border px-3.5 text-left transition ${
+              className={`group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
                 selected
-                  ? "border-blue-500 bg-blue-50 text-blue-700"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50"
+                  ? "border-blue-300 bg-blue-50 text-blue-700"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-slate-50"
               }`}
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <span
-                  className={`grid h-4 w-4 shrink-0 place-items-center rounded-md border ${selected ? "border-blue-500 bg-blue-600 text-white" : "border-slate-300 bg-white"}`}
-                >
+              <span className="flex min-w-0 items-center gap-2">
+                <span className={`grid h-4.5 w-4.5 shrink-0 place-items-center rounded-md border text-[9px] transition ${selected ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-transparent group-hover:border-blue-300"}`}>
                   {selected ? (
                     <span className="text-[9px] font-black">✓</span>
                   ) : null}
                 </span>
-                <span className="truncate text-[12px] font-bold">{label}</span>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={() => onToggle(value)}
+                  className="sr-only"
+                />
+                <span className="min-w-0 truncate text-[13px] font-bold">{label}</span>
               </span>
               {meta != null ? (
-                <span className="text-[10px] font-bold text-slate-400">
+                <span className={`shrink-0 text-[10px] font-bold ${selected ? "text-blue-500" : "text-slate-400"}`}>
                   {meta}
                 </span>
               ) : null}
-            </button>
+            </label>
           );
         })}
       </div>
@@ -2726,67 +2731,124 @@ const TVs = () => {
           : 0,
       icon: FaMoneyBill,
       content: (
-        <div className="space-y-5">
-          <div>
-            <h4 className="text-[18px] font-black tracking-[-0.02em] text-slate-950">
-              Price Range
-            </h4>
-            <p className="mt-1 text-[12px] font-medium text-slate-500">
-              Set your TV budget
-            </p>
+        <div className="space-y-3">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+            <span aria-hidden="true">{RUPEE_SYMBOL}</span>
+            <input
+              type="number"
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              step={TV_PRICE_STEP}
+              value={filters.priceRange.min}
+              onChange={(event) =>
+                updatePriceRange(Number(event.target.value), filters.priceRange.max)
+              }
+              aria-label="Minimum TV price"
+              className="h-8 w-20 rounded-md border border-slate-200 bg-white px-2 text-center text-xs text-slate-700 outline-none focus:border-blue-500"
+            />
+            <span>-</span>
+            <span aria-hidden="true">{RUPEE_SYMBOL}</span>
+            <input
+              type="number"
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              step={TV_PRICE_STEP}
+              value={filters.priceRange.max}
+              onChange={(event) =>
+                updatePriceRange(filters.priceRange.min, Number(event.target.value))
+              }
+              aria-label="Maximum TV price"
+              className="h-8 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 text-center text-xs text-slate-700 outline-none focus:border-blue-500"
+            />
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-4">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                Budget range
-              </span>
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-black text-blue-700">
-                {formatRupeeNumber(filters.priceRange.min)} –{" "}
-                {formatRupeeNumber(filters.priceRange.max)}
-              </span>
-            </div>
-            <div className="relative h-8">
-              <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-200" />
-              <div
-                className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-blue-600"
-                style={{
-                  left: `${((filters.priceRange.min - MIN_PRICE) / (MAX_PRICE - MIN_PRICE)) * 100}%`,
-                  width: `${((filters.priceRange.max - filters.priceRange.min) / (MAX_PRICE - MIN_PRICE)) * 100}%`,
-                }}
-              />
-              <input
-                type="range"
-                min={MIN_PRICE}
-                max={MAX_PRICE}
-                step={TV_PRICE_STEP}
-                value={filters.priceRange.min}
-                onChange={(e) =>
-                  updatePriceRange(
-                    Number(e.target.value),
-                    filters.priceRange.max,
-                  )
-                }
-                className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
-              />
-              <input
-                type="range"
-                min={MIN_PRICE}
-                max={MAX_PRICE}
-                step={TV_PRICE_STEP}
-                value={filters.priceRange.max}
-                onChange={(e) =>
-                  updatePriceRange(
-                    filters.priceRange.min,
-                    Number(e.target.value),
-                  )
-                }
-                className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
-              />
-            </div>
-            <div className="mt-3 flex justify-between text-[10px] font-semibold text-slate-400">
-              <span>{formatRupeeNumber(MIN_PRICE)}</span>
-              <span>{formatRupeeNumber(MAX_PRICE)}</span>
-            </div>
+          <div className="relative h-8 px-1">
+            <div className="absolute left-1 right-1 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200" />
+            <div
+              className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-blue-600"
+              style={{
+                left: (((filters.priceRange.min - MIN_PRICE) / (MAX_PRICE - MIN_PRICE)) * 100) + "%",
+                width: (((filters.priceRange.max - filters.priceRange.min) / (MAX_PRICE - MIN_PRICE)) * 100) + "%",
+              }}
+            />
+            <input
+              type="range"
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              step={TV_PRICE_STEP}
+              value={filters.priceRange.min}
+              onChange={(event) =>
+                updatePriceRange(Number(event.target.value), filters.priceRange.max)
+              }
+              aria-label="Minimum TV price slider"
+              className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
+            />
+            <input
+              type="range"
+              min={MIN_PRICE}
+              max={MAX_PRICE}
+              step={TV_PRICE_STEP}
+              value={filters.priceRange.max}
+              onChange={(event) =>
+                updatePriceRange(filters.priceRange.min, Number(event.target.value))
+              }
+              aria-label="Maximum TV price slider"
+              className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
+            />
+          </div>
+          <div className="flex justify-between text-[10px] font-semibold text-slate-400">
+            <span>{formatRupeeNumber(MIN_PRICE)}</span>
+            <span>{formatRupeeNumber(MAX_PRICE)}</span>
+          </div>
+          <div className="space-y-1.5 pt-1">
+            {[
+              { min: MIN_PRICE, max: 20_000, label: `${formatRupeeNumber(20_000)} & below` },
+              { min: 20_000, max: 50_000, label: `${formatRupeeNumber(20_000)} - ${formatRupeeNumber(50_000)}` },
+              { min: 50_000, max: 100_000, label: `${formatRupeeNumber(50_000)} - ${formatRupeeNumber(100_000)}` },
+              { min: 100_000, max: 200_000, label: `${formatRupeeNumber(100_000)} - ${formatRupeeNumber(200_000)}` },
+              { min: 200_000, max: 300_000, label: `${formatRupeeNumber(200_000)} - ${formatRupeeNumber(300_000)}` },
+              { min: 300_000, max: MAX_PRICE, label: `${formatRupeeNumber(300_000)} & above` },
+            ].map((band) => {
+              const isSelected =
+                filters.priceRange.min === band.min &&
+                filters.priceRange.max === band.max;
+              const count = devices.filter((device) => {
+                const price = extractNumericPrice(
+                  device.numericPrice || device.price || device.bestPriceValue,
+                );
+                return price > 0 && price >= band.min && price <= band.max;
+              }).length;
+
+              return (
+                <label
+                  key={band.label}
+                  className={`flex min-h-7 cursor-pointer items-center gap-2 text-[13px] ${
+                    count === 0 ? "text-slate-400" : "text-slate-800"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="tv-price-band"
+                    checked={isSelected}
+                    onChange={() => updatePriceRange(band.min, band.max)}
+                    className="sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border-[3px] ${
+                      isSelected ? "border-blue-600" : "border-slate-400"
+                    }`}
+                  >
+                    {isSelected ? (
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                    ) : null}
+                  </span>
+                  <span className="min-w-0 flex-1">{band.label}</span>
+                  <span className="shrink-0 text-xs text-slate-400">
+                    ({count})
+                  </span>
+                </label>
+              );
+            })}
           </div>
         </div>
       ),
@@ -3025,6 +3087,22 @@ const TVs = () => {
     },
   ];
 
+  const tvSidebarSectionOrder = [
+    "Price Range",
+    "Additional Features",
+    "Search & Brands",
+    "Screen Size",
+    "Resolution",
+    "Display Type",
+    "Refresh Rate",
+    "Release Year",
+  ];
+  const tvSidebarSections = [...tvFilterSections].sort(
+    (left, right) =>
+      tvSidebarSectionOrder.indexOf(left.id) -
+      tvSidebarSectionOrder.indexOf(right.id),
+  );
+
   const tvSelectedFilterSummary = (() => {
     const chips = [];
     filters.brand.forEach((value) =>
@@ -3096,7 +3174,7 @@ const TVs = () => {
 
   const trackFeatureClick = (featureId) => {
     try {
-      const url = "https://api.apisphere.in/api/public/feature-click";
+      const url = "https://api.mobilesx.in/api/public/feature-click";
       const body = new URLSearchParams({
         device_type: "tv",
         feature_id: featureId,
@@ -3110,7 +3188,7 @@ const TVs = () => {
     }
 
     try {
-      fetch("https://api.apisphere.in/api/public/feature-click", {
+      fetch("https://api.mobilesx.in/api/public/feature-click", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
@@ -3157,13 +3235,38 @@ const TVs = () => {
         null;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.apisphere.in/api/public/product/${pid}/view`, {
+        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
           method: "POST",
         }).catch(() => {});
       }
     } catch {}
 
     navigate(`/tvs/${slug}`);
+  };
+
+  const getTvCompareKey = (device) =>
+    String(device?.productId ?? device?.product_id ?? device?.id ?? device?.model ?? "");
+
+  const handleCompareToggle = (device, event) => {
+    event?.stopPropagation();
+    const compareKey = getTvCompareKey(device);
+    if (!compareKey) return;
+
+    setCompareItems((current) => {
+      const isSelected = current.some(
+        (item) => getTvCompareKey(item) === compareKey,
+      );
+      if (isSelected) {
+        return current.filter((item) => getTvCompareKey(item) !== compareKey);
+      }
+      return current.length >= 3 ? current : [...current, device];
+    });
+  };
+
+  const handleCompareNow = (event) => {
+    event?.stopPropagation();
+    if (compareItems.length < 2) return;
+    navigate("/tech/compare", { state: { initialProducts: compareItems } });
   };
 
   const currentYear = new Date().getFullYear();
@@ -3417,7 +3520,7 @@ const TVs = () => {
       {/* Main Content */}
       <div className="relative mx-auto max-w-[1440px] px-3 pb-10 sm:px-6 sm:pb-14 lg:px-8 lg:pb-20">
         <div className="relative">
-          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-gradient-to-b from-white via-blue-50/70 to-[#f3f6fb]">
+          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-white">
             <div className="px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
               <div className="relative mx-auto max-w-7xl">
                 <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
@@ -3437,13 +3540,6 @@ const TVs = () => {
                     </p>
 
                     <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setShowFilters(true)}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
-                      >
-                        <FaFilter /> Refine TVs
-                      </button>
                       <button
                         type="button"
                         onClick={() => setShowSort(true)}
@@ -3504,11 +3600,9 @@ const TVs = () => {
 
         <div className="mt-2 sm:mt-3">
           <MobileListingControls
-            showDesktop
             activeFilterCount={getActiveFiltersCount()}
             activeFeatureCount={normalizedFeature ? 1 : 0}
             onOpenFilters={() => setShowFilters(true)}
-            onOpenSort={() => setShowSort(true)}
             onOpenPopularFeatures={() => {
               setPendingPopularFeature(normalizedFeature || "");
               setShowPopularFeaturePicker(true);
@@ -3540,7 +3634,7 @@ const TVs = () => {
           applyLabel="Apply feature"
         />
 
-        <div className="mb-3 overflow-hidden">
+        <div className="mb-3 overflow-hidden lg:hidden">
           <div className="hidden items-center justify-end gap-4 lg:flex">
             {getActiveFiltersCount() > 0 && (
               <button
@@ -3580,14 +3674,14 @@ const TVs = () => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 md:gap-6">
+        <div className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 md:gap-6 lg:flex-row">
           {/* Products List - Right */}
-          <div className="w-full">
+          <div className="min-w-0 w-full lg:order-2 lg:flex-1">
             {/* Results Summary */}
             {/* BannerSlot disabled (incomplete). */}
 
             {/* Products Grid */}
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3 xl:gap-6">
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:items-stretch md:gap-5 md:auto-rows-fr lg:grid-cols-1 lg:items-start lg:auto-rows-auto lg:gap-4">
               {sortedVariants.map((device, idx) => {
                 const hasStoreSection =
                   Array.isArray(device.storePrices) &&
@@ -3665,68 +3759,177 @@ const TVs = () => {
                   (primaryVariant
                     ? getTvVariantIdentity(primaryVariant, 0)
                     : undefined);
+                const cardDescriptionKey = `${productKey}-${idx}`;
+                const isCardDescriptionExpanded = Boolean(
+                  expandedTvCardDescriptions[cardDescriptionKey],
+                );
+                const rawDescription = firstNonEmpty(
+                  device.description,
+                  device.short_description,
+                  device.shortDescription,
+                  device.summary,
+                );
+                const generatedDescriptionParts = [
+                  device.specs?.screenSize
+                    ? `${device.specs.screenSize} screen`
+                    : "",
+                  device.specs?.resolution
+                    ? `${device.specs.resolution} resolution`
+                    : "",
+                  device.specs?.displayType
+                    ? `${device.specs.displayType} panel`
+                    : "",
+                  device.specs?.refreshRate
+                    ? `${device.specs.refreshRate} refresh rate`
+                    : "",
+                  device.specs?.operatingSystem
+                    ? `${device.specs.operatingSystem} smart platform`
+                    : "",
+                ].filter(Boolean);
+                const cardDescription = (
+                  rawDescription ||
+                  (generatedDescriptionParts.length
+                    ? `${device.name || device.model || "This TV"} features ${generatedDescriptionParts.join(", ")}.`
+                    : "Compare the display details, available sizes, and seller prices for this television.")
+                )
+                  .replace(/<[^>]*>/g, " ")
+                  .replace(/\s+/g, " ")
+                  .trim();
+                const descriptionHasMore = cardDescription.length > 120;
+                const titleText = device.name || device.model || "TV";
+                const brandText = String(device.brand || "").trim();
+                const titleModel = brandText &&
+                  titleText.toLowerCase().startsWith(brandText.toLowerCase())
+                    ? titleText.slice(brandText.length).trim()
+                    : titleText;
+                const isCompareSelected = compareItems.some(
+                  (item) => getTvCompareKey(item) === getTvCompareKey(device),
+                );
+                const compareDisabled =
+                  compareItems.length >= 3 && !isCompareSelected;
 
                 return (
                   <ProductListingCard
                     key={`${device.id}-${idx}`}
                     onClick={(e) => handleView(device, e)}
-                    className="h-full"
+                    className={`smartphone-catalog-card mx-auto h-auto w-full cursor-pointer overflow-hidden rounded-2xl bg-transparent transition duration-200 ${isCompareSelected ? "is-compare-selected" : ""}`}
                   >
-                    <div className="flex h-full flex-col p-0">
-                      {/* Same top arrangement as Smartphones: image left + identity right on every breakpoint */}
-                      <div className="grid grid-cols-[116px_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-4 sm:p-4 xl:grid-cols-[148px_minmax(0,1fr)]">
-                        <ProductCardMedia className="relative h-[190px] min-h-[190px] items-center justify-center rounded-xl bg-gradient-to-b from-blue-50 via-white to-slate-50 sm:h-[210px] sm:min-h-[210px] xl:h-[226px] xl:min-h-[226px]">
-                          <span className="absolute left-2 top-2 z-10 inline-flex max-w-[100px] items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.08em] text-white sm:text-[9px]">
-                            <FaTv aria-hidden="true" />
-                            Smart TV
+                    <div className="block">
+                      <div className="mb-3 px-1">
+                        <div className="flex items-start justify-between gap-4">
+                          <h3 className="flex min-w-0 items-start gap-2 text-base font-black leading-6 text-slate-950">
+                            <span className="mt-1 inline-flex h-4 shrink-0 items-center gap-1" aria-hidden="true">
+                              <span className="h-2.5 w-1 rounded-full bg-slate-950" />
+                              <span className="h-4 w-1.5 rounded-full bg-blue-600" />
+                            </span>
+                            <span className="min-w-0">
+                              {brandText && titleModel !== titleText ? (
+                                <>
+                                  {brandText}{" "}
+                                  <span className="text-blue-600">{titleModel}</span>
+                                </>
+                              ) : (
+                                <span className="text-blue-600">{titleText}</span>
+                              )}
+                            </span>
+                          </h3>
+                          <button
+                            type="button"
+                            disabled={compareDisabled}
+                            onClick={(event) => handleCompareToggle(device, event)}
+                            className="shrink-0 text-xs font-bold text-blue-700 transition hover:text-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {isCompareSelected ? "✓ Comparing" : "+ Compare"}
+                          </button>
+                        </div>
+                        {hasLaunchDate ? (
+                          <p className="mt-1 pl-3 text-xs text-slate-500">
+                            Launched: {launchDateParsed.toLocaleDateString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </p>
+                        ) : null}
+                        <p className="mt-2 pl-3 text-xs leading-5 text-slate-600">
+                          <span className={isCardDescriptionExpanded ? "" : "line-clamp-2"}>
+                            {cardDescription}
                           </span>
-                          <ImageCarousel images={device.images} />
-                        </ProductCardMedia>
-
-                        <ProductCardIdentity
-                          brand={device.brand || "Smart TV"}
-                          title={device.name || device.model || "TV"}
-                          score={score}
-                          meta={
-                            <>
-                              <div>
-                                Market status:{" "}
-                                <strong className="text-slate-700">
-                                  {statusLabel}
-                                </strong>
-                              </div>
-                              {hasLaunchDate ? (
-                                <div className="flex items-center gap-1.5">
-                                  <FaCalendarAlt className="text-slate-400" />
-                                  <span>
-                                    Launched:{" "}
-                                    <strong className="text-slate-700">
-                                      {launchDateParsed.toLocaleDateString(
-                                        "en-US",
-                                        {
-                                          day: "2-digit",
-                                          month: "short",
-                                          year: "numeric",
-                                        },
-                                      )}
-                                    </strong>
-                                  </span>
-                                </div>
-                              ) : null}
-                            </>
-                          }
-                          price={formatPriceDisplay(device.price)}
-                        />
+                          {descriptionHasMore ? (
+                            <button
+                              type="button"
+                              aria-expanded={isCardDescriptionExpanded}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setExpandedTvCardDescriptions((previous) => ({
+                                  ...previous,
+                                  [cardDescriptionKey]: !previous[cardDescriptionKey],
+                                }));
+                              }}
+                              className="mt-0.5 inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900"
+                            >
+                              {isCardDescriptionExpanded ? "Read less" : "Read more"}
+                              <FaChevronDown className={`text-[9px] transition-transform ${isCardDescriptionExpanded ? "rotate-180" : ""}`} />
+                            </button>
+                          ) : null}
+                        </p>
                       </div>
 
-                      {/* Same four-cell highlight strip as Smartphone cards */}
-                      <ProductHighlightStrip
-                        className="mx-2.5 sm:mx-3"
-                        items={highlightItems}
-                      />
+                      <div className="grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3 sm:p-3">
+                        <div className="flex min-w-0 flex-col">
+                          <div className="smartphone-card-media relative flex min-h-[132px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[220px]">
+                            <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold uppercase text-white">
+                              <FaTv aria-hidden="true" /> Smart TV
+                            </span>
+                            <ImageCarousel
+                              images={device.images}
+                              compact
+                              altText={device.name || device.model || "TV"}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="min-w-0">
+                          <h4 className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                            Key Specifications
+                          </h4>
+                          <div className="space-y-2">
+                            {highlightItems.map(({ label, value, icon: Icon }) => (
+                              <div
+                                key={`${device.id}-${label}`}
+                              aria-label={`${label}: ${value}`}
+                                className="flex min-w-0 items-start gap-2 text-xs leading-4 text-slate-800"
+                              >
+                                <Icon className="mt-0.5 w-3.5 shrink-0 text-slate-400" />
+                                <span className="line-clamp-2 min-w-0 font-medium">{value}</span>
+                              </div>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(event) => handleView(device, event)}
+                            className="ml-auto mt-2 block text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                          >
+                            View All Specs
+                          </button>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+                            <div>
+                              <span className="block text-[10px] font-medium text-slate-500">{statusLabel}</span>
+                              {device.price ? (
+                                <strong className="mt-0.5 block text-lg font-black text-slate-950">
+                                  {formatPriceDisplay(device.price)}
+                                </strong>
+                              ) : null}
+                            </div>
+                            <MobilesXSpecScore score={score} compact />
+                          </div>
+                        </div>
+                      </div>
+
+
 
                       {/* Same compact variant treatment */}
-                      <div className="px-2.5 pb-2.5 sm:px-3 sm:pb-3">
+                      <div className="mt-3 px-1">
                         {variantItems.length > 0 ? (
                           <ProductVariantSelector
                             label="Available sizes"
@@ -3742,7 +3945,7 @@ const TVs = () => {
 
                         {/* Same compact store panel as Smartphone cards */}
                         {hasStoreSection ? (
-                          <div className="mt-3 rounded-xl bg-slate-50 p-2 sm:p-3">
+                          <div className="mt-3 rounded-lg bg-slate-100 p-2">
                             <div className="mb-1.5 flex items-center justify-between gap-2 px-1 sm:mb-2">
                               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800 sm:text-xs">
                                 <FaStore className="text-emerald-500" />
@@ -3819,17 +4022,33 @@ const TVs = () => {
                         ) : null}
                       </div>
 
-                      <ProductCardFooter
-                        onView={(event) => {
-                          event.stopPropagation();
-                          handleView(device, event);
-                        }}
-                      />
                     </div>
                   </ProductListingCard>
                 );
               })}
             </div>
+
+            {compareItems.length >= 2 ? (
+              <div className="fixed bottom-6 left-4 right-4 z-40 max-w-sm rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200 md:bottom-8 md:left-auto md:right-8">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {compareItems.length} TVs selected
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Ready to compare specifications
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCompareNow}
+                    className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    Compare Now
+                  </button>
+                </div>
+              </div>
+            ) : null}
 
             {/* No Results State */}
             {sortedVariants.length === 0 && (
@@ -3900,6 +4119,86 @@ const TVs = () => {
               </div>
             )}
           </div>
+          <aside className="hidden w-full shrink-0 lg:order-1 lg:block lg:w-[300px]">
+            <div className="flex flex-col">
+              <div className="mb-3 flex items-center justify-between gap-3 px-1">
+                <h2 className="text-lg font-black tracking-tight text-slate-950">
+                  Filter By
+                </h2>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-blue-700 transition hover:bg-blue-50"
+                >
+                  Reset All
+                </button>
+              </div>
+              <div
+                aria-label="TV filters"
+                className="product-filter-ui smartphone-sidebar-filter-content"
+              >
+                <div className="flex flex-col gap-3">
+                {tvSidebarSections.map((section) => {
+                  const isExpanded = expandedTvSidebarSections.has(section.id);
+                  const displayTitle =
+                    section.id === "Price Range"
+                      ? "Price"
+                      : section.id === "Additional Features"
+                        ? "Featured Searches"
+                        : section.title;
+                  const panelId = `tv-sidebar-filter-${section.id
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")}`;
+
+                  return (
+                    <section
+                      key={section.id}
+                      className="overflow-hidden rounded-lg border border-slate-200 bg-white"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={panelId}
+                        onClick={() =>
+                          setExpandedTvSidebarSections((previous) => {
+                            const next = new Set(previous);
+                            if (next.has(section.id)) next.delete(section.id);
+                            else next.add(section.id);
+                            return next;
+                          })
+                        }
+                        className="flex min-h-10 w-full items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5 text-left transition hover:bg-slate-50"
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate text-sm font-bold text-slate-950">
+                            {displayTitle}
+                          </span>
+                          {section.badge > 0 ? (
+                            <span className="text-xs font-semibold text-slate-500">
+                              {section.badge}
+                            </span>
+                          ) : null}
+                        </span>
+                        <FaChevronDown
+                          className={`shrink-0 text-sm text-black transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isExpanded ? (
+                        <div
+                          id={panelId}
+                            className={`bg-white p-2.5 ${section.id === "Price Range" ? "" : "[&>div>div:first-child]:hidden"}`}
+                        >
+                          {section.content}
+                        </div>
+                      ) : null}
+                    </section>
+                  );
+                })}
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
 
         <LatestNewsRouteSection
@@ -3936,6 +4235,7 @@ const TVs = () => {
             }
             mobileSections={tvFilterSections}
             selectedSummary={tvSelectedFilterSummary}
+            mobileFilterStyle="smartphone"
           />
         )}
       </div>

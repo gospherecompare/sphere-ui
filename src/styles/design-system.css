@@ -547,6 +547,10 @@ html[data-route-group="company"] main {
   color: var(--hooks-text);
 }
 
+html[data-route-group="company"] main.careers-page {
+  background: #ffffff;
+}
+
 html[data-route-group="products"] .hooks-smartphones-page {
   background: #ffffff;
 }
@@ -1233,6 +1237,10 @@ html[data-route-group="company"] h1 {
 /* Product listing */
 .hooks-product-listing {
   background: transparent !important;
+}
+
+.hooks-tv-listing {
+  background: #fff !important;
 }
 
 .hooks-category-hero {
@@ -2420,4 +2428,326 @@ html[data-route-group="products"]
   .smartphone-sidebar-filter-content :focus-visible {
   outline: 2px solid #145ff5 !important;
   outline-offset: 2px !important;
+}
+
+/* Match the smartphone filter surfaces on the TV catalog and filter sheet. */
+.product-filter-ui.smartphone-sidebar-filter-content,
+.product-filter-ui.smartphone-sidebar-filter-content *,
+.product-filter-ui.smartphone-sidebar-filter-content *,
+.product-filter-ui.smartphone-sidebar-filter-content *::before,
+.product-filter-ui.smartphone-sidebar-filter-content *::after,
+.product-filter-sheet-ui,
+.product-filter-sheet-ui *,
+.product-filter-sheet-ui *::before,
+.product-filter-sheet-ui *::after {
+  box-shadow: none !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content > div {
+  gap: 0.75rem !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content > div > section {
+  overflow: hidden;
+  border: 1px solid #d9e2ee !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content section > button {
+  min-height: 3.25rem !important;
+  padding: 0.75rem 0.875rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #eef5ff !important;
+  color: #101828 !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content section > button:hover {
+  background: #e8f1ff !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content section > button > svg {
+  color: #101828 !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content section > div[id] {
+  padding: 0.25rem 0.875rem 0.875rem !important;
+  border: 0 !important;
+  background: #fff !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content input[type="number"],
+.product-filter-ui.smartphone-sidebar-filter-content input[type="text"],
+.product-filter-ui.smartphone-sidebar-filter-content input[type="search"] {
+  min-width: 0;
+  min-height: 2.5rem !important;
+  border: 1px solid #d5dfec !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  text-align: center;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content .mt-3.grid {
+  display: block !important;
+  margin-top: 0.5rem !important;
+  gap: 0 !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content label.group {
+  min-height: 2.75rem !important;
+  width: 100% !important;
+  justify-content: space-between !important;
+  gap: 0.625rem !important;
+  padding: 0.625rem 0.125rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #344054 !important;
+  box-shadow: none !important;
+  line-height: 1.3 !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content .mt-3.grid > label.group:not(:last-child) {
+  border-bottom: 1px solid #e3eaf4 !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content label.group:hover {
+  background: #f7faff !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content label.group:has(input:checked) {
+  background: #f0f6ff !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content label.group > span:last-child {
+  min-width: 2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content label.group > span:first-child > span:first-child {
+  height: 1rem !important;
+  width: 1rem !important;
+  border: 1px solid #aebbd0 !important;
+  border-radius: 0 !important;
+  background: #e5ebf4 !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content input[type="range"]::-webkit-slider-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0 !important;
+  border-radius: 50%;
+  appearance: none;
+  background: #145ff5;
+  box-shadow: none !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content input[type="range"]::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0 !important;
+  border-radius: 50%;
+  background: #145ff5;
+  box-shadow: none !important;
+}
+
+.product-filter-ui.smartphone-sidebar-filter-content :focus-visible {
+  outline: 2px solid #145ff5 !important;
+  outline-offset: 2px !important;
+}
+
+/* Shared filter styling for every product listing and filter sheet. */
+.product-filter-ui,
+.product-filter-sheet-ui,
+.product-filter-ui *,
+.product-filter-sheet-ui * {
+  --product-filter-line: #dfe6f1;
+  --product-filter-heading: #eef5ff;
+  --product-filter-accent: #145ff5;
+}
+
+.product-filter-ui :is(.rounded-lg.border.bg-white, .rounded-xl.border.bg-white, .rounded-2xl.border.bg-white),
+.product-filter-sheet-ui :is(.rounded-lg.border.bg-white, .rounded-xl.border.bg-white, .rounded-2xl.border.bg-white),
+.product-filter-ui :is(section, label, button),
+.product-filter-sheet-ui :is(section, label, button) {
+  box-shadow: none !important;
+}
+
+.product-filter-ui.product-filter-ui :is(.rounded-lg.border.bg-white, .rounded-xl.border.bg-white, .rounded-2xl.border.bg-white),
+.product-filter-sheet-ui.product-filter-sheet-ui :is(.rounded-lg.border.bg-white, .rounded-xl.border.bg-white, .rounded-2xl.border.bg-white) {
+  box-shadow: none !important;
+}
+
+.product-filter-ui input[type="text"],
+.product-filter-ui input[type="search"],
+.product-filter-ui input[type="number"],
+.product-filter-sheet-ui input[type="text"],
+.product-filter-sheet-ui input[type="search"],
+.product-filter-sheet-ui input[type="number"] {
+  border-color: var(--product-filter-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.product-filter-ui input[type="checkbox"]:not(.sr-only),
+.product-filter-sheet-ui input[type="checkbox"]:not(.sr-only) {
+  accent-color: var(--product-filter-accent);
+  border-radius: 0 !important;
+}
+
+.product-filter-ui label:has(input[type="checkbox"]),
+.product-filter-sheet-ui label:has(input[type="checkbox"]) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.product-filter-ui-laptop label:has(input[type="checkbox"]:checked),
+.product-filter-ui-networking label:has(input[type="checkbox"]:checked),
+.product-filter-sheet-laptop label:has(input[type="checkbox"]:checked),
+.product-filter-sheet-networking label:has(input[type="checkbox"]:checked) {
+  border-color: #cbdcf7 !important;
+  background: #f0f6ff !important;
+  color: #145ff5 !important;
+}
+
+.product-filter-ui input[type="range"]::-webkit-slider-thumb,
+.product-filter-sheet-ui input[type="range"]::-webkit-slider-thumb {
+  border-color: #145ff5 !important;
+  background: #145ff5 !important;
+  box-shadow: none !important;
+}
+
+.product-filter-ui input[type="range"]::-moz-range-thumb,
+.product-filter-sheet-ui input[type="range"]::-moz-range-thumb {
+  border-color: #145ff5 !important;
+  background: #145ff5 !important;
+  box-shadow: none !important;
+}
+
+.product-filter-ui input[name="tv-price-band"] + span {
+  width: 1.125rem !important;
+  height: 1.125rem !important;
+  border: 1px solid #aebbd0 !important;
+  background: #e5ebf4 !important;
+}
+
+.product-filter-ui input[name="tv-price-band"]:checked + span {
+  border: 5px solid #145ff5 !important;
+  background: #fff !important;
+}
+
+.product-filter-ui input[name$="-price-band"] + span {
+  border-color: #aebbd0 !important;
+  background: #e5ebf4 !important;
+}
+
+.product-filter-ui input[name$="-price-band"]:checked + span {
+  border-color: #145ff5 !important;
+  background: #fff !important;
+}
+
+.product-filter-ui .space-y-1\.5 > label:not(:last-child) {
+  border-bottom: 1px solid #e3eaf4 !important;
+}
+
+.product-filter-ui .space-y-1\.5 > label:last-child {
+  border-bottom: 0 !important;
+}
+
+/* The laptop and networking filters use legacy layouts; give their surfaces the same flat frame. */
+:is(.product-filter-ui-laptop, .product-filter-ui-networking, .product-filter-ui-trending) > div {
+  border: 1px solid var(--product-filter-line) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+:is(.product-filter-ui-laptop, .product-filter-ui-networking, .product-filter-ui-trending) > div > div:first-child {
+  min-height: 3.25rem;
+  margin: 0 !important;
+  padding: 0.75rem 0.875rem !important;
+  border: 0 !important;
+  background: var(--product-filter-heading) !important;
+}
+
+:is(.product-filter-ui-laptop, .product-filter-ui-networking) h4 {
+  color: #101828 !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+}
+
+.product-filter-ui-trending > div > div:has(> h4) {
+  border: 1px solid var(--product-filter-line) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  padding: 0.875rem !important;
+}
+
+:is(.product-filter-ui-laptop, .product-filter-ui-networking) div[class*="bg-gradient-to-"]:not([class*="absolute"]),
+:is(.product-filter-sheet-laptop, .product-filter-sheet-networking) div[class*="bg-gradient-to-"]:not([class*="absolute"]) {
+  border: 1px solid var(--product-filter-line) !important;
+  border-radius: 0 !important;
+  background: #f8fafc !important;
+  box-shadow: none !important;
+}
+
+.product-filter-ui-laptop [class*="bg-[#f8fbff]"],
+.product-filter-sheet-laptop [class*="bg-[#f8fbff]"] {
+  border-color: var(--product-filter-line) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+:is(.product-filter-ui-laptop, .product-filter-ui-networking) div.absolute[class*="bg-gradient-to-r"],
+:is(.product-filter-sheet-laptop, .product-filter-sheet-networking) div.absolute[class*="bg-gradient-to-r"] {
+  background: #145ff5 !important;
+}
+
+.product-filter-ui-networking svg[class*="text-purple-"],
+.product-filter-sheet-networking svg[class*="text-purple-"] {
+  color: #145ff5 !important;
+}
+
+/* Use the same full-height, square mobile filter sheet on all category pages. */
+.product-filter-sheet-ui {
+  height: 100% !important;
+  max-height: 100% !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.product-filter-sheet-ui > header,
+.product-filter-sheet-ui > div:first-child {
+  border-color: var(--product-filter-line) !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+:is(.product-filter-sheet-laptop, .product-filter-sheet-networking) > div:first-child {
+  min-height: 4.5rem;
+  padding: 0.875rem 1rem !important;
+}
+
+:is(.product-filter-sheet-laptop, .product-filter-sheet-networking) > div:nth-child(2) {
+  max-height: none !important;
+  padding: 1rem !important;
+  background: #fff !important;
+}
+
+.product-filter-sheet-trending > div:nth-child(2) {
+  max-height: none !important;
+  padding: 1rem !important;
+  background: #fff !important;
+}
+
+.product-filter-overlay {
+  z-index: 80 !important;
 }

@@ -19,7 +19,7 @@ Add the existing Firebase web configuration as Amplify build environment variabl
 - `VITE_FIREBASE_MEASUREMENT_ID`
 - `VITE_FIREBASE_VAPID_KEY`
 
-The production API defaults to `https://api.apisphere.in/api`. Set `VITE_API_BASE_URL` only if the production API base changes. These values are compiled into the browser bundle, so do not put server credentials in `VITE_` variables.
+The production API defaults to `https://api.mobilesx.in/api`. If Amplify has a `VITE_API_BASE_URL` environment variable, set it to `https://api.mobilesx.in/api` as well so it does not override the code default. These values are compiled into the browser bundle, so do not put server credentials in `VITE_` variables.
 
 Add `mobilesx.in` to Firebase Authentication's authorized domains.
 

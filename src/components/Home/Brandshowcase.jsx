@@ -6,7 +6,7 @@ import { buildCanonicalComparePath } from "../../utils/compareRoutes";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
 
 const MOST_COMPARED_ENDPOINT =
-  "https://api.apisphere.in/api/public/trending/most-compared";
+  "https://api.mobilesx.in/api/public/trending/most-compared";
 
 const mapMostComparedRows = (json) =>
   (json?.mostCompared || []).map((r) => ({

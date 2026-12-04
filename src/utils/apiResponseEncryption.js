@@ -131,7 +131,7 @@ const createContext = async (origin, fetchImpl) => {
     hkdfKey,
     { name: "AES-GCM", length: 256 },
     false,
-    ["decrypt"],
+    ["encrypt", "decrypt"],
   );
 
   return {
