@@ -1,0 +1,170 @@
+[
+  {
+    "source": "https://www.mobilesx.in",
+    "status": "301",
+    "target": "https://mobilesx.in",
+    "condition": null
+  },
+  {
+    "source": "/smartphones",
+    "status": "301",
+    "target": "/smartphones/directory/all-models/list",
+    "condition": null
+  },
+  {
+    "source": "/smartphone",
+    "status": "301",
+    "target": "/smartphones/directory/all-models/list",
+    "condition": null
+  },
+  {
+    "source": "/mobiles",
+    "status": "301",
+    "target": "/smartphones/directory/all-models/list",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/latest",
+    "status": "301",
+    "target": "/smartphones/discover/latest/launches",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/new",
+    "status": "301",
+    "target": "/smartphones/discover/latest/launches",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/latest",
+    "status": "301",
+    "target": "/smartphones/discover/latest/launches",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/upcoming",
+    "status": "301",
+    "target": "/smartphones/discover/upcoming/launches",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/upcoming",
+    "status": "301",
+    "target": "/smartphones/discover/upcoming/launches",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/top",
+    "status": "301",
+    "target": "/tech/trending/smartphones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/trending",
+    "status": "301",
+    "target": "/tech/trending/smartphones",
+    "condition": null
+  },
+  {
+    "source": "/trending/smartphones",
+    "status": "301",
+    "target": "/tech/trending/smartphones",
+    "condition": null
+  },
+  {
+    "source": "/india/smartphones/discover/trending/weekly",
+    "status": "301",
+    "target": "/tech/trending/smartphones",
+    "condition": null
+  },
+  {
+    "source": "/phone-finder",
+    "status": "301",
+    "target": "/tech/phonefinder",
+    "condition": null
+  },
+  {
+    "source": "/technews",
+    "status": "301",
+    "target": "/news",
+    "condition": null
+  },
+  {
+    "source": "/technews/<*>",
+    "status": "301",
+    "target": "/news/<*>",
+    "condition": null
+  },
+  {
+    "source": "/compare",
+    "status": "301",
+    "target": "/tech/compare",
+    "condition": null
+  },
+  {
+    "source": "/compare/<*>",
+    "status": "301",
+    "target": "/tech/compare/<*>",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/under-10000",
+    "status": "301",
+    "target": "/smartphones/price-range/under-10000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/under-15000",
+    "status": "301",
+    "target": "/smartphones/price-range/under-15000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/under-20000",
+    "status": "301",
+    "target": "/smartphones/price-range/under-20000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/under-25000",
+    "status": "301",
+    "target": "/smartphones/price-range/under-25000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/under-30000",
+    "status": "301",
+    "target": "/smartphones/price-range/under-30000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/under-40000",
+    "status": "301",
+    "target": "/smartphones/price-range/under-40000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/under-50000",
+    "status": "301",
+    "target": "/smartphones/price-range/under-50000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/filter/above-50000",
+    "status": "301",
+    "target": "/smartphones/price-range/above-50000/phones",
+    "condition": null
+  },
+  {
+    "source": "/smartphones/feature/5g",
+    "status": "301",
+    "target": "/smartphones/features/network/5g-phones",
+    "condition": null
+  },
+  {
+    "source": "</^[^.]+$|\\.(?!(css|gif|ico|jpg|jpeg|js|png|txt|svg|woff|woff2|ttf|map|json|webp|xml|pdf|mp4|webmanifest)$)([^.]+$)/>",
+    "status": "404",
+    "target": "/index.html",
+    "condition": null
+  }
+]

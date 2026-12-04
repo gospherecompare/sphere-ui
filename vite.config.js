@@ -296,6 +296,7 @@ let publishedCompareRouteMeta = new Map();
 let publishedNewsRouteMeta = new Map();
 let publishedProductRouteMeta = new Map();
 let publishedCategoryRouteMeta = new Map();
+let publishedSmartphoneCatalogRows = [];
 const STATIC_PRERENDER_ROUTES = [
   "/",
   "/news",
@@ -1141,6 +1142,9 @@ const fetchRouteSpecificPreloadedPayload = async (
         { quiet: true },
       );
     }
+    if (!detailPayload) {
+      detailPayload = publishedProductRouteMeta.get(canonicalPath)?.fallbackProduct;
+    }
     if (!detailPayload) return null;
 
     const detailProduct = getProductFromResponse(detailPayload);
@@ -1229,7 +1233,27 @@ const fetchRouteSpecificPreloadedPayload = async (
     canonicalPath,
   );
   if (smartphoneListingEndpoint) {
-    return fetchPayloadForEndpoints([smartphoneListingEndpoint]);
+    const endpointPayload = await fetchPayloadForEndpoints([
+      smartphoneListingEndpoint,
+    ]);
+    if (endpointPayload) return endpointPayload;
+
+    const catalogRows = getSmartphoneListingCatalogFallbackRows(canonicalPath);
+    if (!catalogRows.length) return null;
+    return {
+      version: 1,
+      generatedAt: new Date().toISOString(),
+      apiOrigin: API_ORIGIN,
+      byUrl: {
+        [smartphoneListingEndpoint]: {
+          smartphones: sanitizePreloadValue(catalogRows),
+          page: 1,
+          limit: 20,
+          total: catalogRows.length,
+          hasNext: false,
+        },
+      },
+    };
   }
 
   const tvListingRoute = getTvListingRouteMeta(canonicalPath);
@@ -1321,6 +1345,7 @@ const fetchRouteSpecificPreloadedPayload = async (
 const fetchDetailRoutesFromApi = async () => {
   publishedProductRouteMeta = new Map();
   publishedCategoryRouteMeta = new Map();
+  publishedSmartphoneCatalogRows = [];
   const sources = [
     {
       endpoint: `${API_BASE_URL}/smartphones`,
@@ -1367,6 +1392,9 @@ const fetchDetailRoutesFromApi = async () => {
 
   for (const source of sources) {
     const rows = await fetchApiRows(source.endpoint, source.preferredKeys);
+    if (source.basePath === "/smartphones") {
+      publishedSmartphoneCatalogRows = rows;
+    }
     const categoryUpdatedAt = rows
       .map((row) =>
         normalizeSourceTimestamp(row?.updated_at ?? row?.updatedAt ?? null),
@@ -1413,6 +1441,7 @@ const fetchDetailRoutesFromApi = async () => {
                   legacyPath: `/smartphones/${toSmartphoneSeoSlug(
                     toSlug(source.getName(row)),
                   )}`,
+                fallbackProduct: row,
                 }
               : {}),
           });
@@ -2068,7 +2097,12 @@ const NOINDEX_SITEMAP_PATHS = new Set([
 
 const shouldIncludeInSitemap = (routePath = "/") => {
   const normalized = normalizePath(routePath);
-  if (!normalized) return false;
+  if (
+    !normalized ||
+    /(?:^|\/)(?:undefined|null)(?:\/|$)/i.test(normalized)
+  ) {
+    return false;
+  }
   return !NOINDEX_SITEMAP_PATHS.has(normalized);
 };
 
@@ -2083,6 +2117,7 @@ const buildSitemapXml = (routes = []) => {
   const canonicalRoutes = [
     ...new Set(
       routes
+        .filter((routePath) => typeof routePath === "string" && routePath.trim())
         .map((routePath) => toCanonicalPath(routePath))
         .map((routePath) => normalizePath(routePath))
         .filter((routePath) => shouldIncludeInSitemap(routePath)),
@@ -2099,15 +2134,8 @@ const buildSitemapXml = (routes = []) => {
     .map((routePath) => {
       const loc = toCanonicalPageUrl(routePath, SITE_ORIGIN);
       const lastmod = getRouteSitemapLastmod(routePath);
-      const isDetailPage =
-        Boolean(parseSmartphoneDetailPath(routePath)) ||
-        routePath.startsWith("/laptops/") ||
-        routePath.startsWith("/tvs/") ||
-        routePath.startsWith("/networking/") ||
-        routePath.startsWith("/news/");
-      const priority = routePath === "/" ? "1.0" : isDetailPage ? "0.8" : "0.7";
       const lastmodElement = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
-      return `  <url>\n    <loc>${loc}</loc>${lastmodElement}\n    <changefreq>daily</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+      return `  <url>\n    <loc>${loc}</loc>${lastmodElement}\n  </url>`;
     })
     .join("\n");
 
@@ -2190,8 +2218,38 @@ const LEGACY_SMARTPHONE_REDIRECTS = new Map([
   ]),
 ]);
 
-const createRedirectsPlugin = (routes = []) => ({
-  name: "MobilesX-generate-legacy-smartphone-redirects",
+const escapeHtmlAttribute = (value = "") =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+const writeLegacyAliasPage = (outputDir, source, destination) => {
+  const sourcePath = new URL(source, SITE_ORIGIN).pathname;
+  const sourceSegments = sourcePath
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => decodeURIComponent(segment));
+  const outputRoot = path.resolve(outputDir);
+  const aliasFileName = `${sourceSegments.pop()}.html`;
+  const outputPath = path.resolve(outputRoot, ...sourceSegments, aliasFileName);
+  if (!outputPath.toLowerCase().startsWith(`${outputRoot}${path.sep}`.toLowerCase())) {
+    throw new Error(`Refusing to emit a redirect outside dist: ${source}`);
+  }
+
+  const targetPath = toCanonicalPath(destination);
+  const canonicalUrl = toCanonicalPageUrl(targetPath, SITE_ORIGIN);
+  const escapedTarget = escapeHtmlAttribute(targetPath);
+  const scriptTarget = JSON.stringify(targetPath).replace(/</g, "\\u003c");
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex,follow">\n<link rel="canonical" href="${escapeHtmlAttribute(canonicalUrl)}">\n<meta http-equiv="refresh" content="0;url=${escapedTarget}">\n<title>Page moved | MobilesX</title>\n<script>window.location.replace(${scriptTarget}+window.location.search+window.location.hash);</script>\n</head>\n<body><p>This page moved. <a href="${escapedTarget}">Continue to the new page</a>.</p></body>\n</html>\n`;
+
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, html, "utf8");
+};
+
+const createLegacyAliasPagesPlugin = (routes = []) => ({
+  name: "MobilesX-generate-legacy-alias-pages",
   apply: "build",
   closeBundle() {
     const outputDir = path.join(__dirname, "dist");
@@ -2251,43 +2309,14 @@ const createRedirectsPlugin = (routes = []) => ({
       }
     }
 
-    const redirectRows = [...redirects.entries()].map(([source, destination]) => ({
-      source,
-      destination,
-      statusCode: 301,
-      preserveQueryParams: true,
-    }));
-    fs.writeFileSync(
-      path.join(outputDir, "redirects.json"),
-      `${JSON.stringify(redirectRows, null, 2)}\n`,
-      "utf8",
+    for (const [source, destination] of redirects.entries()) {
+      if (source !== destination) {
+        writeLegacyAliasPage(outputDir, source, destination);
+      }
+    }
+    console.log(
+      `[legacy-aliases] Generated ${redirects.size} static legacy URL pages for Amplify Hosting.`,
     );
-
-    const baseRedirectsPath = path.join(__dirname, "public", "_redirects");
-    const baseRuleLines = fs.existsSync(baseRedirectsPath)
-      ? fs.readFileSync(baseRedirectsPath, "utf8").trim()
-          .split(/\r?\n/)
-          .filter(Boolean)
-      : [];
-    const fallbackRules = baseRuleLines.filter((line) =>
-      /^\/(?:smartphones|india\/smartphones)\/\*\s/i.test(line),
-    );
-    const existingRules = baseRuleLines.filter(
-      (line) => !fallbackRules.includes(line),
-    );
-    const generatedSources = new Set(redirects.keys());
-    const redirectRules = existingRules.filter(
-      (line) => !generatedSources.has(line.trim().split(/\s+/)[0]),
-    );
-    const generatedRedirectRules = [...redirects.entries()].map(
-      ([source, destination]) => `${source} ${destination} 301!`,
-    );
-    fs.writeFileSync(
-      path.join(outputDir, "_redirects"),
-      `${[...redirectRules, ...generatedRedirectRules, ...fallbackRules].join("\n")}\n`,
-      "utf8",
-    );
-    console.log(`[redirects] Generated ${redirectRows.length} permanent smartphone redirects.`);
   },
 });
 
@@ -2354,8 +2383,7 @@ const createStaticRouteHtmlPlugin = ({
 
       const outputPath = path.join(
         outputDir,
-        routePath.replace(/^\/+/, ""),
-        "index.html",
+        `${routePath.replace(/^\/+/, "")}.html`,
       );
       fs.mkdirSync(path.dirname(outputPath), { recursive: true });
       fs.writeFileSync(outputPath, html, "utf8");
@@ -3422,7 +3450,10 @@ const buildStructuredDataForRoute = (routePath, preloadedApiPayload) => {
       { label: "Home", url: toCanonicalPageUrl("/", SITE_ORIGIN) },
       {
         label: "Smartphones",
-        url: toCanonicalPageUrl("/smartphones", SITE_ORIGIN),
+        url: toCanonicalPageUrl(
+          SMARTPHONE_CANONICAL_LISTING_PATHS.all,
+          SITE_ORIGIN,
+        ),
       },
       ...(brand
         ? [
@@ -3776,12 +3807,16 @@ const buildStructuredDataForRoute = (routePath, preloadedApiPayload) => {
           ? "/tvs"
           : category === "networking"
             ? "/networking"
-            : "/smartphones";
+            : SMARTPHONE_CANONICAL_LISTING_PATHS.all;
     const items = buildItemListFromRows(rows, {
       basePath,
       toDetailSlug:
-        basePath === "/smartphones"
-          ? (slug) => toSmartphoneSeoSlug(slug)
+        category === "smartphones"
+          ? (slug, item) =>
+              buildSmartphoneDetailPath(
+                getPrerenderProductName(item) || slug,
+                getPrerenderProductBrand(item),
+              )
           : (slug) => slug,
       getName: (item) =>
         item?.product_name || item?.name || item?.model || item?.title || "",
@@ -3814,10 +3849,12 @@ const escapeHtml = (value = "") =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-const replaceMetaTag = (html, regex, tag) =>
-  regex.test(html)
-    ? html.replace(regex, tag)
-    : html.replace("</head>", `${tag}\n</head>`);
+const replaceMetaTag = (html, regex, tag) => {
+  const helmetManagedTag = tag.replace(/>$/, ' data-rh="true">');
+  return regex.test(html)
+    ? html.replace(regex, helmetManagedTag)
+    : html.replace("</head>", `${helmetManagedTag}\n</head>`);
+};
 
 const escapeInlineJson = (value) =>
   JSON.stringify(value)
@@ -4008,7 +4045,10 @@ const buildCompareDetailPrerenderMarkup = (
       const productType = stripMarkupForSeo(item.product_type || "device");
       const detailUrl = item.detail_path
         ? toCanonicalPageUrl(item.detail_path, SITE_ORIGIN)
-        : toCanonicalPageUrl("/smartphones", SITE_ORIGIN);
+        : toCanonicalPageUrl(
+            SMARTPHONE_CANONICAL_LISTING_PATHS.all,
+            SITE_ORIGIN,
+          );
       const image = item.image_url
         ? `<img src="${escapeHtml(toAbsoluteAssetUrl(item.image_url))}" alt="${escapeHtml(name)}" loading="${index === 0 ? "eager" : "lazy"}" class="mx-auto h-44 w-full object-contain" />`
         : "";
@@ -4294,6 +4334,37 @@ const getSmartphoneListingApiEndpoint = (canonicalPath) => {
   return `${API_BASE_URL}/smartphones?page=1&limit=20&filters=${encodeURIComponent(
     JSON.stringify(filters),
   )}`;
+};
+
+const getSmartphoneListingCatalogFallbackRows = (canonicalPath) => {
+  const listingRoute = parseSmartphoneListingPath(canonicalPath);
+  if (!listingRoute || !publishedSmartphoneCatalogRows.length) return [];
+
+  let rows = publishedSmartphoneCatalogRows.filter(
+    (row) => row && row.publish !== false,
+  );
+  if (listingRoute.brandSlug) {
+    const requestedBrand = toSlug(
+      toReadableListingLabel(listingRoute.brandSlug),
+    );
+    rows = rows.filter(
+      (row) => toSlug(getPrerenderProductBrand(row)) === requestedBrand,
+    );
+  }
+
+  const priceRange = SMARTPHONE_PRICE_FILTER_RANGES[listingRoute.filterSlug];
+  if (priceRange) {
+    rows = rows.filter((row) => {
+      const price = getPrerenderStartingPrice(row);
+      return price != null && price >= priceRange.min && price <= priceRange.max;
+    });
+    rows.sort(
+      (left, right) =>
+        getPrerenderStartingPrice(left) - getPrerenderStartingPrice(right),
+    );
+  }
+
+  return rows.slice(0, 20);
 };
 
 const getListingPrerenderRows = (canonicalPath, payload) => {
@@ -5033,11 +5104,14 @@ export default defineConfig(async ({ command }) => {
       }),
       createSitemapPlugin(prerenderRoutes),
       createNewsSitemapPlugin(),
-      createRedirectsPlugin(prerenderRoutes),
+      createLegacyAliasPagesPlugin(prerenderRoutes),
     ],
     server: {
       port: 3000,
       host: true,
+    },
+    build: {
+      emptyOutDir: true,
     },
     base: "/",
   };

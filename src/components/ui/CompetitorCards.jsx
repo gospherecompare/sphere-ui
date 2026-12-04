@@ -1124,7 +1124,7 @@ const CompetitorCard = ({
 const RecentLaunchesPanel = ({
   brandName = "",
   items = [],
-  productBasePath = "/smartphones",
+  productBasePath = "/smartphones/directory/all-models/list",
   onOpenProduct,
 }) => {
   if (!Array.isArray(items) || items.length === 0) return null;
@@ -1184,7 +1184,7 @@ const CompetitorCards = ({
   maxCards = 6,
   recentLaunchesLimit = 3,
   showRecentLaunches = false,
-  productBasePath = "/smartphones",
+  productBasePath = "/smartphones/directory/all-models/list",
   productLabel = "Device",
   entityType = "smartphones",
   className = "",
@@ -1439,7 +1439,9 @@ const CompetitorCards = ({
 
   const handleOpenRecentProduct = (item) => {
     const slug = toSlug(item?.name);
-    const basePath = String(productBasePath || "/smartphones").replace(
+    const basePath = String(
+      productBasePath || "/smartphones/directory/all-models/list",
+    ).replace(
       /\/$/,
       "",
     );

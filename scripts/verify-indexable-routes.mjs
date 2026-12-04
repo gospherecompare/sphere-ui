@@ -34,8 +34,8 @@ const normalizeDuplicateValue = (value = "") =>
 
 const routeFileFromUrl = (url) => {
   const pathname = new URL(url).pathname;
-  const routeParts = pathname.split("/").filter(Boolean);
-  return path.join(distDir, ...routeParts, "index.html");
+  if (pathname === "/") return path.join(distDir, "index.html");
+  return path.join(distDir, `${pathname.replace(/^\/+/, "")}.html`);
 };
 
 const readRouteHtml = async (url) => {
@@ -963,10 +963,22 @@ const run = async () => {
 
   assert(urls.length > 0, "dist/sitemap.xml contains no URLs");
   assert(new Set(urls).size === urls.length, "dist/sitemap.xml contains duplicate URLs");
+  assert(
+    urls.includes(`${SITE_ORIGIN}/smartphones/features/network/5g-phones`),
+    "Sitemap is missing the general 5G phones route",
+  );
+  assert(
+    !/<(?:changefreq|priority)>/i.test(sitemapXml),
+    "Sitemap contains unsupported changefreq or priority metadata",
+  );
   urls.forEach((url) => {
     const parsed = new URL(url);
     assert(parsed.origin === SITE_ORIGIN, `Sitemap URL uses another origin: ${url}`);
     assert(!parsed.search && !parsed.hash, `Sitemap URL contains a query or hash: ${url}`);
+    assert(
+      !/(?:^|\/)(?:undefined|null)(?:\/|$)/i.test(parsed.pathname),
+      `Sitemap URL contains a missing path value: ${url}`,
+    );
     assert(
       parsed.pathname === "/" || !parsed.pathname.endsWith("/"),
       `Sitemap URL has an unexpected trailing slash: ${url}`,
@@ -1057,29 +1069,39 @@ const run = async () => {
     "robots.txt is missing the production sitemap location",
   );
 
-  const redirectRows = JSON.parse(
-    await fs.readFile(path.join(distDir, "redirects.json"), "utf8"),
-  );
-  assert(Array.isArray(redirectRows), "Generated Vercel redirects are not an array");
-  for (const source of [
-    "/smartphones",
-    "/smartphones/filter/new",
-    "/smartphones/filter/under-20000",
-    "/smartphones/feature/5g",
-    "/india/smartphones/directory/all-models/list",
-    "/india/smartphones/discover/trending/weekly",
-    "/trending/smartphones",
-  ]) {
-    const redirect = redirectRows.find((row) => row.source === source);
-    assert(redirect, `Generated redirects are missing ${source}`);
-    assert(
-      redirect.statusCode === 301,
-      `${source} does not use a permanent 301 redirect`,
+  const legacyAliasTargets = new Map([
+    ["/smartphones", "/smartphones/directory/all-models/list"],
+    ["/smartphones/filter/new", "/smartphones/discover/latest/launches"],
+    [
+      "/smartphones/filter/under-20000",
+      "/smartphones/price-range/under-20000/phones",
+    ],
+    ["/smartphones/feature/5g", "/smartphones/features/network/5g-phones"],
+    [
+      "/india/smartphones/directory/all-models/list",
+      "/smartphones/directory/all-models/list",
+    ],
+    [
+      "/india/smartphones/discover/trending/weekly",
+      "/tech/trending/smartphones",
+    ],
+    ["/trending/smartphones", "/tech/trending/smartphones"],
+  ]);
+  for (const [source, destination] of legacyAliasTargets) {
+    const html = await readRouteHtml(`${SITE_ORIGIN}${source}`);
+    const redirectTarget = extract(
+      html,
+      /<meta\s+http-equiv=["']refresh["'][^>]*content=["']0;url=([^"']+)["']/i,
+      `${source} refresh destination`,
     );
     assert(
-      redirect.destination.startsWith("/smartphones/") ||
-        redirect.destination === "/tech/trending/smartphones",
-      `${source} does not redirect to the canonical smartphone route tree`,
+      /<meta\s+name=["']robots["'][^>]*content=["']noindex,follow["']/i.test(html),
+      `${source} is missing noindex on its legacy alias page`,
+    );
+    assert(redirectTarget === destination, `${source} points to ${redirectTarget}`);
+    assert(
+      html.includes(`<link rel="canonical" href="${SITE_ORIGIN}${destination}">`),
+      `${source} is missing the canonical destination URL`,
     );
   }
 

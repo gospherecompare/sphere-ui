@@ -10,7 +10,7 @@ const TOP_CATEGORIES = [
     id: "smartphones",
     name: "Smartphones",
     icon: <FaMobileAlt />,
-    to: "/smartphones",
+    to: "/smartphones/directory/all-models/list",
     activeGradient: "from-blue-600 via-purple-500 to-blue-600",
     inactiveColor: "text-gray-400",
   },

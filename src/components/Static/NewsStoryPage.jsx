@@ -298,7 +298,7 @@ const ListPanel = ({ title, items }) => (
       {items.map((item) => (
         <Link
           key={item}
-          to="/smartphones"
+          to="/smartphones/directory/all-models/list"
           className="block px-5 py-4 text-[16px] font-semibold leading-7 text-slate-600 transition-colors hover:text-blue-700"
         >
           {item}

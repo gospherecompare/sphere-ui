@@ -38,7 +38,10 @@ const HeroSection = () => {
     const value = query.trim();
     if (!value) return;
     const exact = suggestions[0];
-    navigate(exact?.path || `/smartphones?search=${encodeURIComponent(value)}`);
+    navigate(
+      exact?.path ||
+        `/smartphones/directory/all-models/list?search=${encodeURIComponent(value)}`,
+    );
   };
 
   return (
@@ -82,7 +85,7 @@ const HeroSection = () => {
           </form>
 
           <div className="home-v2-hero__actions">
-            <Link to="/smartphones" className="home-v2-primary-action">
+            <Link to="/smartphones/directory/all-models/list" className="home-v2-primary-action">
               Explore smartphones <FaArrowRight aria-hidden="true" />
             </Link>
             <Link to="/tech/compare" className="home-v2-secondary-action">
@@ -143,7 +146,7 @@ const HeroSection = () => {
                 <span className={loading ? "is-loading" : ""} />
                 <h2>{loading ? "Loading live products" : "Product feed unavailable"}</h2>
                 <p>Browse the complete smartphone catalogue while the live feed refreshes.</p>
-                <Link to="/smartphones">Open smartphones</Link>
+                <Link to="/smartphones/directory/all-models/list">Open smartphones</Link>
               </div>
             )}
           </div>

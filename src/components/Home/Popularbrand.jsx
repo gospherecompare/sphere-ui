@@ -87,7 +87,7 @@ const PopularBrands = () => {
           <div className="home-v2-empty-state is-inline">
             <FaLayerGroup aria-hidden="true" />
             <p>Brand data is refreshing. Explore the full product catalogue meanwhile.</p>
-            <Link to="/smartphones">Browse products</Link>
+            <Link to="/smartphones/directory/all-models/list">Browse products</Link>
           </div>
         ) : null}
 

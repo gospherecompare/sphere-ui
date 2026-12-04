@@ -27,7 +27,7 @@ const FeaturedProduct = () => {
           titleId="home-v2-trending-title"
           title="What people are researching now"
           copy="A real-time view of products attracting search and comparison interest across MobilesX."
-          actionTo="/smartphones"
+          actionTo="/smartphones/directory/all-models/list"
           actionLabel="See all smartphones"
           artVariant="performance"
           artCaption={`${trendingProducts.length} live research signals`}
@@ -39,7 +39,7 @@ const FeaturedProduct = () => {
             <FaChartLine aria-hidden="true" />
             <h3>Trending data is refreshing</h3>
             <p>The full smartphone catalogue is still available.</p>
-            <Link to="/smartphones">Browse smartphones</Link>
+            <Link to="/smartphones/directory/all-models/list">Browse smartphones</Link>
           </div>
         ) : null}
 

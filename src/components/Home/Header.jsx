@@ -112,6 +112,8 @@ const BrandIdentity = ({ variant = "desktop", darkBackground = false }) => {
     ? "block h-[30px] w-[62px]"
     : variant === "mobile"
       ? "block h-[20px] w-[50px]"
+      : variant === "assistant"
+        ? "block h-[14px] w-[24px]"
       : "block h-[28px] w-[58px]";
 
   // White header -> dark M / blue X; dark surfaces -> white M / blue X.
@@ -2925,34 +2927,33 @@ const Header = () => {
         ref={mobileHeaderRef}
         className="text-[var(--hooks-text)] border-0 bg-white shadow-none lg:hidden"
       >
-        <div className="grid min-h-[58px] grid-cols-[minmax(0,1fr)_auto] items-center gap-[0.7rem] px-[0.8rem] pb-2 pt-[max(0.55rem,env(safe-area-inset-top))]">
+        <div className="grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-[0.7rem] px-[0.8rem] pb-2 pt-[max(0.55rem,env(safe-area-inset-top))]">
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] border-0 text-[var(--hooks-text-soft)] shadow-[inset_0_1px_rgba(255,255,255,0.62)] transition-all duration-[170ms] hover:-translate-y-px hover:text-[var(--hooks-brand)]"
+            onClick={() => setIsMenuOpen(true)}
+            aria-label="Open navigation"
+            aria-expanded={isMenuOpen}
+          >
+            <FaBars aria-hidden="true" />
+          </button>
+
           <Link
             to="/"
-            className="inline-grid min-w-0 w-max gap-[0.05rem] text-[var(--hooks-text)] no-underline [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-[0.55rem] [&_small]:font-[800] [&_small]:uppercase [&_small]:tracking-[0.12em] [&_small]:text-[var(--hooks-muted)]"
+            className="inline-grid min-w-0 w-max justify-self-center gap-[0.05rem] text-[var(--hooks-text)] no-underline [&_small]:overflow-hidden [&_small]:text-ellipsis [&_small]:whitespace-nowrap [&_small]:text-[0.55rem] [&_small]:font-[800] [&_small]:uppercase [&_small]:tracking-[0.12em] [&_small]:text-[var(--hooks-muted)]"
             aria-label="MobilesX home"
           >
             <BrandIdentity variant="mobile" />
           </Link>
 
-          <div className="flex items-center gap-[0.45rem]">
-            <button
-              type="button"
-              onClick={openSearchOverlay}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] text-[var(--hooks-text-soft)] transition-all duration-[170ms] hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--hooks-brand)_40%,var(--hooks-line))] hover:text-[var(--hooks-brand)]"
-              aria-label="Search MobilesX"
-            >
-              <FaSearch aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] border-0 text-[var(--hooks-text-soft)] shadow-[inset_0_1px_rgba(255,255,255,0.62)] transition-all duration-[170ms] hover:-translate-y-px hover:text-[var(--hooks-brand)]"
-              onClick={() => setIsMenuOpen(true)}
-              aria-label="Open navigation"
-              aria-expanded={isMenuOpen}
-            >
-              <FaBars aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={openSearchOverlay}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] text-[var(--hooks-text-soft)] transition-all duration-[170ms] hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--hooks-brand)_40%,var(--hooks-line))] hover:text-[var(--hooks-brand)]"
+            aria-label="Search MobilesX"
+          >
+            <FaSearch aria-hidden="true" />
+          </button>
         </div>
 
         <nav
@@ -3159,7 +3160,7 @@ const Header = () => {
     ];
 
     return isMenuOpen ? (
-      <div className="fixed inset-0 z-[120] overflow-hidden bg-slate-950/45 lg:hidden">
+      <div className="fixed inset-0 z-[120] animate-in overflow-hidden bg-slate-950/45 lg:hidden">
         <button
           type="button"
           className="absolute inset-0 h-full w-full border-0 bg-transparent"
@@ -3167,7 +3168,7 @@ const Header = () => {
           aria-label="Close navigation"
         />
         <aside
-          className="absolute inset-y-0 right-0 flex h-[100dvh] w-[min(420px,calc(100%-16px))] flex-col overflow-hidden bg-white text-slate-950 shadow-2xl"
+          className="absolute inset-y-0 left-0 slide-in-from-left flex h-[100dvh] w-[min(420px,calc(100%-16px))] flex-col overflow-hidden bg-white text-slate-950 shadow-2xl"
           role="dialog"
           aria-modal="true"
           aria-label="Explore MobilesX"
@@ -3292,9 +3293,7 @@ const Header = () => {
               className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 px-3 text-left transition-colors hover:bg-blue-100"
             >
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-950 text-white">
-                <span className="scale-[0.55]">
-                  <BrandIdentity variant="drawer" darkBackground />
-                </span>
+                <BrandIdentity variant="assistant" darkBackground />
               </span>
               <span className="min-w-0 flex-1">
                 <b className="block text-xs font-extrabold text-slate-900">

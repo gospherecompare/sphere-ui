@@ -38,7 +38,7 @@ const BestPrice = () => {
           titleId="home-v2-value-title"
           title="Start with a price, finish with a reason"
           copy="The value desk uses published catalogue prices to surface relevant products within each budget instead of showing fixed demo cards."
-          actionTo="/smartphones"
+          actionTo="/smartphones/directory/all-models/list"
           actionLabel="Use all filters"
           artVariant="value"
           artCaption={`${budgetProducts.length} matches in ${activeBudget.label}`}
@@ -65,7 +65,7 @@ const BestPrice = () => {
             <FaRupeeSign aria-hidden="true" />
             <h3>Price data is refreshing</h3>
             <p>Open the complete filters to continue browsing.</p>
-            <Link to="/smartphones">Open filters</Link>
+            <Link to="/smartphones/directory/all-models/list">Open filters</Link>
           </div>
         ) : null}
 

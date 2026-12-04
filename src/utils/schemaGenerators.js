@@ -105,6 +105,16 @@ export const createProductSchema = ({
       ? cleaned
       : null;
   })();
+  const normalizedOfferUrl = (() => {
+    const raw = String(offerUrl || "").trim();
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === "https:" ? parsed.href : null;
+    } catch {
+      return null;
+    }
+  })();
 
   const schema = {
     "@context": "https://schema.org",
@@ -137,12 +147,12 @@ export const createProductSchema = ({
     };
   }
 
-  if (normalizedPrice) {
+  if (normalizedPrice && normalizedOfferUrl) {
     const offer = {
       "@type": "Offer",
       price: normalizedPrice,
       priceCurrency: priceCurrency,
-      url: toAbsoluteUrl(offerUrl || url || "/"),
+      url: normalizedOfferUrl,
     };
     if (availability) {
       offer.availability = `https://schema.org/${availability}`;
@@ -161,7 +171,7 @@ export const createProductSchema = ({
     };
   }
 
-  return schema.offers || schema.aggregateRating ? schema : null;
+  return schema.name ? schema : null;
 };
 
 /**
@@ -196,11 +206,13 @@ export const createItemListSchema = ({
   items = [],
   description = null,
 } = {}) => {
+  const canonicalUrl = toAbsolutePageUrl(url || "/");
   const schema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
+    "@id": `${canonicalUrl}#itemlist`,
     name: name || "Products",
-    url: toAbsolutePageUrl(url || "/"),
+    url: canonicalUrl,
   };
 
   if (description) {
@@ -248,12 +260,14 @@ export const createCollectionSchema = ({
   url,
   image = null,
 } = {}) => {
+  const canonicalUrl = toAbsolutePageUrl(url || "/");
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#collection`,
     name: name || "",
     description: description || "",
-    url: toAbsolutePageUrl(url || "/"),
+    url: canonicalUrl,
     image: image || `${SITE_ORIGIN}/mobilex-favicon.svg`,
   };
 };

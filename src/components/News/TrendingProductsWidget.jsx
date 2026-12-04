@@ -132,7 +132,7 @@ const TrendingProductsWidget = ({
       {/* View All Link */}
       {products.length > 4 && (
         <Link
-          to="/smartphones"
+          to="/smartphones/directory/all-models/list"
           className="mt-3 block text-center py-2 px-3 rounded border border-blue-600 text-blue-600 hover:bg-blue-50 text-xs font-semibold transition-colors"
         >
           View All Trending →

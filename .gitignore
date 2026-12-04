@@ -29,3 +29,12 @@ playwright-report
 src/components/Static/Blogs.jsx
 src/components/Static/BlogDetail.jsx
 
+# Temporary local styling checks
+.tmp-smartphone-detail-check.css
+.tmp-smartphones-check.css
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+

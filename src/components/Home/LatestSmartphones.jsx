@@ -18,7 +18,7 @@ const LatestSmartphones = () => {
           titleId="home-v2-launches-title"
           title="New smartphones, presented as a release desk"
           copy="Freshly added devices appear in chronological context, with direct access to their price and specification pages."
-          actionTo="/smartphones"
+          actionTo="/smartphones/discover/latest/launches"
           actionLabel="Open launch catalogue"
           artVariant="launch"
           artCaption={`${latestProducts.length} recent published launches`}
@@ -30,7 +30,7 @@ const LatestSmartphones = () => {
             <FaCalendarAlt aria-hidden="true" />
             <h3>No new launches available yet</h3>
             <p>Browse all published smartphones instead.</p>
-            <Link to="/smartphones">View smartphones</Link>
+            <Link to="/smartphones/directory/all-models/list">View smartphones</Link>
           </div>
         ) : null}
 
