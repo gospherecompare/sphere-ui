@@ -5981,7 +5981,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   ]);
 
   return (
-    <div
+    <main
       className="hooks-smartphones-page min-h-screen bg-white text-[#0f172a]  "
       data-page-label={headerLabel}
     >
@@ -7751,7 +7751,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       <section className="mx-auto mb-8 w-full max-w-[1440px] px-3 sm:px-6 lg:px-8">
         <SmartphoneCompareBanner />
       </section>
-    </div>
+    </main>
   );
 };
 

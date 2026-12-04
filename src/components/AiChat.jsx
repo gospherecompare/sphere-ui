@@ -184,8 +184,8 @@ const MessageTimestamp = ({ createdAt, isUser = false }) => {
 };
 
 const AgentAvatar = () => (
-  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-950 p-1.5 shadow-sm sm:h-10 sm:w-10">
-    <MobilesXLogo title="MobilesX Assistant" aria-label="MobilesX Assistant" className="h-4 w-6 object-contain sm:h-5 sm:w-7" />
+  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-slate-200 bg-white p-1.5 sm:h-10 sm:w-10">
+    <MobilesXLogo title="MobilesX Assistant" aria-label="MobilesX Assistant" darkBackground={false} className="h-4 w-6 object-contain sm:h-5 sm:w-7" />
   </span>
 );
 
@@ -197,9 +197,9 @@ const ProductCard = ({ product, onAsk, onViewProduct }) => {
   );
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_4px_18px_rgba(18,43,82,0.04)]">
+    <article className="overflow-hidden border border-slate-200/90 bg-white">
       <div className="flex min-h-[108px] gap-3 p-3 sm:gap-4 sm:p-4">
-        <div className="flex h-[86px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-50 sm:h-[96px] sm:w-[76px]">
+        <div className="flex h-[86px] w-[68px] shrink-0 items-center justify-center overflow-hidden bg-slate-50 sm:h-[96px] sm:w-[76px]">
           {product.image && !imageFailed ? (
             <img src={product.image} alt={product.name} loading="lazy" onError={() => setImageFailed(true)} className="h-full w-full object-contain mix-blend-multiply" />
           ) : (
@@ -212,7 +212,7 @@ const ProductCard = ({ product, onAsk, onViewProduct }) => {
           {Array.isArray(product.specs) && product.specs.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {product.specs.slice(0, 3).map((spec) => (
-                <span key={`${product.id}-${spec.label}`} title={spec.label} className="max-w-full truncate rounded-full bg-[#edf3fb] px-2.5 py-1 text-[10px] leading-4 text-slate-700 sm:text-[11px]">
+                <span key={`${product.id}-${spec.label}`} title={spec.label} className="max-w-full truncate bg-[#edf3fb] px-2.5 py-1 text-[10px] leading-4 text-slate-700 sm:text-[11px]">
                   {spec.value}
                 </span>
               ))}
@@ -224,7 +224,7 @@ const ProductCard = ({ product, onAsk, onViewProduct }) => {
         <button
           type="button"
           onClick={() => onAsk(product)}
-          className="inline-flex min-h-9 items-center gap-2 rounded-lg px-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:text-xs"
+          className="inline-flex min-h-9 items-center gap-2 px-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:text-xs"
         >
           <FaSearch aria-hidden="true" />
           Ask about this
@@ -236,7 +236,7 @@ const ProductCard = ({ product, onAsk, onViewProduct }) => {
             event.preventDefault();
             onViewProduct(productUrl);
           }}
-          className="ml-auto inline-flex min-h-9 items-center gap-2 rounded-lg bg-blue-600 px-3 text-[11px] font-bold text-white transition hover:bg-blue-700 sm:px-4 sm:text-xs"
+          className="ml-auto inline-flex min-h-9 items-center gap-2 bg-blue-600 px-3 text-[11px] font-bold text-white transition hover:bg-blue-700 sm:px-4 sm:text-xs"
         >
           View product
           <FaChevronRight aria-hidden="true" />
@@ -261,9 +261,9 @@ const ComparisonProductRow = ({ product, onViewProduct }) => {
         event.preventDefault();
         onViewProduct(productUrl);
       }}
-      className="grid min-h-[66px] grid-cols-[48px_minmax(0,1fr)_14px] items-center gap-3 rounded-xl bg-white px-3 py-2 text-slate-900 no-underline transition hover:bg-blue-50 sm:grid-cols-[58px_minmax(0,1fr)_16px] sm:px-4"
+      className="grid min-h-[66px] grid-cols-[48px_minmax(0,1fr)_14px] items-center gap-3 bg-white px-3 py-2 text-slate-900 no-underline transition hover:bg-blue-50 sm:grid-cols-[58px_minmax(0,1fr)_16px] sm:px-4"
     >
-      <span className="flex h-[52px] w-12 items-center justify-center overflow-hidden rounded-lg bg-slate-50 sm:w-[58px]">
+      <span className="flex h-[52px] w-12 items-center justify-center overflow-hidden bg-slate-50 sm:w-[58px]">
         {product.image && !imageFailed ? (
           <img src={product.image} alt="" loading="lazy" onError={() => setImageFailed(true)} className="h-full w-full object-contain mix-blend-multiply" />
         ) : (
@@ -280,7 +280,7 @@ const ComparisonProductRow = ({ product, onViewProduct }) => {
 };
 
 const ProductComparisonCard = ({ comparison, message, onCompare, onMore, onViewProduct, isSending }) => (
-  <article className="w-full rounded-2xl border border-blue-100 bg-[#f1f7ff] p-3 sm:p-4">
+  <article className="w-full border border-blue-100 bg-white p-3 sm:p-4">
     <h3 className="text-sm font-extrabold text-slate-900 sm:text-base">
       {message.title || "Product comparison"}
     </h3>
@@ -296,7 +296,7 @@ const ProductComparisonCard = ({ comparison, message, onCompare, onMore, onViewP
       <button
         type="button"
         onClick={onCompare}
-        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-blue-600 bg-white px-2 text-[10px] font-bold text-blue-700 transition hover:bg-blue-50 sm:gap-2 sm:text-xs"
+        className="inline-flex min-h-10 items-center justify-center gap-1.5 border border-blue-600 bg-white px-2 text-[10px] font-bold text-blue-700 transition hover:bg-blue-50 sm:gap-2 sm:text-xs"
       >
         <FaChartBar aria-hidden="true" />
         Compare the top two
@@ -305,7 +305,7 @@ const ProductComparisonCard = ({ comparison, message, onCompare, onMore, onViewP
         type="button"
         onClick={onMore}
         disabled={isSending}
-        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-blue-600 bg-white px-2 text-[10px] font-bold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50 sm:gap-2 sm:text-xs"
+        className="inline-flex min-h-10 items-center justify-center gap-1.5 border border-blue-600 bg-white px-2 text-[10px] font-bold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50 sm:gap-2 sm:text-xs"
       >
         <FaListUl aria-hidden="true" />
         Show more options
@@ -511,16 +511,16 @@ const AiChat = () => {
           role="dialog"
           aria-modal="true"
           aria-label="MobilesX Assistant shopping chat"
-          className={`mx-assistant-panel relative z-10 flex h-dvh w-full flex-col overflow-hidden overscroll-none rounded-none border border-slate-200 bg-white shadow-[0_22px_70px_rgba(15,23,42,0.28)] transition-[transform,opacity] duration-200 ease-in-out sm:rounded-[18px] sm:h-[min(680px,calc(100dvh-110px))] sm:w-[min(410px,calc(100vw-32px))] lg:h-[min(900px,calc(100dvh-24px))] lg:w-[min(594px,calc(100vw-24px))] ${isClosing ? "pointer-events-none translate-x-full opacity-0" : "translate-x-0 opacity-100"}`}
+          className={`mx-assistant-panel relative z-10 flex h-dvh w-full flex-col overflow-hidden overscroll-none border border-slate-200 bg-white shadow-[0_22px_70px_rgba(15,23,42,0.12)] transition-[transform,opacity] duration-200 ease-in-out sm:h-[min(680px,calc(100dvh-110px))] sm:w-[min(410px,calc(100vw-32px))] lg:h-[min(900px,calc(100dvh-24px))] lg:w-[min(594px,calc(100vw-24px))] ${isClosing ? "pointer-events-none translate-x-full opacity-0" : "translate-x-0 opacity-100"}`}
         >
-          <header className="flex min-h-[68px] shrink-0 items-center gap-3 bg-slate-950 px-3.5 py-3 text-white sm:min-h-[76px] sm:px-5">
+          <header className="flex min-h-[68px] shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3.5 py-3 text-slate-900 sm:min-h-[76px] sm:px-5">
             <span className="flex h-8 w-[58px] shrink-0 items-center justify-start">
-              <MobilesXLogo title="" aria-hidden="true" className="h-7 w-[58px] object-contain" />
+              <MobilesXLogo title="" aria-hidden="true" darkBackground={false} className="h-7 w-[58px] object-contain" />
             </span>
             <div className="min-w-0 flex-1 leading-tight">
               <h2 className="truncate text-sm font-semibold">MobilesX Assistant</h2>
-              <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-slate-300">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+              <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
+                <span className="h-1.5 w-1.5 shrink-0 bg-emerald-400" />
                 <span className="truncate">Smartphone and TV shopping assistant</span>
               </p>
             </div>
@@ -528,7 +528,7 @@ const AiChat = () => {
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close chat"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-slate-200 transition hover:bg-white/20 hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
             >
               <IoClose size={19} />
             </button>
@@ -539,14 +539,14 @@ const AiChat = () => {
             role="log"
             aria-live="polite"
             aria-label="Chat messages"
-            className="mx-assistant-messages min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-y-contain bg-gradient-to-b from-slate-50 via-[#f6f8fc] to-white p-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:p-5"
+            className="mx-assistant-messages min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-y-contain bg-white p-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:p-5"
           >
             {messages.map((message) => {
               if (message.role === "user") {
                 return (
                   <div key={message.id} className="flex justify-end">
                     <div className="flex max-w-[86%] flex-col items-end gap-1">
-                      <div className="rounded-2xl rounded-br-md bg-gradient-to-br from-blue-700 to-blue-600 px-4 py-3 text-sm leading-5 text-white shadow-[0_3px_10px_rgba(29,78,216,0.18)]">
+                      <div className="border border-blue-200 bg-white px-4 py-3 text-sm leading-5 text-slate-800">
                         {message.content}
                       </div>
                       <MessageTimestamp createdAt={message.createdAt} isUser />
@@ -578,7 +578,7 @@ const AiChat = () => {
                         <p className="ml-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                           MobilesX Assistant
                         </p>
-                        <div className="inline-block max-w-full rounded-2xl rounded-tl-md border border-slate-200 bg-white px-3.5 py-3 text-sm leading-[1.55] text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.04)] sm:px-4">
+                        <div className="inline-block max-w-full border border-slate-200 bg-white px-3.5 py-3 text-sm leading-[1.55] text-slate-700 sm:px-4">
                           {message.title ? (
                             <p className="mb-1.5 font-bold text-slate-900">{message.title}</p>
                           ) : null}
@@ -600,7 +600,7 @@ const AiChat = () => {
                                 type="button"
                                 onClick={() => handleSuggestion(suggestion)}
                                 disabled={isSending}
-                                className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-blue-800 transition hover:bg-blue-50 disabled:opacity-50"
+                                className="border border-blue-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-blue-800 transition hover:bg-blue-50 disabled:opacity-50"
                               >
                                 {suggestion}
                               </button>
@@ -617,10 +617,10 @@ const AiChat = () => {
             {isSending && (
               <div className="flex items-start gap-2.5" aria-label="MobilesX Assistant is finding products">
                 <AgentAvatar />
-                <div className="flex h-10 items-center gap-2 rounded-2xl rounded-tl-md border border-slate-200 bg-white px-4 text-xs text-slate-500 shadow-sm">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.2s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.1s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
+                <div className="flex h-10 items-center gap-2 border border-slate-200 bg-white px-4 text-xs text-slate-500">
+                  <span className="h-1.5 w-1.5 animate-bounce bg-slate-400 [animation-delay:-0.2s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce bg-slate-400 [animation-delay:-0.1s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce bg-slate-400" />
                   <span>Checking product details</span>
                 </div>
               </div>
@@ -628,7 +628,7 @@ const AiChat = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="shrink-0 border-t border-slate-200 bg-white px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-4">
-            <div className="flex min-h-[54px] items-end gap-2 rounded-full border border-slate-300 bg-white p-1.5 shadow-[0_3px_12px_rgba(15,23,42,0.04)] transition focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
+            <div className="flex min-h-[54px] items-end gap-2 border border-slate-300 bg-white p-1.5 transition focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
               <textarea
                 ref={inputRef}
                 value={input}
@@ -649,7 +649,7 @@ const AiChat = () => {
                 type="submit"
                 disabled={isSending || !input.trim()}
                 aria-label="Send message"
-                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
               >
                 <IoSend size={17} />
               </button>
@@ -662,7 +662,7 @@ const AiChat = () => {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open MobilesX Assistant chat"
-          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-[0_10px_28px_rgba(37,99,235,0.4)] transition hover:scale-105 hover:from-blue-700 hover:to-blue-600 sm:h-16 sm:w-16 sm:border-0 sm:shadow-lg"
+          className="flex h-14 w-14 items-center justify-center border border-blue-700 bg-blue-600 text-white shadow-[0_10px_28px_rgba(37,99,235,0.25)] transition hover:scale-105 hover:bg-blue-700 sm:h-16 sm:w-16 sm:border-0 sm:shadow-lg"
         >
           <IoChatbubbleEllipsesOutline className="h-7 w-7 sm:h-8 sm:w-8" aria-hidden="true" />
         </button>

@@ -192,7 +192,7 @@ const MobileFeaturesFinder = () => {
   };
 
   const handleViewAll = () => {
-    navigate("/smartphones");
+    navigate("/smartphones/directory/all-models/list");
   };
 
   return (

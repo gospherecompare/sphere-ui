@@ -223,7 +223,7 @@ const HIGHLIGHT_ROWS = {
     surfaceClass: "bg-blue-50/80 ",
     iconClass: "bg-blue-100 text-blue-600  ",
     textClass: "text-slate-950 ",
-    viewAllPath: "/smartphones",
+    viewAllPath: "/smartphones/directory/all-models/list",
   },
 };
 
@@ -232,7 +232,7 @@ const POPULAR_PICKS = [
     label: "Top Rated",
     copy: "Highly scored phones",
     Icon: FaTrophy,
-    path: "/smartphones",
+    path: "/smartphones/directory/all-models/list",
     iconClass: "bg-blue-100 text-blue-600  ",
   },
   {

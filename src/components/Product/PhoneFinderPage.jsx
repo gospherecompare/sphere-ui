@@ -103,7 +103,7 @@ function ChoicePill({
       onClick={onClick}
       aria-pressed={selected}
       className={[
-        "group relative flex min-h-[44px] min-w-0 items-center gap-2 rounded-2xl border text-left transition-all active:scale-[0.99]",
+        "group relative flex min-h-[44px] min-w-0 items-center gap-2 border text-left transition-all active:scale-[0.99]",
         compact ? "px-3 py-2.5" : "px-3 py-2.5",
         selected
           ? "border-blue-500 bg-blue-50 text-[#0f172a]"
@@ -113,7 +113,7 @@ function ChoicePill({
       {Icon ? (
         <span
           className={[
-            "grid h-8 w-8 shrink-0 place-items-center rounded-xl transition",
+            "grid h-8 w-8 shrink-0 place-items-center transition",
             selected
               ? "bg-blue-600 text-white"
               : "bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-600",
@@ -126,7 +126,7 @@ function ChoicePill({
         {children}
       </span>
       {selected ? (
-        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-blue-600 text-white">
+        <span className="grid h-5 w-5 shrink-0 place-items-center bg-blue-600 text-white">
           <FaCheck className="text-[9px]" />
         </span>
       ) : null}
@@ -137,7 +137,7 @@ function ChoicePill({
 const Section = ({ number, title, hint, children }) => (
   <section className="border-b border-slate-100 pb-5 last:border-b-0 last:pb-0 sm:pb-6">
     <div className="mb-3 flex items-center gap-3">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-blue-50 text-[11px] font-black text-blue-700 ring-1 ring-blue-100">
+      <span className="grid h-7 w-7 shrink-0 place-items-center bg-blue-50 text-[11px] font-black text-blue-700 ring-1 ring-blue-100">
         {number}
       </span>
       <div className="min-w-0">
@@ -268,22 +268,20 @@ export default function PhoneFinderPage() {
   const topMatch = results?.bestMatch || cards[0];
 
   return (
-    <main className="hooks-smartphone-finder-page min-h-screen bg-[#f3f6fb] text-[#0f172a]">
+    <main className="hooks-smartphone-finder-page min-h-screen bg-white text-[#0f172a]">
       <SEO
         title="Phone Finder: Find Your Best-Fit Smartphone | MobilesX"
         description="Find the best smartphone for your needs in India. Choose your budget, priorities and must-have features to get personalized smartphone matches from MobilesX."
         url="https://mobilesx.in/tech/phonefinder"
       />
-      <section className="relative isolate overflow-hidden border-b border-blue-100/80 bg-transparent">
-        <div className="pointer-events-none absolute -left-24 top-6 h-64 w-64 rounded-full bg-blue-100/60 blur-3xl" />
-        <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-cyan-100/60 blur-3xl" />
+      <section className="relative isolate overflow-hidden border-b border-slate-200 bg-white">
 
         <div className="relative mx-auto w-full max-w-[1440px] px-3 pb-6 pt-3 sm:px-6 sm:pb-10 sm:pt-4 lg:px-8">
           <nav
             aria-label="Breadcrumb"
             className="mb-5 flex items-center gap-2 text-xs font-semibold text-slate-500"
           >
-            <a href="/smartphones" className="transition hover:text-blue-700">
+            <a href="/smartphones/directory/all-models/list" className="transition hover:text-blue-700">
               Smartphones
             </a>
             <span>/</span>
@@ -293,7 +291,7 @@ export default function PhoneFinderPage() {
           <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-7">
             <div className="min-w-0">
               <div className="mb-2 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-blue-700">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
+                <span className="h-2.5 w-2.5 bg-emerald-500 ring-4 ring-emerald-100" />
                 Personalised smartphone finder
               </div>
 
@@ -307,15 +305,15 @@ export default function PhoneFinderPage() {
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                <span className="inline-flex items-center gap-2 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
                   <FaFilter className="text-blue-600" />
                   Smart filters
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                <span className="inline-flex items-center gap-2 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
                   <FaStar className="text-blue-600" />
                   MobilesX scoring
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                <span className="inline-flex items-center gap-2 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
                   <FaRobot className="text-blue-600" />
                   Clear explanations
                 </span>
@@ -337,10 +335,10 @@ export default function PhoneFinderPage() {
                     <span className="absolute left-1/2 top-2 h-2 w-2 -translate-x-1/2 rounded-full bg-slate-950/80" />
                   </div>
                 </div>
-                <span className="absolute left-1 top-5 grid h-10 w-10 place-items-center rounded-xl bg-white/85 text-blue-600 ring-1 ring-blue-100 backdrop-blur">
+                <span className="absolute left-1 top-5 grid h-10 w-10 place-items-center bg-white/85 text-blue-600 ring-1 ring-blue-100 backdrop-blur">
                   <FaRobot />
                 </span>
-                <span className="absolute right-1 top-7 grid h-10 w-10 place-items-center rounded-xl bg-white/85 text-blue-600 ring-1 ring-blue-100 backdrop-blur">
+                <span className="absolute right-1 top-7 grid h-10 w-10 place-items-center bg-white/85 text-blue-600 ring-1 ring-blue-100 backdrop-blur">
                   <FaBolt />
                 </span>
               </div>
@@ -352,9 +350,9 @@ export default function PhoneFinderPage() {
       <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-4 px-3 py-4 sm:px-6 sm:py-7 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-6 lg:px-8 lg:py-8">
         <form
           onSubmit={submitFinder}
-          className="rounded-[24px] border border-blue-200 bg-transparent sm:rounded-[28px]"
+          className="border border-slate-200 bg-white"
         >
-          <div className="rounded-t-[24px] border-b border-blue-100 bg-transparent px-4 py-3 sm:rounded-t-[28px] sm:px-6 sm:py-4 lg:sticky lg:top-0 lg:z-10">
+          <div className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-4 lg:sticky lg:top-0 lg:z-10">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-700">
@@ -364,7 +362,7 @@ export default function PhoneFinderPage() {
                   Tell us what matters
                 </h2>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-blue-50 text-blue-600">
+              <span className="grid h-10 w-10 place-items-center bg-blue-50 text-blue-600">
                 <FaSlidersH />
               </span>
             </div>
@@ -502,7 +500,7 @@ export default function PhoneFinderPage() {
             </Section>
 
             {error ? (
-              <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+              <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                 {error}
               </div>
             ) : null}
@@ -510,7 +508,7 @@ export default function PhoneFinderPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-blue-600 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {loading ? "Finding your best matches..." : "Find my phone"}
               {!loading ? <FaArrowRight className="text-xs" /> : null}
@@ -526,16 +524,16 @@ export default function PhoneFinderPage() {
         <section className="min-w-0 space-y-4">
           {topMatch ? (
             <>
-              <article className="overflow-hidden rounded-[28px] border border-blue-200 bg-transparent">
+              <article className="overflow-hidden border border-slate-200 bg-white">
                 <div className="border-b border-slate-100 bg-transparent px-4 py-3 sm:px-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-blue-700">
-                      <span className="grid h-6 w-6 place-items-center rounded-full bg-blue-600 text-white">
+                      <span className="grid h-6 w-6 place-items-center bg-blue-600 text-white">
                         <FaStar className="text-[9px]" />
                       </span>
                       Best match
                     </div>
-                    <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 ring-1 ring-emerald-100">
+                    <span className="bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 ring-1 ring-emerald-100">
                       {getScore(topMatch.matchScore)}% match
                     </span>
                   </div>
@@ -546,7 +544,7 @@ export default function PhoneFinderPage() {
                     to={getPhoneDetailPath(topMatch)}
                     state={getPhoneDetailState(topMatch)}
                     aria-label={`View ${topMatch.name}`}
-                    className="flex min-h-[150px] items-center justify-center rounded-2xl bg-slate-50 no-underline transition hover:bg-blue-50 sm:min-h-[190px]"
+                    className="flex min-h-[150px] items-center justify-center bg-slate-50 no-underline transition hover:bg-blue-50 sm:min-h-[190px]"
                   >
                     {getPhoneImage(topMatch) ? (
                       <img
@@ -556,7 +554,7 @@ export default function PhoneFinderPage() {
                         loading="eager"
                       />
                     ) : (
-                      <div className="grid h-24 w-16 place-items-center rounded-[18px] bg-slate-900 text-white">
+                      <div className="grid h-24 w-16 place-items-center bg-slate-900 text-white">
                         <FaMobileAlt />
                       </div>
                     )}
@@ -587,7 +585,7 @@ export default function PhoneFinderPage() {
                       {(topMatch.reasons || []).slice(0, 4).map((reason) => (
                         <div
                           key={reason}
-                          className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700"
+                          className="flex items-start gap-2 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700"
                         >
                           <FaCheck className="mt-0.5 shrink-0 text-xs text-emerald-600" />
                           <span>{reason}</span>
@@ -596,7 +594,7 @@ export default function PhoneFinderPage() {
                     </div>
 
                     {topMatch.tradeoffs?.length ? (
-                      <div className="mt-3 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-800">
+                      <div className="mt-3 border border-amber-100 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-800">
                         <span className="font-black">Trade-off:</span>{" "}
                         {topMatch.tradeoffs[0]}
                       </div>
@@ -606,7 +604,7 @@ export default function PhoneFinderPage() {
                       <Link
                         to={getPhoneDetailPath(topMatch)}
                         state={getPhoneDetailState(topMatch)}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-blue-700"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 bg-blue-600 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-blue-700"
                       >
                         View phone
                         <FaArrowRight className="text-[9px]" />
@@ -617,7 +615,7 @@ export default function PhoneFinderPage() {
                           topMatch.comparePath ||
                           "/tech/compare"
                         }
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 bg-white px-4 py-2 text-xs font-extrabold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50"
                       >
                         Compare
                       </a>
@@ -644,10 +642,10 @@ export default function PhoneFinderPage() {
                         to={getPhoneDetailPath(phone)}
                         state={getPhoneDetailState(phone)}
                         aria-label={`View ${phone.name}`}
-                        className="block rounded-2xl border border-blue-100 bg-transparent p-3.5 no-underline transition hover:border-blue-300 hover:bg-blue-50/40"
+                        className="block border border-slate-200 bg-white p-3.5 no-underline transition hover:border-blue-300 hover:bg-blue-50/40"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="grid h-16 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-50">
+                          <div className="grid h-16 w-14 shrink-0 place-items-center overflow-hidden bg-slate-50">
                             {getPhoneImage(phone) ? (
                               <img
                                 src={getPhoneImage(phone)}
@@ -685,9 +683,9 @@ export default function PhoneFinderPage() {
               ) : null}
             </>
           ) : (
-            <div className="grid min-h-[280px] place-items-center rounded-[24px] border border-dashed border-blue-200 bg-transparent p-6 text-center sm:min-h-[420px] sm:rounded-[28px] sm:p-8">
+            <div className="grid min-h-[280px] place-items-center border border-dashed border-slate-300 bg-white p-6 text-center sm:min-h-[420px] sm:p-8">
               <div className="max-w-md">
-                <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-blue-50 text-blue-600">
+                <div className="mx-auto grid h-16 w-16 place-items-center bg-blue-50 text-blue-600">
                   <FaMobileAlt className="text-xl" />
                 </div>
                 <h3 className="mt-5 text-xl font-black tracking-tight text-slate-950">

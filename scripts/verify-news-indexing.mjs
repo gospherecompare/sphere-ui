@@ -114,7 +114,7 @@ const findDuplicates = (rows, field) => {
 };
 
 const run = async () => {
-  const listingHtml = await fs.readFile(path.join(newsDir, "index.html"), "utf8");
+  const listingHtml = await fs.readFile(path.join(distDir, "news.html"), "utf8");
   const sitemapXml = await fs.readFile(path.join(distDir, "sitemap.xml"), "utf8");
   const listingHead = inspectHead(listingHtml, "/news/");
 
@@ -143,15 +143,17 @@ const run = async () => {
   assert(listingLinks.length > 0, "/news/ has no crawlable article links");
 
   const directoryEntries = await fs.readdir(newsDir, { withFileTypes: true });
-  const articleDirectories = directoryEntries.filter((entry) => entry.isDirectory());
-  assert(articleDirectories.length > 0, "No generated news article routes were found");
+  const articleFiles = directoryEntries.filter(
+    (entry) => entry.isFile() && entry.name.endsWith(".html"),
+  );
+  assert(articleFiles.length > 0, "No generated news article routes were found");
 
   const rows = [];
-  for (const entry of articleDirectories) {
-    const slug = entry.name;
+  for (const entry of articleFiles) {
+    const slug = entry.name.replace(/\.html$/i, "");
     const routeLabel = `/news/${slug}`;
     const html = await fs.readFile(
-      path.join(newsDir, slug, "index.html"),
+      path.join(newsDir, `${slug}.html`),
       "utf8",
     );
     const head = inspectHead(html, routeLabel);
