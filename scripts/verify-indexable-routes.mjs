@@ -24,7 +24,8 @@ const decodeHtml = (value = "") =>
     .replace(/&nbsp;/gi, " ");
 
 const extract = (html, pattern, label) => {
-  const value = html.match(pattern)?.[1] || "";
+  const match = html.match(pattern);
+  const value = match?.[1] ?? match?.[2] ?? "";
   assert(value, `Missing ${label}`);
   return decodeHtml(value.trim());
 };
@@ -53,7 +54,7 @@ const inspectIndexableHead = (html, url) => {
   const title = extract(html, /<title>([\s\S]*?)<\/title>/i, `${url} title`);
   const description = extract(
     html,
-    /<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i,
+    /<meta\s+name=["']description["'][^>]*content=(?:"([^"]*)"|'([^']*)')/i,
     `${url} meta description`,
   );
   const robots = extract(
@@ -88,6 +89,64 @@ const inspectIndexableHead = (html, url) => {
   );
 
   return { title, description, canonical };
+};
+
+const assertCanonicalPublicPage = (html, url) => {
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "";
+  const canonicalCount = [...head.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)].length;
+  const robotsCount = [...head.matchAll(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi)].length;
+
+  assert(canonicalCount === 1, `${url} must have exactly one canonical link`);
+  assert(robotsCount === 1, `${url} must have exactly one robots directive`);
+  assert(
+    /<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(html),
+    `${url} is missing its initial H1 content`,
+  );
+  assert(
+    !/(?:https?:)?\/\/www\.mobilesx\.in\b/i.test(head),
+    `${url} head contains a WWW MobilesX URL`,
+  );
+  assert(
+    !/(?:https?:)?\/\/(?:www\.)?tryhook\.shop\b/i.test(head),
+    `${url} head contains a TryHook URL`,
+  );
+
+  const anchors = [...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)];
+  anchors.forEach((match) => {
+    const href = decodeHtml(match[1].trim());
+    if (!href || /^(?:#|mailto:|tel:|javascript:|data:)/i.test(href)) return;
+
+    let target;
+    try {
+      target = new URL(href, url);
+    } catch {
+      assert(false, `${url} contains an invalid anchor href: ${href}`);
+    }
+
+    const hostname = target.hostname.toLowerCase();
+    const isMobilesXHost =
+      hostname === "mobilesx.in" || hostname === "www.mobilesx.in";
+    const isLegacyHost =
+      hostname === "tryhook.shop" || hostname === "www.tryhook.shop";
+    if (!isMobilesXHost && !isLegacyHost) return;
+
+    assert(
+      !isLegacyHost,
+      `${url} contains an internal or legacy TryHook link: ${href}`,
+    );
+    assert(
+      target.origin === SITE_ORIGIN,
+      `${url} contains a noncanonical MobilesX link: ${href}`,
+    );
+    assert(
+      target.pathname === target.pathname.toLowerCase(),
+      `${url} links to a non-lowercase path: ${href}`,
+    );
+    assert(
+      target.pathname === "/" || !target.pathname.endsWith("/"),
+      `${url} links to a MobilesX URL with a trailing slash: ${href}`,
+    );
+  });
 };
 
 const getPreloadedPayload = (
@@ -974,6 +1033,10 @@ const run = async () => {
   urls.forEach((url) => {
     const parsed = new URL(url);
     assert(parsed.origin === SITE_ORIGIN, `Sitemap URL uses another origin: ${url}`);
+    assert(
+      parsed.pathname === parsed.pathname.toLowerCase(),
+      `Sitemap URL has a non-lowercase path: ${url}`,
+    );
     assert(!parsed.search && !parsed.hash, `Sitemap URL contains a query or hash: ${url}`);
     assert(
       !/(?:^|\/)(?:undefined|null)(?:\/|$)/i.test(parsed.pathname),
@@ -985,12 +1048,52 @@ const run = async () => {
     );
   });
 
-  const routePrefixMigrations = [
-    ["/tech/phonefinder", "/phone-finder"],
-    ["/tech/compare", "/compare"],
-    ["/news", "/technews"],
-  ];
-  for (const [canonicalPath, legacyPath] of routePrefixMigrations) {
+  let auditedPageCount = 0;
+  for (const url of urls) {
+    const html = await readRouteHtml(url);
+    inspectIndexableHead(html, url);
+    assertCanonicalPublicPage(html, url);
+    auditedPageCount += 1;
+  }
+
+  const robotsTxt = await fs.readFile(path.join(distDir, "robots.txt"), "utf8");
+  assert(
+    /^User-agent:\s*\*\s*$/im.test(robotsTxt),
+    "robots.txt is missing the global user-agent group",
+  );
+  assert(/^Allow:\s*\//im.test(robotsTxt), "robots.txt does not allow public crawling");
+  const robotsSitemaps = [...robotsTxt.matchAll(/^Sitemap:\s*(\S+)\s*$/gim)].map(
+    (match) => match[1],
+  );
+  assert(robotsSitemaps.length > 0, "robots.txt does not list a sitemap");
+  robotsSitemaps.forEach((sitemapUrl) => {
+    const parsed = new URL(sitemapUrl);
+    assert(
+      parsed.origin === SITE_ORIGIN,
+      `robots.txt sitemap URL uses another origin: ${sitemapUrl}`,
+    );
+  });
+  assert(
+    !/(?:https?:)?\/\/www\.mobilesx\.in\b/i.test(robotsTxt) &&
+      !/(?:https?:)?\/\/(?:www\.)?tryhook\.shop\b/i.test(robotsTxt),
+    "robots.txt contains a noncanonical or legacy site URL",
+  );
+
+  const newsSitemapXml = await fs.readFile(
+    path.join(distDir, "news-sitemap.xml"),
+    "utf8",
+  );
+  const newsUrls = [...newsSitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map(
+    (match) => decodeHtml(match[1].trim()),
+  );
+  newsUrls.forEach((url) => {
+    const parsed = new URL(url);
+    assert(parsed.origin === SITE_ORIGIN, `News sitemap URL uses another origin: ${url}`);
+    assert(urls.includes(url), `News sitemap URL is absent from the main sitemap: ${url}`);
+  });
+
+  const currentPageRoutes = ["/tech/phonefinder", "/tech/compare", "/news"];
+  for (const canonicalPath of currentPageRoutes) {
     const routeUrl = urls.find(
       (candidate) => new URL(candidate).pathname === canonicalPath,
     );
@@ -1001,14 +1104,24 @@ const run = async () => {
       head.canonical === `${SITE_ORIGIN}${canonicalPath}`,
       `${canonicalPath} does not use its canonical URL`,
     );
-    assert(
-      !urls.some((candidate) => {
-        const pathname = new URL(candidate).pathname;
-        return pathname === legacyPath || pathname.startsWith(`${legacyPath}/`);
-      }),
-      `Sitemap still contains legacy route paths under ${legacyPath}`,
-    );
   }
+
+  const discontinuedSitemapPatterns = [
+    /^\/(?:technews|phone-finder|compare|search|brands|brand|career|speedtest|mobiles|smartphone|devices|appliances|products|blog|blogs)(?:\/|$)/i,
+    /^\/india\/smartphones(?:\/|$)/i,
+    /^\/smartphones(?:\/(?:filter|brand|feature)(?:\/|$)|\/(?:latest|top|upcoming)\/?$|\/discover\/trending\/weekly\/?$|\/?$)/i,
+    /^\/tvs\/filter(?:\/|$)/i,
+    /^\/trending(?:\/(?:smartphones|smartphone|laptop|laptops|tv)(?:\/|$)|\/?$)/i,
+  ];
+  const discontinuedSitemapUrls = urls.filter((url) =>
+    discontinuedSitemapPatterns.some((pattern) =>
+      pattern.test(new URL(url).pathname),
+    ),
+  );
+  assert(
+    discontinuedSitemapUrls.length === 0,
+    `Sitemap contains discontinued routes: ${discontinuedSitemapUrls.slice(0, 5).join(", ")}`,
+  );
 
   const smartphonePaths = urls
     .map((url) => new URL(url).pathname)
@@ -1059,7 +1172,6 @@ const run = async () => {
     );
   }
 
-  const robotsTxt = await fs.readFile(path.join(distDir, "robots.txt"), "utf8");
   assert(
     /Allow:\s*\/smartphones\//i.test(robotsTxt),
     "robots.txt does not allow the canonical smartphone route tree",
@@ -1113,8 +1225,10 @@ const run = async () => {
       items.length >= 2 && items.length <= 3,
       `${url} resolver payload has ${items.length} products`,
     );
+    // The API still stores comparison records under the retired `/compare`
+    // prefix. The frontend publishes and serves only `/tech/compare` URLs.
     const resolverPath = String(response.page.route_path || "")
-      .replace(/^\/compare(?=\/|$)/i, "/tech/compare")
+      .replace(/^\/compare\//i, "/tech/compare/")
       .replace(/\/$/, "");
     assert(
       new URL(url).pathname.replace(/\/$/, "") === resolverPath,
@@ -1234,6 +1348,9 @@ const run = async () => {
 
   console.log(
     `[indexable-routes] Verified ${compareUrls.length} comparison detail URLs, ${controls.length} unrelated control routes, ${smartphoneListings.length} route-filtered smartphone listings, ${smartphoneProducts.length} independently checked smartphone product routes, ${tvProducts.length} TV product routes, sitemap product dates, sitemap/canonical parity, initial content, schemas, unique metadata, and slim route-specific payloads (${Math.round(totalPayloadBytes / compareUrls.length).toLocaleString()} average comparison payload bytes).`,
+  );
+  console.log(
+    `[public-seo] Audited ${auditedPageCount} sitemap pages for unique canonical/robots tags, indexable metadata, H1 content, canonical internal links, and site identity; checked robots.txt and ${newsUrls.length} recent news sitemap URLs.`,
   );
 };
 

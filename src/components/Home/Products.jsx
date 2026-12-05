@@ -18,7 +18,7 @@ const TOP_CATEGORIES = [
     id: "tv",
     name: "TVs",
     icon: <FaTv />,
-    to: "/tvs",
+    to: "/tech/tvs",
     activeGradient: "from-purple-600 to-red-600",
     inactiveColor: "text-gray-400",
   },
@@ -27,6 +27,7 @@ const TOP_CATEGORIES = [
 const getActiveCategoryFromLocation = (pathname) => {
   const path = String(pathname || "").trim();
   if (!path || path === "/") return null;
+  if (path === "/tech/tvs" || path.startsWith("/tech/tvs/")) return "tv";
 
   const parts = path.split("/").filter(Boolean);
   if (parts.length === 0) return null;

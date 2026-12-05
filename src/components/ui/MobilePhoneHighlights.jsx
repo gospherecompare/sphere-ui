@@ -16,6 +16,7 @@ import {
 } from "react-icons/fa";
 import { createProductPath } from "../../utils/slugGenerator";
 import {
+  SMARTPHONE_CANONICAL_LISTING_PATHS,
   buildSmartphoneFeaturePath,
   buildSmartphoneFilterPath,
 } from "../../utils/smartphoneListingRoutes";
@@ -213,7 +214,7 @@ const HIGHLIGHT_ROWS = {
     surfaceClass: "bg-blue-50/80 ",
     iconClass: "bg-blue-100 text-blue-600  ",
     textClass: "text-slate-950 ",
-    viewAllPath: buildSmartphoneFilterPath("new"),
+    viewAllPath: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
   },
   popular: {
     title: "Popular Picks",

@@ -25,7 +25,7 @@ const ProductVariantSelector = ({
                 onSelect?.(variant, index);
               }}
               aria-pressed={selected}
-              className={`inline-flex min-h-10 items-center rounded-xl px-3 text-xs font-bold transition ${selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+              className={`inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-bold transition ${selected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
             >
               {variant.label ?? variant.name ?? variant.value ?? id}
             </button>

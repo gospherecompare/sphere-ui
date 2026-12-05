@@ -12,18 +12,15 @@ import usePageEngagementTracker from "../../hooks/usePageEngagementTracker";
 import Breadcrumbs from "../Breadcrumbs";
 import DetailPageNavigator from "../ui/DetailPageNavigator";
 import { toCloudinaryOgImage } from "../../utils/cloudinaryImage";
+import NotFound from "../Static/NotFound";
 
 // Icons
 import {
-  FaShare,
   FaCheck,
   FaExternalLinkAlt,
-  FaStore,
   FaChevronDown,
   FaChevronLeft,
   FaChevronRight,
-  FaTag,
-  FaInfoCircle,
   FaBolt,
   FaPlug,
   FaTv,
@@ -35,7 +32,6 @@ import {
   FaVolumeUp,
   FaGamepad,
   FaShoppingCart,
-  FaBalanceScale,
   FaMicrochip,
   FaPlus,
   FaExpand,
@@ -70,82 +66,6 @@ import { toCanonicalPageUrl } from "../../utils/publicUrl";
 // Data comes from API via `useDevice()`; embedded mock removed.
 const mockAppliances = [];
 const SITE_ORIGIN = "https://mobilesx.in";
-
-const TvOrbitArtwork = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-  >
-    <div className="absolute left-[12%] top-[10%] h-32 w-32 rounded-full bg-blue-400/10 blur-3xl sm:h-44 sm:w-44" />
-    <div className="absolute bottom-[8%] right-[8%] h-36 w-36 rounded-full bg-indigo-400/10 blur-3xl sm:h-52 sm:w-52" />
-    <svg
-      viewBox="0 0 620 500"
-      fill="none"
-      className="absolute inset-0 h-full w-full text-blue-500/20"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <ellipse
-        cx="310"
-        cy="250"
-        rx="198"
-        ry="154"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeDasharray="8 12"
-      />
-      <ellipse
-        cx="310"
-        cy="250"
-        rx="148"
-        ry="204"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeDasharray="3 13"
-        transform="rotate(22 310 250)"
-      />
-      <path
-        d="M74 357C160 314 191 349 244 316C302 281 288 210 360 183C417 161 463 185 550 133"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M102 117H174L197 140H247"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M445 374H512L534 352H574"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <circle cx="102" cy="117" r="4" fill="currentColor" />
-      <circle cx="247" cy="140" r="4" fill="currentColor" />
-      <circle cx="74" cy="357" r="4" fill="currentColor" />
-      <circle cx="360" cy="183" r="4" fill="currentColor" />
-      <circle cx="550" cy="133" r="4" fill="currentColor" />
-      <circle cx="445" cy="374" r="4" fill="currentColor" />
-      <circle cx="574" cy="352" r="4" fill="currentColor" />
-    </svg>
-    <div className="absolute left-5 top-5 hidden items-center gap-1.5 sm:flex">
-      <span className="h-1.5 w-8 rounded-full bg-blue-600/35" />
-      <span className="h-1.5 w-3 rounded-full bg-blue-400/25" />
-      <span className="h-1.5 w-1.5 rounded-full bg-indigo-500/30" />
-    </div>
-    <div className="absolute bottom-7 right-6 hidden grid-cols-3 gap-1.5 sm:grid">
-      {Array.from({ length: 9 }).map((_, index) => (
-        <span
-          key={index}
-          className={`h-1.5 w-1.5 rounded-full ${
-            index === 4 ? "bg-blue-600/40" : "bg-slate-400/20"
-          }`}
-        />
-      ))}
-    </div>
-  </div>
-);
 
 const TvXScoreLogo = ({ className }) => (
   <svg
@@ -271,7 +191,6 @@ const TVDetailCard = () => {
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [copied, setCopied] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
-  const [showHeaderSummaryFull, setShowHeaderSummaryFull] = useState(false);
   const [expandedSpecSections, setExpandedSpecSections] = useState({});
   // Review form removed
 
@@ -740,6 +659,11 @@ const TVDetailCard = () => {
     setLoading(true);
     setApplianceData(null);
     let cancelled = false;
+    if (homeAppliancesLoading && !homeAppliances?.length) {
+      return () => {
+        cancelled = true;
+      };
+    }
 
     const timer = setTimeout(async () => {
       let selected = null;
@@ -870,6 +794,10 @@ const TVDetailCard = () => {
         }
       }
 
+      if (routeSlug && selected && !doesApplianceMatchSlug(selected, routeSlug)) {
+        selected = null;
+      }
+
       if (cancelled) return;
       setApplianceData(normalizeAppliance(selected));
       setSelectedVariant(Math.max(0, variantIndex));
@@ -880,26 +808,13 @@ const TVDetailCard = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [location.search, homeAppliances, routeProductId, routeSlug]);
-
-  // Redirect to canonical SEO-friendly appliance URL when data is available
-  useEffect(() => {
-    if (!applianceData) return;
-    if (routeSlug && !doesApplianceMatchSlug(applianceData, routeSlug)) return;
-
-    const canonicalSlug = generateSlug(
-      applianceData.product_name ||
-        applianceData.model_number ||
-        applianceData.brand ||
-        "",
-    );
-    if (!canonicalSlug) return;
-    const desiredPath = `/tvs/${canonicalSlug}`;
-    const currentPath = window.location.pathname;
-    if (currentPath !== desiredPath || location.search) {
-      navigate(desiredPath, { replace: true, state: location.state });
-    }
-  }, [applianceData, navigate, location.search, location.state, routeSlug]);
+  }, [
+    location.search,
+    homeAppliances,
+    homeAppliancesLoading,
+    routeProductId,
+    routeSlug,
+  ]);
 
   // Record a single product view per browser session for home appliances.
   useEffect(() => {
@@ -1217,10 +1132,6 @@ const TVDetailCard = () => {
   useEffect(() => {
     setActiveImage(0);
   }, [selectedVariant, galleryImages.length]);
-
-  useEffect(() => {
-    setShowHeaderSummaryFull(false);
-  }, [applianceData?.id, selectedVariant]);
 
   useEffect(() => {
     setShowAllStores(false);
@@ -2470,18 +2381,14 @@ const TVDetailCard = () => {
         return (
           <section
             id={sectionId}
-            className="scroll-mt-[136px] overflow-hidden rounded-2xl border border-blue-200 bg-transparent shadow-none sm:scroll-mt-[148px]"
+            className="scroll-mt-[136px] flex min-w-0 flex-col overflow-hidden rounded-[18px] border border-[#e2eaf5] bg-white shadow-[0_4px_20px_rgba(15,35,75,0.04)] sm:scroll-mt-[148px]"
           >
-            <div className="flex items-center gap-3 bg-blue-50/60 px-4 py-4 sm:px-5 sm:py-3.5">
-              <span
-                className="h-6 w-1 rounded-full bg-blue-600"
-                aria-hidden="true"
-              />
+            <div className="bg-blue-50/60 px-4 py-4 sm:px-5 sm:py-3.5">
               <h4 className="text-[17px] font-bold tracking-tight text-slate-950 sm:text-base">
                 {title}
               </h4>
             </div>
-            <div className="bg-transparent px-4 py-4 sm:px-5 sm:py-4">
+            <div className="flex min-w-0 flex-1 flex-col px-4 py-4 sm:px-5 sm:py-4">
               {renderSpecTable(data, 5, sectionId)}
             </div>
           </section>
@@ -2491,21 +2398,31 @@ const TVDetailCard = () => {
       return (
         <div
           id="tv-specifications"
-          className="mx-auto w-full max-w-6xl px-2 sm:px-0"
+          className="mx-auto w-full min-w-0 max-w-5xl px-2 sm:px-0"
         >
-          <div className="text-slate-900">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-blue-600">
-              Full Specifications
-            </p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-              Complete hardware and software details
-            </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
-              {headerTitle} specifications cover display quality, smart TV
-              features, audio, connectivity, ports, gaming, and physical
-              details.
-            </p>
-          </div>
+          <section className="rounded-[20px] bg-transparent px-0 py-2 sm:py-3">
+            <div className="max-w-4xl pb-2">
+              <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
+                <span
+                  className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
+                  aria-hidden="true"
+                >
+                  <span className="h-3 w-1 rounded-full bg-slate-950" />
+                  <span className="h-5 w-1.5 rounded-full bg-blue-600" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
+                    Detailed <span className="text-blue-600">Specifications</span>
+                  </h2>
+                  <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
+                    {headerTitle} specifications cover display quality, smart
+                    TV features, audio, connectivity, ports, gaming, and
+                    physical details.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
 
           {(() => {
             const specSections = [
@@ -2556,16 +2473,16 @@ const TVDetailCard = () => {
 
             return (
               <>
-                <div className="mt-5 space-y-5 lg:hidden">
+                <div className="mt-5 min-w-0 space-y-5 lg:hidden">
                   {renderSpecSections(specSections)}
                 </div>
-                <div className="mt-5 hidden gap-5 lg:grid lg:grid-cols-2">
-                  <div className="space-y-5">
+                <div className="mt-5 hidden min-w-0 gap-5 lg:grid lg:grid-cols-2 lg:items-start">
+                  <div className="min-w-0 space-y-5">
                     {renderSpecSections(
                       specSections.filter((_, index) => index % 2 === 0),
                     )}
                   </div>
-                  <div className="space-y-5">
+                  <div className="min-w-0 space-y-5">
                     {renderSpecSections(
                       specSections.filter((_, index) => index % 2 === 1),
                     )}
@@ -2652,53 +2569,12 @@ const TVDetailCard = () => {
   }
 
   if (!loading && !applianceData) {
-    return (
-      <div className="mx-auto max-w-7xl w-full px-2 py-4 sm:px-4 sm:py-6 lg:px-6 lg:py-8">
-        <div className="rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-[0_2px_2px_rgba(0,0,0,0.1)]">
-          <div className="text-gray-400 text-6xl mb-4">TV</div>
-          <h3 className="text-2xl font-semibold text-gray-900 mb-3">
-            Product Not Found
-          </h3>
-          <p className="text-gray-600">
-            The requested appliance could not be found.
-          </p>
-        </div>
-      </div>
-    );
+    return <NotFound />;
   }
 
   const descriptiveTitle = buildDescriptiveTitle(applianceData, currentVariant);
   const headerTitle =
     getDisplayProductName(applianceData) || applianceData?.product_name || "TV";
-  const headerType = toNormalCase(
-    applianceData?.product_type || applianceData?.category || "Smart TV",
-  );
-  const headerProcessor = toSafeText(
-    applianceData?.display_json?.picture_processor ||
-      applianceData?.specifications?.picture_processor ||
-      applianceData?.performance?.processor ||
-      "",
-  );
-  const headerPanel = toSafeText(
-    applianceData?.specifications?.panel_type ||
-      applianceData?.display_json?.panel_type ||
-      "",
-  );
-  const headerRefreshRaw = toSafeText(
-    applianceData?.specifications?.refresh_rate ||
-      applianceData?.display_json?.refresh_rate ||
-      "",
-  );
-  const headerRefresh =
-    headerRefreshRaw && /^\d+(\.\d+)?$/.test(headerRefreshRaw)
-      ? `${headerRefreshRaw}Hz`
-      : headerRefreshRaw;
-  const headerDescriptor = dedupeTextParts([
-    headerType,
-    headerProcessor,
-    headerPanel,
-    headerRefresh,
-  ]).join(" | ");
   const headerLaunchRaw =
     applianceData?.launch_date ||
     applianceData?.launchDate ||
@@ -2714,65 +2590,6 @@ const TVDetailCard = () => {
         })
       : toSafeText(applianceData?.release_year || "");
   const headerSpecScoreValue = normalizeScore100(applianceData?.spec_score);
-  const headerSpecScoreBlock =
-    headerSpecScoreValue != null ? (
-      <div
-        className="flex items-center gap-3"
-        aria-label={`Spec score ${Math.round(headerSpecScoreValue)} out of 100`}
-      >
-        <TvXScoreLogo className="h-11 w-11 shrink-0 rounded-xl object-cover" />
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-            Spec score
-          </p>
-          <div className="mt-1 flex items-end gap-1">
-            <span className="text-3xl font-black leading-none text-slate-950">
-              {Math.round(headerSpecScoreValue)}
-            </span>
-            <span className="pb-0.5 text-sm font-semibold text-slate-500">
-              /100
-            </span>
-          </div>
-          <p className="mt-1 text-[11px] text-slate-500">
-            Based on specifications
-          </p>
-        </div>
-      </div>
-    ) : null;
-  const headerAudio = toSafeText(
-    applianceData?.audio_json?.output_power ||
-      applianceData?.key_specs_json?.audio_output ||
-      applianceData?.specifications?.audio_output ||
-      "",
-  );
-  const headerOs = toSafeText(
-    applianceData?.smart_tv_json?.operating_system ||
-      applianceData?.key_specs_json?.operating_system ||
-      applianceData?.specifications?.operating_system ||
-      "",
-  );
-  const headerSummary = `${headerTitle} brings ${
-    headerPanel || "smart display"
-  } picture quality${
-    headerRefresh ? ` with a ${headerRefresh} refresh rate` : ""
-  }${headerProcessor ? `, powered by ${headerProcessor}` : ""}${
-    headerOs ? `, and ${headerOs} smart TV features` : ""
-  }${headerAudio ? ` with ${headerAudio} audio output` : ""}. ${
-    headlinePrice
-      ? `The selected variant starts at ${RUPEE_SYMBOL} ${formatPrice(
-          headlinePrice,
-        )}.`
-      : "Available variants and live store offers are shown below."
-  } Compare sizes, display details, connectivity, and store prices before choosing the right screen for your room.`;
-  const headerSummaryWords = headerSummary.trim().split(/\s+/).filter(Boolean);
-  const headerSummaryLimit = 50;
-  const headerSummaryHasMore = headerSummaryWords.length > headerSummaryLimit;
-  const headerSummaryPreview = headerSummaryHasMore
-    ? `${headerSummaryWords.slice(0, headerSummaryLimit).join(" ")}...`
-    : headerSummary;
-  const visibleHeaderSummary = showHeaderSummaryFull
-    ? headerSummary
-    : headerSummaryPreview;
   const metaName =
     descriptiveTitle || getDisplayProductName(applianceData) || "TV";
   const metaBrand = applianceData?.brand || applianceData?.brand_name || "";
@@ -2859,12 +2676,22 @@ const TVDetailCard = () => {
 
   const primarySpecs =
     applianceData?.key_specs_json || applianceData?.specifications || {};
-  const buildSummaryPoints = (...values) =>
-    dedupeTextParts(
-      values
-        .map((value) => formatSpecValueText(value))
-        .filter((value) => value && value !== "Not specified"),
-    );
+  const buildSummaryRows = (...entries) => {
+    const seen = new Set();
+    return entries.flatMap(([label, rawValue]) => {
+      const value = formatSpecValueText(rawValue);
+      if (!label || !value || value === "Not specified") return [];
+
+      const cleanValue = value.replace(
+        new RegExp(`^${label}\\s*:\\s*`, "i"),
+        "",
+      );
+      const key = `${label.toLowerCase()}|${cleanValue.toLowerCase()}`;
+      if (!cleanValue || seen.has(key)) return [];
+      seen.add(key);
+      return [{ label, value: cleanValue }];
+    });
+  };
   const tvSummarySections = applianceData
     ? [
         {
@@ -2873,11 +2700,19 @@ const TVDetailCard = () => {
           description: "Basic screen setup for clear, fluid viewing.",
           Icon: FaTv,
           color: currentColor.text,
-          points: buildSummaryPoints(
-            applianceData.display_json?.screen_size || primarySpecs.screen_size,
-            applianceData.display_json?.resolution || primarySpecs.resolution,
-            applianceData.display_json?.refresh_rate ||
-              primarySpecs.refresh_rate,
+          points: buildSummaryRows(
+            [
+              "Screen size",
+              applianceData.display_json?.screen_size || primarySpecs.screen_size,
+            ],
+            [
+              "Resolution",
+              applianceData.display_json?.resolution || primarySpecs.resolution,
+            ],
+            [
+              "Refresh rate",
+              applianceData.display_json?.refresh_rate || primarySpecs.refresh_rate,
+            ],
           ),
         },
         {
@@ -2886,11 +2721,14 @@ const TVDetailCard = () => {
           description: "Streaming and app platform details for daily use.",
           Icon: FaBolt,
           color: currentColor.text,
-          points: buildSummaryPoints(
-            applianceData.smart_tv_json?.operating_system ||
-              primarySpecs.operating_system,
-            applianceData.smart_tv_json?.voice_assistant,
-            applianceData.smart_tv_json?.app_store,
+          points: buildSummaryRows(
+            [
+              "Smart platform",
+              applianceData.smart_tv_json?.operating_system ||
+                primarySpecs.operating_system,
+            ],
+            ["Voice assistant", applianceData.smart_tv_json?.voice_assistant],
+            ["App store", applianceData.smart_tv_json?.app_store],
           ),
         },
         {
@@ -2899,10 +2737,13 @@ const TVDetailCard = () => {
           description: "Sound output and speaker setup for movies and shows.",
           Icon: FaVolumeUp,
           color: currentColor.text,
-          points: buildSummaryPoints(
-            applianceData.audio_json?.output_power || primarySpecs.audio_output,
-            applianceData.audio_json?.speaker_type,
-            applianceData.audio_json?.audio_features,
+          points: buildSummaryRows(
+            [
+              "Output power",
+              applianceData.audio_json?.output_power || primarySpecs.audio_output,
+            ],
+            ["Speaker type", applianceData.audio_json?.speaker_type],
+            ["Audio features", applianceData.audio_json?.audio_features],
           ),
         },
         {
@@ -2911,11 +2752,11 @@ const TVDetailCard = () => {
           description: "Ports and wireless options for easy setup.",
           Icon: FaWifi,
           color: currentColor.text,
-          points: buildSummaryPoints(
-            applianceData.connectivity_json?.wifi,
-            applianceData.connectivity_json?.bluetooth,
-            applianceData.connectivity_json?.hdmi,
-            applianceData.connectivity_json?.usb,
+          points: buildSummaryRows(
+            ["Wi-Fi", applianceData.connectivity_json?.wifi],
+            ["Bluetooth version", applianceData.connectivity_json?.bluetooth],
+            ["HDMI ports", applianceData.connectivity_json?.hdmi],
+            ["USB ports", applianceData.connectivity_json?.usb],
           ),
         },
       ].filter((section) => section.points.length > 0)
@@ -3029,237 +2870,173 @@ const TVDetailCard = () => {
         <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 lg:px-8">
           <Breadcrumbs variant="plain" />
         </div>
-        <section className="hidden w-full text-slate-900" aria-hidden="true">
-          <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 lg:px-8">
-            <Breadcrumbs variant="plain" />
-          </div>
-          <div className="mx-auto max-w-7xl px-3 pb-0 pt-0 sm:px-6 sm:pb-0 lg:px-8 lg:pb-0">
-            <div className="px-3 pb-0 pt-3 sm:px-6 sm:pb-0 sm:pt-4 lg:px-7 lg:pb-0 lg:pt-4">
-              <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                <div className="min-w-0 flex-1">
-                  {headerDescriptor ? (
-                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.32em] text-blue-500 sm:text-xs">
-                      {headerDescriptor}
-                    </p>
-                  ) : null}
-                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[2rem]">
-                      {headerTitle}
-                    </h1>
-                  </div>
-
-                  <div className="mt-2 max-w-7xl">
-                    <p
-                      className={`text-sm leading-6 text-slate-600 sm:text-base ${
-                        showHeaderSummaryFull ? "" : "line-clamp-1"
-                      }`}
-                    >
-                      {visibleHeaderSummary}
-                    </p>
-                    {headerSummaryHasMore ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowHeaderSummaryFull((current) => !current)
-                        }
-                        className="mt-2 inline-flex items-center text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700"
-                        aria-expanded={showHeaderSummaryFull}
-                      >
-                        {showHeaderSummaryFull ? "Read less" : "Read more"}
-                      </button>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] sm:text-sm">
-                    {currentVariantLabel ? (
-                      <span className="rounded-full border border-slate-100 bg-white px-3 py-1 font-medium text-slate-700 shadow-[0_2px_2px_rgba(0,0,0,0.1)]">
-                        {currentVariantLabel}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  {headlinePrice || headerSpecScoreBlock ? (
-                    <div className="mt-4 flex items-start justify-between gap-3 sm:block">
-                      <div className="min-w-0">
-                        {headlinePrice ? (
-                          <div className="text-[2rem] font-bold tracking-tight text-emerald-600 sm:text-3xl">
-                            {RUPEE_SYMBOL} {formatPrice(headlinePrice)}
-                          </div>
-                        ) : null}
-                      </div>
-                      {headerSpecScoreBlock ? (
-                        <div className="shrink-0 sm:hidden">
-                          {headerSpecScoreBlock}
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  <div className="mt-5 flex flex-col gap-3 xl:hidden">
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={handleShare}
-                        className="rounded-full border border-slate-100 bg-white p-2 shadow-[0_2px_2px_rgba(0,0,0,0.1)] transition-colors hover:bg-slate-50"
-                      >
-                        <FaShareAlt className="text-lg text-slate-500" />
-                      </button>
-                    </div>
-
-                    {headerSpecScoreBlock ? (
-                      <div className="hidden flex-wrap items-center gap-2 text-[13px] text-slate-600 sm:flex sm:gap-3 sm:text-sm">
-                        {headerSpecScoreBlock}
-                      </div>
-                    ) : null}
-
-                    {headerLaunchText ? (
-                      <div className="flex flex-wrap items-center gap-2 text-[13px] text-slate-600 sm:text-sm">
-                        <span>
-                          Launched On:{" "}
-                          <span className="font-semibold text-slate-900">
-                            {headerLaunchText}
-                          </span>
+        <div className="mx-auto w-full max-w-[1440px] px-3 pb-7 pt-5 sm:px-6 sm:pb-9 sm:pt-7 lg:px-8">
+          <div className="relative mx-auto w-full max-w-5xl bg-transparent">
+            <header className="mb-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h1 className="flex min-w-0 items-start gap-3 text-[1.45rem] font-bold leading-[1.12] tracking-[-0.035em] text-slate-950 sm:text-[2.1rem]">
+                  <span
+                    className="mt-1 inline-flex h-7 shrink-0 items-center gap-1 sm:h-9"
+                    aria-hidden="true"
+                  >
+                    <span className="h-3 w-1 rounded-full bg-slate-950 sm:h-4" />
+                    <span className="h-6 w-1.5 rounded-full bg-blue-600 sm:h-8" />
+                  </span>
+                  <span className="min-w-0">
+                    {metaBrand &&
+                    headerTitle.toLowerCase().startsWith(metaBrand.toLowerCase()) ? (
+                      <>
+                        {headerTitle.slice(0, metaBrand.length)}
+                        <span className="text-blue-600">
+                          {headerTitle.slice(metaBrand.length)}
                         </span>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
+                      </>
+                    ) : (
+                      <span className="text-blue-600">{headerTitle}</span>
+                    )}
+                  </span>
+                </h1>
 
-                <div className="hidden flex-col items-start gap-3 xl:flex xl:items-end">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={handleShare}
-                      className="rounded-full border border-slate-100 bg-white p-2 shadow-[0_2px_2px_rgba(0,0,0,0.1)] transition-colors hover:bg-slate-50"
-                    >
-                      <FaShareAlt className="text-lg text-slate-500" />
-                    </button>
-                  </div>
-
-                  {headerSpecScoreBlock ? (
-                    <div className="flex flex-wrap items-center gap-2 text-[13px] text-slate-600 sm:gap-3 sm:text-sm">
-                      {headerSpecScoreBlock}
-                    </div>
-                  ) : null}
-
-                  {headerLaunchText ? (
-                    <div className="flex flex-wrap items-center gap-2 text-[13px] text-slate-600 sm:text-sm">
-                      <span>
-                        Launched On:{" "}
-                        <span className="font-semibold text-slate-900">
-                          {headerLaunchText}
-                        </span>
-                      </span>
-                    </div>
-                  ) : null}
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/tech/compare")}
+                    className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
+                  >
+                    <FaPlus className="text-[10px]" aria-hidden="true" />
+                    Compare
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    aria-label="Share TV"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700"
+                  >
+                    <FaShareAlt className="text-sm" />
+                  </button>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
 
-        <div className="mx-auto w-full max-w-[1440px] px-3 pb-7 pt-5 sm:px-6 sm:pb-9 sm:pt-7 lg:px-8">
-          <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-7">
-            {/* Images Section */}
-            <div className="min-w-0 rounded-[24px] bg-transparent p-3 shadow-none sm:p-5 lg:p-6">
-              <div className="grid min-w-0 gap-3 sm:grid-cols-[68px_minmax(0,1fr)]">
-                {/* Main Image */}
-                <div className="relative order-1 min-w-0 overflow-hidden rounded-[22px] border border-slate-100 bg-white px-4 py-8 sm:col-start-2 sm:row-start-1 sm:order-2 sm:px-8 sm:py-8">
-                  <TvOrbitArtwork />
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 pl-4 text-xs text-slate-500 sm:text-[13px]">
+                {headerLaunchText ? (
+                  <span>
+                    <span className="font-semibold">Launched:</span>{" "}
+                    {headerLaunchText}
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                    aria-hidden="true"
+                  />
+                  Available now
+                </span>
+              </div>
+            </header>
+
+            <div className="mx-product-hero grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(230px,0.34fr)_minmax(0,0.66fr)] lg:gap-7">
+              <div
+                id="detail-photos"
+                className="min-w-0 rounded-[24px] bg-transparent p-3 sm:p-5 lg:p-6"
+              >
+                <div className="relative min-w-0 rounded-[18px] bg-white p-4 sm:p-8">
+                  {headerSpecScoreValue != null ? (
+                    <span
+                      className="absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1.5"
+                      aria-label={
+                        "Spec score " +
+                        Math.round(headerSpecScoreValue) +
+                        " out of 100"
+                      }
+                    >
+                      <TvXScoreLogo className="h-4 w-8 object-contain" />
+                      <span className="text-sm font-bold text-blue-600">
+                        {Math.round(headerSpecScoreValue)}
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-500">
+                        /100
+                      </span>
+                    </span>
+                  ) : null}
+
                   {galleryImages.length > 1 ? (
                     <>
                       <button
                         type="button"
                         onClick={goToPreviousImage}
-                        aria-label="Previous image"
-                        className="absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 p-3 text-slate-600 shadow-md transition-all hover:border-blue-300 hover:text-blue-700"
+                        aria-label="Previous product image"
+                        className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2.5 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700 lg:-left-10"
                       >
-                        <FaChevronLeft className="text-sm" />
+                        <FaChevronLeft className="text-xs" />
                       </button>
                       <button
                         type="button"
                         onClick={goToNextImage}
-                        aria-label="Next image"
-                        className="absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 p-3 text-slate-600 shadow-md transition-all hover:border-blue-300 hover:text-blue-700"
+                        aria-label="Next product image"
+                        className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/80 p-2.5 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700 lg:-right-10"
                       >
-                        <FaChevronRight className="text-sm" />
+                        <FaChevronRight className="text-xs" />
                       </button>
                     </>
                   ) : null}
-                  <div className="flex min-h-[340px] items-center justify-center sm:min-h-[420px]">
+
+                  <div className="flex min-h-[260px] w-full items-center justify-center sm:min-h-[430px]">
                     <img
                       src={
                         galleryImages?.[activeImage] ||
                         "/placeholder-appliance.jpg"
                       }
-                      alt={applianceData.product_name}
-                      className="relative z-[1] h-auto max-h-[320px] w-auto object-contain sm:max-h-[380px]"
-                      onError={(e) => {
-                        e.target.src =
-                          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23ffffff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='16' fill='%239ca3af'%3ENo Image Available%3C/text%3E%3C/svg%3E";
+                      alt={headerTitle + " product image"}
+                      loading="eager"
+                      decoding="async"
+                      className="relative z-[1] h-auto max-h-[280px] w-[min(290px,78vw)] max-w-none shrink-0 object-contain sm:max-h-[390px] sm:w-[320px]"
+                      onError={(event) => {
+                        event.currentTarget.src =
+                          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23ffffff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='16' fill='%239ca3af'%3ETV image%3C/text%3E%3C/svg%3E";
                       }}
                     />
                   </div>
 
                   {galleryImages.length > 1 ? (
-                    <div className="order-2 flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto px-1 py-1 sm:hidden">
-                      {galleryImages.slice(0, 6).map((image, index) => (
-                        <button
-                          key={`${image}-${index}`}
-                          type="button"
-                          onClick={() => setActiveImage(index)}
-                          aria-label={`View ${headerTitle} image ${index + 1}`}
-                          className={`flex h-14 w-14 shrink-0 snap-start items-center justify-center overflow-hidden rounded-xl border-2 bg-white p-1.5 transition-all ${
-                            activeImage === index
-                              ? "border-blue-500 shadow-sm"
-                              : "border-transparent hover:border-blue-200"
-                          }`}
-                        >
-                          <img
-                            src={image}
-                            alt={`${headerTitle} thumbnail ${index + 1}`}
-                            loading="lazy"
-                            className="h-full w-full object-contain"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-
-                  {galleryImages.length > 1 ? (
                     <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5">
-                      {galleryImages.map((_, index) => (
+                      {galleryImages.slice(0, 8).map((_, index) => (
                         <button
                           key={index}
                           type="button"
                           onClick={() => setActiveImage(index)}
-                          aria-label={`Go to image ${index + 1}`}
-                          className={`h-2 rounded-full transition-all duration-300 ${
-                            activeImage === index
-                              ? "w-10 bg-slate-700"
-                              : "w-2.5 bg-slate-300 hover:bg-slate-400"
-                          }`}
+                          aria-label={"Open product image " + (index + 1)}
+                          className={
+                            "h-1.5 rounded-full transition-all " +
+                            (activeImage === index
+                              ? "w-7 bg-blue-600"
+                              : "w-1.5 bg-slate-300")
+                          }
                         />
                       ))}
                     </div>
                   ) : null}
                 </div>
+
                 {galleryImages.length > 1 ? (
-                  <div className="order-2 hidden min-w-0 gap-2 sm:col-start-1 sm:row-start-1 sm:flex sm:flex-col">
+                  <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center">
                     {galleryImages.slice(0, 6).map((image, index) => (
                       <button
-                        key={`rail-${image}-${index}`}
+                        key={"tv-thumb-" + index}
                         type="button"
                         onClick={() => setActiveImage(index)}
-                        aria-label={`View ${headerTitle} image ${index + 1}`}
-                        className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white p-1.5 transition-all ${
-                          activeImage === index
-                            ? "border-blue-500 shadow-sm"
-                            : "border-transparent hover:border-blue-200"
-                        }`}
+                        aria-label={"View " + headerTitle + " image " + (index + 1)}
+                        className={
+                          "flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-white p-1 transition-all " +
+                          (activeImage === index
+                            ? "border-blue-500"
+                            : "border-transparent hover:border-blue-200")
+                        }
                       >
                         <img
                           src={image}
-                          alt={`${headerTitle} thumbnail ${index + 1}`}
+                          alt=""
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-contain"
                         />
                       </button>
@@ -3268,372 +3045,237 @@ const TVDetailCard = () => {
                 ) : null}
               </div>
 
-              <div className="mb-4 flex gap-2 lg:hidden">
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-100 bg-white py-3 font-semibold text-slate-700 shadow-[0_2px_2px_rgba(0,0,0,0.1)] transition-all hover:border-blue-200 hover:text-blue-700"
+              <div className="min-w-0">
+                <section
+                  id="detail-highlights"
+                  className="scroll-mt-[136px] min-w-0 bg-transparent p-0 sm:scroll-mt-[148px]"
                 >
-                  <FaShareAlt className="text-blue-500" />
-                  <span>Share</span>
-                </button>
-              </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
+                      Key Specs
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => handleTabClick("specifications")}
+                      className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 sm:text-sm"
+                    >
+                      View all specs
+                      <FaChevronRight className="text-[10px]" aria-hidden="true" />
+                    </button>
+                  </div>
 
-              {/* Variant Selection */}
-              {variants && variants.length > 0 && (
-                <div className="mb-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-600">
-                    Select variant
-                  </p>
-                  <h4 className="mt-1 text-lg font-black text-slate-950">
-                    Choose screen size
-                  </h4>
-                  <div className="mt-4 grid min-w-0 grid-cols-2 gap-3 sm:flex sm:overflow-x-auto sm:pb-1">
-                    {variants.map((variant, index) => (
-                      <button
-                        key={variant.id || index}
-                        onClick={() => setSelectedVariant(index)}
-                        aria-pressed={selectedVariant === index}
-                        className={`relative min-h-[88px] min-w-0 rounded-xl border-2 p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:min-w-[190px] sm:p-4 ${
-                          selectedVariant === index
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-slate-200 bg-transparent hover:border-blue-300 hover:bg-blue-50/60"
-                        }`}
-                      >
-                        {selectedVariant === index ? (
-                          <span className="absolute right-3 top-3 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
-                            <FaCheck className="text-[9px]" />
-                          </span>
-                        ) : null}
-                        <div className="pr-6 text-sm font-black leading-tight text-slate-900">
-                          {toSafeText(
+                  <div className="mt-2">
+                    {tvSummarySections.map((section) => {
+                      const Icon = section.Icon;
+                      return (
+                        <div
+                          key={section.key}
+                          className="border-b border-slate-200 py-3.5 first:pt-3 last:border-b-0"
+                        >
+                          <h3 className="flex items-center gap-2 text-[13px] font-semibold text-slate-800 sm:text-sm">
+                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-50">
+                              <Icon
+                                className={"text-[13px] " + section.color}
+                                aria-hidden="true"
+                              />
+                            </span>
+                            <span>{section.title}</span>
+                          </h3>
+                          {section.points.length > 0 ? (
+                            <dl className="mt-2 space-y-1.5 pl-1">
+                              {section.points.slice(0, 4).map((point, index) => (
+                                <div
+                                  key={section.key + "-" + index}
+                                  className="grid min-w-0 grid-cols-[minmax(92px,0.8fr)_minmax(0,1.2fr)] gap-x-3 text-[13px] leading-[1.55]"
+                                >
+                                  <dt className="text-slate-500">
+                                    {point.label}
+                                  </dt>
+                                  <dd className="min-w-0 break-words font-medium text-slate-700">
+                                    {point.value}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            </div>
+
+          <div className="mx-0 mb-4 mt-5 sm:mb-6">
+            <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.12fr)_minmax(330px,0.88fr)] lg:divide-x lg:divide-slate-200/80">
+              <div className="min-w-0 p-4 sm:p-6">
+                {variants && variants.length > 0 ? (
+                  <section>
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-600">
+                          Select variant
+                        </p>
+                        <h2 className="mt-1 text-lg font-bold tracking-tight text-slate-950">
+                          Choose screen size
+                        </h2>
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-500">
+                        {variants.length} option{variants.length === 1 ? "" : "s"}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                      {variants.map((variant, index) => {
+                        const selected = selectedVariant === index;
+                        const sizeLabel =
+                          toSafeText(
                             variant.capacity ||
                               variant.screen_size ||
                               variant.type ||
-                              applianceData.specifications?.screen_size ||
-                              `Variant ${index + 1}`,
-                          ) || `Variant ${index + 1}`}
-                        </div>
-                        <div className="mt-2 text-[11px] leading-tight text-slate-500">
-                          {toSafeText(
-                            variant.resolution ||
-                              variant.specification_summary ||
-                              applianceData.specifications?.resolution ||
-                              applianceData.specifications?.panel_type ||
-                              "",
-                          )}
-                        </div>
-                        <div
-                          className={`mt-2 text-lg font-black ${
-                            selectedVariant === index
-                              ? "text-blue-700"
-                              : "text-green-600"
-                          }`}
-                        >
-                          {RUPEE_SYMBOL}
-                          {formatPrice(getVariantBestPrice(variant))}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Details Section */}
-            <div className="relative isolate min-w-0 overflow-hidden rounded-[24px] bg-transparent p-4 sm:p-6 lg:p-7">
-              <div>
-                <div className="relative z-[1] flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-700 ring-1 ring-emerald-100">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      In stock
-                    </span>
-                    <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.24em] text-blue-600">
-                      {metaBrand || headerType}
-                    </p>
-                    <h1 className="mt-1 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl">
-                      {headerTitle}
-                    </h1>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleShare}
-                      aria-label="Share TV"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/70 text-slate-600 backdrop-blur-md transition hover:bg-white hover:text-blue-700"
-                    >
-                      <FaShareAlt className="text-sm" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate("/tech/compare")}
-                      className="hidden h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700 sm:inline-flex"
-                    >
-                      <FaPlus className="text-xs" />
-                      Compare
-                    </button>
-                  </div>
-                </div>
-
-                <div className="relative z-[1] mt-4">
-                  <p
-                    className={`text-sm leading-6 text-slate-600 sm:text-[15px] ${
-                      showHeaderSummaryFull ? "" : "line-clamp-2"
-                    }`}
-                  >
-                    {visibleHeaderSummary}
-                  </p>
-                  {headerSummaryHasMore ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowHeaderSummaryFull((current) => !current)
-                      }
-                      className="mt-1 text-sm font-bold text-blue-600 hover:text-blue-700"
-                    >
-                      {showHeaderSummaryFull ? "Show less" : "Read more"}
-                    </button>
-                  ) : null}
-                </div>
-
-                <div className="relative z-[1] mt-5 grid gap-3 sm:grid-cols-2">
-                  {headerSpecScoreBlock ? (
-                    <div className="rounded-2xl bg-transparent p-4">
-                      {headerSpecScoreBlock}
+                              applianceData.specifications?.screen_size,
+                          ) || "Variant " + (index + 1);
+                        return (
+                          <button
+                            key={variant.id || index}
+                            type="button"
+                            onClick={() => setSelectedVariant(index)}
+                            aria-pressed={selected}
+                            className={
+                              "relative min-h-[78px] min-w-0 rounded-xl border-2 p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:min-w-[150px] " +
+                              (selected
+                                ? "border-blue-500 bg-blue-50"
+                                : "border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/60")
+                            }
+                          >
+                            {selected ? (
+                              <span className="absolute right-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                                <FaCheck className="text-[9px]" />
+                              </span>
+                            ) : null}
+                            <span className="block pr-6 text-sm font-bold leading-tight text-slate-900">
+                              {sizeLabel}
+                            </span>
+                            {variant.resolution ||
+                            variant.specification_summary ||
+                            applianceData.specifications?.resolution ? (
+                              <span className="mt-1 block text-[11px] leading-tight text-slate-500">
+                                {toSafeText(
+                                  variant.resolution ||
+                                    variant.specification_summary ||
+                                    applianceData.specifications?.resolution,
+                                )}
+                              </span>
+                            ) : null}
+                            <span
+                              className={
+                                "mt-2 block text-lg font-black " +
+                                (selected
+                                  ? "text-blue-700"
+                                  : "text-emerald-600")
+                              }
+                            >
+                              {RUPEE_SYMBOL}
+                              {formatPrice(getVariantBestPrice(variant))}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  ) : null}
-                  <div className="rounded-2xl bg-transparent p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                          Market status
-                        </p>
-                        <p className="mt-1 text-base font-black text-emerald-600">
-                          Available
-                        </p>
-                      </div>
-                      {headerLaunchText ? (
-                        <span className="text-right text-xs leading-5 text-slate-500">
-                          Launched
-                          <br />
-                          <strong className="text-slate-800">
-                            {headerLaunchText}
-                          </strong>
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="mt-4">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        Starting price
-                      </p>
-                      <p className="mt-1 text-2xl font-black tracking-tight text-slate-950">
-                        {headlinePrice
-                          ? `${RUPEE_SYMBOL} ${formatPrice(headlinePrice)}`
-                          : "Price not announced"}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {currentVariantLabel ? (
-                  <div className="relative z-[1] mt-4 inline-flex rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-semibold text-slate-700">
-                    {currentVariantLabel}
-                  </div>
+                  </section>
                 ) : null}
-
-                {tvSummarySections.length > 0 ? (
-                  <div className="relative z-[1] mt-5 grid grid-cols-2 gap-1 rounded-2xl bg-transparent p-1 sm:grid-cols-4">
-                    {tvSummarySections.slice(0, 4).map((item) => {
-                      const Icon = item.Icon;
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          onClick={() => handleTabClick(item.key)}
-                          className="min-w-0 rounded-xl px-2 py-3 text-left transition hover:bg-white sm:px-3"
-                        >
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                            <Icon className="text-xs" />
-                          </span>
-                          <span className="mt-2 block truncate text-xs font-semibold text-slate-500">
-                            {item.title}
-                          </span>
-                          <span className="mt-1 block line-clamp-2 text-sm font-black leading-5 text-slate-900">
-                            {item.points[0]}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/tech/compare")}
-                  className="relative z-[1] mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700 sm:hidden"
-                >
-                  <FaBalanceScale className="text-sm" />
-                  Compare with another TV
-                </button>
               </div>
 
-              {/* Store Prices Section */}
-              {sortedStores.length > 0 && (
-                <div className="order-2 mb-5 mt-5">
-                  <div className="mb-4 flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-600">
-                        Best prices
-                      </p>
-                      <h3 className="mt-1 text-lg font-black text-slate-950">
-                        Buy from trusted stores
-                      </h3>
+              <div
+                id="detail-store-prices"
+                className="min-w-0 p-4 sm:p-6 lg:pl-7"
+              >
+                {sortedStores.length > 0 ? (
+                  <section>
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-blue-600">
+                          Best prices
+                        </p>
+                        <h2 className="mt-1 text-lg font-bold text-slate-950">
+                          Buy from trusted stores
+                        </h2>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">
+                        {sortedStores.length} offer{sortedStores.length === 1 ? "" : "s"}
+                      </span>
                     </div>
-                    <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">
-                      {sortedStores.length} offer
-                      {sortedStores.length === 1 ? "" : "s"}
-                    </span>
-                  </div>
 
-                  <div className="mt-4 space-y-3">
-                    {displayedStores.map((store, index) => {
-                      const visitUrl = getStoreVisitUrl(
-                        store.url,
-                        store.store_name,
-                        [
-                          applianceData?.brand,
-                          applianceData?.product_name ||
-                            applianceData?.model_number,
-                          store.variantName || store.variantSpec,
-                          applianceData?.specifications?.screen_size,
-                          applianceData?.specifications?.resolution,
-                        ]
-                          .filter(Boolean)
-                          .join(" "),
-                      );
-                      const hasStoreUrl = Boolean(visitUrl);
+                    <div className="space-y-2">
+                      {displayedStores.map((store, index) => {
+                        const visitUrl = getStoreVisitUrl(
+                          store.url,
+                          store.store_name,
+                          [
+                            applianceData?.brand,
+                            applianceData?.product_name ||
+                              applianceData?.model_number,
+                            store.variantName || store.variantSpec,
+                            applianceData?.specifications?.screen_size,
+                            applianceData?.specifications?.resolution,
+                          ]
+                            .filter(Boolean)
+                            .join(" "),
+                        );
+                        const hasStoreUrl = Boolean(visitUrl);
 
-                      return (
-                        <div
-                          key={store.id || index}
-                          className="flex min-h-[68px] min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#f8fafc] px-3 py-3 shadow-md transition-all duration-200 hover:border-blue-300 sm:gap-4 sm:px-4"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1.5">
-                              <img
-                                src={getStoreLogo(store.store_name)}
-                                alt={store.store_name}
-                                className="w-full h-full object-contain"
-                                onError={(e) => {
-                                  e.target.src = getLogo("");
-                                }}
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <h4 className="text-sm font-bold capitalize text-slate-900">
-                                {store.store_name}
-                              </h4>
-                              <p className="mt-1 text-base font-black text-emerald-600">
-                                {RUPEE_SYMBOL} {formatPrice(store.price)}
-                              </p>
-                            </div>
-                          </div>
-                          <a
-                            href={hasStoreUrl ? visitUrl : undefined}
-                            target="_blank"
-                            rel="noopener noreferrer nofollow"
-                            onClick={(e) => {
-                              if (!hasStoreUrl) e.preventDefault();
-                            }}
-                            className={`inline-flex min-w-[84px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2.5 text-xs font-bold transition-all duration-200 sm:min-w-[96px] sm:px-3 ${
-                              hasStoreUrl
-                                ? "bg-blue-600 text-white shadow-sm hover:bg-blue-700"
-                                : "cursor-not-allowed bg-slate-200 text-slate-500"
-                            }`}
-                          >
-                            <FaExternalLinkAlt className="text-xs" />
-                            {hasStoreUrl ? "Buy now" : "Unavailable"}
-                          </a>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {false ? (
-                <div className="order-1 mt-5 space-y-5">
-                  <div className="max-w-2xl">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-blue-600">
-                      Key Specifications
-                    </p>
-                    <h3 className="mt-2 text-xl font-semibold text-slate-900 sm:text-2xl">
-                      Main hardware highlights
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-500 sm:text-base">
-                      A quick breakdown of the display, audio, smart features,
-                      and connectivity details that matter most.
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-[0_2px_2px_rgba(0,0,0,0.1)] sm:p-4 md:p-5">
-                    <div className="grid items-stretch gap-3 md:grid-cols-2 lg:gap-5">
-                      {tvSummarySections.map((section) => {
-                        const Icon = section.Icon;
                         return (
                           <div
-                            key={section.key}
-                            className="flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-4 transition-all duration-200 sm:p-5"
+                            key={store.id || index}
+                            className="flex min-h-[68px] min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3 transition-colors hover:border-blue-300 sm:gap-4 sm:px-4"
                           >
-                            <div className="flex items-start gap-3">
-                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-50 ring-1 ring-slate-200">
-                                <Icon
-                                  className={`text-base ${section.color}`}
+                            <div className="flex min-w-0 items-center gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1.5">
+                                <img
+                                  src={getStoreLogo(store.store_name)}
+                                  alt={store.store_name}
+                                  className="h-full w-full object-contain"
+                                  onError={(event) => {
+                                    event.currentTarget.src = getLogo("");
+                                  }}
                                 />
                               </div>
                               <div className="min-w-0">
-                                <h4 className="text-[1rem] font-semibold leading-snug text-slate-900 sm:text-[1.08rem]">
-                                  {section.title}
-                                </h4>
-                                {section.description ? (
-                                  <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-slate-500">
-                                    {section.description}
-                                  </p>
-                                ) : null}
+                                <h3 className="text-sm font-semibold capitalize text-slate-900">
+                                  {store.store_name}
+                                </h3>
+                                <p className="mt-1 text-sm font-bold text-emerald-600">
+                                  {RUPEE_SYMBOL} {formatPrice(store.price)}
+                                </p>
                               </div>
                             </div>
-
-                            <ul className="mt-4 space-y-2.5">
-                              {section.points.slice(0, 3).map((point, idx) => (
-                                <li
-                                  key={idx}
-                                  className="flex items-start gap-2.5 text-sm leading-6 text-slate-700"
-                                >
-                                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
-                                  <span className="min-w-0">{point}</span>
-                                </li>
-                              ))}
-                            </ul>
+                            <a
+                              href={hasStoreUrl ? visitUrl : undefined}
+                              target="_blank"
+                              rel="noopener noreferrer nofollow"
+                              onClick={(event) => {
+                                if (!hasStoreUrl) event.preventDefault();
+                              }}
+                              className={
+                                "inline-flex min-w-[84px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2.5 text-xs font-bold transition-colors sm:min-w-[96px] sm:px-3 " +
+                                (hasStoreUrl
+                                  ? "bg-blue-600 text-white hover:bg-blue-700"
+                                  : "cursor-not-allowed bg-slate-200 text-slate-500")
+                              }
+                            >
+                              <FaExternalLinkAlt className="text-xs" />
+                              {hasStoreUrl ? "Buy now" : "Unavailable"}
+                            </a>
                           </div>
                         );
                       })}
                     </div>
-                  </div>
-                  <div className="flex justify-center pt-1 sm:justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleTabClick("specifications")}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-blue-700 bg-blue-700 px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-blue-800 sm:w-auto sm:py-2"
-                    >
-                      See full specifications
-                      <FaChevronRight className="text-xs" />
-                    </button>
-                  </div>
-                </div>
-              ) : null}
+                  </section>
+                ) : null}
+              </div>
             </div>
           </div>
-
+          </div>
           {activeTab === "specifications" ? (
             <div className="mt-6">
               <div className="min-w-0">{renderTabContent()}</div>

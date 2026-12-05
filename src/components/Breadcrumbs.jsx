@@ -23,7 +23,6 @@ const decodeSegment = (value = "") => {
 
 const titleCase = (value = "") =>
   decodeSegment(String(value || ""))
-    .replace(/-price-in-india$/i, "")
     .replace(/-comparison$/i, "")
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase())
@@ -80,6 +79,12 @@ const resolveVisibleHeading = () => {
 const buildCrumbs = (pathname, dynamicHeading) => {
   const cleanPath = String(pathname || "/").replace(/\/+$/g, "") || "/";
   if (cleanPath === "/") return [];
+  if (cleanPath === "/tech/tvs") {
+    return [
+      { label: "Home", path: "/" },
+      { label: "TVs", path: "/tech/tvs" },
+    ];
+  }
 
   const smartphoneListing = parseSmartphoneListingPath(cleanPath);
   if (smartphoneListing) {
@@ -162,7 +167,8 @@ const buildCrumbs = (pathname, dynamicHeading) => {
       segment,
     );
     if (!shouldSkipUtilitySegment) {
-      crumbs.push({ label, path: toCanonicalPagePath(accumulated) });
+      const crumbPath = accumulated === "/tvs" ? "/tech/tvs" : accumulated;
+      crumbs.push({ label, path: toCanonicalPagePath(crumbPath) });
     }
   });
 

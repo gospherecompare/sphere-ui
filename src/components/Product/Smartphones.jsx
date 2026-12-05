@@ -384,8 +384,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     () => new URLSearchParams(location.search || ""),
     [location.search],
   );
-  const legacyBrandParam = params.get("brand");
-  const legacyFeatureParam = params.get("feature");
+  const searchQueryParam = params.get("q") || "";
   const filterSlug = parsedListingRoute?.filterSlug || routeParams.priceSlug || routeParams.filterSlug || "";
   const routeBrandSlug = parsedListingRoute?.brandSlug || routeParams.brandSlug || "";
   const routeFeatureSlug = parsedListingRoute?.featureSlug || routeParams.featureSlug || "";
@@ -404,10 +403,10 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           ? "new"
           : normalizedFilterSlug;
   const normalizedBrandSlug = normalizeSmartphoneListingSlug(
-    routeBrandSlug || legacyBrandParam || "",
+    routeBrandSlug || "",
   );
   const normalizedFeature = normalizeSmartphoneListingSlug(
-    routeFeatureSlug || legacyFeatureParam || "",
+    routeFeatureSlug || "",
   );
   const shouldUseServerPagination =
     normalizedRoutePathname === SMARTPHONE_CANONICAL_LISTING_PATHS.all &&
@@ -531,42 +530,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     dispatch,
     shouldUseServerPagination,
     smartphoneAll ? smartphoneAll.length : 0,
-  ]);
-
-  // Normalize legacy query-based brand/feature routes into the canonical path shape.
-  useEffect(() => {
-    const hasLegacySeoQueryRoute =
-      !normalizedFilterSlug &&
-      (Boolean(legacyBrandParam) || Boolean(legacyFeatureParam));
-    const hasSeoListingRoute =
-      Boolean(routeBrandSlug) ||
-      Boolean(routeFeatureSlug) ||
-      hasLegacySeoQueryRoute;
-
-    if (!hasSeoListingRoute) return;
-
-    const nextParams = stripSmartphoneSeoQueryParams(location.search || "");
-    const desiredUrl = buildSmartphoneListingPath({
-      brand: normalizedBrandSlug,
-      feature: normalizedFeature,
-      query: nextParams,
-    });
-    const currentUrl = `${location.pathname}${location.search || ""}`;
-
-    if (desiredUrl !== currentUrl) {
-      navigate(desiredUrl, { replace: true });
-    }
-  }, [
-    location.pathname,
-    location.search,
-    navigate,
-    normalizedBrandSlug,
-    normalizedFeature,
-    normalizedFilterSlug,
-    routeBrandSlug,
-    routeFeatureSlug,
-    legacyBrandParam,
-    legacyFeatureParam,
   ]);
 
   const { getLogo, getStore, getStoreLogo } = useStoreLogos();
@@ -2411,7 +2374,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     params.get("sort") === "most-searched" ? "most-searched" : "featured",
   );
   const [searchPopularityOrder, setSearchPopularityOrder] = useState({});
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(searchQueryParam);
   const [brandFilterQuery, setBrandFilterQuery] = useState("");
   const [ramFilterQuery, setRamFilterQuery] = useState("");
   const [storageFilterQuery, setStorageFilterQuery] = useState("");
@@ -2451,6 +2414,10 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const [showHeroDescription, setShowHeroDescription] = useState(false);
   const [compareItems, setCompareItems] = useState([]);
   const [expandedCardDescriptions, setExpandedCardDescriptions] = useState({});
+
+  useEffect(() => {
+    setSearchQuery(searchQueryParam);
+  }, [searchQueryParam]);
 
   useEffect(() => {
     if (!shouldUseServerPagination) return;
@@ -7013,7 +6980,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
 
                         const renderStoreRows = (compact = false) => (
                           <div
-                            className={compact ? "space-y-2" : "space-y-2.5"}
+                            className={`flex flex-col ${compact ? "gap-2" : "gap-2.5"}`}
                           >
                             {priceRowsForDisplay.map((storePrice, i) => {
                               const storeObj =
@@ -7357,7 +7324,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                   ) : null}
                                 </div>
 
-                                <div className="grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3 sm:p-3">
+                                <div className="smartphone-card-spec-panel grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3 sm:p-3">
                                   <div className="flex min-w-0 flex-col">
                                     <div className="smartphone-card-media relative flex min-h-[132px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[220px]">
                                       {cardBadgeLabel ? (

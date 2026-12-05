@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildCanonicalComparePath,
   buildCanonicalComparePathFromDevices,
+  isCanonicalComparePath,
 } from "./compareRoutes";
 
 describe("compare canonical routes", () => {
@@ -24,5 +25,15 @@ describe("compare canonical routes", () => {
         ],
       }),
     ).toBe("/tech/compare/iphone-17-pro-and-pixel-10-comparison");
+  });
+
+  it("accepts only current comparison detail slugs", () => {
+    expect(
+      isCanonicalComparePath("/tech/compare/iphone-17-pro-and-pixel-10-comparison"),
+    ).toBe(true);
+    expect(isCanonicalComparePath("/tech/compare")).toBe(true);
+    expect(isCanonicalComparePath("/compare/iphone-and-pixel")).toBe(false);
+    expect(isCanonicalComparePath("/tech/compare/iphone-vs-pixel")).toBe(false);
+    expect(isCanonicalComparePath("/tech/compare/iphone-and-pixel")).toBe(false);
   });
 });

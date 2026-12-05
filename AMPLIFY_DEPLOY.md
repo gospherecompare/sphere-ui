@@ -1,34 +1,27 @@
-# Deploying MobilesX with Amplify Hosting
+# MobilesX frontend deployment
 
-## Connect the frontend repository
+## Target: AWS Amplify Gen 3
 
-The `frontend` directory is its own Git repository and is a submodule in the surrounding workspace. Connect the frontend repository directly in Amplify and use `/` as the app root. If you connect the surrounding workspace repository, Amplify may not check out the submodule contents.
+The project target is the new AWS Amplify Gen 3 platform. Its build settings are in `amplify.jsonc`: run `npm ci`, run `npm run build`, and publish `dist/`.
 
-Amplify reads [`amplify.yml`](./amplify.yml), installs Node.js 22 from [`.nvmrc`](./.nvmrc), runs `npm ci` and `npm run build`, then deploys `dist/`. Prerendered routes are emitted as `.html` files so Amplify serves clean, slashless URLs directly without redirecting them to directory URLs with trailing slashes.
+The config intentionally has no `spa_fallback`. Every indexable route is generated as a prerendered HTML file by the build. Gen 3's fallback serves `index.html` with HTTP 200 for an unmatched extensionless path; leaving it out allows unmatched paths to return 404. Confirm the result on the deployed app after each hosting change. See [AWS's SPA fallback reference](https://docs.aws.amazon.com/amplify/latest/userguide/migrate-app.html#single-page-app-fallback).
+
+Gen 3 builds and server-side code run on Node.js 24. The repository's `.nvmrc` does not select the Gen 3 runtime. See [AWS's Gen 3 migration guide](https://docs.aws.amazon.com/amplify/latest/userguide/migrate-app.html).
+
+## Classic Amplify Hosting configuration
+
+`amplify.yml` and `.nvmrc` are retained for the classic Amplify Hosting workflow. That build spec selects Node.js 22 and publishes `dist/`. These settings apply to classic Amplify Hosting only; they do not configure Gen 3. Do not treat the two configs as interchangeable, and do not remove either until AWS confirms which app and workflow are serving production.
+
+## Production status and release checks
+
+The repository cannot establish the active AWS product, deployed configuration, deployment commit, or Domain Management associations. Confirm those in the AWS account before calling a release complete. The frontend repository is nested in the surrounding workspace; deploy the committed frontend repository revision that was tested.
+
+After deployment, check the production commit SHA and run HTTP checks for the homepage, `/news`, `/about`, a product, a category, a comparison, a news article, and nonexistent product, news, and category paths. Confirm the valid routes serve their own prerendered HTML and the nonexistent routes return 404. Check `https://www.mobilesx.in/` separately in AWS Domain Management and with an HTTP/DNS probe. Do not add a hostname association or redirect as part of these checks.
+
+The canonical host remains `https://mobilesx.in`. This document does not authorize domain, canonical, or redirect changes.
 
 ## Build environment variables
 
-Add the existing Firebase web configuration as Amplify build environment variables so Firebase Authentication and messaging can initialize:
+Firebase browser configuration is compiled into the frontend. Configure the existing `VITE_FIREBASE_*` browser values in the hosting environment; never put server credentials in `VITE_` variables. The production API defaults to `https://api.mobilesx.in/api`.
 
-- `VITE_FIREBASE_API_KEY`
-- `VITE_FIREBASE_AUTH_DOMAIN`
-- `VITE_FIREBASE_PROJECT_ID`
-- `VITE_FIREBASE_STORAGE_BUCKET`
-- `VITE_FIREBASE_MESSAGING_SENDER_ID`
-- `VITE_FIREBASE_APP_ID`
-- `VITE_FIREBASE_MEASUREMENT_ID`
-- `VITE_FIREBASE_VAPID_KEY`
-
-The production API defaults to `https://api.mobilesx.in/api`. If Amplify has a `VITE_API_BASE_URL` environment variable, set it to `https://api.mobilesx.in/api` as well so it does not override the code default. These values are compiled into the browser bundle, so do not put server credentials in `VITE_` variables.
-
-Add `mobilesx.in` to Firebase Authentication's authorized domains.
-
-## Keep Amplify redirects disabled
-
-This deployment does not use Amplify redirect or rewrite rules and does not generate legacy redirect pages. The canonical routes are built as `.html` files and served directly at their slashless URLs. Old URL aliases that are not canonical build routes can return 404.
-
-Do not add a `www.mobilesx.in` to `mobilesx.in` redirect. Associate only `mobilesx.in` in Amplify Domain management if the site should have no redirects.
-
-## Attach the production domain
-
-In Amplify Hosting, add `mobilesx.in` under **Domain management** and associate it with the production branch. Complete the DNS records Amplify shows and wait for the managed certificate to become active. The app's canonical links, Open Graph URLs, robots file, and sitemaps already use `https://mobilesx.in/`.
+Keep `.env` out of source handover ZIPs. It is ignored by Git, but an archive created from the full working directory can still include it.

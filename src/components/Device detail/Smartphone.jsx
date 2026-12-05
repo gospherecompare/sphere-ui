@@ -52,7 +52,7 @@ import Spinner from "../ui/Spinner";
 import MobilesXSpecScore from "../ui/MobileXSpecScore";
 import NotFound from "../Static/NotFound";
 import Breadcrumbs from "../Breadcrumbs";
-import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import SEO from "../SEO";
 import { smartphoneMeta } from "../../constants/meta";
 import {
@@ -90,7 +90,6 @@ import { SMARTPHONE_FEATURE_CATALOG } from "../../utils/smartphonePopularFeature
 import {
   SMARTPHONE_CANONICAL_LISTING_PATHS,
   buildSmartphoneBrandPath,
-  buildSmartphoneDetailPath,
   buildSmartphoneFeaturePath,
   parseSmartphoneDetailPath,
 } from "../../utils/smartphoneListingRoutes";
@@ -102,8 +101,6 @@ import {
   toCloudinaryResponsiveSrcSet,
 } from "../../utils/cloudinaryImage";
 
-const SMARTPHONE_SEO_SUFFIX = "-price-in-india";
-const SMARTPHONE_SEO_SUFFIX_ALIAS = "-price-in-indi";
 const SITE_ORIGIN = "https://mobilesx.in";
 const LINKED_NEWS_LIMIT = 3;
 const CURRENT_MONTH_YEAR = new Intl.DateTimeFormat("en-US", {
@@ -604,119 +601,20 @@ const MobileDetailCard = () => {
   const { getLogo, getStore, getStoreLogo } = useStoreLogos();
   const navigate = useNavigate();
 
-  const params = useParams();
   const location = useLocation();
-  const normalizeSeoSlug = useCallback((slugValue) => {
-    const slug = String(slugValue || "")
-      .toLowerCase()
-      .trim();
-    if (!slug) return "";
-    if (slug.endsWith(SMARTPHONE_SEO_SUFFIX)) {
-      return slug.slice(0, -SMARTPHONE_SEO_SUFFIX.length).replace(/-+$/g, "");
-    }
-    if (slug.endsWith(SMARTPHONE_SEO_SUFFIX_ALIAS)) {
-      return slug
-        .slice(0, -SMARTPHONE_SEO_SUFFIX_ALIAS.length)
-        .replace(/-+$/g, "");
-    }
-    return slug;
-  }, []);
-  const toSeoDetailSlug = useCallback(
-    (slugValue) => {
-      const base = normalizeSeoSlug(slugValue);
-      return base ? `${base}${SMARTPHONE_SEO_SUFFIX}` : "";
-    },
-    [normalizeSeoSlug],
-  );
-  const getPreferredDeviceRouteSeed = useCallback((device) => {
-    for (const value of [
-      device?.name,
-      device?.product_name,
-      device?.productName,
-      device?.basic_info?.product_name,
-      device?.model,
-      device?.model_number,
-      device?.basic_info?.model,
-      device?.basic_info?.model_number,
-      device?.brand,
-    ]) {
-      const slug = generateSlug(value || "");
-      if (slug) return slug;
-    }
-    return "";
-  }, []);
-  const getCanonicalSeoSlugForDevice = useCallback(
-    (device) => {
-      const seed = getPreferredDeviceRouteSeed(device);
-      return seed ? toSeoDetailSlug(seed) : "";
-    },
-    [getPreferredDeviceRouteSeed, toSeoDetailSlug],
-  );
   const query = new URLSearchParams(location.search);
   const model = query.get("model");
   const variantQuery = query.get("variantId") || query.get("variant_id");
   const ramParam = query.get("ram");
   const storageParam = query.get("storage");
-  const routeProductId = useMemo(() => {
-    const rawId =
-      location.state?.productId ??
-      location.state?.product_id ??
-      location.state?.id ??
-      null;
-    const numericId = Number(rawId);
-    return Number.isInteger(numericId) && numericId > 0 ? numericId : null;
-  }, [location.state]);
-
-  // Extract slug from route params (SEO-friendly slug-based URL)
   const canonicalDetailRoute = useMemo(
     () => parseSmartphoneDetailPath(location.pathname),
     [location.pathname],
   );
-  const routeSlug =
-    params.slug ||
-    (canonicalDetailRoute
-      ? `${canonicalDetailRoute.brandSlug}-${canonicalDetailRoute.modelSlug}`
-      : null);
-  const normalizedRouteSlug = useMemo(
-    () =>
-      canonicalDetailRoute
-        ? `${canonicalDetailRoute.brandSlug}-${canonicalDetailRoute.modelSlug}${SMARTPHONE_SEO_SUFFIX}`
-        : String(routeSlug || "")
-            .toLowerCase()
-            .trim()
-            .replace(/\/+$/g, ""),
-    [canonicalDetailRoute, routeSlug],
-  );
-  const routeBaseSlug = useMemo(
-    () => normalizeSeoSlug(routeSlug),
-    [normalizeSeoSlug, routeSlug],
-  );
-  const canonicalRouteSlug = useMemo(
-    () =>
-      canonicalDetailRoute
-        ? `${canonicalDetailRoute.brandSlug}-${canonicalDetailRoute.modelSlug}${SMARTPHONE_SEO_SUFFIX}`
-        : routeSlug
-          ? toSeoDetailSlug(routeSlug)
-          : "",
-    [canonicalDetailRoute, routeSlug, toSeoDetailSlug],
-  );
-  const hasRecoverableSeoAlias = useMemo(
-    () =>
-      Boolean(
-        routeSlug &&
-        !canonicalDetailRoute &&
-        canonicalRouteSlug &&
-        normalizedRouteSlug.endsWith(SMARTPHONE_SEO_SUFFIX_ALIAS),
-      ),
-    [canonicalDetailRoute, canonicalRouteSlug, normalizedRouteSlug, routeSlug],
-  );
-  const shouldRenderAliasNotFound = Boolean(
-    routeSlug &&
-    !canonicalDetailRoute &&
-    canonicalRouteSlug &&
-    normalizedRouteSlug !== canonicalRouteSlug &&
-    !hasRecoverableSeoAlias,
-  );
+  const routeSlug = canonicalDetailRoute
+    ? `${canonicalDetailRoute.brandSlug}-${canonicalDetailRoute.modelSlug}`
+    : null;
+  const routeBaseSlug = routeSlug;
 
   // Convert slug to searchable model name
   const modelFromSlug = routeBaseSlug
@@ -728,7 +626,7 @@ const MobileDetailCard = () => {
   const findDeviceBySlug = useCallback(
     (slug) => {
       if (!slug || !smartphone) return null;
-      const searchSlug = generateSlug(normalizeSeoSlug(slug));
+      const searchSlug = generateSlug(slug);
       return (Array.isArray(smartphone) ? smartphone : [smartphone]).find((d) =>
         [
           d?.name,
@@ -739,114 +637,11 @@ const MobileDetailCard = () => {
           d?.basic_info?.product_name,
           d?.basic_info?.model,
           d?.basic_info?.model_number,
-        ].some((value) => generateSlug(normalizeSeoSlug(value)) === searchSlug),
+        ].some((value) => generateSlug(value) === searchSlug),
       );
     },
-    [smartphone, normalizeSeoSlug],
+    [smartphone],
   );
-
-  useEffect(() => {
-    if (!canonicalRouteSlug || shouldRenderAliasNotFound) return;
-    const currentPath =
-      typeof window !== "undefined"
-        ? window.location.pathname
-        : location.pathname || "";
-    const normalizedCurrentPath =
-      currentPath && currentPath.length > 1
-        ? currentPath.replace(/\/+$/g, "")
-        : currentPath || "/";
-    const desiredPath =
-      canonicalDetailRoute?.canonicalPath || `/smartphones/${canonicalRouteSlug}`;
-
-    if (normalizedCurrentPath !== desiredPath) {
-      navigate(`${desiredPath}${location.search || ""}`, {
-        replace: true,
-        state: location.state,
-      });
-    }
-  }, [
-    canonicalRouteSlug,
-    canonicalDetailRoute,
-    location.pathname,
-    location.search,
-    location.state,
-    navigate,
-    shouldRenderAliasNotFound,
-  ]);
-
-  // Update URL to match canonical slug-based path if needed
-  useEffect(() => {
-    if (shouldRenderAliasNotFound) return;
-    const mobileDataLocal = selectedDevice?.smartphones?.[0] || selectedDevice;
-    if (!mobileDataLocal || !routeSlug) return;
-
-    const requestedSlug = generateSlug(normalizeSeoSlug(routeSlug));
-    const selectedMatchesRoute = [
-      mobileDataLocal?.name,
-      mobileDataLocal?.model,
-      mobileDataLocal?.product_name,
-      mobileDataLocal?.productName,
-      mobileDataLocal?.model_number,
-      mobileDataLocal?.basic_info?.product_name,
-      mobileDataLocal?.basic_info?.model,
-      mobileDataLocal?.basic_info?.model_number,
-    ].some((value) => generateSlug(normalizeSeoSlug(value)) === requestedSlug);
-    if (!selectedMatchesRoute) return;
-
-    const canonicalSeoSlug = getCanonicalSeoSlugForDevice(mobileDataLocal);
-    if (!canonicalSeoSlug) return;
-
-    const productName =
-      mobileDataLocal?.product_name ||
-      mobileDataLocal?.productName ||
-      mobileDataLocal?.name ||
-      mobileDataLocal?.model ||
-      mobileDataLocal?.basic_info?.product_name ||
-      mobileDataLocal?.basic_info?.model ||
-      "";
-    const productBrand =
-      mobileDataLocal?.brand_name ||
-      mobileDataLocal?.brand ||
-      mobileDataLocal?.basic_info?.brand_name ||
-      mobileDataLocal?.basic_info?.brand ||
-      "";
-    const desiredPath = buildSmartphoneDetailPath(productName, productBrand);
-    const nextSearchParams = new URLSearchParams(location.search || "");
-    // Strip lookup/share-only params only when we truly need to correct the
-    // pathname. If the user requested the canonical path with extra params like
-    // `?id=146`, keep the page in place and rely on canonical/noindex tags
-    // instead of client-side redirecting.
-    [
-      "id",
-      "model",
-      "shared",
-      "variantId",
-      "variant_id",
-      "storeId",
-      "store_id",
-      "storeName",
-      "store",
-    ].forEach((key) => nextSearchParams.delete(key));
-    const normalizedCurrentPath =
-      window.location.pathname && window.location.pathname.length > 1
-        ? window.location.pathname.replace(/\/+$/g, "")
-        : window.location.pathname || "/";
-
-    if (normalizedCurrentPath !== desiredPath) {
-      const nextSearch = nextSearchParams.toString();
-      const desiredUrl = `${desiredPath}${nextSearch ? `?${nextSearch}` : ""}`;
-      navigate(desiredUrl, { replace: true, state: location.state });
-    }
-  }, [
-    getCanonicalSeoSlugForDevice,
-    selectedDevice,
-    routeSlug,
-    navigate,
-    location.search,
-    location.state,
-    normalizeSeoSlug,
-    shouldRenderAliasNotFound,
-  ]);
 
   // Prefer a locally-resolved device (by slug) before falling back to
   // `selectedDevice` which may have been set via other flows.
@@ -856,7 +651,7 @@ const MobileDetailCard = () => {
   const doesDeviceMatchRoute = useCallback(
     (device) => {
       if (!device || !routeBaseSlug) return false;
-      const searchSlug = generateSlug(normalizeSeoSlug(routeBaseSlug));
+      const searchSlug = generateSlug(routeBaseSlug);
       return [
         device?.name,
         device?.model,
@@ -866,9 +661,9 @@ const MobileDetailCard = () => {
         device?.basic_info?.product_name,
         device?.basic_info?.model,
         device?.basic_info?.model_number,
-      ].some((value) => generateSlug(normalizeSeoSlug(value)) === searchSlug);
+      ].some((value) => generateSlug(value) === searchSlug);
     },
-    [normalizeSeoSlug, routeBaseSlug],
+    [routeBaseSlug],
   );
   const selectedResolvedForRoute = useMemo(
     () =>
@@ -881,31 +676,16 @@ const MobileDetailCard = () => {
   );
 
   useEffect(() => {
-    if (shouldRenderAliasNotFound || !routeSlug) return;
-    const identifier = canonicalDetailRoute
-      ? {
-          brandSlug: canonicalDetailRoute.brandSlug,
-          modelSlug: canonicalDetailRoute.modelSlug,
-        }
-      : localResolved?.id ??
-        localResolved?.product_id ??
-        routeProductId ??
-        routeBaseSlug;
-    if (!identifier) return;
+    if (!canonicalDetailRoute) return;
+    const identifier = {
+      brandSlug: canonicalDetailRoute.brandSlug,
+      modelSlug: canonicalDetailRoute.modelSlug,
+    };
     const fetchKey = `${routeSlug}:${JSON.stringify(identifier)}`;
     if (detailFetchKeyRef.current === fetchKey) return;
     detailFetchKeyRef.current = fetchKey;
     fetchDevice(identifier);
-  }, [
-    fetchDevice,
-    canonicalDetailRoute,
-    localResolved,
-    routeProductId,
-    routeBaseSlug,
-    routeSlug,
-    selectedResolvedForRoute,
-    shouldRenderAliasNotFound,
-  ]);
+  }, [canonicalDetailRoute, fetchDevice, routeSlug]);
   // Normalize incoming device object into a shape the UI expects.
   const detectAiPhone = (d) => {
     if (!d) return false;
@@ -2863,47 +2643,10 @@ Price: ${price}
     };
   };
 
-  // compute canonical product URL for sharing/copying
-  const slugify = (str = "") =>
-    String(str)
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-
-  const canonicalProductPath = useMemo(() => {
-    const product =
-      mobileData ||
-      selectedResolvedForRoute ||
-      localResolved ||
-      (!routeSlug ? selectedResolved : null);
-    const productName =
-      product?.product_name ||
-      product?.productName ||
-      product?.name ||
-      product?.basic_info?.product_name ||
-      product?.model ||
-      product?.basic_info?.model ||
-      "";
-    const productBrand =
-      product?.brand_name ||
-      product?.brand ||
-      product?.basic_info?.brand_name ||
-      product?.basic_info?.brand ||
-      "";
-
-    return productName
-      ? buildSmartphoneDetailPath(productName, productBrand)
-      : canonicalDetailRoute?.canonicalPath || location.pathname || "/";
-  }, [
-    canonicalDetailRoute,
-    localResolved,
-    location.pathname,
-    mobileData,
-    routeSlug,
-    selectedResolved,
-    selectedResolvedForRoute,
-  ]);
+  const canonicalProductPath = useMemo(
+    () => canonicalDetailRoute?.canonicalPath || location.pathname || "/",
+    [canonicalDetailRoute, location.pathname],
+  );
   const getCanonicalUrl = useMemo(
     () => toCanonicalPageUrl(canonicalProductPath, SITE_ORIGIN),
     [canonicalProductPath],
@@ -4637,19 +4380,7 @@ Price: ${price}
   }
 
   if (!loading && !mobileData) {
-    return (
-      <div className="max-w-4xl mx-auto p-4">
-        <div className="rounded-lg bg-white p-8 text-center ">
-          <div className="text-gray-400 text-6xl mb-4">ðŸ“±</div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
-            Device Not Found
-          </h3>
-          <p className="text-gray-600 text-sm">
-            The requested mobile device could not be found.
-          </p>
-        </div>
-      </div>
-    );
+    return <NotFound />;
   }
 
   const rearMainCamera = mobileData?.camera?.rear_camera?.main_camera;
@@ -5032,10 +4763,6 @@ Price: ${price}
   const heroMemorySection = detailInfoSections.find(
     (section) => section.key === "memory",
   );
-
-  if (shouldRenderAliasNotFound) {
-    return <NotFound />;
-  }
 
   // If initial loading state (no mobileData yet), render spinner now
   if (showInitialLoading) {

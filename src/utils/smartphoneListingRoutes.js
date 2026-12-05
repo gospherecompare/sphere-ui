@@ -182,10 +182,7 @@ export const inferSmartphoneBrandSlug = (productName = "") => {
 };
 
 export const buildSmartphoneDetailPath = (productName = "", brand = "") => {
-  const fullSlug = normalizeSmartphoneListingSlug(productName).replace(
-    /-price-in-india$/,
-    "",
-  );
+  const fullSlug = normalizeSmartphoneListingSlug(productName);
   if (!fullSlug) return SMARTPHONE_CANONICAL_LISTING_PATHS.all;
 
   const brandSlug = normalizeSmartphoneListingSlug(brand) ||
@@ -199,12 +196,8 @@ export const buildSmartphoneDetailPath = (productName = "", brand = "") => {
 };
 
 export const parseSmartphoneDetailPath = (pathname = "") => {
-  const rawPath = String(pathname || "").replace(/\/+$/g, "") || "/";
-  const normalizedPath = rawPath.replace(
-    /^\/india(?=\/smartphones(?:\/|$))/i,
-    "",
-  );
-  const canonical = normalizedPath.match(
+  const cleanPath = String(pathname || "").replace(/\/+$/g, "") || "/";
+  const canonical = cleanPath.match(
     /^\/smartphones\/brands\/([^/]+)\/([^/]+)$/i,
   );
   if (canonical) {
@@ -215,29 +208,58 @@ export const parseSmartphoneDetailPath = (pathname = "") => {
       brandSlug,
       modelSlug,
       canonicalPath: `${SMARTPHONE_ROOT}/brands/${brandSlug}/${modelSlug}`,
-      isLegacy: normalizedPath !== rawPath,
     };
   }
+  return null;
+};
 
-  const legacy = normalizedPath.match(/^\/(?:smartphones|smartphone)\/([^/]+)$/i);
-  if (!legacy) return null;
-  const legacySlug = normalizeSmartphoneListingSlug(legacy[1]).replace(
-    /-price-in-indi(?:a)?$/,
-    "",
-  );
-  if (!legacySlug || ["latest", "upcoming", "top"].includes(legacySlug)) {
-    return null;
+export const matchesCanonicalSmartphoneProduct = (product, route = {}) => {
+  const brandSlug = normalizeSmartphoneListingSlug(route.brandSlug);
+  const modelSlug = normalizeSmartphoneListingSlug(route.modelSlug);
+  if (!product || !brandSlug || !modelSlug) return false;
+
+  const nested = product.smartphone || {};
+  const responseBrands = [
+    product.brand_slug,
+    product.brandSlug,
+    product.brand_name,
+    product.brandName,
+    product.brand,
+    nested.brand_slug,
+    nested.brandSlug,
+    nested.brand_name,
+    nested.brandName,
+    nested.brand,
+  ].filter((value) => typeof value === "string" && value.trim());
+  if (
+    !responseBrands.length ||
+    responseBrands.some(
+      (value) => normalizeSmartphoneListingSlug(value) !== brandSlug,
+    )
+  ) {
+    return false;
   }
-  const brandSlug = inferSmartphoneBrandSlug(legacySlug);
-  const modelSlug = legacySlug.startsWith(`${brandSlug}-`)
-    ? legacySlug.slice(brandSlug.length + 1)
-    : legacySlug;
-  return {
-    brandSlug,
-    modelSlug,
-    canonicalPath: `${SMARTPHONE_ROOT}/brands/${brandSlug}/${modelSlug || legacySlug}`,
-    isLegacy: true,
-  };
+
+  const responseModel = [
+    product.model_slug,
+    product.modelSlug,
+    product.slug,
+    product.product_name,
+    product.productName,
+    product.name,
+    nested.model_slug,
+    nested.modelSlug,
+    nested.slug,
+    nested.product_name,
+    nested.productName,
+    nested.name,
+  ].find((value) => typeof value === "string" && value.trim());
+  const modelSlugResponse = normalizeSmartphoneListingSlug(responseModel);
+  const normalizedModelSlug = modelSlugResponse.startsWith(`${brandSlug}-`)
+    ? modelSlugResponse.slice(brandSlug.length + 1)
+    : modelSlugResponse;
+
+  return normalizedModelSlug === modelSlug;
 };
 
 export const toReadableListingLabel = (value = "") => {
@@ -315,15 +337,14 @@ const featurePath = (feature) => {
 
 const listingPath = ({ brand = "", feature = "" } = {}) => {
   const brandSlug = normalizeSmartphoneListingSlug(brand);
-  const featureRoute = featurePath(feature);
-  if (brandSlug && featureRoute) {
-    const [, , , , category, urlSlug] = featureRoute.split("/");
-    return `${SMARTPHONE_ROOT}/brands/${brandSlug}/features/${category}/${urlSlug}`;
+  const featureMeta = getSmartphoneFeatureRouteMeta(feature);
+  if (brandSlug && featureMeta) {
+    return `${SMARTPHONE_ROOT}/brands/${brandSlug}/features/${featureMeta.category}/${featureMeta.urlSlug}`;
   }
   if (brandSlug) {
     return `${SMARTPHONE_ROOT}/brands/${brandSlug}/models`;
   }
-  return featureRoute || SMARTPHONE_CANONICAL_LISTING_PATHS.all;
+  return featurePath(feature) || SMARTPHONE_CANONICAL_LISTING_PATHS.all;
 };
 
 export const buildSmartphoneListingPath = ({
@@ -392,10 +413,7 @@ export const parseSmartphoneListingPath = (pathname = "") => {
   const rawPath = String(pathname || "").trim();
   if (!rawPath) return null;
   const trimmedPath = rawPath.replace(/\/+$/g, "") || "/";
-  const normalizedPath = trimmedPath.replace(
-    /^\/india(?=\/smartphones(?:\/|$))/i,
-    "",
-  );
+  const normalizedPath = trimmedPath;
   if (normalizedPath === "/") return null;
 
   const canonicalStatic = Object.entries(SMARTPHONE_CANONICAL_LISTING_PATHS).find(
@@ -465,89 +483,6 @@ export const parseSmartphoneListingPath = (pathname = "") => {
         canonicalPath: buildSmartphoneFilterPath(filterSlug),
       });
     }
-  }
-
-  if (normalizedPath === "/smartphones" || normalizedPath === "/smartphone") {
-    return result({ canonicalPath: SMARTPHONE_CANONICAL_LISTING_PATHS.all });
-  }
-  if (normalizedPath === "/smartphones/latest") {
-    return result({
-      filterSlug: "new",
-      canonicalPath: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
-    });
-  }
-  if (
-    normalizedPath === "/smartphones/upcoming" ||
-    normalizedPath === "/smartphones/filter/upcoming"
-  ) {
-    return result({
-      filterSlug: "upcoming",
-      canonicalPath: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
-    });
-  }
-  if (
-    normalizedPath === "/trending/smartphones" ||
-    normalizedPath === "/smartphones/discover/trending/weekly" ||
-    normalizedPath === "/smartphones/top" ||
-    normalizedPath === "/smartphones/filter/trending"
-  ) {
-    return result({
-      filterSlug: "trending",
-      canonicalPath: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
-    });
-  }
-
-  const legacyFilter = normalizedPath.match(/^\/smartphones\/filter\/([^/]+)$/i);
-  if (legacyFilter) {
-    const filterSlug = normalizeSmartphoneListingSlug(legacyFilter[1]);
-    const canonicalPath = buildSmartphoneFilterPath(filterSlug);
-    if (canonicalPath !== SMARTPHONE_CANONICAL_LISTING_PATHS.all) {
-      return result({ filterSlug, canonicalPath });
-    }
-  }
-
-  const legacyBrandFeature = normalizedPath.match(
-    /^\/smartphones\/brand\/([^/]+)\/feature\/([^/]+)$/i,
-  );
-  if (legacyBrandFeature) {
-    const brandSlug = normalizeSmartphoneListingSlug(legacyBrandFeature[1]);
-    const featureSlug = normalizeSmartphoneListingSlug(legacyBrandFeature[2]);
-    return result({
-      brandSlug,
-      featureSlug,
-      canonicalPath: listingPath({ brand: brandSlug, feature: featureSlug }),
-    });
-  }
-
-  const legacyFeatureBrand = normalizedPath.match(
-    /^\/smartphones\/feature\/([^/]+)\/brand\/([^/]+)$/i,
-  );
-  if (legacyFeatureBrand) {
-    const featureSlug = normalizeSmartphoneListingSlug(legacyFeatureBrand[1]);
-    const brandSlug = normalizeSmartphoneListingSlug(legacyFeatureBrand[2]);
-    return result({
-      brandSlug,
-      featureSlug,
-      canonicalPath: listingPath({ brand: brandSlug, feature: featureSlug }),
-    });
-  }
-
-  const legacyBrand = normalizedPath.match(/^\/smartphones\/brand\/([^/]+)$/i);
-  if (legacyBrand) {
-    const brandSlug = normalizeSmartphoneListingSlug(legacyBrand[1]);
-    return result({
-      brandSlug,
-      canonicalPath: listingPath({ brand: brandSlug }),
-    });
-  }
-
-  const legacyFeature = normalizedPath.match(/^\/smartphones\/feature\/([^/]+)$/i);
-  if (legacyFeature) {
-    const featureSlug = normalizeSmartphoneListingSlug(legacyFeature[1]);
-    return result({
-      featureSlug,
-      canonicalPath: listingPath({ feature: featureSlug }),
-    });
   }
 
   return null;

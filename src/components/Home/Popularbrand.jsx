@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowRight, FaChevronDown, FaLayerGroup } from "react-icons/fa";
+import { buildLaptopListingPath } from "../../utils/laptopListingRoutes";
 import { buildPublicSmartphoneBrandPath } from "../../utils/smartphoneListingRoutes";
 import { useHomeData } from "./HomeDataContext";
 import { HomeSectionHeader, HomeSkeleton } from "./HomeUi";
@@ -24,13 +25,13 @@ const BrandMark = ({ brand }) => {
 const getBrandPath = (brand) => {
   const category = String(brand?.category || "").toLowerCase();
   if (category.includes("tv") || category.includes("television") || category.includes("appliance")) {
-    return `/tvs?brand=${encodeURIComponent(brand.slug)}`;
+    return `/tech/tvs?brand=${encodeURIComponent(brand.slug)}`;
   }
   if (category.includes("network") || category.includes("router") || category.includes("wifi")) {
     return `/networking?brand=${encodeURIComponent(brand.slug)}`;
   }
   if (category.includes("laptop") || category.includes("computer")) {
-    return "/brands";
+    return buildLaptopListingPath({ brand: brand.slug });
   }
   return buildPublicSmartphoneBrandPath(brand.slug);
 };
@@ -76,7 +77,7 @@ const PopularBrands = () => {
           titleId="home-v2-brands-title"
           title="Jump directly to the makers you trust"
           copy="Real brands from the MobilesX catalogue, arranged as a fast visual index instead of another product-card grid."
-          actionTo="/brands"
+          actionTo="/#home-v2-brand-list"
           actionLabel="Browse every brand"
           artVariant="brands"
           artCaption={`${brands.length} active catalogue brands`}
@@ -135,7 +136,7 @@ const PopularBrands = () => {
                     <FaChevronDown aria-hidden="true" />
                   </button>
 
-                  <Link to="/brands" className="home-v2-brand-index__directory-link">
+                  <Link to="/#home-v2-brand-list" className="home-v2-brand-index__directory-link">
                     Full brand directory <FaArrowRight aria-hidden="true" />
                   </Link>
                 </div>

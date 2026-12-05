@@ -13,6 +13,12 @@ import {
 import { readPreloadedApiResponse } from "../utils/preloadedApi";
 import { API_ORIGIN_URL, buildApiUrl } from "../utils/apiUrl";
 import { fetchPublicJson } from "../utils/publicJsonRequest";
+import {
+  createBreadcrumbSchema,
+  createCollectionSchema,
+  createItemListSchema,
+} from "../utils/schemaGenerators";
+import { POPULAR_COMPARISONS_SEO } from "../utils/popularComparisonsSeo";
 import SEO from "./SEO";
 
 const normalizeText = (value) => String(value || "").trim();
@@ -234,13 +240,75 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
       .slice(0, 12);
   }, [localComparisons, remoteComparisons]);
 
+  const comparisonSchema = useMemo(() => {
+    const items = comparisons.map((item) => ({
+      name: `${item.leftName} vs ${item.rightName}`,
+      url: buildComparePath(item),
+      image: item.leftImage || undefined,
+    }));
+
+    return [
+      createBreadcrumbSchema([
+        { label: "Home", url: "/" },
+        {
+          label: "Popular Comparisons",
+          url: POPULAR_COMPARISONS_SEO.canonicalPath,
+        },
+      ]),
+      createCollectionSchema({
+        name: POPULAR_COMPARISONS_SEO.title,
+        description: POPULAR_COMPARISONS_SEO.description,
+        url: POPULAR_COMPARISONS_SEO.canonicalPath,
+      }),
+      createItemListSchema({
+        name: "Popular phone comparisons in India",
+        description: POPULAR_COMPARISONS_SEO.description,
+        url: POPULAR_COMPARISONS_SEO.canonicalPath,
+        items,
+      }),
+    ];
+  }, [comparisons]);
+
   useEffect(() => {
     setActiveIndex((current) =>
       Math.min(current, Math.max(0, comparisons.length - 1)),
     );
   }, [comparisons.length]);
 
-  if (comparisons.length === 0) return null;
+  if (comparisons.length === 0) {
+    return (
+      <>
+        <SEO
+          title={POPULAR_COMPARISONS_SEO.title}
+          description={POPULAR_COMPARISONS_SEO.description}
+          url={POPULAR_COMPARISONS_SEO.canonicalPath}
+          schema={comparisonSchema}
+        />
+        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-600">
+              Compare phones
+            </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+              Popular phone comparisons in India
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+              Popular matchups are being updated. You can still compare phone
+              prices, displays, performance, cameras and battery specifications
+              side by side.
+            </p>
+            <Link
+              to="/tech/compare"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700"
+            >
+              Start a comparison
+              <FaArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+        </main>
+      </>
+    );
+  }
 
   const getCards = () =>
     Array.from(
@@ -295,9 +363,10 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
   return (
     <>
       <SEO
-        title="Popular Mobile Comparisons in India | MobilesX"
-        description="Explore popular smartphone comparisons in India with side-by-side specifications, key differences, features and buying insights."
-        url="https://mobilesx.in/popular-comparisons"
+        title={POPULAR_COMPARISONS_SEO.title}
+        description={POPULAR_COMPARISONS_SEO.description}
+        url={POPULAR_COMPARISONS_SEO.canonicalPath}
+        schema={comparisonSchema}
       />
       <section
         className={`smartphones-matchups-section mx-auto w-full max-w-6xl bg-transparent py-4 text-slate-950 sm:py-6  ${className}`}
@@ -310,14 +379,15 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
               <span className="h-5 w-1.5 rounded-full bg-blue-600" />
             </span>
             <div className="min-w-0">
-              <h2
+              <h1
                 id="popular-phone-comparisons-title"
                 className="max-w-3xl text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
               >
-                Compare popular <span className="text-blue-600">mobile phones</span>
-              </h2>
+                Popular <span className="text-blue-600">phone comparisons</span> in India
+              </h1>
               <p className="mt-2 hidden max-w-2xl text-xs leading-5 text-slate-500 sm:block sm:text-sm sm:leading-6">
-                Pick a matchup and compare the details that matter.
+                Compare popular mobile phones side by side by price, display,
+                performance, cameras and battery.
               </p>
             </div>
           </div>

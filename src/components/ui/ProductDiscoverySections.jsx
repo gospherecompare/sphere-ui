@@ -57,14 +57,15 @@ const getEntityConfig = (entityType) => {
   if (type === "tvs") {
     return {
       type,
-      basePath: "/tvs",
+      basePath: "/tech/tvs",
+      productBasePath: "/tvs",
       pluralTitle: "TVs",
       singularTitle: "TV",
       itemNounLower: "tv",
       brandSuffix: "TVs",
       defaultPriceLabel: "Under \u20B950,000",
       secondaryPopularLabel: "Latest {brand} TVs",
-      secondaryPopularPath: (brand) => `/tvs?brand=${brand}&sort=newest`,
+      secondaryPopularPath: (brand) => `/tech/tvs?brand=${brand}&sort=newest`,
     };
   }
 
@@ -108,7 +109,8 @@ const toProductPath = (item, entityType = "smartphones") => {
       item?.title ||
       item?.slug,
   );
-  if (productLabel) return createProductPath(config.basePath, productLabel);
+  const productBasePath = config.productBasePath || config.basePath;
+  if (productLabel) return createProductPath(productBasePath, productLabel);
   return config.basePath;
 };
 
@@ -170,6 +172,12 @@ const normalizeDiscoveryPath = (rawPath, entityType = "smartphones") => {
           query: stripLaptopSeoQueryParams(url.search),
         });
       }
+    }
+    if (
+      config.type === "tvs" &&
+      url.pathname.replace(/\/+$/g, "") === config.productBasePath
+    ) {
+      url.pathname = config.basePath;
     }
     if (url.searchParams.get("sort") === "latest") {
       url.searchParams.set("sort", "newest");
@@ -331,7 +339,7 @@ const buildTvCatalogSections = (catalogItems = [], brandCatalog = []) => {
     }).length;
     return {
       label: `Under \u20B9${new Intl.NumberFormat("en-IN").format(maxPrice)}`,
-      path: `/tvs?maxPrice=${maxPrice}`,
+      path: `/tech/tvs?maxPrice=${maxPrice}`,
       product_count: productCount,
     };
   });
@@ -339,7 +347,7 @@ const buildTvCatalogSections = (catalogItems = [], brandCatalog = []) => {
   const smartDiscoveries = [
     {
       label: "Latest Smart TVs in India",
-      path: "/tvs/filter/new",
+      path: "/tvs/latest",
     },
     ...TV_FEATURE_CATALOG.filter((feature) =>
       uniqueItems.some((item) => matchesTvFeature(item, feature.id)),

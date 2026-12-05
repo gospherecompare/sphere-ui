@@ -5,7 +5,9 @@
 ## Primary sections
 
 - [Home](https://mobilesx.in/): Technology research and device discovery.
-- [Smartphones](https://mobilesx.in/smartphones): Smartphone listings, specifications, prices, and comparisons.
+- [Smartphones](https://mobilesx.in/smartphones/directory/all-models/list): Smartphone listings, specifications, prices, and comparisons.
+- [Phone Finder](https://mobilesx.in/tech/phonefinder): Find smartphone recommendations by budget, use, priorities, and required features.
+- [TVs](https://mobilesx.in/tech/tvs): Browse and compare televisions by price, display, size, and features.
 - [Compare](https://mobilesx.in/tech/compare): Side-by-side device comparisons.
 - [News](https://mobilesx.in/news): Technology news, product launches, and editorial coverage.
 

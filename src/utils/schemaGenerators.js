@@ -409,7 +409,7 @@ export const createWebsiteSchema = () => {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${SITE_ORIGIN}/search?q={search_term_string}`,
+        urlTemplate: `${SITE_ORIGIN}/smartphones/directory/all-models/list?q={search_term_string}`,
       },
       query_input: "required name=search_term_string",
     },

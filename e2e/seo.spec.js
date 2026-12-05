@@ -54,9 +54,16 @@ const canonicalTestPaths = async () => {
     /^\/smartphones\/brands\/[^/]+\/[^/]+$/.test(pathname),
   );
   const news = paths.find((pathname) => pathname.startsWith("/news/"));
+  const comparison = paths.find((pathname) =>
+    /^\/tech\/compare\/[^/]+$/.test(pathname),
+  );
   return [
     ...new Set([
       "/",
+      "/tech/phonefinder",
+      "/tech/tvs",
+      "/popular-comparisons",
+      comparison,
       "/smartphones/directory/all-models/list",
       "/smartphones/brands/google/models",
       product,
@@ -67,6 +74,9 @@ const canonicalTestPaths = async () => {
 
 const assertNoLegacyHost = (value, label) => {
   expect(value, `${label} contains the retired domain`).not.toMatch(/tryhook\.shop/i);
+  expect(value, `${label} contains the www MobilesX host`).not.toMatch(
+    /(?:https?:)?\/\/www\.mobilesx\.in/i,
+  );
 };
 
 const escapeRegExp = (value = "") => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -171,6 +181,52 @@ test("prerendered pages keep one React Helmet canonical after client render", as
   expect(errors, "React hydration produced runtime errors").toEqual([]);
 });
 
+test("Phone Finder, TV and comparison JSON-LD use their canonical page URLs", async ({ page }) => {
+  const cases = [
+    {
+      pathname: "/tech/phonefinder",
+      canonicalPath: "/tech/phonefinder",
+      expectedType: "WebApplication",
+    },
+    {
+      pathname: "/tech/tvs",
+      canonicalPath: "/tech/tvs",
+      expectedType: "CollectionPage",
+    },
+    {
+      pathname: "/tvs",
+      canonicalPath: "/tech/tvs",
+      expectedType: "CollectionPage",
+    },
+    {
+      pathname: "/popular-comparisons",
+      canonicalPath: "/popular-comparisons",
+      expectedType: "CollectionPage",
+    },
+  ];
+
+  for (const { pathname, canonicalPath, expectedType } of cases) {
+    await page.goto(`${PREVIEW_ORIGIN}${pathname}`, {
+      waitUntil: "domcontentloaded",
+    });
+    const schemaTexts = await page
+      .locator('script[type="application/ld+json"]')
+      .allTextContents();
+    const schemas = schemaTexts.map((value) => JSON.parse(value));
+    const pageSchema = schemas.find((schema) => schema["@type"] === expectedType);
+    expect(pageSchema, `${pathname} is missing ${expectedType} JSON-LD`).toBeTruthy();
+    expect(pageSchema.url).toBe(`${SITE_ORIGIN}${canonicalPath}`);
+
+    for (const schema of schemas.filter((entry) =>
+      ["CollectionPage", "ItemList", "WebApplication"].includes(entry["@type"]),
+    )) {
+      expect(schema.url, `${pathname} ${schema["@type"]} URL`).toBe(
+        `${SITE_ORIGIN}${canonicalPath}`,
+      );
+    }
+  }
+});
+
 test("sitemaps and robots use only the non-www MobilesX origin", async ({ request }) => {
   const [sitemapResponse, newsSitemapResponse, robotsResponse] = await Promise.all([
     request.get(`${PREVIEW_ORIGIN}/sitemap.xml`),
@@ -189,6 +245,10 @@ test("sitemaps and robots use only the non-www MobilesX origin", async ({ reques
   );
   expect(locs.length).toBeGreaterThan(0);
   expect(new Set(locs).size).toBe(locs.length);
+  expect(locs).toContain(`${SITE_ORIGIN}/trending/tvs`);
+  expect(locs).not.toContain(`${SITE_ORIGIN}/trending/tv`);
+  expect(locs.some((url) => /^https:\/\/mobilesx\.in\/tech\/compare\/[^/]+$/.test(url))).toBe(true);
+  expect(locs.some((url) => /^https:\/\/mobilesx\.in\/compare\//.test(url))).toBe(false);
   for (const loc of [...locs, ...[...newsSitemap.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map((match) => decodeXml(match[1].trim()))]) {
     expect(new URL(loc).origin).toBe(SITE_ORIGIN);
     expect(loc).not.toContain("www.mobilesx.in");
@@ -253,6 +313,232 @@ test("Amplify build emits canonical pages without redirect configuration", async
   expect(canonicalHtml).not.toMatch(/<meta\s+http-equiv=["']refresh["']/i);
   expect(canonicalHtml).not.toMatch(/window\.location\.replace\(/i);
   await expect(fs.access(path.join(distDir, "smartphones.html"))).rejects.toThrow();
+});
+
+test("discontinued URL patterns render NotFound without navigation", async ({ page }) => {
+  const retiredPaths = [
+    "/search?q=iphone",
+    "/brands?brand=apple",
+    "/brand/apple",
+    "/phone-finder",
+    "/technews",
+    "/technews/old-story",
+    "/compare",
+    "/compare/iphone-and-pixel",
+    "/speedtest",
+    "/career",
+    "/laptops/brand/lenovo",
+    "/laptops/feature/gaming",
+    "/laptops/filter/new",
+    "/tvs/filter",
+    "/tvs/filter/new",
+    "/trending",
+    "/trending/smartphones",
+    "/trending/smartphone",
+    "/trending/laptops",
+    "/smartphones",
+    "/smartphone",
+    "/mobiles",
+    "/devices",
+    "/devices/smartphones",
+    "/devices/smartphones/sample-phone",
+    "/devices/mobiles/sample-phone",
+    "/devices/tvs/sample-tv",
+    "/devices/appliances",
+    "/devices/appliances/sample-tv",
+    "/devices/networking",
+    "/appliances",
+    "/appliances/sample-tv",
+    "/products",
+    "/products/mobiles",
+    "/products/mobiles/sample-phone",
+    "/blog",
+    "/blogs/old-story",
+    "/india/smartphones/discover/trending/weekly",
+    "/india/smartphones/brands/google/models",
+    "/smartphones/discover/trending/weekly",
+    "/smartphones/brand/apple",
+    "/smartphones/feature/ai-features",
+    "/smartphones/feature/5g/brand/apple",
+    "/smartphones/brand/apple/feature/5g",
+    "/smartphones/filter/new",
+    "/smartphones/filter/upcoming",
+    "/smartphones/filter/trending",
+    "/smartphones/filter/under-10000",
+    "/smartphones/latest",
+    "/smartphones/top",
+    "/smartphones/upcoming",
+    "/smartphones/vivo-t5-pro-5g-price-in-india",
+    "/smartphones/vivo-t5-pro-5g-price-in-india/price-history",
+    "/smartphone/sample-phone",
+  ];
+
+  for (const pathname of retiredPaths) {
+    const url = `${PREVIEW_ORIGIN}${pathname}`;
+    const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+    expect(response?.status(), `${pathname} local Vite response`).toBe(200);
+    expect(response?.request().redirectedFrom(), `${pathname} HTTP redirect`).toBeNull();
+    await expect(page, `${pathname} browser URL`).toHaveURL(url);
+    await expect(
+      page.getByRole("heading", { name: "Error 404" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Looks like you're lost." }),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, follow",
+    );
+  }
+});
+
+test("approved static routes load without client navigation", async ({ page }) => {
+  const routes = [
+    "/",
+    "/tech/phonefinder",
+    "/speed-test",
+    "/smartphones/directory/all-models/list",
+    "/smartphones/discover/latest/launches",
+    "/smartphones/discover/upcoming/launches",
+    "/tech/trending/smartphones",
+    "/tech/tvs",
+    "/tvs",
+    "/tvs/latest",
+    "/laptops",
+    "/laptops/latest",
+    "/networking",
+    "/trending/tvs",
+    "/trending/networking",
+    "/tech/compare",
+    "/popular-comparisons",
+    "/news",
+    "/about",
+    "/contact",
+    "/careers",
+    "/privacy-policy",
+    "/terms",
+  ];
+
+  for (const pathname of routes) {
+    const url = `${PREVIEW_ORIGIN}${pathname}`;
+    const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+    expect(response?.status(), `${pathname} local Vite response`).toBe(200);
+    expect(response?.request().redirectedFrom(), `${pathname} HTTP redirect`).toBeNull();
+    await expect(page, `${pathname} browser URL`).toHaveURL(url);
+    await expect(page.getByRole("heading", { name: "Error 404" })).toHaveCount(0);
+    await expect(page.locator("h1").first()).toBeVisible();
+  }
+});
+
+test("the legacy TV root stays in place and declares the tech TV canonical", async ({ page }) => {
+  const url = `${PREVIEW_ORIGIN}/tvs`;
+  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  expect(response?.request().redirectedFrom()).toBeNull();
+  await expect(page).toHaveURL(url);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `${SITE_ORIGIN}/tech/tvs`,
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    `${SITE_ORIGIN}/tech/tvs`,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, follow",
+  );
+});
+
+test("unknown client routes render the not-found page", async ({ page }) => {
+  await page.goto(`${PREVIEW_ORIGIN}/this-page-does-not-exist-audit-123`, {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(
+    page.getByRole("heading", { name: "Error 404" }),
+  ).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, follow",
+  );
+});
+
+test("a retired smartphone single-slug URL stays on NotFound without product lookup", async ({ page }) => {
+  const url = `${PREVIEW_ORIGIN}/smartphones/vivo-t5-pro-5g-price-in-india`;
+  const productLookupRequests = [];
+  page.on("request", (request) => {
+    if (/\/public\/smartphones\/(?:by-slug|by-brand-and-slug)\//i.test(request.url())) {
+      productLookupRequests.push(request.url());
+    }
+  });
+
+  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  expect(response?.request().redirectedFrom()).toBeNull();
+  await expect(
+    page.getByRole("heading", { name: "Error 404" }),
+  ).toBeVisible({ timeout: 20000 });
+  await expect(page).toHaveURL(url);
+  await page.waitForTimeout(300);
+  expect(productLookupRequests).toEqual([]);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, follow",
+  );
+});
+
+test("canonical smartphone route shows the correct Infinix product", async ({ page }) => {
+  const url = `${PREVIEW_ORIGIN}/smartphones/brands/infinix/gt-50-pro`;
+  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveURL(url);
+  await expect(
+    page.getByRole("heading", { name: "Infinix GT 50 Pro" }).first(),
+  ).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("heading", { name: "Error 404" })).toHaveCount(0);
+});
+
+test("a mismatched API product cannot appear for an unknown canonical route", async ({ page }) => {
+  const wrongProduct = {
+    id: 270,
+    product_type: "smartphone",
+    name: "Infinix GT 50 Pro",
+    slug: "infinix-gt-50-pro",
+    brand: "Infinix",
+  };
+  const lookupRequests = [];
+  await page.route("**/public/smartphones/by-brand-and-slug/vivo/no-such-model-codex-987", async (route) => {
+    lookupRequests.push(route.request().url());
+    await route.abort("failed");
+  });
+  await page.route("**/public/smartphones/by-slug/vivo-no-such-model-codex-987", async (route) => {
+    lookupRequests.push(route.request().url());
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(wrongProduct),
+    });
+  });
+
+  const url = `${PREVIEW_ORIGIN}/smartphones/brands/vivo/no-such-model-codex-987`;
+  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  expect(response?.request().redirectedFrom()).toBeNull();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole("heading", { name: "Error 404" })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("heading", { name: "Infinix GT 50 Pro" })).toHaveCount(0);
+  expect(lookupRequests.some((requestUrl) => requestUrl.includes("by-brand-and-slug/vivo/no-such-model-codex-987"))).toBe(true);
+  expect(lookupRequests.some((requestUrl) => requestUrl.includes("by-slug/vivo-no-such-model-codex-987"))).toBe(true);
+});
+
+test("canonical smartphone price-history route remains available", async ({ page }) => {
+  const url = `${PREVIEW_ORIGIN}/smartphones/brands/infinix/gt-50-pro/price-history`;
+  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  expect(response?.request().redirectedFrom()).toBeNull();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole("heading", { name: "Price history is unavailable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Error 404" })).toHaveCount(0);
 });
 
 test("prerendered listing links agree with the route payload", async ({ page }) => {

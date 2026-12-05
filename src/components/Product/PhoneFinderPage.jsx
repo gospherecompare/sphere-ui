@@ -2,6 +2,11 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { buildApiUrl } from "../../utils/apiUrl.js";
 import { createSmartphoneDetailPath } from "../../utils/slugGenerator";
+import {
+  createBreadcrumbSchema,
+  createWebApplicationSchema,
+} from "../../utils/schemaGenerators";
+import { PHONE_FINDER_SEO } from "../../utils/phoneFinderSeo";
 import SEO from "../SEO";
 import {
   FaArrowRight,
@@ -188,6 +193,20 @@ const formatPrice = (value) => {
   }).format(number);
 };
 
+const phoneFinderSchema = [
+  createBreadcrumbSchema([
+    { label: "Home", url: "/" },
+    { label: "Smartphones", url: "/smartphones/directory/all-models/list" },
+    { label: "Phone Finder", url: PHONE_FINDER_SEO.canonicalPath },
+  ]),
+  createWebApplicationSchema({
+    name: PHONE_FINDER_SEO.title,
+    description: PHONE_FINDER_SEO.description,
+    url: PHONE_FINDER_SEO.canonicalPath,
+    applicationCategory: "UtilitiesApplication",
+  }),
+];
+
 export default function PhoneFinderPage() {
   const [profile, setProfile] = useState(initialProfile);
   const [results, setResults] = useState(null);
@@ -270,50 +289,41 @@ export default function PhoneFinderPage() {
   return (
     <main className="hooks-smartphone-finder-page min-h-screen bg-white text-[#0f172a]">
       <SEO
-        title="Phone Finder: Find Your Best-Fit Smartphone | MobilesX"
-        description="Find the best smartphone for your needs in India. Choose your budget, priorities and must-have features to get personalized smartphone matches from MobilesX."
-        url="https://mobilesx.in/tech/phonefinder"
+        title={PHONE_FINDER_SEO.title}
+        description={PHONE_FINDER_SEO.description}
+        url={PHONE_FINDER_SEO.canonicalPath}
+        schema={phoneFinderSchema}
       />
       <section className="relative isolate overflow-hidden border-b border-slate-200 bg-white">
 
-        <div className="relative mx-auto w-full max-w-[1440px] px-3 pb-6 pt-3 sm:px-6 sm:pb-10 sm:pt-4 lg:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-5 flex items-center gap-2 text-xs font-semibold text-slate-500"
-          >
-            <a href="/smartphones/directory/all-models/list" className="transition hover:text-blue-700">
-              Smartphones
-            </a>
-            <span>/</span>
-            <span className="text-slate-800">Phone Finder</span>
-          </nav>
-
+        <div className="relative mx-auto w-full max-w-[1280px] px-3 pb-6 pt-3 sm:px-6 sm:pb-10 sm:pt-4 lg:px-8">
           <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-7">
             <div className="min-w-0">
               <div className="mb-2 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-blue-700">
-                <span className="h-2.5 w-2.5 bg-emerald-500 ring-4 ring-emerald-100" />
+                <span className="h-2.5 w-2.5 bg-blue-600 ring-4 ring-blue-100" />
                 Personalised smartphone finder
               </div>
 
               <h1 className="max-w-4xl font-[Space_Grotesk] text-[2rem] font-bold leading-[1.04] tracking-[-0.045em] text-[#0f172a] sm:text-5xl lg:text-6xl">
-                Find the phone that fits you
+                Find the right <span className="text-blue-600">smartphone</span> for you
               </h1>
 
               <p className="mt-2 max-w-3xl text-[13px] leading-5 text-[#64748b] sm:mt-3 sm:text-base sm:leading-6">
-                Choose your budget, priorities and must-have features. MobilesX
-                filters eligible phones first, then ranks the strongest matches.
+                Set your budget, choose how you use your phone, and select the
+                features that matter. Get ranked matches with clear reasons,
+                scores and trade-offs.
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                <span className="inline-flex items-center gap-2 border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700">
                   <FaFilter className="text-blue-600" />
                   Smart filters
                 </span>
-                <span className="inline-flex items-center gap-2 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                <span className="inline-flex items-center gap-2 border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700">
                   <FaStar className="text-blue-600" />
                   MobilesX scoring
                 </span>
-                <span className="inline-flex items-center gap-2 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200">
+                <span className="inline-flex items-center gap-2 border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700">
                   <FaRobot className="text-blue-600" />
                   Clear explanations
                 </span>
@@ -347,7 +357,7 @@ export default function PhoneFinderPage() {
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-4 px-3 py-4 sm:px-6 sm:py-7 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-6 lg:px-8 lg:py-8">
+      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-4 px-3 py-4 sm:px-6 sm:py-7 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-6 lg:px-8 lg:py-8">
         <form
           onSubmit={submitFinder}
           className="border border-slate-200 bg-white"
@@ -359,7 +369,7 @@ export default function PhoneFinderPage() {
                   Build your profile
                 </div>
                 <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
-                  Tell us what matters
+                  Tell us what <span className="text-blue-600">matters</span>
                 </h2>
               </div>
               <span className="grid h-10 w-10 place-items-center bg-blue-50 text-blue-600">
@@ -521,7 +531,7 @@ export default function PhoneFinderPage() {
           </div>
         </form>
 
-        <section className="min-w-0 space-y-4">
+        <section className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
           {topMatch ? (
             <>
               <article className="overflow-hidden border border-slate-200 bg-white">
@@ -533,7 +543,7 @@ export default function PhoneFinderPage() {
                       </span>
                       Best match
                     </div>
-                    <span className="bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 ring-1 ring-emerald-100">
+                    <span className="border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-black text-blue-700">
                       {getScore(topMatch.matchScore)}% match
                     </span>
                   </div>
@@ -668,7 +678,7 @@ export default function PhoneFinderPage() {
                           </div>
 
                           <div className="shrink-0 text-right">
-                            <div className="text-sm font-black text-emerald-700">
+                            <div className="text-sm font-black text-blue-700">
                               {getScore(phone.matchScore)}%
                             </div>
                             <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -683,7 +693,7 @@ export default function PhoneFinderPage() {
               ) : null}
             </>
           ) : (
-            <div className="grid min-h-[280px] place-items-center border border-dashed border-slate-300 bg-white p-6 text-center sm:min-h-[420px] sm:p-8">
+            <div className="grid min-h-[280px] place-items-center border border-slate-200 bg-white p-6 text-center sm:min-h-[420px] sm:p-8 lg:min-h-[520px]">
               <div className="max-w-md">
                 <div className="mx-auto grid h-16 w-16 place-items-center bg-blue-50 text-blue-600">
                   <FaMobileAlt className="text-xl" />

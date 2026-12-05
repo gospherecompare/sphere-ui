@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   FaArrowRight,
   FaBolt,
@@ -21,6 +21,7 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import SEO from "../SEO";
+import NotFound from "./NotFound";
 import NewsStoryArticlePage from "./NewsStoryArticlePage";
 import {
   createBreadcrumbSchema,
@@ -57,336 +58,6 @@ const NEWS_TOPICS = [
   {
     label: "Deals",
     matcher: (story) => /deal|sale|offer|discount/i.test(readStoryText(story)),
-  },
-];
-
-const NEWS_TAXONOMY = [
-  {
-    slug: "technology",
-    label: "Technology",
-    title: "Technology News",
-    eyebrow: "MobilesX Technology Desk",
-    description:
-      "AI, smartphones, chips, laptops, cybersecurity, software, robotics, and the product shifts shaping what people buy next.",
-    accent: "from-[#0f172a] via-[#1d4ed8] to-[#06b6d4]",
-    keywords: [
-      "technology",
-      "tech",
-      "ai",
-      "artificial intelligence",
-      "smartphone",
-      "laptop",
-      "chip",
-      "semiconductor",
-      "software",
-      "cybersecurity",
-      "robotics",
-      "ev",
-    ],
-    categories: [
-      "technology",
-      "ai",
-      "smartphones",
-      "mobiles",
-      "chips",
-      "laptops",
-      "software",
-      "cybersecurity",
-      "ev-tech",
-      "robotics",
-      "launches",
-    ],
-    topics: [
-      {
-        slug: "ai",
-        label: "AI",
-        title: "AI News",
-        description:
-          "AI announcements, AI tools, Android AI features, search changes, and practical AI updates.",
-        categories: ["ai", "technology", "software"],
-        keywords: [
-          "ai",
-          "artificial intelligence",
-          "machine learning",
-          "openai",
-          "gemini",
-          "copilot",
-          "android ai",
-        ],
-      },
-      {
-        slug: "smartphones",
-        label: "Smartphones",
-        title: "Smartphone News",
-        description:
-          "Smartphone launches, software rollouts, pricing updates, leaks, and mobile feature coverage.",
-        categories: ["smartphones", "mobiles", "launches"],
-        keywords: [
-          "smartphone",
-          "mobile",
-          "phone",
-          "android",
-          "iphone",
-          "galaxy",
-          "pixel",
-          "oneplus",
-          "redmi",
-          "realme",
-        ],
-      },
-      {
-        slug: "chips",
-        label: "Chips",
-        title: "Chip & Semiconductor News",
-        description:
-          "Qualcomm, MediaTek, Apple silicon, GPUs, processors, and semiconductor updates that affect devices.",
-        categories: ["chips", "technology"],
-        keywords: [
-          "chip",
-          "processor",
-          "semiconductor",
-          "snapdragon",
-          "mediatek",
-          "dimensity",
-          "gpu",
-          "apple silicon",
-        ],
-      },
-      {
-        slug: "laptops",
-        label: "Laptops",
-        title: "Laptop News",
-        description:
-          "Laptop launches, CPUs, GPUs, AI PCs, operating system updates, and computing hardware coverage.",
-        categories: ["laptops", "technology"],
-        keywords: [
-          "laptop",
-          "pc",
-          "notebook",
-          "processor",
-          "gpu",
-          "intel",
-          "amd",
-          "windows",
-          "macbook",
-        ],
-      },
-      {
-        slug: "software",
-        label: "Software",
-        title: "Software News",
-        description:
-          "Operating systems, app platforms, productivity tools, security updates, and feature rollouts.",
-        categories: ["software", "technology", "apps"],
-        keywords: [
-          "software",
-          "android",
-          "ios",
-          "windows",
-          "app",
-          "feature",
-          "update",
-          "rollout",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "consumer-tech",
-    label: "Consumer Tech",
-    title: "Consumer Tech & Internet",
-    eyebrow: "Apps, Internet & Services",
-    description:
-      "WhatsApp, Google, YouTube, Instagram, broadband, cloud services, internet tools, and everyday technology updates.",
-    accent: "from-[#0f172a] via-[#047857] to-[#34d399]",
-    categories: [
-      "consumer-tech",
-      "apps",
-      "internet",
-      "software",
-      "cloud-services",
-      "gadgets",
-    ],
-    keywords: [
-      "consumer tech",
-      "whatsapp",
-      "google",
-      "youtube",
-      "instagram",
-      "internet",
-      "broadband",
-      "cloud",
-      "app",
-    ],
-    topics: [
-      {
-        slug: "apps",
-        label: "Apps",
-        title: "App Feature News",
-        description:
-          "WhatsApp, YouTube, Instagram, Google apps, and feature updates people use every day.",
-        categories: ["apps", "consumer-tech", "software"],
-        keywords: [
-          "app",
-          "whatsapp",
-          "youtube",
-          "instagram",
-          "google",
-          "feature",
-          "update",
-        ],
-      },
-      {
-        slug: "internet",
-        label: "Internet",
-        title: "Internet News",
-        description:
-          "Search, broadband, networking, online services, cloud tools, and internet platform changes.",
-        categories: ["internet", "consumer-tech", "cloud-services"],
-        keywords: [
-          "internet",
-          "search",
-          "broadband",
-          "networking",
-          "wifi",
-          "cloud",
-          "service",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "science",
-    label: "Science",
-    title: "Science & Space News",
-    eyebrow: "Science With A Tech Lens",
-    description:
-      "Space missions, ISRO, NASA, quantum computing, health technology, renewable energy, and discoveries with technology impact.",
-    accent: "from-[#020617] via-[#4338ca] to-[#38bdf8]",
-    categories: [
-      "science",
-      "space",
-      "health-tech",
-      "renewable-energy",
-      "quantum-computing",
-    ],
-    keywords: [
-      "science",
-      "space",
-      "nasa",
-      "isro",
-      "quantum",
-      "health technology",
-      "renewable energy",
-      "satellite",
-    ],
-    topics: [
-      {
-        slug: "space",
-        label: "Space",
-        title: "Space News",
-        description:
-          "NASA, ISRO, satellites, space missions, astronomy discoveries, and space technology.",
-        categories: ["space", "science"],
-        keywords: [
-          "space",
-          "nasa",
-          "isro",
-          "satellite",
-          "rocket",
-          "mission",
-          "exoplanet",
-          "moon",
-          "mars",
-        ],
-      },
-      {
-        slug: "renewable-energy",
-        label: "Renewable Energy",
-        title: "Renewable Energy News",
-        description:
-          "Solar, batteries, clean energy, grid technology, and renewable energy breakthroughs.",
-        categories: ["renewable-energy", "science"],
-        keywords: [
-          "renewable energy",
-          "solar",
-          "battery",
-          "clean energy",
-          "grid",
-          "wind",
-          "hydrogen",
-        ],
-      },
-      {
-        slug: "health-technology",
-        label: "Health Technology",
-        title: "Health Technology News",
-        description:
-          "Medical technology, AI in healthcare, lab-grown organs, diagnostics, and health innovation.",
-        categories: ["health-tech", "science"],
-        keywords: [
-          "health technology",
-          "medical technology",
-          "healthcare",
-          "diagnostics",
-          "lab-grown",
-          "medicine",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "sports-technology",
-    label: "Sports Technology",
-    title: "Sports Technology News",
-    eyebrow: "Tech Behind Modern Sport",
-    description:
-      "AI officiating, VAR, smart balls, athlete wearables, performance analytics, and sports science.",
-    accent: "from-[#0f172a] via-[#15803d] to-[#bef264]",
-    categories: ["sports-technology", "wearables", "sports-science"],
-    keywords: [
-      "sports technology",
-      "var",
-      "smart ball",
-      "wearable",
-      "sports science",
-      "performance analytics",
-      "athlete",
-    ],
-    topics: [
-      {
-        slug: "wearables",
-        label: "Wearables",
-        title: "Sports Wearables News",
-        description:
-          "Smart wearables, athlete sensors, recovery tech, and performance-tracking devices.",
-        categories: ["wearables", "sports-technology"],
-        keywords: [
-          "wearable",
-          "sensor",
-          "athlete",
-          "smartwatch",
-          "fitness tracker",
-          "performance",
-        ],
-      },
-      {
-        slug: "sports-science",
-        label: "Sports Science",
-        title: "Sports Science News",
-        description:
-          "Performance analytics, training technology, recovery science, and AI-assisted sports decisions.",
-        categories: ["sports-science", "sports-technology"],
-        keywords: [
-          "sports science",
-          "analytics",
-          "training",
-          "recovery",
-          "ai in sports",
-          "officiating",
-        ],
-      },
-    ],
   },
 ];
 
@@ -432,29 +103,6 @@ const getStoryBucket = (story) => {
     return "launches";
   }
   return "features";
-};
-
-const normalizeNewsRouteSlug = (value = "") =>
-  String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
-const NEWS_TAXONOMY_BY_SLUG = new Map(
-  NEWS_TAXONOMY.map((pillar) => [pillar.slug, pillar]),
-);
-
-const isLegacyNewsCategoryPath = (pillarSlug = "", topicSlug = "") => {
-  const pillar = NEWS_TAXONOMY_BY_SLUG.get(normalizeNewsRouteSlug(pillarSlug));
-  if (!pillar) return false;
-
-  const normalizedTopic = normalizeNewsRouteSlug(topicSlug);
-  return (
-    !normalizedTopic ||
-    (pillar.topics || []).some((topic) => topic.slug === normalizedTopic)
-  );
 };
 
 const scoreStory = (story, index) => {
@@ -699,16 +347,16 @@ const NewsHero = ({ title, description, leadStory }) => (
         <div className="hooks-news-hero__visual" aria-hidden="true">
           <div className="hooks-news-hero__news-card">
             <span className="hooks-news-hero__card-kicker">
-              MobilesX intelligence
+              MobilesX News
             </span>
             <strong>NEWS</strong>
-            <p className="!font-[Space_Grotesk] !text-white/85 !text-[0.82rem] !font-bold !leading-[1.18] !tracking-[-0.04em]">
+            <p>
               Smarter insights.
               <br />
               Better decisions.
             </p>
             <span className="hooks-news-hero__card-badge">
-              <FaBolt className="h-3 w-3" /> MobilesX news
+              <FaBolt className="h-3 w-3" /> Daily brief
             </span>
           </div>
 
@@ -727,8 +375,6 @@ const NewsHero = ({ title, description, leadStory }) => (
             <i />
             <i />
           </div>
-
-          <FaRocket className="hooks-news-hero__spark" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -1380,31 +1026,10 @@ const LoadingGrid = () => (
 );
 
 const NewsArticlesPage = () => {
-  const { slug = "", "*": newsRouteTail = "" } = useParams();
+  const { slug = "" } = useParams();
   const [searchParams] = useSearchParams();
-  const newsRouteTailSegments = useMemo(
-    () =>
-      String(newsRouteTail || "")
-        .split("/")
-        .map(normalizeNewsRouteSlug)
-        .filter(Boolean),
-    [newsRouteTail],
-  );
-  const topicSlug = newsRouteTailSegments[0] || "";
-  const routePillarSlug = slug;
-  const isLegacyCategoryRoute = useMemo(
-    () =>
-      routePillarSlug
-        ? isLegacyNewsCategoryPath(routePillarSlug, topicSlug)
-        : false,
-    [routePillarSlug, topicSlug],
-  );
-  const shouldRenderArticle =
-    Boolean(routePillarSlug) && !isLegacyCategoryRoute && !newsRouteTail;
-  const shouldRedirectToNews =
-    searchParams.has("category") ||
-    isLegacyCategoryRoute ||
-    Boolean(newsRouteTail);
+  const hasRetiredCategoryQuery = searchParams.has("category");
+  const shouldRenderArticle = Boolean(slug);
   const { stories, loading, error } = usePublicNewsFeed({
     limit: NEWS_GRID_LIMIT,
   });
@@ -1440,12 +1065,12 @@ const NewsArticlesPage = () => {
       }),
     [layout],
   );
-  if (shouldRenderArticle) {
-    return <NewsStoryArticlePage />;
+  if (hasRetiredCategoryQuery) {
+    return <NotFound />;
   }
 
-  if (shouldRedirectToNews) {
-    return <Navigate to="/news" replace />;
+  if (shouldRenderArticle) {
+    return <NewsStoryArticlePage />;
   }
 
   const pageSchema = [
