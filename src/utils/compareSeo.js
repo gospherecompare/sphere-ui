@@ -20,7 +20,7 @@ const formatTitleNames = (names) => {
 
 export const getCompareNamesFromSlug = (slug = "") => {
   const value = String(slug || "").replace(/-comparison$/i, "");
-  const parts = value.split(/-and-|-vs-/i).filter(Boolean);
+  const parts = value.split(/-and-/i).filter(Boolean);
   const brandNames = {
     apple: "Apple",
     google: "Google",

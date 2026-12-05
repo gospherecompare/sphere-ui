@@ -19,14 +19,8 @@ export const generateSlug = (name) => {
     .replace(/^-+|-+$/g, ""); // Remove leading/trailing hyphens
 };
 
-export const stripSmartphoneSeoSuffix = (value = "") => {
-  const slug = generateSlug(value || "");
-  if (!slug) return "";
-  return slug.replace(/-price-in-indi(?:a)?$/i, "").replace(/-+$/g, "");
-};
-
 export const createSmartphoneDetailPath = (productName, brandName = "") => {
-  const baseSlug = stripSmartphoneSeoSuffix(productName);
+  const baseSlug = generateSlug(productName || "");
   return toCanonicalPagePath(
     baseSlug
       ? buildSmartphoneDetailPath(baseSlug, brandName)
@@ -79,7 +73,6 @@ export const extractNameFromSlug = (slug) => {
 
 export default {
   generateSlug,
-  stripSmartphoneSeoSuffix,
   createSmartphoneDetailPath,
   createProductPath,
   extractNameFromSlug,

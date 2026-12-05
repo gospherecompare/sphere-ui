@@ -11,6 +11,7 @@ import {
   FaStore,
   FaTv,
   FaTimes,
+  FaWifi,
 } from "react-icons/fa";
 import Spinner from "../ui/Spinner";
 import useStoreLogos from "../../hooks/useStoreLogos";
@@ -28,6 +29,7 @@ import {
 import { buildListSeoKeywords } from "../../utils/seoKeywordBuilder";
 import { normalizeSeoTitle } from "../../utils/seoTitle";
 import { toCanonicalPageUrl } from "../../utils/publicUrl";
+import NotFound from "../Static/NotFound";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
 import {
   computePopularSmartphoneFeatures,
@@ -110,17 +112,23 @@ const CATEGORIES = {
     searchPlaceholder:
       "Search TVs by brand, model, screen size, or panel type...",
   },
-};
-
-const ALIASES = {
-  smartphone: "smartphones",
-  smartphones: "smartphones",
-  mobile: "smartphones",
-  mobiles: "smartphones",
-  tv: "tvs",
-  tvs: "tvs",
-  television: "tvs",
-  televisions: "tvs",
+  networking: {
+    id: "networking",
+    label: "Networking Devices",
+    badge: "TRENDING NETWORKING DEVICES",
+    title: `Trending Networking Devices in India (${CURRENT_MONTH_YEAR}) | MobilesX`,
+    description:
+      "Browse trending networking devices, including Wi-Fi routers and access points, with current specifications, prices, and store availability.",
+    endpoint: "/api/public/trending/networking?limit=120",
+    detailPath: "/networking",
+    icon: FaWifi,
+    metaTitle: `Trending Networking Devices in India (${CURRENT_MONTH_YEAR})`,
+    metaDescription:
+      "Browse trending networking devices with specifications, prices, and store availability.",
+    metaKeywords:
+      "trending networking devices, wifi routers india, router prices, networking products",
+    searchPlaceholder: "Search networking devices by brand, model, or Wi-Fi standard...",
+  },
 };
 
 const text = (v) => {
@@ -281,6 +289,8 @@ const getRows = (payload, cat) => {
     return arr(payload?.smartphones || payload?.data || payload?.rows);
   if (cat === "laptops")
     return arr(payload?.laptops || payload?.data || payload?.rows);
+  if (cat === "networking")
+    return arr(payload?.networking || payload?.results || payload?.data || payload?.rows);
   return arr(payload?.tvs || payload?.data || payload?.rows);
 };
 
@@ -768,6 +778,56 @@ const buildProduct = (row, cat, index) => {
     };
   }
 
+  if (cat === "networking") {
+    const wireless = obj(row.wireless_json || row.wireless);
+    const specifications = obj(
+      row.specifications_json || row.specifications || row.key_specs,
+    );
+    const ports = obj(row.ports_json || row.ports);
+    const wifi = first(
+      wireless.wifi_standard,
+      wireless.wifi,
+      specifications.wifi_standard,
+      specifications.wifi,
+    );
+    const bands = first(
+      wireless.frequency_bands,
+      wireless.bands,
+      specifications.frequency_bands,
+    );
+    const speed = first(
+      wireless.max_speed,
+      wireless.speed,
+      specifications.max_speed,
+      specifications.speed,
+    );
+    const portCount = first(ports.ethernet, ports.lan, specifications.ethernet_ports);
+    return {
+      key: row.product_id ?? row.id ?? `${cat}-${index}`,
+      id: row.product_id ?? row.id ?? null,
+      productId: row.product_id ?? row.id ?? null,
+      product_id: row.product_id ?? row.id ?? null,
+      productType: "networking",
+      name: first(row.product_name, row.name, row.model, "Networking Device"),
+      brand: first(row.brand_name, row.brand),
+      image: images[0] || "",
+      images,
+      stores,
+      price: lowest,
+      priceText: priceLabel(lowest),
+      trendBadge: getTrendBadge(row),
+      release: first(row.launch_date, row.created_at),
+      specLine: [first(row.device_type, row.category), wifi, bands, speed, portCount]
+        .filter(Boolean)
+        .join(" | "),
+      filterMeta: { ram: "", storage: "", screen: "", resolution: "" },
+      detailPath: CATEGORIES.networking.detailPath,
+      variantId: variants[0]?.id ?? null,
+      specScore,
+      featurePayload: { specs: { wifi, bands, speed, portCount } },
+    };
+  }
+
   const display = obj(row.display);
   const performance = obj(row.performance);
   const ram = first(variants[0]?.ram);
@@ -885,13 +945,10 @@ const TrendingProductsHub = () => {
   const { category } = useParams();
   const { getStoreLogo, getLogo, getStore } = useStoreLogos();
   const requestedCategory = String(category || "").toLowerCase();
-  const isRemovedLaptopCategory =
-    requestedCategory === "laptop" || requestedCategory === "laptops";
-
-  const activeCategory =
-    !isRemovedLaptopCategory && ALIASES[requestedCategory]
-      ? ALIASES[requestedCategory]
-      : "smartphones";
+  const isInvalidCategory =
+    ["smartphones", "laptops"].includes(requestedCategory) ||
+    !CATEGORIES[requestedCategory];
+  const activeCategory = isInvalidCategory ? "tvs" : requestedCategory;
   const config = CATEGORIES[activeCategory];
   const HeroIcon = config.icon;
   const heroTitleText =
@@ -899,6 +956,8 @@ const TrendingProductsHub = () => {
       ? "Trending Laptops"
       : activeCategory === "tvs"
         ? "Trending TVs"
+        : activeCategory === "networking"
+          ? "Trending Networking Devices"
         : "Trending Smartphones";
 
   const [rawRows, setRawRows] = useState([]);
@@ -918,12 +977,6 @@ const TrendingProductsHub = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [compareItems, setCompareItems] = useState([]);
 
-  useEffect(() => {
-    if (isRemovedLaptopCategory) {
-      navigate("/tech/trending/smartphones", { replace: true });
-    }
-  }, [isRemovedLaptopCategory, navigate]);
-
   const heroDescriptionStyle = showFullDescription
     ? undefined
     : {
@@ -933,12 +986,6 @@ const TrendingProductsHub = () => {
         overflow: "hidden",
       };
   const heroDescriptionWidthClass = "max-w-4xl";
-
-  useEffect(() => {
-    if (!category || activeCategory !== category) {
-      navigate(`/trending/${activeCategory}`, { replace: true });
-    }
-  }, [category, activeCategory, navigate]);
 
   useEffect(() => {
     setSearch("");
@@ -956,6 +1003,7 @@ const TrendingProductsHub = () => {
   }, [activeCategory]);
 
   useEffect(() => {
+    if (isInvalidCategory) return undefined;
     let canceled = false;
     const load = async () => {
       setLoading(true);
@@ -978,7 +1026,7 @@ const TrendingProductsHub = () => {
     return () => {
       canceled = true;
     };
-  }, [activeCategory, config.endpoint]);
+  }, [activeCategory, config.endpoint, isInvalidCategory]);
 
   const products = useMemo(() => {
     return mergeProducts(
@@ -1401,6 +1449,7 @@ const TrendingProductsHub = () => {
   const getCompareProductType = () => {
     if (activeCategory === "tvs") return "tv";
     if (activeCategory === "laptops") return "laptop";
+    if (activeCategory === "networking") return "networking";
     return "smartphone";
   };
 
@@ -1461,6 +1510,8 @@ const TrendingProductsHub = () => {
       state: { initialProducts: compareItems },
     });
   };
+
+  if (isInvalidCategory) return <NotFound />;
 
   return (
     <div

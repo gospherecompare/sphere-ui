@@ -2,7 +2,7 @@ import { generateSlug } from "./slugGenerator";
 import { toCanonicalPagePath } from "./publicUrl";
 
 const normalizeCompareName = (value = "") =>
-  generateSlug(String(value || "").trim()).replace(/-price-in-india$/i, "");
+  generateSlug(String(value || "").trim());
 
 const normalizeCompareIdentifier = (value = null) => {
   if (value == null) return "";
@@ -12,6 +12,20 @@ const normalizeCompareIdentifier = (value = null) => {
 const normalizeCompareVariantIndex = (value = 0) => {
   const numeric = Number(value);
   return Number.isInteger(numeric) && numeric >= 0 ? numeric : 0;
+};
+
+export const isCanonicalComparePath = (pathname = "") => {
+  const path = String(pathname || "").replace(/\/+$/g, "") || "/";
+  if (path === "/tech/compare") return true;
+  const match = path.match(/^\/tech\/compare\/([a-z0-9-]+)$/i);
+  if (!match) return false;
+  const names = match[1].replace(/-comparison$/i, "").split("-and-");
+  return (
+    /-comparison$/i.test(match[1]) &&
+    names.length >= 2 &&
+    names.length <= 3 &&
+    names.every((name) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(name))
+  );
 };
 
 const buildSlugPathFromNames = (names = []) => {

@@ -540,7 +540,6 @@ html:has(.smartphone-price-history-page) main.smartphone-price-history-page {
 html[data-route-group="products"] main,
 html[data-route-group="products"] [class*="min-h-screen"],
 html[data-route-group="product-detail"] main,
-html[data-route-group="compare"] main,
 html[data-route-group="news"] main,
 html[data-route-group="company"] main {
   background: #f3f6fb;
@@ -1838,6 +1837,20 @@ html[data-route-group="company"] h1 {
   background: linear-gradient(180deg, #f5f5f7 0%, #fbfbfd 100%);
 }
 
+html[data-route-group="products"]
+  .smartphone-catalog-card
+  .smartphone-card-spec-panel.rounded-xl.border.bg-white {
+  box-shadow: none !important;
+}
+
+@media (max-width: 340px) {
+  html[data-route-group="products"]
+    .smartphone-card-spec-panel
+    [aria-label^="Spec score"] > span:last-child {
+    display: none !important;
+  }
+}
+
 .smartphone-catalog-card .text-blue-700,
 .smartphone-catalog-card .text-blue-600 {
   color: #0071e3 !important;
@@ -1859,13 +1872,13 @@ html[data-route-group="company"] h1 {
 
 .smartphone-catalog-card .smartphone-price-panel {
   border: 0;
-  background: #f1f5f9 !important;
+  background: #ffffff !important;
   box-shadow: none;
 }
 
 .smartphone-catalog-card .smartphone-store-row {
   border: 0;
-  background: transparent !important;
+  background: #ffffff !important;
   box-shadow: none;
 }
 
@@ -2048,7 +2061,8 @@ html[data-route-group="company"] h1 {
 }
 
 .mx-compare-page {
-  background: var(--mx-bg) !important;
+  --mx-bg: #ffffff;
+  background: #ffffff !important;
   color: var(--mx-text);
 }
 
@@ -2065,13 +2079,13 @@ html[data-route-group="company"] h1 {
 .mx-compare-page [aria-label="Device comparison table"] {
   overflow: hidden;
   border: 1px solid var(--mx-border);
-  border-radius: var(--mx-radius-card);
+  border-radius: 0;
   background: var(--mx-surface);
-  box-shadow: var(--mx-shadow-card);
+  box-shadow: none;
 }
 
 .mx-compare-page [aria-label="Device comparison table"] section > div:first-child {
-  background: var(--mx-primary-soft);
+  background: #ffffff;
 }
 
 .mx-assistant-panel {

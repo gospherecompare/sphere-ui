@@ -27,7 +27,8 @@ const stripMarkup = (value = "") =>
     .trim();
 
 const extract = (html, pattern, label) => {
-  const value = html.match(pattern)?.[1] || "";
+  const match = html.match(pattern);
+  const value = match?.[1] ?? match?.[2] ?? "";
   assert(value, `Missing ${label}`);
   return decodeHtml(value.trim());
 };
@@ -36,7 +37,7 @@ const inspectHead = (html, routeLabel) => {
   const title = extract(html, /<title>([\s\S]*?)<\/title>/i, `${routeLabel} title`);
   const description = extract(
     html,
-    /<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i,
+    /<meta\s+name=["']description["'][^>]*content=(?:"([^"]*)"|'([^']*)')/i,
     `${routeLabel} meta description`,
   );
   const robots = extract(

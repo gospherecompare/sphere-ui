@@ -5,6 +5,7 @@ import {
   resolveApiBaseUrl,
 } from "../utils/apiUrl";
 import { fetchPublicJson } from "../utils/publicJsonRequest";
+import { matchesCanonicalSmartphoneProduct } from "../utils/smartphoneListingRoutes";
 
 const WINDOW_PAYLOAD_KEY = "__HOOKS_PRERENDER_DATA__";
 
@@ -993,30 +994,42 @@ export const fetchSmartphone = createAsyncThunk(
           ? identifier
           : null;
       const normalizedIdentifier = String(
-        routeLookup?.slug || routeLookup?.modelSlug || identifier,
+        routeLookup?.modelSlug ?? identifier,
       ).trim();
       if (!normalizedIdentifier) throw new Error("Missing identifier");
       const numericId = Number(normalizedIdentifier);
       const isNumericId =
         !routeLookup && !Number.isNaN(numericId) && normalizedIdentifier !== "";
+      if (!routeLookup && !isNumericId) {
+        throw new Error("A canonical route or numeric product ID is required");
+      }
+      if (routeLookup && (!routeLookup.brandSlug || !routeLookup.modelSlug)) {
+        throw new Error("A canonical brand and model route is required");
+      }
       const detailUrl = isNumericId
         ? `${API_BASE_URL}/public/product/${encodeURIComponent(normalizedIdentifier)}`
-        : routeLookup?.brandSlug
-          ? `${API_BASE_URL}/public/smartphones/by-brand-and-slug/${encodeURIComponent(routeLookup.brandSlug)}/${encodeURIComponent(normalizedIdentifier)}`
-          : `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(normalizedIdentifier)}`;
+        : `${API_BASE_URL}/public/smartphones/by-brand-and-slug/${encodeURIComponent(routeLookup.brandSlug)}/${encodeURIComponent(normalizedIdentifier)}`;
       let body;
       try {
         body = await fetchPublicJson(detailUrl, { cacheTtlMs: 60_000 });
       } catch (error) {
-        if (!routeLookup?.brandSlug || isNumericId) throw error;
-        const legacySlug = `${routeLookup.brandSlug}-${normalizedIdentifier}`;
+        if (isNumericId) throw error;
+        // Some API deployments lack the canonical brand/model endpoint. This
+        // fallback is only reachable from a canonical route and is validated below.
+        const compositeSlug = `${routeLookup.brandSlug}-${normalizedIdentifier}`;
         body = await fetchPublicJson(
-          `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(legacySlug)}`,
+          `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(compositeSlug)}`,
           { cacheTtlMs: 60_000 },
         );
       }
 
       if (!body || !body.id) throw new Error("Invalid product data");
+      if (
+        routeLookup?.brandSlug &&
+        !matchesCanonicalSmartphoneProduct(body, routeLookup)
+      ) {
+        throw new Error("Smartphone response does not match the requested route");
+      }
       return mapSingle(body);
     } catch (err) {
       return rejectWithValue(err.message || String(err));
@@ -1039,6 +1052,7 @@ const initialState = {
   brands: [],
   history: [],
   selectedDevice: null,
+  smartphoneDetailRequestId: null,
   filters: {
     brand: [],
     priceRange: { min: 0, max: 300000 },
@@ -1427,20 +1441,27 @@ const deviceSlice = createSlice({
       });
     // single smartphone fetch handlers
     builder
-      .addCase(fetchSmartphone.pending, (state) => {
+      .addCase(fetchSmartphone.pending, (state, action) => {
+        state.smartphoneDetailRequestId = action.meta.requestId;
+        state.selectedDevice = null;
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchSmartphone.fulfilled, (state, action) => {
+        if (state.smartphoneDetailRequestId !== action.meta.requestId) return;
         // Wrap the single device in a structure that matches what Smartphone.jsx expects
         const device = action.payload;
         state.selectedDevice = {
           smartphones: [device],
           ...device,
         };
+        state.smartphoneDetailRequestId = null;
         state.loading = false;
       })
       .addCase(fetchSmartphone.rejected, (state, action) => {
+        if (state.smartphoneDetailRequestId !== action.meta.requestId) return;
+        state.selectedDevice = null;
+        state.smartphoneDetailRequestId = null;
         state.loading = false;
         state.error =
           action.payload || action.error?.message || String(action.error);

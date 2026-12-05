@@ -54,7 +54,6 @@ import {
 import {
   buildLaptopListingPath,
   buildLaptopListingSeoMeta,
-  normalizeLaptopBudget,
   normalizeLaptopListingSlug,
   parseLaptopListingPath,
   stripLaptopSeoQueryParams,
@@ -1073,48 +1072,6 @@ const Laptops = () => {
         .includes(q),
     );
   }, [brands, brandFilterQuery]);
-
-  useEffect(() => {
-    const searchParams = new URLSearchParams(search || "");
-    const legacyBrand = searchParams.get("brand") || "";
-    const legacySeoFeature = searchParams.get("feature") || "";
-    const legacyBudget = normalizeLaptopBudget(
-      searchParams.get("maxPrice") ||
-        searchParams.get("priceMax") ||
-        searchParams.get("max_price") ||
-        searchParams.get("budget"),
-    );
-    const hasPathSeoIntent = Boolean(
-      listingRouteMeta?.latest ||
-      listingRouteMeta?.brandSlug ||
-      listingRouteMeta?.featureSlugs?.length ||
-      listingRouteMeta?.budget,
-    );
-    const hasLegacySeoIntent = Boolean(
-      legacyBrand ||
-      legacySeoFeature ||
-      legacyBudget ||
-      searchParams.get("filter") === "new",
-    );
-    if (!hasPathSeoIntent && !hasLegacySeoIntent) return;
-
-    const nextParams = stripLaptopSeoQueryParams(search);
-    const desiredUrl = buildLaptopListingPath({
-      brand: listingRouteMeta?.brandSlug || legacyBrand,
-      features: listingRouteMeta?.featureSlugs?.length
-        ? listingRouteMeta.featureSlugs
-        : legacySeoFeature
-          ? [legacySeoFeature]
-          : [],
-      budget: listingRouteMeta?.budget || legacyBudget,
-      latest: listingRouteMeta?.latest || searchParams.get("filter") === "new",
-      query: nextParams,
-    });
-    const currentUrl = `${location.pathname}${search || ""}`;
-    if (desiredUrl !== currentUrl) {
-      navigate(desiredUrl, { replace: true });
-    }
-  }, [listingRouteMeta, location.pathname, navigate, search]);
 
   // Apply query param filters
   useEffect(() => {

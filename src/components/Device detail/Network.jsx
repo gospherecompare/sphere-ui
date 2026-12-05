@@ -1,6 +1,6 @@
 // src/components/NetworkingDetailCard.jsx
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import useDevice from "../../hooks/useDevice";
 import { generateSlug, extractNameFromSlug } from "../../utils/slugGenerator";
 import {
@@ -11,6 +11,7 @@ import SEO from "../SEO";
 import { buildDeviceSeoKeywords } from "../../utils/seoKeywordBuilder";
 import usePageEngagementTracker from "../../hooks/usePageEngagementTracker";
 import { toCloudinaryOgImage } from "../../utils/cloudinaryImage";
+import NotFound from "../Static/NotFound";
 
 // Icons
 import {
@@ -165,7 +166,6 @@ const NetworkingDetailCard = () => {
 
   const [loading, setLoading] = useState(false);
   const [deviceData, setDeviceData] = useState(null);
-  const navigate = useNavigate();
 
   // Read URL and route params (SEO-friendly) and prefer API-provided data from `useDevice()`
   const params = useParams();
@@ -289,6 +289,7 @@ const NetworkingDetailCard = () => {
 
   useEffect(() => {
     setLoading(true);
+    if (networkingLoading && !networking?.length) return;
 
     const timer = setTimeout(() => {
       let selectedDevice = null;
@@ -382,6 +383,17 @@ const NetworkingDetailCard = () => {
         if (!selectedDevice) selectedDevice = source[0] || null;
       }
 
+      if (routeSlug && selectedDevice) {
+        const canonicalSlug = generateSlug(
+          selectedDevice.product_name ||
+            selectedDevice.name ||
+            selectedDevice.model ||
+            selectedDevice.model_number ||
+            "",
+        );
+        if (canonicalSlug !== generateSlug(routeSlug)) selectedDevice = null;
+      }
+
       // If a storeName param exists, try to set selectedVariant to variant that contains that store
       if (selectedDevice && storeNameParam) {
         const variants = Array.isArray(selectedDevice.variants)
@@ -409,22 +421,7 @@ const NetworkingDetailCard = () => {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [window.location.search, networking]);
-
-  // Redirect to canonical SEO-friendly networking URL when data is available
-  useEffect(() => {
-    if (!deviceData || !routeSlug) return;
-
-    const canonicalSlug = generateSlug(
-      deviceData.name || deviceData.model || deviceData.brand || "",
-    );
-    if (!canonicalSlug) return;
-    const desiredPath = `/networking/${canonicalSlug}`;
-    const currentPath = window.location.pathname;
-    if (currentPath !== desiredPath) {
-      navigate(desiredPath + (location.search || ""), { replace: true });
-    }
-  }, [deviceData, routeSlug, navigate, location.search]);
+  }, [window.location.search, networking, networkingLoading]);
 
   // Record a single product view per browser session for networking devices.
   useEffect(() => {
@@ -1289,19 +1286,7 @@ const NetworkingDetailCard = () => {
   }
 
   if (!loading && !deviceData) {
-    return (
-      <div className="max-w-8xl mx-auto p-4">
-        <div className="bg-white rounded-xl p-12 text-center border border-gray-200">
-          <div className="text-gray-400 text-6xl mb-4">🌐</div>
-          <h3 className="text-2xl font-semibold text-gray-900 mb-3">
-            Device Not Found
-          </h3>
-          <p className="text-gray-600">
-            The requested networking device could not be found.
-          </p>
-        </div>
-      </div>
-    );
+    return <NotFound />;
   }
 
   const metaTitle = networkingMeta.title({

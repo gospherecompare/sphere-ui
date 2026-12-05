@@ -97,10 +97,9 @@ const MobileBottomNavigation = () => {
 
   const isExplorePath = [
     "/smartphones",
-    "/mobiles",
+    "/tech/tvs",
     "/tvs",
     "/networking",
-    "/devices",
   ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
   const items = [

@@ -1,6 +1,6 @@
 // src/components/LaptopDetailCard.jsx
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import useDevice from "../../hooks/useDevice";
 import useStoreLogos from "../../hooks/useStoreLogos";
 import {
@@ -40,6 +40,7 @@ import usePageEngagementTracker from "../../hooks/usePageEngagementTracker";
 import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
 import ProductDiscoverySections from "../ui/ProductDiscoverySections";
 import { toCloudinaryOgImage } from "../../utils/cloudinaryImage";
+import NotFound from "../Static/NotFound";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 
@@ -452,12 +453,11 @@ const LaptopDetailCard = () => {
   const modelFromSlug = routeSlug ? extractNameFromSlug(routeSlug) : null;
   const searchModel = query.get("model") || modelFromSlug;
 
-  const { laptops, brands } = useDevice({
+  const { laptops, brands, laptopsLoading } = useDevice({
     resources: ["laptops", "brands"],
   });
 
   // local state
-  const navigate = useNavigate();
   const [laptopData, setLaptopData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState(0);
@@ -481,6 +481,7 @@ const LaptopDetailCard = () => {
 
   useEffect(() => {
     setLoading(true);
+    if (laptopsLoading && !laptops?.length) return;
 
     const timer = setTimeout(() => {
       const params = new URLSearchParams(window.location.search);
@@ -594,10 +595,10 @@ const LaptopDetailCard = () => {
         }
       }
 
-      // 4) Fallback to id param or first laptop
+      // 4) Resolve an id-based URL only when it has no product slug.
       if (!selectedLaptop && Array.isArray(laptops)) {
         const idParam = query.get("id");
-        if (idParam) {
+        if (!routeSlug && idParam) {
           selectedLaptop = laptops.find(
             (lp) =>
               String(lp.id) === String(idParam) ||
@@ -605,7 +606,17 @@ const LaptopDetailCard = () => {
               String(lp.model) === String(idParam),
           );
         }
-        if (!selectedLaptop) selectedLaptop = laptops[0] || null;
+      }
+
+      if (routeSlug && selectedLaptop) {
+        const canonicalSlug = generateSlug(
+          selectedLaptop.product_name ||
+            selectedLaptop.name ||
+            selectedLaptop.model ||
+            selectedLaptop.model_number ||
+            "",
+        );
+        if (canonicalSlug !== generateSlug(routeSlug)) selectedLaptop = null;
       }
 
       setLaptopData(normalizeLaptop(selectedLaptop));
@@ -614,25 +625,7 @@ const LaptopDetailCard = () => {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [location.search, laptops, routeSlug]);
-
-  // Redirect to canonical SEO-friendly path when laptopData is available
-  useEffect(() => {
-    if (!laptopData) return;
-
-    const canonicalSlug = generateSlug(
-      laptopData.product_name ||
-        laptopData.model_number ||
-        laptopData.model ||
-        "",
-    );
-    if (!canonicalSlug) return;
-    const desiredPath = `/laptops/${canonicalSlug}`;
-    const currentPath = window.location.pathname;
-    if (currentPath !== desiredPath || location.search) {
-      navigate(desiredPath, { replace: true });
-    }
-  }, [laptopData, navigate, location.search]);
+  }, [location.search, laptops, laptopsLoading, routeSlug]);
 
   // Record a single product view per browser session for laptops.
   useEffect(() => {
@@ -1461,21 +1454,7 @@ const LaptopDetailCard = () => {
   }
 
   if (!loading && !laptopData) {
-    return (
-      <div className="max-w-4xl mx-auto p-4">
-        <div className="bg-white rounded-xl p-12 text-center border border-gray-200">
-          <div className="text-gray-300 text-5xl mb-4 flex justify-center">
-            <FaLaptop />
-          </div>
-          <h3 className="text-2xl font-semibold text-gray-900 mb-3">
-            Laptop Not Found
-          </h3>
-          <p className="text-gray-600">
-            The requested laptop could not be found.
-          </p>
-        </div>
-      </div>
-    );
+    return <NotFound />;
   }
 
   const headerBrand = normalizeInlineText(

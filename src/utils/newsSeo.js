@@ -1,5 +1,4 @@
 import {
-  normalizeLegacySiteUrls,
   toCanonicalPagePath,
   toCanonicalPageUrl,
 } from "./publicUrl";
@@ -211,7 +210,7 @@ export const escapeNewsHtml = (value = "") =>
     .replace(/>/g, "&gt;");
 
 export const sanitizeNewsArticleHtml = (value = "") => {
-  const decoded = normalizeLegacySiteUrls(decodeNewsEntities(value))
+  const decoded = decodeNewsEntities(value)
     .replace(/<!--([\s\S]*?)-->/g, "")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
@@ -227,6 +226,10 @@ export const sanitizeNewsArticleHtml = (value = "") => {
     )
     .replace(/\s(?:style|class|id)\s*=\s*[^\s>]+/gi, "")
     .replace(/href\s*=\s*(['"])\s*javascript:[^'"]*\1/gi, 'href="#"')
+    .replace(
+      /\s+href\s*=\s*(["'])\s*(?:(?:https?:)?\/\/)(?:www\.)?tryhook\.shop\b[^"']*\1/gi,
+      "",
+    )
     .replace(/src\s*=\s*(['"])\s*javascript:[^'"]*\1/gi, "")
     .replace(/<h1\b/gi, "<h2")
     .replace(/<\/h1>/gi, "</h2>")

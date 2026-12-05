@@ -1,6 +1,7 @@
 // src/components/HomeApplianceList.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import SEO from "../SEO";
+import NotFound from "../Static/NotFound";
 import {
   FaHome,
   FaTimes,
@@ -1945,20 +1946,19 @@ const TVs = () => {
   const { search } = location;
   const {
     featureSlug: routeFeatureSlugParam,
-    filterSlug: routeFilterSlugParam,
   } = useParams();
   const [params] = useSearchParams();
   const normalizedPathname =
     String(location.pathname || "/").replace(/\/+$/g, "") || "/";
-  const routeFilterSlug = String(routeFilterSlugParam || "")
-    .trim()
-    .toLowerCase();
-  const isLatestPath =
-    normalizedPathname === "/tvs/latest" || routeFilterSlug === "new";
+  const isTechTvPath = normalizedPathname === "/tech/tvs";
+  const isLegacyTvListingPath = normalizedPathname === "/tvs";
+  const tvRootPath = isTechTvPath ? "/tech/tvs" : "/tvs";
+  const isLatestPath = normalizedPathname === "/tvs/latest";
   const routeFeatureSlug = String(routeFeatureSlugParam || "")
     .trim()
     .toLowerCase();
   const routeFeatureMeta = getTvRouteFeatureMeta(routeFeatureSlug);
+  const hasInvalidRouteFeature = Boolean(routeFeatureSlug) && !routeFeatureMeta;
   const filter = isLatestPath ? "new" : params.get("filter");
   const feature = routeFeatureMeta?.id || params.get("feature");
   const normalizedFeature = feature
@@ -1967,39 +1967,6 @@ const TVs = () => {
   const dispatch = useDispatch();
   const [popularFeatureOrder, setPopularFeatureOrder] = useState([]);
   const [, setPopularFeatureOrderLoaded] = useState(false);
-
-  useEffect(() => {
-    const legacyFeature = params.get("feature");
-    const legacyFilter = params.get("filter");
-    const legacyFeatureMeta = getTvRouteFeatureMeta(legacyFeature);
-
-    if (routeFeatureSlug && !routeFeatureMeta) {
-      navigate("/tvs", { replace: true });
-      return;
-    }
-    if (routeFeatureMeta && search) {
-      navigate(`/tvs/features/${routeFeatureMeta.id}`, { replace: true });
-      return;
-    }
-    if (isLatestPath && search) {
-      navigate("/tvs/filter/new", { replace: true });
-      return;
-    }
-    if (legacyFeatureMeta) {
-      navigate(`/tvs/features/${legacyFeatureMeta.id}`, { replace: true });
-      return;
-    }
-    if (legacyFilter === "new" && !isLatestPath) {
-      navigate("/tvs/filter/new", { replace: true });
-    }
-  }, [
-    isLatestPath,
-    navigate,
-    params,
-    routeFeatureMeta,
-    routeFeatureSlug,
-    search,
-  ]);
 
   useEffect(() => {
     if (filter === "trending") dispatch(fetchTrendingHomeAppliances());
@@ -2283,7 +2250,7 @@ const TVs = () => {
       if (value && value !== "featured") params.set("sort", value);
       else params.delete("sort");
       const qs = params.toString();
-      const path = `/tvs${qs ? `?${qs}` : ""}`;
+      const path = `${tvRootPath}${qs ? `?${qs}` : ""}`;
       navigate(path, { replace: true });
     } catch {
       // ignore
@@ -2565,7 +2532,7 @@ const TVs = () => {
         params.delete("sort");
       }
       const qs = params.toString();
-      const path = `/tvs${qs ? `?${qs}` : ""}`;
+      const path = `${tvRootPath}${qs ? `?${qs}` : ""}`;
       navigate(path, { replace: true });
     } catch {}
   };
@@ -3207,7 +3174,9 @@ const TVs = () => {
   const setFeatureParam = (featureId) => {
     if (featureId) trackFeatureClick(featureId);
     const featureMeta = getTvRouteFeatureMeta(featureId);
-    navigate(featureMeta ? `/tvs/features/${featureMeta.id}` : "/tvs");
+    navigate(
+      featureMeta ? `/tvs/features/${featureMeta.id}` : tvRootPath,
+    );
   };
 
   const handleView = (device, e) => {
@@ -3328,9 +3297,9 @@ const TVs = () => {
     }
   }, [isExpandedHeroDescriptionPath]);
 
-  let seoTitle = `Best TVs in India (${currentMonthYear}) | MobilesX`;
+  let seoTitle = "Smart TVs in India: Compare Prices, Specs & Features | MobilesX";
   let seoDescription =
-    "Compare TVs in India by screen size, picture quality and smart features. Review specifications and prices to find the right TV on MobilesX.";
+    "Compare smart TVs in India by price, screen size, resolution, picture quality and smart features. Explore current models, key specifications and prices on MobilesX.";
 
   if (filter === "trending") {
     seoTitle = `Trending TVs in India (${currentMonthYear}) | MobilesX`;
@@ -3446,10 +3415,10 @@ const TVs = () => {
   }, [sortedVariants, siteOrigin]);
 
   const listCanonicalPath = isLatestPath
-    ? "/tvs/filter/new"
+    ? "/tvs/latest"
     : routeFeatureMeta
       ? `/tvs/features/${routeFeatureMeta.id}`
-      : "/tvs";
+      : "/tech/tvs";
   const listSchemaUrl = toCanonicalPageUrl(listCanonicalPath, SITE_ORIGIN);
 
   const listSchemaItems = useMemo(() => {
@@ -3504,6 +3473,8 @@ const TVs = () => {
     return <IconComponent className="text-sm" />;
   };
 
+  if (hasInvalidRouteFeature) return <NotFound />;
+
   return (
     <CategoryListingShell className="hooks-product-listing hooks-tv-listing">
       <style>{animationStyles}</style>
@@ -3512,6 +3483,7 @@ const TVs = () => {
         description={seoDescription}
         url={listSchemaUrl}
         image={listOgImage || null}
+        robots={isLegacyTvListingPath ? "noindex, follow" : undefined}
       >
         {listSchemaJson && (
           <script type="application/ld+json">{listSchemaJson}</script>
@@ -3706,7 +3678,7 @@ const TVs = () => {
 
                 const highlightItems = [
                   {
-                    label: "Display",
+                    label: "Screen size",
                     value: formatTvHighlightValue(
                       "Display",
                       firstNonEmpty(device.specs?.screenSize, "—"),
@@ -3730,14 +3702,14 @@ const TVs = () => {
                     icon: FaSyncAlt,
                   },
                   {
-                    label: "Smart TV",
+                    label: "Smart platform",
                     value: formatTvHighlightValue(
                       "Smart TV",
                       firstNonEmpty(device.specs?.operatingSystem, "—"),
                     ),
                     icon: FaBolt,
                   },
-                ];
+                ].filter(({ value }) => value !== "—");
 
                 const variantItems = Array.isArray(device.variants)
                   ? device.variants.map((variant, variantIndex) => ({
@@ -3875,149 +3847,147 @@ const TVs = () => {
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3 sm:p-3">
-                        <div className="flex min-w-0 flex-col">
-                          <div className="smartphone-card-media relative flex min-h-[132px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[220px]">
-                            <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold uppercase text-white">
-                              <FaTv aria-hidden="true" /> Smart TV
-                            </span>
-                            <ImageCarousel
-                              images={device.images}
-                              compact
-                              altText={device.name || device.model || "TV"}
-                            />
+                      <div className="smartphone-card-spec-panel rounded-xl border border-slate-200 bg-white p-2 sm:p-3">
+                        <div className="grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3">
+                          <div className="flex min-w-0 flex-col">
+                            <div className="smartphone-card-media relative flex min-h-[132px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[220px]">
+                              <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold uppercase text-white">
+                                <FaTv aria-hidden="true" /> Smart TV
+                              </span>
+                              <ImageCarousel
+                                images={device.images}
+                                compact
+                                altText={device.name || device.model || "TV"}
+                              />
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="min-w-0">
-                          <h4 className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-500">
-                            Key Specifications
-                          </h4>
-                          <div className="space-y-2">
-                            {highlightItems.map(({ label, value, icon: Icon }) => (
-                              <div
-                                key={`${device.id}-${label}`}
-                              aria-label={`${label}: ${value}`}
-                                className="flex min-w-0 items-start gap-2 text-xs leading-4 text-slate-800"
-                              >
-                                <Icon className="mt-0.5 w-3.5 shrink-0 text-slate-400" />
-                                <span className="line-clamp-2 min-w-0 font-medium">{value}</span>
+                          <div className="min-w-0">
+                            <h4 className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                              Key Specifications
+                            </h4>
+                            <div className="space-y-2">
+                              {highlightItems.map(({ label, value, icon: Icon }) => (
+                                <div
+                                  key={`${device.id}-${label}`}
+                                  className="flex min-w-0 items-start gap-2 text-xs leading-4 text-slate-800"
+                                >
+                                  <Icon className="mt-0.5 w-3.5 shrink-0 text-slate-400" />
+                                  <span className="line-clamp-2 min-w-0">
+                                    <span className="font-medium text-slate-500">
+                                      {label}:
+                                    </span>{" "}
+                                    <span className="font-semibold text-slate-800">
+                                      {value}
+                                    </span>
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(event) => handleView(device, event)}
+                              className="ml-auto mt-2 block text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                            >
+                              View All Specs
+                            </button>
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+                              <div>
+                                <span className="block text-[10px] font-medium text-slate-500">{statusLabel}</span>
+                                {device.price ? (
+                                  <strong className="mt-0.5 block text-lg font-black text-slate-950">
+                                    {formatPriceDisplay(device.price)}
+                                  </strong>
+                                ) : null}
                               </div>
-                            ))}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(event) => handleView(device, event)}
-                            className="ml-auto mt-2 block text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900"
-                          >
-                            View All Specs
-                          </button>
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
-                            <div>
-                              <span className="block text-[10px] font-medium text-slate-500">{statusLabel}</span>
-                              {device.price ? (
-                                <strong className="mt-0.5 block text-lg font-black text-slate-950">
-                                  {formatPriceDisplay(device.price)}
-                                </strong>
-                              ) : null}
+                              <MobilesXSpecScore score={score} compact />
                             </div>
-                            <MobilesXSpecScore score={score} compact />
                           </div>
                         </div>
-                      </div>
 
+                        {/* Keep sizes and retailer offers inside the product panel. */}
+                        {variantItems.length > 0 || hasStoreSection ? (
+                            <div className="mt-3 pt-3">
+                            {variantItems.length > 0 ? (
+                              <ProductVariantSelector
+                                label="Available sizes"
+                                variants={variantItems}
+                                selectedId={selectedVariantId}
+                                onSelect={(variant) =>
+                                  handleSelectTvSize(device, variant.source, {
+                                    stopPropagation: () => {},
+                                  })
+                                }
+                              />
+                            ) : null}
 
+                            {/* Same compact store panel as Smartphone cards */}
+                            {hasStoreSection ? (
+                              <div className="smartphone-price-panel mt-3 rounded-lg bg-slate-100 p-2">
+                                <div className="flex flex-col gap-2">
+                                  {storeRows.map((storePrice, storeIndex) => {
+                                    const storeName =
+                                      storePrice.store ||
+                                      storePrice.store_name ||
+                                      storePrice.storeName ||
+                                      "Online Store";
+                                    const logoSrc =
+                                      storePrice.logo ||
+                                      (getStoreLogo
+                                        ? getStoreLogo(storeName)
+                                        : getLogo(storeName));
 
-                      {/* Same compact variant treatment */}
-                      <div className="mt-3 px-1">
-                        {variantItems.length > 0 ? (
-                          <ProductVariantSelector
-                            label="Available sizes"
-                            variants={variantItems}
-                            selectedId={selectedVariantId}
-                            onSelect={(variant) =>
-                              handleSelectTvSize(device, variant.source, {
-                                stopPropagation: () => {},
-                              })
-                            }
-                          />
-                        ) : null}
-
-                        {/* Same compact store panel as Smartphone cards */}
-                        {hasStoreSection ? (
-                          <div className="mt-3 rounded-lg bg-slate-100 p-2">
-                            <div className="mb-1.5 flex items-center justify-between gap-2 px-1 sm:mb-2">
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800 sm:text-xs">
-                                <FaStore className="text-emerald-500" />
-                                Check Price On
-                              </span>
-                              <span className="text-[9px] font-semibold text-slate-400 sm:text-[10px]">
-                                Best prices
-                              </span>
-                            </div>
-
-                            <div className="space-y-1.5 sm:space-y-2">
-                              {storeRows.map((storePrice, storeIndex) => {
-                                const storeName =
-                                  storePrice.store ||
-                                  storePrice.store_name ||
-                                  storePrice.storeName ||
-                                  "Online Store";
-                                const logoSrc =
-                                  storePrice.logo ||
-                                  (getStoreLogo
-                                    ? getStoreLogo(storeName)
-                                    : getLogo(storeName));
-
-                                return (
-                                  <div
-                                    key={`${device.id}-store-${storeIndex}`}
-                                    className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-white px-2 py-2 sm:min-h-12 sm:px-2.5"
-                                  >
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                      {logoSrc ? (
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white">
-                                          <img
-                                            src={logoSrc}
-                                            alt={storeName}
-                                            className="h-full w-full object-contain"
-                                          />
+                                    return (
+                                      <div
+                                        key={`${device.id}-store-${storeIndex}`}
+                                        className="smartphone-store-row flex min-h-10 items-center justify-between gap-2 rounded-lg bg-white px-2 py-1.5"
+                                      >
+                                        <div className="flex min-w-0 items-center gap-1.5">
+                                          {logoSrc ? (
+                                            <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+                                              <img
+                                                src={logoSrc}
+                                                alt={storeName}
+                                                className="h-full w-full object-contain"
+                                              />
+                                            </div>
+                                          ) : (
+                                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50">
+                                              <FaStore className="text-[9px] text-slate-400" />
+                                            </div>
+                                          )}
+                                          <span className="min-w-0 truncate text-[11px] font-semibold text-slate-700 sm:text-xs">
+                                            {storeName}
+                                          </span>
                                         </div>
-                                      ) : (
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50">
-                                          <FaStore className="text-xs text-slate-400" />
-                                        </div>
-                                      )}
-                                      <span className="truncate text-[11px] font-semibold text-slate-800 sm:text-xs">
-                                        {storeName}
-                                      </span>
-                                    </div>
 
-                                    <div className="flex shrink-0 items-center gap-2">
-                                      <span className="whitespace-nowrap text-[11px] font-bold text-emerald-600 sm:text-xs">
-                                        {formatPriceDisplay(storePrice.price)}
-                                      </span>
-                                      {storePrice.url ? (
-                                        <a
-                                          href={storePrice.url}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          onClick={(e) => e.stopPropagation()}
-                                          className="inline-flex min-h-8 items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1.5 text-[9px] font-bold text-white transition hover:bg-blue-700 sm:px-3 sm:text-[10px]"
-                                        >
-                                          Buy Now
-                                          <FaExternalLinkAlt className="text-[9px]" />
-                                        </a>
-                                      ) : (
-                                        <span className="text-[10px] font-semibold text-slate-400">
-                                          Coming Soon
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
+                                        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                                          <span className="whitespace-nowrap text-[11px] font-extrabold text-emerald-600 sm:text-xs">
+                                            {formatPriceDisplay(storePrice.price)}
+                                          </span>
+                                          {storePrice.url ? (
+                                            <a
+                                              href={storePrice.url}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              onClick={(e) => e.stopPropagation()}
+                                              className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md bg-blue-600 px-3 text-[10px] font-bold text-white transition hover:bg-blue-700 sm:text-[11px]"
+                                            >
+                                              {storePrice.cta_label || "Buy Now"}
+                                              <FaExternalLinkAlt className="text-[9px]" />
+                                            </a>
+                                          ) : (
+                                            <span className="inline-flex min-h-9 items-center whitespace-nowrap rounded-md bg-slate-200 px-3 text-[10px] font-bold text-slate-500 sm:text-[11px]">
+                                              {storePrice.cta_label || "Unavailable"}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
                           </div>
                         ) : null}
                       </div>

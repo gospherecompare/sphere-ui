@@ -9,6 +9,7 @@ import ProductDiscoverySections from "./ui/ProductDiscoverySections";
 import { buildApiUrl } from "../utils/apiUrl";
 import { readPreloadedApiResponse } from "../utils/preloadedApi";
 import { fetchPublicJson } from "../utils/publicJsonRequest";
+import { isCanonicalComparePath } from "../utils/compareRoutes";
 import {
   buildCompareSeoMetadata,
   getCompareNamesFromSlug,
@@ -192,8 +193,7 @@ const slugify = (value) =>
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .replace(/-price-in-india$/i, "");
+    .replace(/^-+|-+$/g, "");
 
 const parseRetailPrice = (value) => {
   if (typeof value === "number")
@@ -658,15 +658,13 @@ const mapSystemCompareSuggestions = (payload) =>
       const routePath = String(
         item?.route_path ||
           (item?.slug ? `/tech/compare/${String(item.slug).replace(/^\/+/, "")}` : ""),
-      )
-        .trim()
-        .replace(/^\/compare(?=\/|$)/i, "/tech/compare");
-      if (!routePath.startsWith("/tech/compare/") || routePath.startsWith("//")) {
+      ).trim();
+      if (!isCanonicalComparePath(routePath) || routePath === "/tech/compare") {
         return null;
       }
 
       return {
-        routePath,
+        routePath: routePath.replace(/\/+$/g, ""),
         slug:
           String(item?.slug || "").trim() ||
           routePath.split("/").filter(Boolean).pop() ||
@@ -1401,7 +1399,7 @@ const MobileCompare = () => {
   };
 
   return (
-    <main className="mx-compare-page min-h-screen min-w-0 bg-slate-50 font-sans text-slate-900">
+    <main className="mx-compare-page min-h-screen min-w-0 bg-white font-sans text-slate-900">
       <SEO
         title={compareSeo.title}
         description={compareSeo.description}
@@ -2039,9 +2037,9 @@ const MobileCompare = () => {
             {/* Mobile layout follows a phone-comparison pattern: device columns stay visible, while each spec name gets its own full-width band. */}
             <div className="md:hidden">
               <div className="compare-hidden-scrollbar overflow-visible">
-                <div className="min-w-0 w-full">
+                <div className="min-w-0 w-full border border-slate-200 bg-white">
                   <div
-                    className="grid border-t border-slate-200"
+                    className="grid"
                     style={{
                       gridTemplateColumns: `repeat(${Math.max(selectedDevices.length, 1)}, minmax(0, 1fr))`,
                     }}
@@ -2092,9 +2090,8 @@ const MobileCompare = () => {
 
                   <section
                     id="compare-store-prices-mobile"
-                    className="border-b border-slate-200"
                   >
-                    <div className="border-b border-slate-200 bg-blue-50 px-3 py-3">
+                    <div className="border-b border-slate-200 bg-white px-3 py-3">
                       <h3 className="text-sm font-bold text-slate-900">
                         Compare Prices
                       </h3>
@@ -2207,7 +2204,7 @@ const MobileCompare = () => {
                           ({section.rows.length})
                         </span>
                       </div>
-                      <div className="border-x border-t border-slate-200">
+                      <div>
                         {section.rows.map((row) => (
                           <div key={`mobile-row-${section.id}-${row.key}`}>
                             <div className="border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold leading-5 text-slate-800">
@@ -2300,9 +2297,8 @@ const MobileCompare = () => {
 
                   <section
                     id="compare-store-prices"
-                    className="border-b border-slate-200"
                   >
-                    <div className="border-b border-blue-100 bg-blue-50 px-3 py-3 xl:px-4">
+                      <div className="border-b border-slate-200 bg-white px-3 py-3 xl:px-4">
                       <h3 className="text-sm font-bold text-blue-900 xl:text-base">
                         Compare Prices
                       </h3>
@@ -2425,7 +2421,7 @@ const MobileCompare = () => {
                           ({section.rows.length})
                         </span>
                       </div>
-                      <div className="border-x border-t border-slate-200">
+                      <div>
                         {section.rows.map((row) => (
                           <div key={`desktop-row-${section.id}-${row.key}`}>
                             <div className="border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold leading-5 text-slate-800 xl:px-4">
@@ -2470,14 +2466,14 @@ const MobileCompare = () => {
         {suggestedCompareCards.length ? (
           <section
             aria-labelledby="system-compare-suggestions-title"
-            className="mt-8 border-t border-slate-200 px-4 pt-5 sm:px-0 sm:pt-6"
+            className="mx-auto mt-8 w-full max-w-5xl border-t border-slate-200 px-4 pt-5 sm:px-0 sm:pt-6"
           >
             <div className="mb-4">
               <h2
                 id="system-compare-suggestions-title"
                 className="border-l-4 border-blue-600 pl-3 text-lg font-semibold text-slate-900"
               >
-                Popular Phone Matchups
+                Popular <span className="text-blue-600">Phone Matchups</span>
               </h2>
               <p className="mt-1 pl-4 text-sm text-slate-500">
                 Explore popular smartphone combinations and see how their

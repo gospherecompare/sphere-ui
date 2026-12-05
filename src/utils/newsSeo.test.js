@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  normalizeLegacySiteUrls,
-} from "./publicUrl";
-import {
   NEWS_LISTING_SEO,
   buildNewsArticleCanonicalPath,
   sanitizeNewsArticleHtml,
@@ -20,27 +17,25 @@ describe("news canonical routes", () => {
   });
 });
 
-describe("normalizeLegacySiteUrls", () => {
-  it("rewrites legacy site hosts while retaining paths", () => {
-    const legacyOrigin = ["https://", "tryhook.shop"].join("");
-    expect(normalizeLegacySiteUrls(`${legacyOrigin}/smartphones/example`)).toBe(
-      "https://mobilesx.in/smartphones/example",
-    );
-    expect(
-      normalizeLegacySiteUrls(`//www.${legacyOrigin.slice("https://".length)}/news`),
-    ).toBe("https://mobilesx.in/news");
-  });
-});
-
 describe("sanitizeNewsArticleHtml", () => {
-  it("rewrites legacy site links in article content", () => {
-    const legacyOrigin = ["https://", "tryhook.shop"].join("");
-    expect(
-      sanitizeNewsArticleHtml(
-        `<p><a href="${legacyOrigin}/smartphones/example">Phone</a></p>`,
-      ),
-    ).toBe(
-      '<p><a href="https://mobilesx.in/smartphones/example">Phone</a></p>',
+  it("preserves publisher links without rewriting their host", () => {
+    const html = '<p><a href="https://publisher.example/story">Source</a></p>';
+    expect(sanitizeNewsArticleHtml(html)).toBe(
+      html,
+    );
+  });
+
+  it("removes links to the retired TryHook host and keeps their text", () => {
+    const sourceHost = ["https://", "tryhook.shop"].join("");
+    const html = `<p><a href="${sourceHost}/smartphones/example">Phone</a></p>`;
+    expect(sanitizeNewsArticleHtml(html)).toBe("<p><a>Phone</a></p>");
+  });
+
+  it("removes protocol-relative and www TryHook links", () => {
+    const html =
+      '<p><a href="//www.tryhook.shop/story">Source</a> <a href="http://tryhook.shop/story">Article</a></p>';
+    expect(sanitizeNewsArticleHtml(html)).toBe(
+      "<p><a>Source</a> <a>Article</a></p>",
     );
   });
 });

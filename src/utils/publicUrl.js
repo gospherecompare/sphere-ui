@@ -1,20 +1,5 @@
 export const DEFAULT_SITE_ORIGIN = "https://mobilesx.in";
 
-export const normalizeLegacySiteUrls = (value = "") =>
-  String(value || "").replace(
-    /(?:https?:)?\/\/(?:www\.)?tryhook\.shop(?=[/?#\s"'<>]|$)/gi,
-    DEFAULT_SITE_ORIGIN,
-  );
-
-const isMobilesXOrigin = (value) => {
-  try {
-    const hostname = new URL(value).hostname.toLowerCase();
-    return hostname.replace(/^www\./, "") === "mobilesx.in";
-  } catch {
-    return false;
-  }
-};
-
 const parseUrlLike = (value = "", baseOrigin = DEFAULT_SITE_ORIGIN) => {
   const raw = String(value || "").trim();
   if (!raw) {
@@ -77,18 +62,13 @@ export const toCanonicalPageUrl = (
   siteOrigin = DEFAULT_SITE_ORIGIN,
 ) => {
   const parsed = parseUrlLike(value, siteOrigin);
-  const parsedOrigin = parsed.origin || siteOrigin;
-  const origin = isMobilesXOrigin(parsedOrigin)
-    ? DEFAULT_SITE_ORIGIN
-    : String(parsedOrigin).replace(/\/+$/g, "");
   // Canonical URLs identify the preferred document URL, so tracking/filter
   // parameters and fragments are intentionally removed.
   const path = toCanonicalPagePath(parsed.pathname || "/");
-  return `${origin}${path}`;
+  return `${DEFAULT_SITE_ORIGIN}${path}`;
 };
 
 export default {
-  normalizeLegacySiteUrls,
   toCanonicalPagePath,
   toCanonicalPageUrl,
 };

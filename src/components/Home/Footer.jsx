@@ -28,7 +28,7 @@ const footerSections = [
       { label: "Latest smartphones", href: SMARTPHONE_CANONICAL_LISTING_PATHS.latest },
       { label: "Upcoming smartphones", href: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming },
       { label: "Internet speed test", href: "/speed-test" },
-      { label: "TV buying discovery", href: "/tvs" },
+      { label: "TV buying discovery", href: "/tech/tvs" },
       { label: "Trending technology", href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending },
     ],
   },

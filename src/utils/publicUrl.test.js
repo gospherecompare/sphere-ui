@@ -23,4 +23,10 @@ describe("toCanonicalPageUrl", () => {
       "https://mobilesx.in/news/article",
     );
   });
+
+  it("always uses the MobilesX origin for canonical URLs", () => {
+    expect(
+      toCanonicalPageUrl("https://publisher.example/news/article?ref=home"),
+    ).toBe(`${DEFAULT_SITE_ORIGIN}/news/article`);
+  });
 });

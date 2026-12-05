@@ -8,7 +8,7 @@
  *   - Top Row: Hamburger Menu | SmartArena Logo | Search + Compare Icons
  *   - No inline search input (uses full-screen modal)
  *   - Hamburger opens vertical drawer/sidebar
- *   - Compare icon navigates to /compare page
+ *   - Compare icon navigates to /tech/compare page
  *   - Clean, minimal Flipkart-style UX
  *
  * DESKTOP (> 768px):
@@ -299,7 +299,6 @@ const Header = () => {
   }, [recentSearches]);
 
   const isSmartphoneDetailRoute =
-    /^\/india\/smartphones\/brands\/[^/]+\/[^/]+\/?$/i.test(currentPath) ||
     /^\/smartphones\/[^/]+$/i.test(currentPath);
 
   useEffect(() => {
@@ -799,13 +798,9 @@ const Header = () => {
     if (!normalized.startsWith("/")) return false;
 
     return [
-      /^\/india\/smartphones\/brands\/[^/]+\/[^/]+$/i,
       /^\/smartphones\/[^/]+$/i,
-      /^\/smartphone\/[^/]+$/i,
       /^\/tvs\/[^/]+$/i,
-      /^\/appliances\/[^/]+$/i,
       /^\/networking\/[^/]+$/i,
-      /^\/devices\/(?:smartphones|mobiles|tvs|appliances|networking)\/[^/]+$/i,
     ].some((pattern) => pattern.test(normalized));
   };
 
@@ -1401,7 +1396,7 @@ const Header = () => {
   const desktopNavLinks = [
     { name: "Compare", link: toCanonicalPagePath("/tech/compare") },
     { name: "Phone Finder", link: toCanonicalPagePath("/tech/phonefinder") },
-    { name: "TVs", link: toCanonicalPagePath("/tvs") },
+    { name: "TVs", link: toCanonicalPagePath("/tech/tvs") },
     {
       name: "Latest Mobiles",
       link: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
@@ -1460,7 +1455,14 @@ const Header = () => {
     if (target === SMARTPHONE_CANONICAL_LISTING_PATHS.trending)
       return currentPath === SMARTPHONE_CANONICAL_LISTING_PATHS.trending;
     if (target === "/news") return currentPath === "/news";
-    if (target === "/tvs") return currentPath === "/tvs";
+    if (target === "/tech/tvs") {
+      return (
+        currentPath === "/tech/tvs" ||
+        currentPath.startsWith("/tech/tvs/") ||
+        currentPath === "/tvs" ||
+        currentPath.startsWith("/tvs/")
+      );
+    }
     return currentPath === target || currentPath.startsWith(`${target}/`);
   };
   const desktopBrandMenuItems = Array.from(
@@ -1507,7 +1509,7 @@ const Header = () => {
           label: "Trending Mobiles",
           href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
         },
-        { label: "TVs", href: "/tvs" },
+        { label: "TVs", href: "/tech/tvs" },
       ],
     },
 
@@ -1642,7 +1644,7 @@ const Header = () => {
                 {
                   label: "TV buying guide",
                   copy: "Browse display types, sizes and smart platforms",
-                  href: "/tvs",
+                  href: "/tech/tvs",
                   icon: FaTv,
                   tone: "cyan",
                 },
@@ -1878,11 +1880,19 @@ const Header = () => {
                 if (name.includes("new")) {
                   href = isSmartphonesCategory
                     ? SMARTPHONE_CANONICAL_LISTING_PATHS.latest
-                    : toCanonicalPagePath(`/${category.id}?filter=new`);
+                    : categoryId === "tvs"
+                      ? "/tvs/latest"
+                      : categoryId === "laptops"
+                        ? "/laptops/latest"
+                        : toCanonicalPagePath(`/${category.id}?filter=new`);
                 } else if (name.includes("trending")) {
                   href = isSmartphonesCategory
                     ? SMARTPHONE_CANONICAL_LISTING_PATHS.trending
-                    : toCanonicalPagePath(`/${category.id}?filter=trending`);
+                    : categoryId === "tvs"
+                      ? "/trending/tvs"
+                      : categoryId === "networking"
+                        ? "/trending/networking"
+                        : toCanonicalPagePath(`/${category.id}?filter=trending`);
                 } else if (name.includes("compare")) {
                   href = toCanonicalPagePath("/tech/compare");
                 }
@@ -2967,7 +2977,7 @@ const Header = () => {
       href: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
       icon: FaStar,
     },
-    { label: "TVs", href: "/tvs", icon: FaTv },
+    { label: "TVs", href: "/tech/tvs", icon: FaTv },
   ];
 
   // Responsive application header: dedicated mobile/tablet and desktop systems.
@@ -3167,8 +3177,8 @@ const Header = () => {
             icon: FaMobileAlt,
             href: SMARTPHONE_CANONICAL_LISTING_PATHS.all,
           },
-          { title: "TVs", icon: FaTv, href: "/tvs" },
-          { title: "Popular Brands", icon: FaStore, href: "/brands" },
+          { title: "TVs", icon: FaTv, href: "/tech/tvs" },
+          { title: "Popular Brands", icon: FaStore, href: "/#home-v2-brand-list" },
         ],
       },
       {

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { readPreloadedApiResponse } from "../utils/preloadedApi";
 import {
-  normalizeLegacySiteUrls,
   toCanonicalPagePath,
 } from "../utils/publicUrl";
 import { buildApiUrl } from "../utils/apiUrl";
@@ -246,7 +245,7 @@ const decodeHtmlEntitiesOnce = (value) => {
     text = text.split(encoded).join(decoded);
   });
 
-  return normalizeLegacySiteUrls(text);
+  return text;
 };
 
 const normalizeHtmlContent = (value) => {

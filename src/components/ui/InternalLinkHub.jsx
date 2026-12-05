@@ -36,7 +36,7 @@ const links = [
   {
     title: "TV buying guides",
     copy: "Understand 4K, OLED, QLED, refresh rates and the features worth paying for.",
-    to: "/tvs",
+    to: "/tech/tvs",
     icon: FaTv,
     art: "radial-gradient(circle at 25% 75%, rgba(16,185,129,.2), transparent 42%), linear-gradient(135deg,#ecfdf5,#f8fafc)",
   },
@@ -63,7 +63,7 @@ const directoryGroups = [
       ["All smartphones", "/smartphones/directory/all-models/list"],
       ["Latest smartphones", "/smartphones/discover/latest/launches"],
       ["Trending smartphones", "/tech/trending/smartphones"],
-      ["Smart TVs", "/tvs"],
+      ["Smart TVs", "/tech/tvs"],
       ["Networking", "/networking"],
     ],
   },
