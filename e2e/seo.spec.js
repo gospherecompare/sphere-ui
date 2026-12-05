@@ -297,7 +297,7 @@ test("every generated app URL serves directly without an HTTP redirect", async (
   expect(failures, "sitemap URLs must return 200 with no Location header").toEqual([]);
 });
 
-test("Amplify build emits canonical pages without redirect configuration", async () => {
+test("Amplify Gen 3 serves SPA deep links through its fallback", async () => {
   const redirectConfigPaths = [
     path.join(testDir, "../amplify-redirects.json"),
     path.join(testDir, "../public/_redirects"),
@@ -305,6 +305,12 @@ test("Amplify build emits canonical pages without redirect configuration", async
   for (const redirectConfigPath of redirectConfigPaths) {
     await expect(fs.access(redirectConfigPath)).rejects.toThrow();
   }
+
+  const amplifyConfig = JSON.parse(
+    await fs.readFile(path.join(testDir, "../amplify.jsonc"), "utf8"),
+  );
+  expect(amplifyConfig.spa_fallback).toBe("/index.html");
+  expect(amplifyConfig.routes || {}).toEqual({});
 
   const canonicalHtml = await fs.readFile(
     path.join(distDir, "smartphones/directory/all-models/list.html"),

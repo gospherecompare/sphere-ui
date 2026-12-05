@@ -4,7 +4,7 @@
 
 The project target is the new AWS Amplify Gen 3 platform. Its build settings are in `amplify.jsonc`: run `npm ci`, run `npm run build`, and publish `dist/`.
 
-The config intentionally has no `spa_fallback`. Every indexable route is generated as a prerendered HTML file by the build. Gen 3's fallback serves `index.html` with HTTP 200 for an unmatched extensionless path; leaving it out allows unmatched paths to return 404. Confirm the result on the deployed app after each hosting change. See [AWS's SPA fallback reference](https://docs.aws.amazon.com/amplify/latest/userguide/migrate-app.html#single-page-app-fallback).
+The config sets `spa_fallback` to `/index.html` so React Router deep links load on direct visits and browser refresh. Amplify serves matching built files first, then uses the fallback for unmatched extensionless paths without changing the URL. React Router renders the requested route or the NotFound page. The fallback takes effect on the next deployment. See [AWS's SPA fallback reference](https://docs.aws.amazon.com/amplify/latest/userguide/migrate-app.html#single-page-app-fallback).
 
 Gen 3 builds and server-side code run on Node.js 24. The repository's `.nvmrc` does not select the Gen 3 runtime. See [AWS's Gen 3 migration guide](https://docs.aws.amazon.com/amplify/latest/userguide/migrate-app.html).
 
@@ -16,7 +16,7 @@ Gen 3 builds and server-side code run on Node.js 24. The repository's `.nvmrc` d
 
 The repository cannot establish the active AWS product, deployed configuration, deployment commit, or Domain Management associations. Confirm those in the AWS account before calling a release complete. The frontend repository is nested in the surrounding workspace; deploy the committed frontend repository revision that was tested.
 
-After deployment, check the production commit SHA and run HTTP checks for the homepage, `/news`, `/about`, a product, a category, a comparison, a news article, and nonexistent product, news, and category paths. Confirm the valid routes serve their own prerendered HTML and the nonexistent routes return 404. Check `https://www.mobilesx.in/` separately in AWS Domain Management and with an HTTP/DNS probe. Do not add a hostname association or redirect as part of these checks.
+After deployment, check the production commit SHA and directly open and refresh the homepage, `/news`, `/about`, a product, a category, a comparison, and a news article. Confirm valid routes load their own content, preserve the requested URL, and show canonical metadata. Test a nonexistent path and confirm React Router displays NotFound with `noindex`. With `spa_fallback`, unmatched extensionless routes are served the SPA shell with HTTP 200; this is expected. Check `https://www.mobilesx.in/` separately in AWS Domain Management and with an HTTP/DNS probe.
 
 The canonical host remains `https://mobilesx.in`. This document does not authorize domain, canonical, or redirect changes.
 
