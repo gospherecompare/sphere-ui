@@ -44,6 +44,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { useDevice } from "../../hooks/useDevice";
 import { buildApiUrl } from "../../utils/apiUrl";
+import { trackSearchInterest } from "../../utils/trackSearchInterest";
 import { createProductPath } from "../../utils/slugGenerator";
 import { parseSearchIntent } from "../../utils/searchQuery";
 import {
@@ -77,6 +78,7 @@ import {
   FaGift,
   FaStar,
   FaMobileAlt,
+  FaLaptop,
   FaApple,
   FaTv,
   FaPlug,
@@ -213,9 +215,11 @@ const DEFAULT_RECENT_SEARCHES = ["Samsung Galaxy F70 Pro", "iPhone 17"];
 const SEARCH_RESULT_CATEGORIES = [
   "All",
   "Smartphones",
+  "Laptops",
   "Brands",
   "News",
   "TVs",
+  "Networking",
 ];
 const TRENDING_SEARCHES = [
   "Latest Samsung phones",
@@ -242,6 +246,7 @@ const Header = () => {
     }
   });
   const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isDesktopSearchOpen, setIsDesktopSearchOpen] = useState(false);
@@ -256,9 +261,6 @@ const Header = () => {
     if (!path || path === "/") return "/";
     return path.replace(/\/+$/g, "");
   })();
-  const isLocalDevHost =
-    typeof window !== "undefined" &&
-    /^(localhost|127\.0\.0\.1|::1)$/.test(window.location.hostname || "");
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
   const mobileHeaderRef = useRef(null);
@@ -639,6 +641,7 @@ const Header = () => {
     ) {
       return "tvs";
     }
+    if (t.includes("laptop") || t.includes("notebook")) return "laptops";
     if (t.includes("phone") || t.includes("smart") || t === "smartphone")
       return "smartphones";
     if (t.includes("network") || t === "networking") return "networking";
@@ -720,6 +723,8 @@ const Header = () => {
 
     if (productType.includes("tv") || productType.includes("appliance"))
       return FaTv;
+    if (productType.includes("laptop") || productType.includes("notebook"))
+      return FaLaptop;
     if (productType.includes("network")) return FaPlug;
     if (productType.includes("phone") || productType.includes("smart"))
       return FaMobileAlt;
@@ -1001,6 +1006,7 @@ const Header = () => {
     }
     setSearchQuery(value);
     setSelectedSuggestionIndex(-1);
+    setSearchError(false);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (abortRef.current) {
       try {
@@ -1010,10 +1016,11 @@ const Header = () => {
       }
     }
 
-    if (!value || !value.trim()) {
+    const trimmedValue = String(value || "").trim();
+    if (!trimmedValue || trimmedValue.length < 2) {
       setIsSearching(false);
       setSearchSuggestions([]);
-      setShowSearchSuggestions(false);
+      setShowSearchSuggestions(Boolean(trimmedValue));
       return;
     }
 
@@ -1064,6 +1071,12 @@ const Header = () => {
               return false;
             }
             if (
+              intent.productType === "networking" &&
+              !/network|router|wifi|wi-fi/.test(productType)
+            ) {
+              return false;
+            }
+            if (
               intent.productType === "smartphone" &&
               !/phone|mobile|smart/.test(productType)
             ) {
@@ -1100,6 +1113,7 @@ const Header = () => {
           ).slice(0, SEARCH_SUGGESTION_LIMIT),
         );
         setSearchSuggestions(merged);
+        setSearchError(false);
       } catch (err) {
         if (err.name === "AbortError") return;
         console.error("Search suggestions error:", err);
@@ -1114,6 +1128,7 @@ const Header = () => {
           .slice(0, SEARCH_SUGGESTION_LIMIT);
         const cleaned = stripSuggestionInternals(localMatches);
         setSearchSuggestions(cleaned);
+        setSearchError(cleaned.length === 0);
       } finally {
         if (!controller.signal.aborted) setIsSearching(false);
       }
@@ -1123,39 +1138,6 @@ const Header = () => {
   const searchForTerm = (term) => {
     handleSearchInputChange(term);
     setShowSearchSuggestions(true);
-  };
-
-  const trackSearchInterest = (payload) => {
-    if (isLocalDevHost) return;
-    try {
-      const body = JSON.stringify({
-        ...payload,
-        event_id:
-          payload?.event_id ||
-          (typeof crypto !== "undefined" && crypto.randomUUID
-            ? crypto.randomUUID()
-            : undefined),
-      });
-
-      if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-        const blob = new Blob([body], { type: "application/json" });
-        const queued = navigator.sendBeacon(
-          buildApiUrl("/public/search-interest"),
-          blob,
-        );
-        if (queued) return;
-      }
-
-      fetch(buildApiUrl("/public/search-interest"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body,
-        credentials: "omit",
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      // analytics should never block navigation
-    }
   };
 
   const handleSuggestionClick = (item) => {
@@ -1176,15 +1158,13 @@ const Header = () => {
           source: "header-search",
         },
       });
-      if (!isLocalDevHost) {
-        Promise.resolve().then(() =>
-          trackSearchInterest({
-            query: String(searchQuery || item.name || item.model || "").trim(),
-            product_id: productId,
-            source: "suggestion",
-          }),
-        );
-      }
+      trackSearchInterest({
+        query: String(searchQuery || item.name || item.model || "").trim(),
+        product_id: productId,
+        product_type: item.product_type || item.productType,
+        event_type: "product_selected",
+        source: "suggestion",
+      });
     } else if (item.type === "brand") {
       navigate(
         buildBrandListingPath(
@@ -1226,20 +1206,37 @@ const Header = () => {
   };
 
   const handleSearchKeyDown = (e) => {
-    if (!showSearchSuggestions || !searchSuggestions.length) return;
+    if (e.key === "Escape") {
+      if (isSearchOpen) {
+        setIsSearchOpen(false);
+        setSearchQuery("");
+        setSearchSuggestions([]);
+        setShowSearchSuggestions(false);
+        setSelectedSuggestionIndex(-1);
+      } else if (isDesktopSearchOpen) {
+        closeDesktopSearch();
+      } else {
+        setShowSearchSuggestions(false);
+        setSelectedSuggestionIndex(-1);
+      }
+      return;
+    }
+    if (!showSearchSuggestions) return;
+    const keyboardItems = getKeyboardSearchItems();
+    if (!keyboardItems.length) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setSelectedSuggestionIndex((i) =>
-        Math.min(i + 1, searchSuggestions.length - 1),
+        i < 0 ? 0 : (i + 1) % keyboardItems.length,
       );
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedSuggestionIndex((i) => Math.max(i - 1, 0));
+      setSelectedSuggestionIndex((i) =>
+        i <= 0 ? keyboardItems.length - 1 : i - 1,
+      );
     } else if (e.key === "Enter") {
       e.preventDefault();
       handleSearch(e);
-    } else if (e.key === "Escape") {
-      setShowSearchSuggestions(false);
     }
   };
 
@@ -1264,6 +1261,14 @@ const Header = () => {
       }
     }
   }, [searchQuery, showSearchSuggestions, searchSuggestions]);
+
+  React.useEffect(() => {
+    if (!isDesktopSearchOpen) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      searchInputRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isDesktopSearchOpen]);
 
   // Top announcement bar data (like Vijay Sales)
   const announcements = [
@@ -1720,17 +1725,31 @@ const Header = () => {
     </MegaPanel>
   );
 
+  const getKeyboardSearchItems = () => {
+    if (isSearchOpen) {
+      if (activeSearchCategory === "Brands") {
+        return getSearchBrandSuggestions(searchQuery).slice(
+          0,
+          SEARCH_SUGGESTION_LIMIT,
+        );
+      }
+      return getResultsForSearchCategory(activeSearchCategory, searchQuery);
+    }
+    return searchSuggestions.filter(
+      (item) => normalizeText(item?.type) !== "brand",
+    );
+  };
+
   // Handle search
   const handleSearch = (e) => {
     e.preventDefault();
     const query = String(searchQuery || "").trim();
     if (query) {
       rememberSearchTerm(query);
-      const suggestionIndex =
-        selectedSuggestionIndex >= 0 ? selectedSuggestionIndex : 0;
+      const keyboardItems = getKeyboardSearchItems();
       const activeSuggestion =
-        showSearchSuggestions && searchSuggestions.length > 0
-          ? searchSuggestions[suggestionIndex] || searchSuggestions[0]
+        showSearchSuggestions && selectedSuggestionIndex >= 0
+          ? keyboardItems[selectedSuggestionIndex] || null
           : null;
 
       if (activeSuggestion) {
@@ -1741,6 +1760,12 @@ const Header = () => {
       const resultType = searchSuggestions.find(
         (item) => normalizeText(item?.type) !== "brand",
       )?.product_type;
+      trackSearchInterest({
+        query,
+        product_type: resultType || parseSearchIntent(query).productType,
+        event_type: "search_submitted",
+        source: "global-search",
+      });
       navigate(buildKeywordSearchPath(query, resultType));
       setSearchQuery("");
       setShowSearchSuggestions(false);
@@ -1776,6 +1801,8 @@ const Header = () => {
 
   const openDesktopSearch = () => {
     setActiveDesktopMenu("");
+    setActiveSearchCategory("All");
+    setSelectedSuggestionIndex(-1);
     setIsDesktopSearchOpen(true);
     setShowSearchSuggestions(true);
   };
@@ -2080,28 +2107,64 @@ const Header = () => {
     );
   };
 
-  const SuggestionEmptyState = ({ query, variant = "desktop" }) => (
-    <div
-      className={`flex flex-col items-center justify-center text-center ${
-        variant === "mobile" ? "px-6 py-10" : "px-4 py-8"
-      }`}
-    >
-      <div className="flex h-14 w-14 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-[#345ce3]">
-        <FaSearch className="h-5 w-5" />
+  const SuggestionEmptyState = ({ query, variant = "desktop", error = false }) => {
+    const tooShort = String(query || "").trim().length === 1;
+    const intent = parseSearchIntent(query);
+    const browseCategory = intent.productType
+      ? {
+          smartphone: "smartphones",
+          tv: "TVs",
+          laptop: "laptops",
+          networking: "networking products",
+        }[intent.productType]
+      : intent.maxPrice != null
+        ? "products in this budget"
+        : "";
+    const browseOnlyQuery = !intent.query && browseCategory;
+    const title = error
+      ? "Search is temporarily unavailable"
+      : tooShort
+        ? "Keep typing to search"
+        : browseOnlyQuery
+          ? `Browse ${browseCategory}`
+        : "No matches found";
+    const description = error
+      ? "You can retry or press Enter to search all products."
+      : tooShort
+        ? "Type at least two characters to see product suggestions."
+        : browseOnlyQuery
+          ? "Press Enter to see matching products."
+        : "Try a different brand, model, or feature.";
+
+    return (
+      <div
+        className={`flex flex-col items-center justify-center text-center ${
+          variant === "mobile" ? "px-6 py-10" : "px-4 py-8"
+        }`}
+      >
+        <div className="flex h-14 w-14 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-[#345ce3]">
+          <FaSearch className="h-5 w-5" />
+        </div>
+        <p className="mt-4 text-sm font-semibold text-slate-900">{title}</p>
+        <p className="mt-1 max-w-xs text-xs text-slate-500">{description}</p>
+        {error && query ? (
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => handleSearchInputChange(query)}
+            className="mt-3 min-h-9 rounded-lg border border-blue-200 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+          >
+            Try again
+          </button>
+        ) : null}
+        {query && !tooShort ? (
+          <p className="mt-2 text-[11px] font-medium text-slate-400">
+            Searched for “{query}”
+          </p>
+        ) : null}
       </div>
-      <p className="mt-4 text-sm font-semibold text-slate-900">
-        No matches found
-      </p>
-      <p className="mt-1 text-xs text-slate-500">
-        Try a brand, model, or feature.
-      </p>
-      {query ? (
-        <p className="mt-2 text-[11px] font-medium text-slate-400">
-          Searched for "{query}"
-        </p>
-      ) : null}
-    </div>
-  );
+    );
+  };
 
   const SearchTermSection = ({ title, terms, icon: SectionIcon, onSelect }) => (
     <section className="min-w-0">
@@ -2285,6 +2348,7 @@ const Header = () => {
     suggestion,
     query,
     selected = false,
+    id,
     variant = "desktop",
     onActivate,
     onMouseEnter,
@@ -2312,6 +2376,7 @@ const Header = () => {
 
     return (
       <button
+        id={id}
         type="button"
         onMouseDown={(e) => {
           e.preventDefault();
@@ -2323,6 +2388,7 @@ const Header = () => {
           onActivate?.(suggestion);
         }}
         onMouseEnter={onMouseEnter}
+        role="option"
         aria-selected={selected}
         className={buttonClasses}
       >
@@ -2541,6 +2607,12 @@ const Header = () => {
       if (category === "TVs") {
         return /tv|television/.test(`${itemType} ${productType}`);
       }
+      if (category === "Laptops") {
+        return /laptop|notebook/.test(`${itemType} ${productType}`);
+      }
+      if (category === "Networking") {
+        return /network|router|wifi|wi-fi/.test(`${itemType} ${productType}`);
+      }
       if (category === "Smartphones") {
         return (
           /phone|smartphone|mobile/.test(`${itemType} ${productType}`) ||
@@ -2560,7 +2632,10 @@ const Header = () => {
         <button
           key={category}
           type="button"
-          onClick={() => setActiveSearchCategory(category)}
+          onClick={() => {
+            setActiveSearchCategory(category);
+            setSelectedSuggestionIndex(-1);
+          }}
           aria-current={activeSearchCategory === category ? "page" : undefined}
           className={`relative inline-flex shrink-0 items-center px-1 text-[13px] font-semibold transition-colors ${
             activeSearchCategory === category
@@ -2577,14 +2652,23 @@ const Header = () => {
     </nav>
   );
 
-  const SearchBrandRow = ({ brand }) => {
+  const SearchBrandRow = ({
+    brand,
+    id,
+    selected = false,
+    onMouseEnter,
+  }) => {
     const imageUrl = getSuggestionImage(brand);
     return (
       <button
+        id={id}
         type="button"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => handleSuggestionClick(brand)}
-        className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm font-medium text-slate-800 transition-colors hover:bg-blue-50"
+        onMouseEnter={onMouseEnter}
+        role={id ? "option" : undefined}
+        aria-selected={id ? selected : undefined}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left text-sm font-medium text-slate-800 transition-colors hover:bg-blue-50 ${selected ? "bg-blue-50" : ""}`}
       >
         <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-blue-50 text-[11px] font-extrabold text-blue-700">
           {imageUrl ? (
@@ -2623,7 +2707,7 @@ const Header = () => {
     );
 
     return (
-      <div className="absolute right-0 top-full z-[80] mt-2 w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-none border border-[#e2eaf5] bg-white shadow-[0_12px_36px_rgba(15,35,75,0.12)] mx-search-panel">
+      <div id="desktop-search-panel" className="absolute right-0 top-full z-[80] mt-2 w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-none border border-[#e2eaf5] bg-white shadow-[0_12px_36px_rgba(15,35,75,0.12)] mx-search-panel">
         <div className="max-h-[min(640px,calc(100dvh-7rem))] overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <SearchAssistantBanner query={query} />
           {!query ? (
@@ -2656,19 +2740,27 @@ const Header = () => {
                   Top results
                 </h3>
                 {topResults.length ? (
-                  topResults
-                    .slice(0, SEARCH_SUGGESTION_LIMIT)
-                    .map((suggestion, index) => (
-                      <SuggestionRow
-                        key={`${suggestion.id || suggestion.name || index}-desktop-result`}
-                        suggestion={suggestion}
-                        query={query}
-                        selected={selectedSuggestionIndex === index}
-                        variant="desktop"
-                        onActivate={handleSuggestionClick}
-                        onMouseEnter={() => setSelectedSuggestionIndex(index)}
-                      />
-                    ))
+                  <div
+                    id="desktop-search-options"
+                    role="listbox"
+                    aria-label="Product suggestions"
+                    aria-busy={isSearching}
+                  >
+                    {topResults
+                      .slice(0, SEARCH_SUGGESTION_LIMIT)
+                      .map((suggestion, index) => (
+                        <SuggestionRow
+                          id={`desktop-search-option-${index}`}
+                          key={`${suggestion.id || suggestion.name || index}-desktop-result`}
+                          suggestion={suggestion}
+                          query={query}
+                          selected={selectedSuggestionIndex === index}
+                          variant="desktop"
+                          onActivate={handleSuggestionClick}
+                          onMouseEnter={() => setSelectedSuggestionIndex(index)}
+                        />
+                      ))}
+                  </div>
                 ) : isSearching ? (
                   [...Array(3)].map((_, index) => (
                     <SkeletonSuggestion
@@ -2680,7 +2772,11 @@ const Header = () => {
                     Matching brands are listed beside these suggestions.
                   </p>
                 ) : (
-                  <SuggestionEmptyState query={query} variant="desktop" />
+                  <SuggestionEmptyState
+                    query={query}
+                    variant="desktop"
+                    error={searchError}
+                  />
                 )}
                 {!isSearching ? (
                   <button
@@ -2691,6 +2787,13 @@ const Header = () => {
                       const resultType = searchSuggestions.find(
                         (item) => normalizeText(item?.type) !== "brand",
                       )?.product_type;
+                      trackSearchInterest({
+                        query,
+                        product_type:
+                          resultType || parseSearchIntent(query).productType,
+                        event_type: "search_submitted",
+                        source: "global-search",
+                      });
                       navigate(buildKeywordSearchPath(query, resultType));
                       closeDesktopSearch();
                     }}
@@ -2781,6 +2884,19 @@ const Header = () => {
                       ref={searchInputRef}
                       autoFocus
                       type="text"
+                      autoComplete="off"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded={Boolean(query) && showSearchSuggestions}
+                      aria-controls="mobile-search-results"
+                      aria-activedescendant={
+                        selectedSuggestionIndex >= 0 &&
+                        activeSearchCategory === "Brands"
+                          ? `mobile-search-brand-option-${selectedSuggestionIndex}`
+                          : selectedSuggestionIndex >= 0
+                            ? `mobile-search-option-${selectedSuggestionIndex}`
+                          : undefined
+                      }
                       placeholder="Describe what you need or search a product..."
                       value={searchQuery}
                       onChange={(e) => handleSearchInputChange(e.target.value)}
@@ -2816,7 +2932,7 @@ const Header = () => {
               <SearchCategoryTabs />
 
               {/* Scrollable Content Area */}
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+              <div id="mobile-search-results" className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
                 <div className="min-h-full px-2.5 py-3 sm:px-6 sm:py-5">
                   <SearchAssistantBanner query={query} />
                   {query ? (
@@ -2838,9 +2954,21 @@ const Header = () => {
 
                       {activeSearchCategory === "Brands" ? (
                         brandResults.length ? (
-                          <div className="divide-y divide-slate-100 px-2">
-                            {brandResults.map((brand) => (
+                          <div
+                            id="mobile-search-brand-options"
+                            role="listbox"
+                            aria-label="Brand suggestions"
+                            className="divide-y divide-slate-100 px-2"
+                          >
+                            {brandResults
+                              .slice(0, SEARCH_SUGGESTION_LIMIT)
+                              .map((brand, index) => (
                               <SearchBrandRow
+                                id={`mobile-search-brand-option-${index}`}
+                                selected={selectedSuggestionIndex === index}
+                                onMouseEnter={() =>
+                                  setSelectedSuggestionIndex(index)
+                                }
                                 key={`${brand.id || brand.name}-mobile-brand`}
                                 brand={brand}
                               />
@@ -2857,14 +2985,22 @@ const Header = () => {
                           <SuggestionEmptyState
                             query={query}
                             variant="mobile"
+                            error={searchError}
                           />
                         )
                       ) : categoryResults.length ? (
-                        <div className="divide-y divide-slate-100 px-2">
+                        <div
+                          id="mobile-search-options"
+                          role="listbox"
+                          aria-label="Search results"
+                          aria-busy={isSearching}
+                          className="divide-y divide-slate-100 px-2"
+                        >
                           {categoryResults
                             .slice(0, SEARCH_SUGGESTION_LIMIT)
                             .map((suggestion, index) => (
                               <SuggestionRow
+                                id={`mobile-search-option-${index}`}
                                 key={`${suggestion.id || suggestion.name || index}-mobile`}
                                 suggestion={suggestion}
                                 query={query}
@@ -2885,7 +3021,11 @@ const Header = () => {
                           />
                         ))
                       ) : (
-                        <SuggestionEmptyState query={query} variant="mobile" />
+                        <SuggestionEmptyState
+                          query={query}
+                          variant="mobile"
+                          error={searchError}
+                        />
                       )}
 
                       {!isSearching && activeSearchCategory === "All" ? (
@@ -2896,6 +3036,13 @@ const Header = () => {
                             const resultType = searchSuggestions.find(
                               (item) => normalizeText(item?.type) !== "brand",
                             )?.product_type;
+                            trackSearchInterest({
+                              query,
+                              product_type:
+                                resultType || parseSearchIntent(query).productType,
+                              event_type: "search_submitted",
+                              source: "global-search",
+                            });
                             navigate(buildKeywordSearchPath(query, resultType));
                             closeSearchModal();
                           }}
@@ -3111,6 +3258,16 @@ const Header = () => {
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
+                  autoComplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={Boolean(searchQuery.trim()) && showSearchSuggestions}
+                  aria-controls="desktop-search-panel"
+                  aria-activedescendant={
+                    selectedSuggestionIndex >= 0
+                      ? `desktop-search-option-${selectedSuggestionIndex}`
+                      : undefined
+                  }
                   onChange={(event) =>
                     handleSearchInputChange(event.target.value)
                   }

@@ -9,9 +9,12 @@ const SITE_ORIGIN = "https://mobilesx.in";
 const CAREERS_API_URL = buildApiUrl("/career-submissions");
 const CURRENT_YEAR = new Date().getFullYear();
 const CAREERS_META_DESCRIPTION =
-  "Apply for the current MERN Stack Developer role at MobilesX. Review the requirements and share your experience, skills and relevant work links.";
+  "Apply for the MERN Stack Developer or Content Developer role at MobilesX. Share your experience, skills and relevant work links.";
 
-const ROLE_OPTIONS = [{ value: "SDE", label: "MERN Stack Developer" }];
+const ROLE_OPTIONS = [
+  { value: "MERN Stack Developer", label: "MERN Stack Developer" },
+  { value: "Content Developer", label: "Content Developer" },
+];
 
 const EXPERIENCE_OPTIONS = [
   { value: "fresher", label: "Entry level — no professional experience" },
@@ -720,6 +723,7 @@ const Careers = () => {
       [
         "Role",
         ROLE_OPTIONS.find((option) => option.value === formData.role)?.label ||
+          formData.role.trim() ||
           "—",
       ],
       ["Applicant", `${formData.firstName} ${formData.lastName}`.trim() || "—"],
@@ -801,7 +805,7 @@ const Careers = () => {
     };
 
     const payload = {
-      role: formData.role,
+      role: formData.role.trim(),
       gender: null,
       first_name: formData.firstName.trim(),
       last_name: formData.lastName.trim(),
@@ -1081,7 +1085,8 @@ const Careers = () => {
                             value={formData.role}
                             onChange={handleChange}
                             options={ROLE_OPTIONS}
-                            placeholder="Select a role"
+                            placeholder="Search and select a role"
+                            help="Choose from the available roles."
                             required
                             error={errors.role}
                           />

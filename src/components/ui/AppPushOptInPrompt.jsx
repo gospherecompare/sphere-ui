@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FaBell } from "react-icons/fa";
 import {
+  checkPublicPushAvailability,
   DEFAULT_PUBLIC_PUSH_TOPICS,
   removePublicPushSubscription,
   subscribeToForegroundPublicPush,
@@ -27,12 +28,16 @@ const AppPushOptInPrompt = ({ children }) => {
 
   const registerSubscription = useCallback(async () => {
     if (!registrationInFlight.current) {
-      registrationInFlight.current = subscribeToPublicPush({
-        topics: DEFAULT_PUBLIC_PUSH_TOPICS,
-      }).then((subscription) => {
+      registrationInFlight.current = (async () => {
+        // A granted browser permission can outlive server-side push setup.
+        // Skip quietly until the API reports that delivery is configured.
+        if (!(await checkPublicPushAvailability())) return null;
+        const subscription = await subscribeToPublicPush({
+          topics: DEFAULT_PUBLIC_PUSH_TOPICS,
+        });
         setMessaging(subscription.messaging);
         return subscription;
-      }).finally(() => {
+      })().finally(() => {
         registrationInFlight.current = null;
       });
     }

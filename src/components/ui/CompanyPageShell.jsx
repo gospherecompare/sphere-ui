@@ -15,8 +15,9 @@ const CompanyPageShell = ({
   children,
   contactLabel = "Contact MobilesX",
   contactTo = "/contact",
+  pageClassName = "",
 }) => (
-  <main className="hooks-company-page min-h-screen">
+  <main className={`hooks-company-page min-h-screen ${pageClassName}`.trim()}>
     {/* Hero */}
     <section className="hooks-company-hero">
       <div className="hooks-container">

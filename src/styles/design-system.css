@@ -757,6 +757,128 @@ html[data-route-group="company"] h1 {
   background: transparent;
 }
 
+html:has(.hooks-company-page--white),
+html:has(.hooks-company-page--white) body,
+#root:has(.hooks-company-page--white),
+.hooks-app-shell:has(.hooks-company-page--white) {
+  background: #fff !important;
+}
+
+.hooks-app-shell:has(.hooks-company-page--white)::before {
+  display: none;
+}
+
+html[data-route-group="company"]:has(.hooks-company-page--white)
+  main.hooks-company-page--white,
+.hooks-company-page--white,
+.hooks-company-page--white .hooks-company-hero,
+.hooks-company-page--white .hooks-company-content {
+  background: #fff !important;
+}
+
+.hooks-company-page--white .hooks-company-hero::before {
+  background: none;
+}
+
+.hooks-company-page--white .hooks-company-highlights article,
+.hooks-company-page--white .hooks-company-toc,
+.hooks-company-page--white .hooks-contact-card__help,
+.hooks-company-page--white .hooks-response-note,
+.hooks-company-page--white .hooks-company-cta__card {
+  background: #fff;
+}
+
+.hooks-company-page--white .hooks-company-section__number,
+.hooks-company-page--white .hooks-contact-card__icon {
+  background: #fff;
+}
+
+.hooks-company-page--white .hooks-company-cta__card {
+  border: 1px solid var(--hooks-line);
+  color: var(--hooks-text);
+  box-shadow: var(--hooks-shadow-sm);
+}
+
+.hooks-company-page--white .hooks-company-cta__card h2 {
+  color: var(--hooks-text);
+}
+
+.hooks-company-page--white .hooks-company-cta__card p:not(.hooks-eyebrow) {
+  color: var(--hooks-text-soft);
+}
+
+.hooks-company-page--white .hooks-company-cta__button {
+  background: var(--hooks-brand);
+  color: #fff;
+}
+
+html:has(.hooks-company-page--white) .hooks-link-hub,
+html:has(.hooks-company-page--white) .hooks-link-card,
+html:has(.hooks-company-page--white) .hooks-link-card__art {
+  background: #fff !important;
+}
+
+/* Keep the white About and Contact pages compact and connected. */
+.hooks-company-page--white .hooks-company-hero {
+  padding: clamp(2rem, 4vw, 3.25rem) 0 1.5rem;
+}
+
+.hooks-company-page--white .hooks-company-highlights {
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.hooks-company-page--white .hooks-company-content {
+  padding: clamp(1.75rem, 3vw, 2.75rem) 0;
+}
+
+.hooks-company-page--white .hooks-company-content__grid {
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.hooks-company-page--white .hooks-company-section {
+  padding-bottom: 1.75rem;
+}
+
+.hooks-company-page--white .hooks-company-section + .hooks-company-section {
+  padding-top: 1.75rem;
+}
+
+.hooks-company-page--white .hooks-company-section p {
+  margin-top: 0.75rem;
+}
+
+.hooks-company-page--white .hooks-company-cta {
+  padding-bottom: 1.75rem;
+}
+
+.hooks-company-page--white .hooks-company-cta__card {
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.hooks-company-page--white .hooks-contact-grid {
+  gap: 0.75rem 1rem;
+}
+
+.hooks-company-page--white .hooks-contact-card {
+  padding-bottom: 1.25rem;
+}
+
+.hooks-company-page--white .hooks-contact-card__help,
+.hooks-company-page--white .hooks-contact-card__email {
+  margin-top: 0.75rem;
+}
+
+.hooks-company-page--white .hooks-response-note {
+  margin-top: 1rem;
+  padding: 1.25rem;
+}
+
+html:has(.hooks-company-page--white) .hooks-link-hub {
+  padding-block: 2rem;
+}
+
 .hooks-company-hero {
   position: relative;
   overflow: hidden;
