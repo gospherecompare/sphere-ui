@@ -11,7 +11,7 @@ export const mobileXContactChannels = [
     headline: "Partnerships and commercial conversations",
 
     summary:
-      "For brand partnerships, affiliate ideas, sponsorships, advertising, and growth conversations.",
+      "For brands, retailers and agencies discussing advertising, sponsorships, affiliate or merchant opportunities, and product collaborations.",
 
     story:
       "The business inbox keeps collaboration and commercial opportunities separate from everyday support, so partnership conversations reach the right team quickly.",

@@ -85,8 +85,34 @@ const requestJson = async (path, options = {}) => {
   return payload;
 };
 
+let publicPushConfigRequest = null;
+let publicPushConfigCheckedAt = 0;
+let publicPushConfigCache = null;
+const PUBLIC_PUSH_CONFIG_CACHE_MS = 60_000;
+
+const fetchPublicPushConfig = async () => {
+  if (
+    publicPushConfigCache &&
+    Date.now() - publicPushConfigCheckedAt < PUBLIC_PUSH_CONFIG_CACHE_MS
+  ) {
+    return publicPushConfigCache;
+  }
+  if (!publicPushConfigRequest) {
+    publicPushConfigRequest = requestJson("/notifications/config")
+      .then((result) => {
+        publicPushConfigCache = result;
+        publicPushConfigCheckedAt = Date.now();
+        return result;
+      })
+      .finally(() => {
+        publicPushConfigRequest = null;
+      });
+  }
+  return publicPushConfigRequest;
+};
+
 const getPublicPushConfig = async () => {
-  const result = await requestJson("/notifications/config");
+  const result = await fetchPublicPushConfig();
   if (!result?.pushEnabled || !result?.firebase?.vapidKey) {
     throw new Error(
       "Browser notifications are not fully configured on MobilesX yet.",
@@ -119,7 +145,8 @@ const assertPushSupport = async () => {
 
 export const checkPublicPushAvailability = async () => {
   await assertPushSupport();
-  await getPublicPushConfig();
+  const result = await fetchPublicPushConfig();
+  return Boolean(result?.pushEnabled && result?.firebase?.vapidKey);
 };
 
 const registerPublicPush = async ({ topics, forceSync = false }) => {

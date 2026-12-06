@@ -189,7 +189,7 @@ const ContinueBrowsingSmartphones = ({
       setStatus((current) => ({ ...current, [dataKey]: "loading" }));
       const endpoint =
         dataKey === "trending"
-          ? "/public/india/smartphones/discover/trending/weekly/views?limit=12"
+          ? "/public/trending/smartphones/views?limit=12"
           : "/public/most-searched/smartphones?limit=12&days=30";
 
       fetch(buildApiUrl(endpoint))

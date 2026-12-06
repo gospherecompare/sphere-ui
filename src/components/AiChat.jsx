@@ -510,7 +510,7 @@ const AiChat = () => {
         <section
           role="dialog"
           aria-modal="true"
-          aria-label="MobilesX Assistant shopping chat"
+          aria-label="MobilesX product chat"
           className={`mx-assistant-panel relative z-10 flex h-dvh w-full flex-col overflow-hidden overscroll-none border border-slate-200 bg-white shadow-[0_22px_70px_rgba(15,23,42,0.12)] transition-[transform,opacity] duration-200 ease-in-out sm:h-[min(680px,calc(100dvh-110px))] sm:w-[min(410px,calc(100vw-32px))] lg:h-[min(900px,calc(100dvh-24px))] lg:w-[min(594px,calc(100vw-24px))] ${isClosing ? "pointer-events-none translate-x-full opacity-0" : "translate-x-0 opacity-100"}`}
         >
           <header className="flex min-h-[68px] shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3.5 py-3 text-slate-900 sm:min-h-[76px] sm:px-5">
@@ -518,10 +518,10 @@ const AiChat = () => {
               <MobilesXLogo title="" aria-hidden="true" darkBackground={false} className="h-7 w-[58px] object-contain" />
             </span>
             <div className="min-w-0 flex-1 leading-tight">
-              <h2 className="truncate text-sm font-semibold">MobilesX Assistant</h2>
+              <h2 className="truncate text-sm font-semibold">MobilesX Chat</h2>
               <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
                 <span className="h-1.5 w-1.5 shrink-0 bg-emerald-400" />
-                <span className="truncate">Smartphone and TV shopping assistant</span>
+                <span className="truncate">Help with phones, TVs, prices and comparisons</span>
               </p>
             </div>
             <button
@@ -641,14 +641,14 @@ const AiChat = () => {
                 }}
                 rows={1}
                 maxLength={300}
-                placeholder="Ask about phones or TVs..."
-                aria-label="Message MobilesX Assistant"
+                placeholder="Ask about phones, TVs, prices or comparisons..."
+                aria-label="Type a question in MobilesX chat"
                 className="max-h-24 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-base leading-5 text-slate-800 outline-none placeholder:text-slate-400 sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={isSending || !input.trim()}
-                aria-label="Send message"
+                aria-label="Send in chat"
                 className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
               >
                 <IoSend size={17} />
@@ -661,10 +661,14 @@ const AiChat = () => {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Open MobilesX Assistant chat"
-          className="flex h-14 w-14 items-center justify-center border border-blue-700 bg-blue-600 text-white shadow-[0_10px_28px_rgba(37,99,235,0.25)] transition hover:scale-105 hover:bg-blue-700 sm:h-16 sm:w-16 sm:border-0 sm:shadow-lg"
+          aria-label="Open MobilesX chat"
+          title="Chat with MobilesX"
+          className="flex h-12 items-center justify-center gap-2.5 rounded-full border-0 bg-white px-4 text-slate-900 shadow-[0_6px_20px_rgba(37,99,235,0.12)] transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(37,99,235,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
         >
-          <IoChatbubbleEllipsesOutline className="h-7 w-7 sm:h-8 sm:w-8" aria-hidden="true" />
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blue-600 text-white">
+            <IoChatbubbleEllipsesOutline className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="text-sm font-bold tracking-tight">Chat</span>
         </button>
       )}
     </div>

@@ -48,7 +48,7 @@ const Contact = () => {
   const schema = createContactPageSchema({
     name: "Contact MobilesX",
     description:
-      "Contact MobilesX for product data corrections, support, editorial tips, press material, business partnerships and general enquiries.",
+      "Contact MobilesX for brand partnerships, advertising, sponsorships, affiliate opportunities, press material, product data corrections and support.",
     url: canonical,
     email: CONTACT_EMAIL,
   });
@@ -57,7 +57,7 @@ const Contact = () => {
     <>
       <SEO
         title="Contact MobilesX | Support, Corrections and Partnerships"
-        description="Contact the MobilesX team for product data corrections, website support, editorial tips, press material, partnerships and general enquiries."
+        description="Contact MobilesX about brand partnerships, advertising, sponsorships, affiliate opportunities, product launches, data corrections and website support."
         url={canonical}
         schema={schema}
       />
@@ -65,10 +65,11 @@ const Contact = () => {
       <CompanyPageShell
         eyebrow="Contact MobilesX"
         title="Send your message to the right team."
-        intro="Whether you found incorrect product data, have a technology story, need platform help or want to discuss a partnership, use the channel that best matches your request."
+        intro="Choose the right team for brand or retail partnerships, press and launch information, product corrections, or help using MobilesX."
         icon={FaEnvelope}
         highlights={highlights}
         sections={[]}
+        pageClassName="hooks-company-page--white"
         contactLabel="Email general enquiries"
         contactTo={`mailto:${CONTACT_EMAIL}`}
       >
@@ -109,9 +110,10 @@ const Contact = () => {
                       </>
                     ) : channel.key === "business" ? (
                       <>
-                        <li>Organisation and proposed collaboration</li>
-                        <li>Expected audience or campaign scope</li>
-                        <li>Timeline and primary contact</li>
+                        <li>Organisation name, website and primary contact</li>
+                        <li>Product, target market and campaign objective</li>
+                        <li>Proposed collaboration, timing and requested deliverables</li>
+                        <li>Budget range or media brief, if available</li>
                       </>
                     ) : (
                       <>
@@ -124,7 +126,11 @@ const Contact = () => {
                 </div>
 
                 <a
-                  href={`mailto:${channel.email}`}
+                  href={
+                    channel.key === "business"
+                      ? `mailto:${channel.email}?subject=MobilesX%20partnership%20enquiry`
+                      : `mailto:${channel.email}`
+                  }
                   className="hooks-contact-card__email"
                 >
                   <FaEnvelope aria-hidden="true" />
@@ -133,6 +139,29 @@ const Contact = () => {
               </article>
             );
           })}
+        </section>
+
+        <section className="hooks-response-note hooks-contact-partnership-note">
+          <p className="hooks-eyebrow">For brands and retailers</p>
+          <h2>Plan a useful partnership with MobilesX.</h2>
+          <p>
+            Contact the business team to discuss advertising or sponsorship,
+            affiliate and merchant opportunities, launch information, or
+            product-data updates. Ask for current audience information,
+            available placements and pricing when you get in touch.
+          </p>
+          <p>
+            Paid placements and sponsored activity must be identified clearly.
+            A commercial relationship does not guarantee positive reviews,
+            product scores, rankings or independent editorial coverage.
+          </p>
+          <a
+            href="mailto:business@mobilesx.in?subject=MobilesX%20partnership%20enquiry"
+            className="hooks-contact-card__email"
+          >
+            <FaBriefcase aria-hidden="true" />
+            Contact the business team
+          </a>
         </section>
 
         <section className="hooks-response-note">
