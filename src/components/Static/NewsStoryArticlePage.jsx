@@ -41,6 +41,10 @@ import { useDevice } from "../../hooks/useDevice";
 import "./news-article.css";
 
 import { buildNewsArticleSeo } from "../../utils/newsSeo";
+import {
+  toCloudinaryResponsiveImage,
+  toCloudinaryResponsiveSrcSet,
+} from "../../utils/cloudinaryImage";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 
@@ -119,9 +123,10 @@ const ArticleAuthorAvatar = ({ story, className = "" }) => {
         />
       ) : (
         <img
-          src={story.authorImage}
+          src={toCloudinaryResponsiveImage(story.authorImage, 96)}
           alt=""
           loading="lazy"
+          decoding="async"
           onError={() => setAuthorImageFailed(true)}
           className="hooks-article-author-avatar__photo"
         />
@@ -561,7 +566,13 @@ const StoryImageFallback = ({ story }) => (
   </div>
 );
 
-const StoryImage = ({ story, className = "", eager = false, fit = "cover" }) => {
+const StoryImage = ({
+  story,
+  className = "",
+  eager = false,
+  fit = "cover",
+  sizes = "(max-width: 640px) 100vw, 50vw",
+}) => {
   const [imageError, setImageError] = useStoryImageState(story);
 
   const hasImage = Boolean(story?.image) && !imageError;
@@ -571,10 +582,16 @@ const StoryImage = ({ story, className = "", eager = false, fit = "cover" }) => 
     <div className={`relative overflow-hidden bg-[#eef2f7] ${className}`}>
       {hasImage ? (
         <img
-          src={story.image}
+          src={toCloudinaryResponsiveImage(story.image, eager ? 1280 : 640)}
+          srcSet={toCloudinaryResponsiveSrcSet(story.image, [
+            320, 640, 960, 1280, 1600,
+          ])}
+          sizes={sizes}
           alt={story?.heroImageAlt || story?.title}
           className={`h-full w-full ${imageFitClass} object-center`}
           loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
+          decoding="async"
           onError={() => setImageError(true)}
         />
       ) : (
@@ -1351,6 +1368,7 @@ const NewsStoryArticlePage = () => {
                     <StoryImage
                       story={story}
                       eager
+                      sizes="(min-width: 1120px) 1056px, calc(100vw - 2rem)"
                       className="hooks-article-hero-media__image"
                     />
 

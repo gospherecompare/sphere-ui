@@ -54,6 +54,10 @@ import {
   sanitizeNewsArticleHtml,
   stripNewsMarkup,
 } from "./src/utils/newsSeo.js";
+import {
+  toCloudinaryResponsiveImage,
+  toCloudinaryResponsiveSrcSet,
+} from "./src/utils/cloudinaryImage.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -4060,12 +4064,20 @@ const buildNewsListingPrerenderMarkup = (preloadedApiPayload) => {
     );
   }
 
+  const firstImageIndex = blogs.findIndex((blog) => Boolean(blog.hero_image));
   const cards = blogs
-    .map((blog) => {
+    .map((blog, index) => {
       const articleSeo = buildNewsArticleSeo(blog);
       if (!articleSeo.slug || !articleSeo.headline) return "";
-      const image = blog.hero_image
-        ? `<img src="${escapeNewsHtml(toAbsoluteAssetUrl(blog.hero_image))}" alt="${escapeNewsHtml(blog.hero_image_alt || articleSeo.headline)}" loading="lazy" class="aspect-[16/9] w-full rounded-xl object-cover" />`
+      const sourceImage = blog.hero_image
+        ? toAbsoluteAssetUrl(blog.hero_image)
+        : "";
+      const sourceSet = sourceImage
+        ? toCloudinaryResponsiveSrcSet(sourceImage, [320, 480, 640, 960])
+        : undefined;
+      const isLeadImage = index === firstImageIndex;
+      const image = sourceImage
+        ? `<img src="${escapeNewsHtml(toCloudinaryResponsiveImage(sourceImage, 640))}"${sourceSet ? ` srcset="${escapeNewsHtml(sourceSet)}"` : ""} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" alt="${escapeNewsHtml(blog.hero_image_alt || articleSeo.headline)}" loading="${isLeadImage ? "eager" : "lazy"}"${isLeadImage ? ' fetchpriority="high"' : ""} decoding="async" class="aspect-[16/9] w-full rounded-xl object-cover" />`
         : "";
       const dateValue = blog.published_at || blog.updated_at || "";
       const dateLabel = formatNewsPrerenderDate(dateValue);
@@ -4151,9 +4163,15 @@ const buildNewsArticlePrerenderMarkup = (
     })
     .filter(Boolean)
     .join("\n");
-  const image = blog.hero_image
+  const sourceImage = blog.hero_image
+    ? toAbsoluteAssetUrl(blog.hero_image)
+    : "";
+  const sourceSet = sourceImage
+    ? toCloudinaryResponsiveSrcSet(sourceImage, [640, 960, 1280, 1600])
+    : undefined;
+  const image = sourceImage
     ? `<figure class="mt-8">
-        <img src="${escapeNewsHtml(toAbsoluteAssetUrl(blog.hero_image))}" alt="${escapeNewsHtml(blog.hero_image_alt || articleSeo.headline)}" class="aspect-[16/9] w-full rounded-xl object-cover" />
+        <img src="${escapeNewsHtml(toCloudinaryResponsiveImage(sourceImage, 1280))}"${sourceSet ? ` srcset="${escapeNewsHtml(sourceSet)}"` : ""} sizes="(min-width: 1120px) 1056px, calc(100vw - 2rem)" alt="${escapeNewsHtml(blog.hero_image_alt || articleSeo.headline)}" loading="eager" fetchpriority="high" decoding="async" class="aspect-[16/9] w-full rounded-xl object-cover" />
         ${blog.hero_image_caption ? `<figcaption class="mt-2 text-xs text-slate-500">${escapeNewsHtml(blog.hero_image_caption)}</figcaption>` : ""}
       </figure>`
     : "";
