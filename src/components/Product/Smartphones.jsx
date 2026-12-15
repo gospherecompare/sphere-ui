@@ -1325,6 +1325,28 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         apiDevice.overall_score_display ??
         apiDevice.overallScoreDisplay,
     );
+    const rawRating =
+      apiDevice.avg_rating ??
+      apiDevice.rating ??
+      apiDevice.ratings?.averageRating ??
+      apiDevice.ratings?.average_rating ??
+      apiDevice.rating_json?.averageRating ??
+      apiDevice.rating_json?.average_rating ??
+      apiDevice.rating_json?.avg_rating;
+    const ratingValue = toNumber(
+      rawRating && typeof rawRating === "object"
+        ? (rawRating.averageRating ?? rawRating.avg ?? rawRating.rating)
+        : rawRating,
+    );
+    const ratingCount = toNumber(
+      apiDevice.rating_count ??
+        apiDevice.ratings_count ??
+        apiDevice.reviews_count ??
+        apiDevice.review_count ??
+        apiDevice.reviewCount ??
+        apiDevice.reviews?.count ??
+        (typeof apiDevice.reviews === "number" ? apiDevice.reviews : null),
+    );
 
     const baseDevice = {
       id: pick(
@@ -1598,7 +1620,12 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       numericPrice: numericPrice,
       basePrice: numericPrice,
       numericBasePrice: numericPrice,
-      rating: parseFloat(apiDevice.rating) || 0,
+      rating:
+        ratingValue > 0 && ratingValue <= 5
+          ? ratingValue
+          : null,
+      ratingCount:
+        ratingCount != null && ratingCount >= 0 ? ratingCount : null,
       reviews:
         apiDevice.reviews && typeof apiDevice.reviews === "number"
           ? `${apiDevice.reviews} reviews`
@@ -5978,7 +6005,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       Live smartphone catalogue
                     </div>
                     <h1
-                      className={`${heroTitleWidthClass} max-w-4xl font-[Space_Grotesk] text-4xl font-bold leading-[0.98] tracking-[-0.055em] text-[#0f172a] sm:text-5xl lg:text-7xl `}
+                      className={`${heroTitleWidthClass} max-w-4xl font-[Space_Grotesk] text-2xl font-bold leading-[0.98] tracking-[-0.055em] text-[#0f172a] sm:text-3xl lg:text-5xl `}
                     >
                       {heroTitleText}
                     </h1>
@@ -6029,7 +6056,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                   </div>
 
                   <div
-                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px]"
+                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px] lg:scale-[0.6]"
                     aria-label="Smartphone technology illustration"
                     role="img"
                   >
@@ -6928,6 +6955,21 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                         const normalizedExpertRating = normalizeCardText(
                           device.expertRating,
                         );
+                        const cardRating = Number(device.rating);
+                        const cardRatingCount = Number(device.ratingCount);
+                        const hasCardRating =
+                          device.rating != null &&
+                          device.rating !== "" &&
+                          Number.isFinite(cardRating) &&
+                          cardRating > 0 &&
+                          cardRating <= 5;
+                        const hasCardRatingCount =
+                          device.ratingCount != null &&
+                          device.ratingCount !== "" &&
+                          Number.isFinite(cardRatingCount) &&
+                          cardRatingCount > 0;
+                        const hasCompleteCardRating =
+                          hasCardRating && hasCardRatingCount;
                         const formatStorePrice = (price) => {
                           if (
                             price == null ||
@@ -6952,18 +6994,24 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                         const renderScoreAndRating = () => (
                           <div className="flex flex-wrap items-center gap-2">
                             {scoreValue ? renderSpecScore(true) : null}
-                            <span
-                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 text-xs text-slate-700"
-                              aria-label="Sample rating 4.5 out of 5, 128 reviews"
-                            >
-                              <FaStar className="text-amber-500" aria-hidden="true" />
-                              <strong className="font-extrabold text-slate-900">
-                                4.5/5
-                              </strong>
-                              <span className="text-[10px] font-medium text-slate-500">
-                                128 reviews · Sample
+                            {hasCompleteCardRating ? (
+                              <span
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 text-xs text-slate-700"
+                                aria-label={`Rating ${cardRating.toFixed(1)} out of 5, ${cardRatingCount} reviews`}
+                              >
+                                <FaStar
+                                  className="text-amber-500"
+                                  aria-hidden="true"
+                                />
+                                <strong className="font-extrabold text-slate-900">
+                                  {cardRating.toFixed(1)}/5
+                                </strong>
+                                <span className="text-[10px] font-medium text-slate-500">
+                                  {cardRatingCount.toLocaleString("en-IN")}{" "}
+                                  reviews
+                                </span>
                               </span>
-                            </span>
+                            ) : null}
                           </div>
                         );
                         const renderCardBasePrice = () =>

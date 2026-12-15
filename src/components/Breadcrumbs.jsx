@@ -246,7 +246,7 @@ const Breadcrumbs = ({ variant = "default" }) => {
           aria-label="Breadcrumb"
           className={
             isDetail
-              ? "no-scrollbar flex min-h-10 items-center gap-2.5 overflow-x-auto py-3 text-[13px] sm:text-sm"
+              ? "no-scrollbar flex min-h-7 items-center gap-1.5 overflow-x-auto py-1 text-[10px] sm:min-h-8 sm:gap-2 sm:py-1.5 sm:text-[11px]"
               : isPlain
               ? " no-scrollbar flex min-h-10 items-center gap-2 overflow-x-auto py-2.5 text-xs sm:text-sm"
               : "hooks-breadcrumbs no-scrollbar flex items-center gap-1 overflow-x-auto py-1.5"

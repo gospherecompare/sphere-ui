@@ -385,6 +385,9 @@ const SmartphoneRelatedSections = React.lazy(
 const ProductAiSummary = React.lazy(
   () => import("../Product/ProductAiSummary"),
 );
+const ProductOffersPreview = React.lazy(
+  () => import("../ui/ProductOffersPreview"),
+);
 
 const DeferredSection = ({
   children,
@@ -3708,24 +3711,13 @@ Price: ${price}
           >
             <section className="rounded-[20px] bg-transparent px-0 py-2  sm:py-3">
               <div className="max-w-4xl pb-2">
-                <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-                  <span
-                    className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
-                    aria-hidden="true"
-                  >
-                    <span className="h-3 w-1 rounded-full bg-slate-950" />
-                    <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
-                      Detailed{" "}
-                      <span className="text-blue-600">Specifications</span>
-                    </h2>
-                    <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
-                      {fullSpecIntroText}
-                    </p>
-                  </div>
-                </div>
+                <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
+                  Detailed{" "}
+                  <span className="text-blue-600">Specifications</span>
+                </h2>
+                <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
+                  {fullSpecIntroText}
+                </p>
               </div>
 
               <div className="mt-5 grid gap-5 lg:grid-cols-2 lg:items-start">
@@ -4855,30 +4847,17 @@ Price: ${price}
       )}
 
       <main className="min-h-screen bg-white">
-        <DetailPageNavigator
-          sections={detailPageSections}
-          activeId={activePageSection}
-          onNavigate={scrollToDetailSection}
-        />
-
         <section
           id="detail-overview"
           className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full overflow-hidden bg-white"
         >
-          <Breadcrumbs variant="plain" />
+          <Breadcrumbs variant="detail" />
 
-          <div className="mx-auto w-full max-w-[1440px] px-3 pb-7 pt-5 sm:px-6 sm:pb-9 sm:pt-7 lg:px-8">
+          <div className="mx-auto w-full max-w-[1440px] px-3 pb-2 pt-5 sm:px-6 sm:pb-9 sm:pt-7 lg:px-8">
             <div className="relative mx-auto w-full max-w-5xl bg-transparent ">
-              <div className="mb-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h1 className="flex min-w-0 items-start gap-3 text-[1.45rem] font-bold leading-[1.12] tracking-[-0.035em] text-slate-950 sm:text-[2.1rem]">
-                    <span
-                      className="mt-1 inline-flex h-7 shrink-0 items-center gap-1 sm:h-9"
-                      aria-hidden="true"
-                    >
-                      <span className="h-3 w-1 rounded-full bg-slate-950 sm:h-4" />
-                      <span className="h-6 w-1.5 rounded-full bg-blue-600 sm:h-8" />
-                    </span>
+              <div>
+                <div className="grid grid-cols-2 items-start gap-x-2 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-x-3">
+                  <h1 className="col-start-1 row-start-1 flex min-w-0 items-start gap-3 text-[1.125rem] font-bold leading-[1.12] tracking-[-0.035em] text-slate-950 md:text-[1.5rem]">
                     <span className="min-w-0">
                       {headerModel ? (
                         <>
@@ -4891,16 +4870,7 @@ Price: ${price}
                     </span>
                   </h1>
 
-                  <div className="flex shrink-0 items-center gap-1">
-                    {mobileData?.aiSummary || mobileData?.ai_summary ? (
-                      <React.Suspense fallback={null}>
-                        <ProductAiSummary
-                          summary={
-                            mobileData.aiSummary || mobileData.ai_summary
-                          }
-                        />
-                      </React.Suspense>
-                    ) : null}
+                  <div className="col-start-2 row-start-1 inline-flex items-center justify-self-end">
                     <button
                       type="button"
                       disabled={compareDisabled}
@@ -4911,7 +4881,7 @@ Price: ${price}
                         }
                         navigate("/tech/compare");
                       }}
-                      className="inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <FaPlus className="text-[10px]" aria-hidden="true" />
                       Compare
@@ -4920,38 +4890,113 @@ Price: ${price}
                       type="button"
                       onClick={handleShare}
                       aria-label="Share smartphone"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700 md:hidden"
                     >
-                      <FaShareAlt className="text-sm" />
+                      <FaShareAlt className="text-xs" />
                     </button>
                   </div>
-                </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 pl-4 text-xs text-slate-500 sm:text-[13px]">
-                  <span>
-                    <span className="font-semibold">{heroDateLabel}:</span>{" "}
-                    {heroDateText}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${displayState.isUpcoming ? "bg-violet-500" : "bg-emerald-500"}`}
-                      aria-hidden="true"
-                    />
-                    {heroMarketLabel}
-                  </span>
-                  {heroRatingValue != null ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-                      <FaStar className="text-amber-500" aria-hidden="true" />
-                      {heroRatingValue.toFixed(1)}/5
-                      {heroRatingCount != null && heroRatingCount > 0 ? (
-                        <span className="font-normal text-slate-500">
-                          ({heroRatingCount} ratings)
+                  <div
+                    className={`col-span-2 row-start-2 pl-4 md:col-span-3 ${
+                      isPhoneDescriptionExpanded
+                        ? ""
+                        : "flex items-start gap-1"
+                    }`}
+                  >
+                    <p
+                      id="smartphone-description"
+                      className={`text-xs text-slate-500 sm:text-[13px] ${
+                        !isPhoneDescriptionExpanded
+                          ? "min-w-0 flex-1 line-clamp-1"
+                          : ""
+                      }`}
+                    >
+                      {phoneDescription}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setIsPhoneDescriptionExpanded((expanded) => !expanded)
+                      }
+                      className={`text-xs font-semibold text-blue-600 hover:text-blue-700 ${
+                        isPhoneDescriptionExpanded
+                          ? "mt-1 block"
+                          : "shrink-0"
+                      }`}
+                      aria-expanded={isPhoneDescriptionExpanded}
+                      aria-controls="smartphone-description"
+                    >
+                      {isPhoneDescriptionExpanded ? "Read less" : "Read more"}
+                    </button>
+                  </div>
+
+                  <div className="hidden w-fit shrink-0 items-center gap-2 md:col-start-3 md:col-span-1 md:row-start-1 md:flex md:justify-self-end">
+                    {mobileData?.aiSummary || mobileData?.ai_summary ? (
+                      <div className="hidden md:block">
+                        <React.Suspense fallback={null}>
+                          <ProductAiSummary
+                            summary={
+                              mobileData.aiSummary || mobileData.ai_summary
+                            }
+                          />
+                        </React.Suspense>
+                      </div>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      aria-label="Share smartphone"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <FaShareAlt className="text-xs" />
+                    </button>
+                  </div>
+
+                  <div className="col-span-2 row-start-3 grid grid-cols-1 gap-y-1 pl-4 text-xs text-slate-500 sm:text-[13px] md:col-span-3 md:row-start-3 md:flex md:items-center md:justify-between md:gap-x-4">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      {heroPhotoSpecScore != null ? (
+                        <MobilesXSpecScore
+                          score={heroPhotoSpecScore}
+                          compact
+                        />
+                      ) : null}
+                      {heroRatingValue != null ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                          <FaStar
+                            className="text-amber-500"
+                            aria-hidden="true"
+                          />
+                          {heroRatingValue.toFixed(1)}/5
+                          {heroRatingCount != null && heroRatingCount > 0 ? (
+                            <span className="font-normal text-slate-500">
+                              ({heroRatingCount} ratings)
+                            </span>
+                          ) : null}
                         </span>
                       ) : null}
-                    </span>
-                  ) : null}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${displayState.isUpcoming ? "bg-violet-500" : "bg-emerald-500"}`}
+                          aria-hidden="true"
+                        />
+                        {heroMarketLabel}
+                      </span>
+                      <span>
+                        <span className="font-semibold">{heroDateLabel}:</span>{" "}
+                        {heroDateText}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
+
+              <DetailPageNavigator
+                sections={detailPageSections}
+                activeId={activePageSection}
+                onNavigate={scrollToDetailSection}
+              />
 
               <div className="mx-product-hero grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(230px,0.34fr)_minmax(0,0.66fr)] lg:gap-7">
                 <div
@@ -4962,13 +5007,6 @@ Price: ${price}
                     <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-4 sm:min-h-[430px] sm:p-8">
                       {heroPhotoSpecScore != null || mobileData?.isAiPhone ? (
                         <div className="absolute left-3 top-3 z-20 flex flex-col items-start gap-2">
-                          {heroPhotoSpecScore != null ? (
-                            <MobilesXSpecScore
-                              score={heroPhotoSpecScore}
-                              compact
-                              showLabel={false}
-                            />
-                          ) : null}
                           {mobileData?.isAiPhone ? (
                             <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">
                               AI Phone
@@ -5270,7 +5308,19 @@ Price: ${price}
                 </section>
               ) : null}
 
-              <div className="mx-0 mb-4 mt-5   sm:mb-6">
+              {mobileData?.aiSummary || mobileData?.ai_summary ? (
+                <div className="mb-3 flex justify-center md:hidden">
+                  <React.Suspense fallback={null}>
+                    <ProductAiSummary
+                      summary={
+                        mobileData.aiSummary || mobileData.ai_summary
+                      }
+                    />
+                  </React.Suspense>
+                </div>
+              ) : null}
+
+              <div className="mx-0 mb-0 mt-5 sm:mb-6">
                 <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.12fr)_minmax(330px,0.88fr)] lg:divide-x lg:divide-slate-200/80 ">
                   <div className="min-w-0 p-4 sm:p-6">
                     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -5443,6 +5493,16 @@ Price: ${price}
           </div>
         </section>
 
+        <ProductOffersPreview
+          productName={[
+            mobileData?.brand,
+            mobileData?.name,
+            mobileData?.model,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        />
+
         <div
           id="detail-competitors"
           className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white "
@@ -5504,50 +5564,6 @@ Price: ${price}
           </div>
         </div>
 
-        <section
-          id="detail-about-phone"
-          className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white"
-        >
-          <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-            <div className="mx-auto w-full max-w-5xl">
-              <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-                <span
-                  className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
-                  aria-hidden="true"
-                >
-                  <span className="h-3 w-1 rounded-full bg-slate-950" />
-                  <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
-                    About{" "}
-                    <span className="text-blue-600">
-                      {headerTitle || metaName}
-                    </span>
-                  </h2>
-                  <p
-                    className={`mt-2 whitespace-pre-line text-sm leading-6 text-slate-600 ${
-                      !isPhoneDescriptionExpanded ? "line-clamp-2" : ""
-                    }`}
-                  >
-                    {phoneDescription}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setIsPhoneDescriptionExpanded((expanded) => !expanded)
-                    }
-                    className="mt-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
-                    aria-expanded={isPhoneDescriptionExpanded}
-                  >
-                    {isPhoneDescriptionExpanded ? "Read less" : "Read more"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <div
           id="detail-news"
           className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white "
@@ -5560,24 +5576,15 @@ Price: ${price}
               <div className="w-full">
                 <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
                   <section className="mx-auto w-full max-w-5xl bg-transparent ">
-                    <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-                      <span
-                        className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
-                        aria-hidden="true"
-                      >
-                        <span className="h-3 w-1 rounded-full bg-slate-950" />
-                        <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-                      </span>
-                      <div className="min-w-0">
-                        <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
-                          {linkedNewsHeading}{" "}
-                          <span className="text-blue-600">Coverage</span>
-                        </h2>
-                        <p className="mt-2 max-w-2xl text-sm text-[#5f6d8f]">
-                          Product-linked launch stories, updates, and buying
-                          context for this smartphone.
-                        </p>
-                      </div>
+                    <div className="min-w-0">
+                      <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
+                        {linkedNewsHeading}{" "}
+                        <span className="text-blue-600">Coverage</span>
+                      </h2>
+                      <p className="mt-2 max-w-2xl text-sm text-[#5f6d8f]">
+                        Product-linked launch stories, updates, and buying
+                        context for this smartphone.
+                      </p>
                     </div>
                     <div className="mt-5" />
 

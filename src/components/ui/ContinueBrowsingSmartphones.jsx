@@ -15,7 +15,9 @@ const RUPEE_SYMBOL = "\u20B9";
 
 const formatPrice = (value) => {
   if (value == null || value === "") return "";
-  const text = String(value).replace(/\u00e2\u201a\u00b9/g, "").trim();
+  const text = String(value)
+    .replace(/\u00e2\u201a\u00b9/g, "")
+    .trim();
   const numeric = Number(text.replace(/[^\d.]/g, ""));
   if (!Number.isFinite(numeric)) return text;
   const formatted = new Intl.NumberFormat("en-IN", {
@@ -83,13 +85,12 @@ const ContinueBrowsingSmartphones = ({
       ...products.trending.slice(0, 6),
       ...products.mostSearched.slice(0, 6),
     ];
-    const missingScores = scoreCandidates
-      .filter(
-        (item) =>
-          resolveSmartphoneBadgeScore(item) == null &&
-          item?.allow_spec_score !== false &&
-          item?.allowSpecScore !== false,
-      );
+    const missingScores = scoreCandidates.filter(
+      (item) =>
+        resolveSmartphoneBadgeScore(item) == null &&
+        item?.allow_spec_score !== false &&
+        item?.allowSpecScore !== false,
+    );
 
     missingScores.forEach((item) => {
       const productId = item?.product_id ?? item?.productId ?? item?.id;
@@ -126,17 +127,22 @@ const ContinueBrowsingSmartphones = ({
             .map(resolveSmartphoneBadgeScore)
             .find((candidate) => candidate != null);
           if (score == null) return;
-          setResolvedSpecScores((current) => ({ ...current, [scoreKey]: score }));
+          setResolvedSpecScores((current) => ({
+            ...current,
+            [scoreKey]: score,
+          }));
           setProducts((current) => ({
             trending: current.trending.map((entry) =>
-              String(entry?.product_id ?? entry?.productId ?? entry?.id ?? "") ===
-              scoreKey
+              String(
+                entry?.product_id ?? entry?.productId ?? entry?.id ?? "",
+              ) === scoreKey
                 ? { ...entry, spec_score: score }
                 : entry,
             ),
             mostSearched: current.mostSearched.map((entry) =>
-              String(entry?.product_id ?? entry?.productId ?? entry?.id ?? "") ===
-              scoreKey
+              String(
+                entry?.product_id ?? entry?.productId ?? entry?.id ?? "",
+              ) === scoreKey
                 ? { ...entry, spec_score: score }
                 : entry,
             ),
@@ -228,10 +234,7 @@ const ContinueBrowsingSmartphones = ({
         {items.map((item, index) => {
           const itemName = item?.name || item?.product_name || "Smartphone";
           const href = createSmartphoneDetailPath(
-            item?.model ||
-              item?.product_name ||
-              item?.productName ||
-              itemName,
+            item?.model || item?.product_name || item?.productName || itemName,
           );
           const image = item?.image || item?.image_url || item?.images?.[0];
           const itemPrice = item?.price || item?.starting_price;
@@ -241,13 +244,14 @@ const ContinueBrowsingSmartphones = ({
           const specScore =
             item?.allow_spec_score === false || item?.allowSpecScore === false
               ? null
-              : resolveSmartphoneBadgeScore(item) ?? resolvedSpecScores[scoreKey];
+              : (resolveSmartphoneBadgeScore(item) ??
+                resolvedSpecScores[scoreKey]);
 
           return (
             <Link
               key={String(item?.id || item?.product_id || itemName)}
               to={href}
-              className="grid h-[132px] w-[230px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 rounded-none border border-slate-200 bg-white p-3.5 !shadow-none transition-colors hover:border-blue-200 hover:!shadow-none"
+              className="grid h-[132px] w-[230px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 rounded-md border border-slate-200 bg-white p-3.5 !shadow-none transition-colors hover:border-blue-200 hover:!shadow-none"
             >
               <div className="flex h-[104px] w-[72px] items-center justify-center overflow-hidden bg-white p-1">
                 {image ? (
@@ -263,11 +267,6 @@ const ContinueBrowsingSmartphones = ({
                 )}
               </div>
               <div className="min-w-0">
-                {showRank ? (
-                  <p className="mb-1 text-[9px] font-extrabold leading-none tracking-[0.16em] text-blue-600">
-                    #{index + 1}
-                  </p>
-                ) : null}
                 <p className="truncate text-sm font-bold text-slate-900">
                   {itemName}
                 </p>
@@ -304,7 +303,9 @@ const ContinueBrowsingSmartphones = ({
     if (status[dataKey] === "error") {
       return (
         <div className="py-6 text-center">
-          <p className="text-sm text-slate-600">This list could not be loaded.</p>
+          <p className="text-sm text-slate-600">
+            This list could not be loaded.
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -326,21 +327,18 @@ const ContinueBrowsingSmartphones = ({
     <section
       className={`w-full ${transparentBackground ? "bg-transparent" : "bg-white"}`}
     >
-      <div className="mx-auto w-full max-w-[1440px] px-3 pb-10 pt-6 sm:px-6 sm:pb-12 lg:px-8">
+      <div className="mx-auto w-full max-w-[1440px] px-3 pb-10 pt-6 sm:px-6 sm:pb-12 lg:px-8 ">
         <div className="mx-auto w-full max-w-5xl bg-transparent">
           <section aria-labelledby="recently-viewed-smartphones-title">
             <div className="flex items-end justify-between gap-4">
-              <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-                <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-                  <span className="h-3 w-1 rounded-full bg-slate-950" />
-                  <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-                </span>
-                <div className="min-w-0">
+              <div className="min-w-0">
+                <div>
                   <h2
                     id="recently-viewed-smartphones-title"
                     className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
                   >
-                    Recently viewed <span className="text-blue-600">smartphones</span>
+                    Recently viewed{" "}
+                    <span className="text-blue-600">smartphones</span>
                   </h2>
                   <p className="mt-2 hidden text-xs text-slate-500 sm:block">
                     Pick up where you left off.
@@ -366,12 +364,8 @@ const ContinueBrowsingSmartphones = ({
             className="mt-7 border-t border-slate-100 pt-6"
           >
             <div className="flex items-end justify-between gap-4">
-              <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-                <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-                  <span className="h-3 w-1 rounded-full bg-slate-950" />
-                  <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-                </span>
-                <div className="min-w-0">
+              <div className="min-w-0">
+                <div>
                   <h2
                     id="trending-smartphones-title"
                     className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
@@ -379,7 +373,8 @@ const ContinueBrowsingSmartphones = ({
                     Trending <span className="text-blue-600">smartphones</span>
                   </h2>
                   <p className="mt-2 hidden text-xs text-slate-500 sm:block">
-                    Smartphones getting the most product views over the last 7 days.
+                    Smartphones getting the most product views over the last 7
+                    days.
                   </p>
                 </div>
               </div>
@@ -402,20 +397,18 @@ const ContinueBrowsingSmartphones = ({
             className="mt-7 border-t border-slate-100 pt-6"
           >
             <div className="flex items-end justify-between gap-4">
-              <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-                <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-                  <span className="h-3 w-1 rounded-full bg-slate-950" />
-                  <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-                </span>
-                <div className="min-w-0">
+              <div className="min-w-0">
+                <div>
                   <h2
                     id="most-searched-smartphones-title"
                     className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
                   >
-                    Most searched <span className="text-blue-600">smartphones</span>
+                    Most searched{" "}
+                    <span className="text-blue-600">smartphones</span>
                   </h2>
                   <p className="mt-2 hidden text-xs text-slate-500 sm:block">
-                    Smartphones receiving the most product-search interest over the last 30 days.
+                    Smartphones receiving the most product-search interest over
+                    the last 30 days.
                   </p>
                 </div>
               </div>

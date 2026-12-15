@@ -158,6 +158,10 @@
     <lastmod>2026-09-09</lastmod>
   </url>
   <url>
+    <loc>https://mobilesx.in/news/bsnl-launches-esim-services-across-india-with-tata-communications-support</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://mobilesx.in/news/critical-php-security-flaws-allow-remote-code-execution-developers-urged-to-patch-immediately</loc>
     <lastmod>2026-10-22</lastmod>
   </url>
@@ -187,7 +191,7 @@
   </url>
   <url>
     <loc>https://mobilesx.in/news/microsoft-outlook-down-globally-thousands-of-indian-users-face-email-access-issues-as-microsoft-works-on-fix</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/news/motorola-edge-70-max-launched-in-india-at-54-999-with-snapdragon-8-gen-5</loc>
@@ -473,6 +477,18 @@
     <loc>https://mobilesx.in/smartphones/brands/iqoo/z11x-5g</loc>
   </url>
   <url>
+    <loc>https://mobilesx.in/smartphones/brands/karbonn/features/network/5g-phones</loc>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/smartphones/brands/karbonn/models</loc>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/smartphones/brands/karbonn/rebel-4g</loc>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/smartphones/brands/karbonn/rebel-pro-4g</loc>
+  </url>
+  <url>
     <loc>https://mobilesx.in/smartphones/brands/lava/bold-n2</loc>
   </url>
   <url>
@@ -491,6 +507,9 @@
     <loc>https://mobilesx.in/smartphones/brands/motorola/edge-70-max</loc>
   </url>
   <url>
+    <loc>https://mobilesx.in/smartphones/brands/motorola/edge-70-neo-5g</loc>
+  </url>
+  <url>
     <loc>https://mobilesx.in/smartphones/brands/motorola/edge-70-pro</loc>
   </url>
   <url>
@@ -501,6 +520,9 @@
   </url>
   <url>
     <loc>https://mobilesx.in/smartphones/brands/motorola/moto-g57-power-5g</loc>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/smartphones/brands/motorola/signature-27</loc>
   </url>
   <url>
     <loc>https://mobilesx.in/smartphones/brands/nothing/features/network/5g-phones</loc>
@@ -806,6 +828,12 @@
     <loc>https://mobilesx.in/smartphones/brands/vivo/x300-ultra</loc>
   </url>
   <url>
+    <loc>https://mobilesx.in/smartphones/brands/vivo/x500-5g</loc>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/smartphones/brands/vivo/x500-pro-max-5g</loc>
+  </url>
+  <url>
     <loc>https://mobilesx.in/smartphones/brands/vivo/y19s-5g</loc>
   </url>
   <url>
@@ -930,19 +958,19 @@
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/apple-iphone-duo-and-oppo-find-x10-pro-max-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/apple-iphone-duo-and-vivo-x-fold6-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/infinix-gt-50-pro-and-oppo-find-x9-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/infinix-gt-50-pro-and-realme-gt-8-pro-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/iqoo-13-and-iqoo-15-comparison</loc>
@@ -969,10 +997,6 @@
     <lastmod>2026-10-05</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/iqoo-15-and-realme-gt-7-comparison</loc>
-    <lastmod>2026-10-02</lastmod>
-  </url>
-  <url>
     <loc>https://mobilesx.in/tech/compare/iqoo-15-and-realme-narzo-90x-comparison</loc>
     <lastmod>2026-10-08</lastmod>
   </url>
@@ -985,8 +1009,20 @@
     <lastmod>2026-10-04</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/iqoo-z11x-5g-and-iqoo-15-comparison</loc>
-    <lastmod>2026-09-27</lastmod>
+    <loc>https://mobilesx.in/tech/compare/karbonn-rebel-4g-and-redmi-15c-5g-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/karbonn-rebel-pro-4g-and-karbonn-rebel-4g-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/karbonn-rebel-pro-4g-and-realme-narzo-90x-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/karbonn-rebel-pro-4g-and-redmi-15c-5g-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/moto-g57-power-5g-and-iqoo-13-comparison</loc>
@@ -1009,12 +1045,20 @@
     <lastmod>2026-10-06</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/moto-g57-power-5g-and-vivo-y31-pro-5g-comparison</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://mobilesx.in/tech/compare/motorola-edge-70-neo-5g-and-poco-x8-power-5g-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/nothing-phone-4a-pro-and-realme-p4-5g-comparison</loc>
-    <lastmod>2026-10-07</lastmod>
+    <loc>https://mobilesx.in/tech/compare/motorola-edge-70-neo-5g-and-redmi-note-17-pro-5g-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/motorola-signature-27-and-oppo-find-x10-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/motorola-signature-27-and-vivo-x500-pro-max-5g-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/oneplus-13-and-iqoo-13-comparison</loc>
@@ -1022,7 +1066,7 @@
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/oneplus-13-and-vivo-v70-elite-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/oneplus-15r-and-oneplus-13-comparison</loc>
@@ -1073,24 +1117,20 @@
     <lastmod>2026-10-09</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/oppo-f33-pro-5g-and-vivo-y31-pro-5g-comparison</loc>
-    <lastmod>2026-10-03</lastmod>
-  </url>
-  <url>
     <loc>https://mobilesx.in/tech/compare/oppo-find-x10-and-apple-iphone-18-pro-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/oppo-find-x10-and-vivo-x300-ultra-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/oppo-find-x10-pro-max-and-apple-iphone-18-pro-max-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/oppo-find-x10-pro-max-and-vivo-x-fold6-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/oppo-find-x9-and-oneplus-15-comparison</loc>
@@ -1145,10 +1185,6 @@
     <lastmod>2026-09-25</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/poco-x7-pro-5g-and-oneplus-nord-5-comparison</loc>
-    <lastmod>2026-10-03</lastmod>
-  </url>
-  <url>
     <loc>https://mobilesx.in/tech/compare/poco-x7-pro-5g-and-oppo-find-x9-comparison</loc>
     <lastmod>2026-10-04</lastmod>
   </url>
@@ -1186,7 +1222,7 @@
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/realme-gt-8-pro-and-oneplus-15-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/realme-gt-8-pro-and-oppo-find-x9-comparison</loc>
@@ -1197,20 +1233,12 @@
     <lastmod>2026-10-03</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/realme-narzo-90x-and-oneplus-15r-comparison</loc>
-    <lastmod>2026-09-27</lastmod>
-  </url>
-  <url>
     <loc>https://mobilesx.in/tech/compare/realme-narzo-90x-and-oneplus-nord-5-comparison</loc>
     <lastmod>2026-10-11</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/realme-narzo-90x-and-realme-gt-7-comparison</loc>
     <lastmod>2026-10-02</lastmod>
-  </url>
-  <url>
-    <loc>https://mobilesx.in/tech/compare/realme-p4-5g-and-iqoo-z10r-5g-comparison</loc>
-    <lastmod>2026-08-19</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/realme-p4-5g-and-moto-g57-power-5g-comparison</loc>
@@ -1223,10 +1251,6 @@
   <url>
     <loc>https://mobilesx.in/tech/compare/realme-p4-5g-and-oneplus-15r-comparison</loc>
     <lastmod>2026-09-28</lastmod>
-  </url>
-  <url>
-    <loc>https://mobilesx.in/tech/compare/realme-p4-5g-and-oneplus-nord-5-comparison</loc>
-    <lastmod>2026-10-10</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/realme-p4-5g-and-realme-narzo-90x-comparison</loc>
@@ -1253,20 +1277,12 @@
     <lastmod>2026-10-09</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/redmi-15c-5g-and-redmi-note-15-5g-comparison</loc>
-    <lastmod>2026-09-25</lastmod>
-  </url>
-  <url>
     <loc>https://mobilesx.in/tech/compare/redmi-a7-pro-5g-and-redmi-15c-5g-comparison</loc>
     <lastmod>2026-10-09</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/redmi-note-15-pro-5g-and-redmi-note-15-5g-comparison</loc>
     <lastmod>2026-10-07</lastmod>
-  </url>
-  <url>
-    <loc>https://mobilesx.in/tech/compare/redmi-note-15-pro-5g-and-vivo-v50-comparison</loc>
-    <lastmod>2026-09-25</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/samsung-galaxy-s26-ultra-and-vivo-x300-pro-comparison</loc>
@@ -1277,16 +1293,12 @@
     <lastmod>2026-10-09</lastmod>
   </url>
   <url>
-    <loc>https://mobilesx.in/tech/compare/vivo-t5x-and-vivo-v70-elite-comparison</loc>
-    <lastmod>2026-09-25</lastmod>
-  </url>
-  <url>
     <loc>https://mobilesx.in/tech/compare/vivo-v70-elite-and-iqoo-z10r-5g-comparison</loc>
     <lastmod>2026-10-04</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/vivo-v70-elite-and-oneplus-13s-comparison</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/vivo-v70-elite-and-oneplus-nord-5-comparison</loc>
@@ -1307,6 +1319,22 @@
   <url>
     <loc>https://mobilesx.in/tech/compare/vivo-x300-fe-and-vivo-x300-ultra-comparison</loc>
     <lastmod>2026-09-27</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/vivo-x500-5g-and-pixel-10-pro-xl-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/vivo-x500-5g-and-samsung-galaxy-z-flip-8-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/vivo-x500-pro-max-5g-and-apple-iphone-18-pro-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://mobilesx.in/tech/compare/vivo-x500-pro-max-5g-and-apple-iphone-18-pro-max-comparison</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://mobilesx.in/tech/compare/vivo-y19s-5g-and-iqoo-z10r-5g-comparison</loc>

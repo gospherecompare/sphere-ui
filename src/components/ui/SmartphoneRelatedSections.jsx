@@ -122,7 +122,7 @@ const RelatedPhoneCard = ({ phone }) => (
   <Link
     to={createSmartphoneDetailPath(phone.name)}
     aria-label={`View ${phone.name} price and specifications`}
-    className="grid w-[230px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 rounded-xl border-2 border-slate-200 bg-white p-3 !shadow-none transition-colors hover:border-blue-200 hover:!shadow-none"
+    className="grid w-[230px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 rounded-md border-1 border-slate-200 bg-white p-3 !shadow-none transition-colors hover:border-blue-200 hover:!shadow-none"
   >
     <div className="flex h-[104px] w-[72px] items-center justify-center overflow-hidden bg-white p-1">
       {phone.image ? (

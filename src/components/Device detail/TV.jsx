@@ -2402,25 +2402,14 @@ const TVDetailCard = () => {
         >
           <section className="rounded-[20px] bg-transparent px-0 py-2 sm:py-3">
             <div className="max-w-4xl pb-2">
-              <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-                <span
-                  className="mt-1 inline-flex h-5 shrink-0 items-center gap-1"
-                  aria-hidden="true"
-                >
-                  <span className="h-3 w-1 rounded-full bg-slate-950" />
-                  <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
-                    Detailed <span className="text-blue-600">Specifications</span>
-                  </h2>
-                  <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
-                    {headerTitle} specifications cover display quality, smart
-                    TV features, audio, connectivity, ports, gaming, and
-                    physical details.
-                  </p>
-                </div>
-              </div>
+              <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
+                Detailed <span className="text-blue-600">Specifications</span>
+              </h2>
+              <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
+                {headerTitle} specifications cover display quality, smart
+                TV features, audio, connectivity, ports, gaming, and
+                physical details.
+              </p>
             </div>
           </section>
 
@@ -2875,13 +2864,6 @@ const TVDetailCard = () => {
             <header className="mb-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h1 className="flex min-w-0 items-start gap-3 text-[1.45rem] font-bold leading-[1.12] tracking-[-0.035em] text-slate-950 sm:text-[2.1rem]">
-                  <span
-                    className="mt-1 inline-flex h-7 shrink-0 items-center gap-1 sm:h-9"
-                    aria-hidden="true"
-                  >
-                    <span className="h-3 w-1 rounded-full bg-slate-950 sm:h-4" />
-                    <span className="h-6 w-1.5 rounded-full bg-blue-600 sm:h-8" />
-                  </span>
                   <span className="min-w-0">
                     {metaBrand &&
                     headerTitle.toLowerCase().startsWith(metaBrand.toLowerCase()) ? (

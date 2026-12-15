@@ -1047,6 +1047,7 @@ const normalizeBlogStory = (blog) => {
     body: body.length ? body : [summary],
     contentHtml: articleHtml,
     image: image || DEFAULT_STORY_IMAGE,
+    hasHeroImage: Boolean(safeText(blog.hero_image)),
     heroImageSource,
     heroImageAlt: safeText(blog.hero_image_alt) || title,
     heroImageCaption,

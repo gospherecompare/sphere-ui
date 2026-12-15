@@ -28,7 +28,7 @@
    BASE STYLESyyy
 ========================= */
 html {
-  font-family: var(--font-sans);
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
@@ -41,13 +41,30 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
   color: var(--color-gray-900);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
+}
+
+html,
+body,
+p,
+button,
+input,
+select,
+textarea {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+p {
+  font-weight: 500;
+}
+
+button {
+  font-weight: 600;
 }
 
 #root {
@@ -142,6 +159,7 @@ h4,
 h5,
 h6 {
   font-family: "Space Grotesk", var(--font-heading), sans-serif;
+  font-weight: 700;
 }
 
 /* =========================

@@ -573,6 +573,14 @@ html[data-route-group="company"] .rounded-2xl.border.bg-white {
   box-shadow: var(--hooks-shadow-sm) !important;
 }
 
+html[data-route-group="company"] .hooks-company-page .rounded-lg.border.bg-white,
+html[data-route-group="company"] .hooks-company-page .rounded-xl.border.bg-white,
+html[data-route-group="company"] .hooks-company-page .rounded-2xl.border.bg-white {
+  border: 0 !important;
+  background: var(--hooks-surface) !important;
+  box-shadow: none !important;
+}
+
 html[data-route-group="products"] .cursor-pointer.rounded-lg.border.bg-white,
 html[data-route-group="products"] .group.rounded-lg.border.bg-white,
 html[data-route-group="compare"] a.group > .rounded-lg.border.bg-white {
@@ -598,10 +606,8 @@ html[data-route-group="compare"] a.group:hover > .rounded-lg.border.bg-white {
 
 html[data-route-group="product-detail"] h1,
 html[data-route-group="products"] h1,
-html[data-route-group="compare"] h1,
-html[data-route-group="company"] h1 {
+html[data-route-group="compare"] h1 {
   letter-spacing: -0.04em;
-  text-wrap: balance;
 }
 
 /* Header and navigation */
@@ -794,9 +800,9 @@ html[data-route-group="company"]:has(.hooks-company-page--white)
 }
 
 .hooks-company-page--white .hooks-company-cta__card {
-  border: 1px solid var(--hooks-line);
+  border: 0;
   color: var(--hooks-text);
-  box-shadow: var(--hooks-shadow-sm);
+  box-shadow: none;
 }
 
 .hooks-company-page--white .hooks-company-cta__card h2 {
@@ -818,22 +824,22 @@ html:has(.hooks-company-page--white) .hooks-link-card__art {
   background: #fff !important;
 }
 
-/* Keep the white About and Contact pages compact and connected. */
+/* Keep company and policy pages compact and connected. */
 .hooks-company-page--white .hooks-company-hero {
-  padding: clamp(2rem, 4vw, 3.25rem) 0 1.5rem;
+  padding: clamp(2rem, 4vw, 3.25rem) 0 0.5rem;
 }
 
 .hooks-company-page--white .hooks-company-highlights {
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .hooks-company-page--white .hooks-company-content {
-  padding: clamp(1.75rem, 3vw, 2.75rem) 0;
+  padding: 1rem 0 clamp(1.75rem, 3vw, 2.75rem);
 }
 
 .hooks-company-page--white .hooks-company-content__grid {
-  gap: clamp(1.5rem, 3vw, 3rem);
+  gap: clamp(1rem, 2.5vw, 2.5rem);
 }
 
 .hooks-company-page--white .hooks-company-section {
@@ -908,22 +914,14 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
     );
 }
 
-.hooks-company-hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.65fr);
-  align-items: center;
-  gap: clamp(2rem, 6vw, 6rem);
-}
-
 .hooks-company-hero h1 {
-  max-width: 50rem;
+  max-width: none;
   margin: 0;
   color: var(--hooks-text);
-  font-size: clamp(2.8rem, 7vw, 6rem);
+  font-size: clamp(2.25rem, 4.5vw, 4rem);
   font-weight: 900;
   line-height: 0.98;
-  letter-spacing: -0.06em;
-  text-wrap: balance;
+  white-space: nowrap;
 }
 
 .hooks-company-hero__intro {
@@ -951,7 +949,7 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
   border: 1px solid var(--hooks-line);
   border-radius: var(--hooks-radius-xl);
   background: linear-gradient(145deg, #071a36, #174d9c 56%, #6e4dca);
-  box-shadow: var(--hooks-shadow-lg);
+  box-shadow: none;
 }
 
 .hooks-company-hero__art::after {
@@ -995,7 +993,7 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
   color: white;
   font-size: 2rem;
   backdrop-filter: blur(16px);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
 }
 
 .hooks-company-hero__label {
@@ -1021,10 +1019,10 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
   display: flex;
   gap: 0.85rem;
   padding: 1.15rem;
-  border: 1px solid var(--hooks-line);
+  border: 0;
   border-radius: var(--hooks-radius-md);
   background: var(--hooks-surface-raised);
-  box-shadow: var(--hooks-shadow-sm);
+  box-shadow: none;
   backdrop-filter: blur(14px);
 }
 
@@ -1065,10 +1063,10 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
   position: sticky;
   top: calc(var(--desktop-header-height, 64px) + 1.5rem);
   padding: 1.15rem;
-  border: 1px solid var(--hooks-line);
+  border: 0;
   border-radius: var(--hooks-radius-md);
   background: var(--hooks-surface);
-  box-shadow: var(--hooks-shadow-sm);
+  box-shadow: none;
 }
 
 .hooks-company-toc > p {
@@ -1113,7 +1111,7 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
 
 .hooks-company-section + .hooks-company-section {
   padding-top: 3rem;
-  border-top: 1px solid var(--hooks-line);
+  border-top: 0;
 }
 
 .hooks-company-section__number {
@@ -1122,7 +1120,7 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
   height: 3.25rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--hooks-line);
+  border: 0;
   border-radius: 1rem;
   background: var(--hooks-brand-soft);
   color: var(--hooks-brand);
@@ -1190,7 +1188,7 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
     ),
     #08172c;
   color: white;
-  box-shadow: var(--hooks-shadow-lg);
+  box-shadow: none;
 }
 
 .hooks-company-cta__card h2 {
@@ -1223,7 +1221,6 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
 }
 
 @media (max-width: 900px) {
-  .hooks-company-hero__grid,
   .hooks-company-content__grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1238,6 +1235,12 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
 
   .hooks-company-toc nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .hooks-company-hero h1 {
+    white-space: normal;
   }
 }
 
@@ -1340,7 +1343,7 @@ html:has(.hooks-company-page--white) .hooks-link-hub {
 .hooks-response-note {
   margin-top: 1.5rem;
   padding: 1.5rem;
-  border: 1px solid var(--hooks-line);
+  border: 0;
   border-radius: var(--hooks-radius-md);
   background: linear-gradient(
     135deg,
@@ -1968,7 +1971,7 @@ html[data-route-group="products"]
 @media (max-width: 340px) {
   html[data-route-group="products"]
     .smartphone-card-spec-panel
-    [aria-label^="Spec score"] > span:last-child {
+    [aria-label^="MobilesX score"] > span:last-child {
     display: none !important;
   }
 }
@@ -2015,8 +2018,8 @@ html[data-route-group="products"]
   border-radius: 0 !important;
 }
 
-.smartphone-catalog-card [aria-label^="Spec score"],
-.smartphone-catalog-card [aria-label^="Sample rating"] {
+.smartphone-catalog-card [aria-label^="MobilesX score"],
+.smartphone-catalog-card [aria-label^="Rating"] {
   border-radius: 0 !important;
 }
 
@@ -2886,4 +2889,31 @@ html[data-route-group="products"]
 
 .product-filter-overlay {
   z-index: 80 !important;
+}
+
+/* Keep the offer panel flat while allowing the individual offer cards a soft shadow. */
+.mx-product-detail .product-offers-preview,
+.mx-product-detail .product-offers-preview *,
+.mx-product-detail .product-offers-preview::before,
+.mx-product-detail .product-offers-preview::after,
+.mx-product-detail .product-offers-preview *::before,
+.mx-product-detail .product-offers-preview *::after {
+  box-shadow: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+.mx-product-detail .product-offers-preview .product-offer-row {
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12) !important;
+}
+
+html:has(.hooks-company-page--white) .hooks-company-page,
+html:has(.hooks-company-page--white) .hooks-company-page *,
+html:has(.hooks-company-page--white) .hooks-company-page *::before,
+html:has(.hooks-company-page--white) .hooks-company-page *::after,
+html:has(.hooks-company-page--white) .hooks-link-hub,
+html:has(.hooks-company-page--white) .hooks-link-hub *,
+html:has(.hooks-company-page--white) .hooks-link-hub *::before,
+html:has(.hooks-company-page--white) .hooks-link-hub *::after {
+  box-shadow: none !important;
 }

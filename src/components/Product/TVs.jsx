@@ -85,7 +85,6 @@ import ProductListingCard from "../ui/ProductListingCard";
 import ProductFilterSheet from "../ui/ProductFilterSheet";
 import PopularFeatureFilterSheet from "../ui/PopularFeatureFilterSheet";
 import ProductVariantSelector from "../ui/ProductVariantSelector";
-import Breadcrumbs from "../Breadcrumbs";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const formatTvHighlightValue = (label, value) => {
@@ -3501,7 +3500,7 @@ const TVs = () => {
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
                       {headerLabel}
                     </div>
-                    <h1 className="hooks-category-hero__title max-w-4xl font-[Space_Grotesk] text-4xl font-bold leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-7xl">
+                    <h1 className="hooks-category-hero__title max-w-4xl font-[Space_Grotesk] !text-2xl font-bold leading-[0.98] tracking-[-0.055em] sm:!text-3xl lg:!text-5xl">
                       {heroTitleText}
                     </h1>
 
@@ -3538,7 +3537,7 @@ const TVs = () => {
                   </div>
 
                   <div
-                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px]"
+                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px] lg:scale-[0.6]"
                     aria-label="TV technology illustration"
                     role="img"
                   >
