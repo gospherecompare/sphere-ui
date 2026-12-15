@@ -10,7 +10,6 @@ import {
   FaClock,
   FaFire,
   FaInstagram,
-  FaMobileAlt,
   FaNewspaper,
   FaPlus,
   FaRocket,
@@ -131,7 +130,14 @@ const buildWeightedHeroStories = ({
   const pushStories = (source = [], count = limit) => {
     for (const story of source) {
       if (picked.length >= limit || count <= 0) break;
-      if (!story?.slug || used.has(story.slug)) continue;
+      if (
+        !story?.slug ||
+        used.has(story.slug) ||
+        !story?.hasHeroImage ||
+        !story?.image
+      ) {
+        continue;
+      }
       used.add(story.slug);
       picked.push(story);
       count -= 1;
@@ -360,14 +366,12 @@ const NewsHero = ({ title, description, leadStory }) => (
             </span>
           </div>
 
-          <div className="hooks-news-hero__device-card">
-            {leadStory?.image ? (
+          {leadStory?.hasHeroImage && leadStory?.image ? (
+            <div className="hooks-news-hero__device-card">
               <img src={leadStory.image} alt="" loading="eager" />
-            ) : (
-              <FaMobileAlt className="h-8 w-8" />
-            )}
-            <span>Product intelligence</span>
-          </div>
+              <span>Product intelligence</span>
+            </div>
+          ) : null}
 
           <div className="hooks-news-hero__brief-card">
             <span>Today</span>
@@ -553,7 +557,9 @@ const NewsGridCard = ({
 );
 
 const TopNewsSection = ({ stories = [] }) => {
-  const topStories = uniqueStoriesBySlug(stories).slice(0, 5);
+  const topStories = uniqueStoriesBySlug(stories)
+    .filter((story) => story?.hasHeroImage && story?.image)
+    .slice(0, 5);
   const [leadStory, ...supportingStories] = topStories;
 
   if (!leadStory) return null;
@@ -717,38 +723,49 @@ const LatestNewsTimeline = ({ stories = [] }) => {
       />
 
       <div className="hooks-news-latest__list">
-        {stories.map((story, index) => (
-          <Link
-            key={story.slug}
-            to={createNewsStoryPath(story.slug)}
-            className="hooks-news-latest__item group"
-          >
-            <span className="hooks-news-latest__number" aria-hidden="true">
-              <b>{String(index + 1).padStart(2, "0")}</b>
-            </span>
+        {stories.map((story, index) => {
+          const hasImage = story?.hasHeroImage && story?.image;
 
-            <div className="hooks-news-latest__copy">
-              <div className="hooks-news-latest__meta">
-                <span>{getLatestStoryPill(story)}</span>
-                <time>
-                  <FaClock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  {formatStoryDate(story)}
-                </time>
+          return (
+            <Link
+              key={story.slug}
+              to={createNewsStoryPath(story.slug)}
+              className={`hooks-news-latest__item group ${
+                hasImage ? "" : "is-without-image"
+              }`}
+            >
+              <span className="hooks-news-latest__number" aria-hidden="true">
+                <b>{String(index + 1).padStart(2, "0")}</b>
+              </span>
+
+              <div className="hooks-news-latest__copy">
+                <div className="hooks-news-latest__meta">
+                  <span>{getLatestStoryPill(story)}</span>
+                  <time>
+                    <FaClock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    {formatStoryDate(story)}
+                  </time>
+                </div>
+
+                <h3>{story.title}</h3>
+
+                {story.summary ? <p>{story.summary}</p> : null}
               </div>
 
-              <h3>{story.title}</h3>
+              {hasImage ? (
+                <StoryImage
+                  story={story}
+                  className="hooks-news-latest__image"
+                />
+              ) : null}
 
-              {story.summary ? <p>{story.summary}</p> : null}
-            </div>
-
-            <StoryImage story={story} className="hooks-news-latest__image" />
-
-            <span className="hooks-news-latest__arrow" aria-hidden="true">
-              <span>Read</span>
-              <FaArrowRight className="h-3 w-3" />
-            </span>
-          </Link>
-        ))}
+              <span className="hooks-news-latest__arrow" aria-hidden="true">
+                <span>Read</span>
+                <FaArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -938,28 +955,36 @@ const SideList = ({ title, stories = [] }) => {
       </div>
 
       <div className="hooks-news-side-panel__list">
-        {stories.slice(0, 6).map((story, index) => (
-          <Link
-            key={story.slug}
-            to={createNewsStoryPath(story.slug)}
-            className="hooks-news-side-story group"
-          >
-            <span className="hooks-news-side-story__number">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <div className="hooks-news-side-story__copy">
-              <h3>{story.title}</h3>
-              <p>
-                <span>{story.brandName || formatStoryLabel(story)}</span>
-                <time>{formatStoryDate(story)}</time>
-              </p>
-            </div>
-            <StoryImage
-              story={story}
-              className="hooks-news-side-story__image"
-            />
-          </Link>
-        ))}
+        {stories.slice(0, 6).map((story, index) => {
+          const hasImage = story?.hasHeroImage && story?.image;
+
+          return (
+            <Link
+              key={story.slug}
+              to={createNewsStoryPath(story.slug)}
+              className={`hooks-news-side-story group ${
+                hasImage ? "" : "is-without-image"
+              }`}
+            >
+              <span className="hooks-news-side-story__number">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div className="hooks-news-side-story__copy">
+                <h3>{story.title}</h3>
+                <p>
+                  <span>{story.brandName || formatStoryLabel(story)}</span>
+                  <time>{formatStoryDate(story)}</time>
+                </p>
+              </div>
+              {hasImage ? (
+                <StoryImage
+                  story={story}
+                  className="hooks-news-side-story__image"
+                />
+              ) : null}
+            </Link>
+          );
+        })}
       </div>
 
       <Link to="/news" className="hooks-news-side-panel__footer">
@@ -984,24 +1009,32 @@ const LatestLaunches = ({ stories = [] }) => {
       </div>
 
       <div className="hooks-news-launch-list">
-        {stories.slice(0, 6).map((story) => (
-          <Link
-            key={story.slug}
-            to={createNewsStoryPath(story.slug)}
-            className="hooks-news-launch-item group"
-          >
-            <StoryImage
-              story={story}
-              className="hooks-news-launch-item__image"
-            />
-            <div className="hooks-news-launch-item__copy">
-              <span>{story.brandName || story.label || "Launch"}</span>
-              <h3>{story.productName || story.title}</h3>
-              <time>{formatStoryDate(story)}</time>
-            </div>
-            <FaChevronRight aria-hidden="true" />
-          </Link>
-        ))}
+        {stories.slice(0, 6).map((story) => {
+          const hasImage = story?.hasHeroImage && story?.image;
+
+          return (
+            <Link
+              key={story.slug}
+              to={createNewsStoryPath(story.slug)}
+              className={`hooks-news-launch-item group ${
+                hasImage ? "" : "is-without-image"
+              }`}
+            >
+              {hasImage ? (
+                <StoryImage
+                  story={story}
+                  className="hooks-news-launch-item__image"
+                />
+              ) : null}
+              <div className="hooks-news-launch-item__copy">
+                <span>{story.brandName || story.label || "Launch"}</span>
+                <h3>{story.productName || story.title}</h3>
+                <time>{formatStoryDate(story)}</time>
+              </div>
+              <FaChevronRight aria-hidden="true" />
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

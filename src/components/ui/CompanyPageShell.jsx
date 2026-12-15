@@ -21,7 +21,7 @@ const CompanyPageShell = ({
     {/* Hero */}
     <section className="hooks-company-hero">
       <div className="hooks-container">
-        <div className="hooks-company-hero__grid">
+        <div>
           <div>
             <p className="hooks-eyebrow">{eyebrow}</p>
 

@@ -844,6 +844,16 @@ const SidebarSection = ({ title, children }) => (
   </section>
 );
 
+const TrendingNowSection = ({ stories }) => (
+  <SidebarSection title="Trending Now">
+    <div className="hooks-trending-list">
+      {stories.slice(0, 3).map((item, index) => (
+        <TrendingStoryCard key={item.slug} story={item} index={index} />
+      ))}
+    </div>
+  </SidebarSection>
+);
+
 const RelatedStoryTile = ({ story, featured = false }) => (
   <Link
     to={createNewsStoryPath(story.slug)}
@@ -1336,40 +1346,34 @@ const NewsStoryArticlePage = () => {
                   </div>
                 </div>
 
-                <figure className="hooks-article-hero-media">
-                  <StoryImage
-                    story={story}
-                    eager
-                    className="hooks-article-hero-media__image"
-                  />
+                {story.hasHeroImage ? (
+                  <figure className="hooks-article-hero-media">
+                    <StoryImage
+                      story={story}
+                      eager
+                      className="hooks-article-hero-media__image"
+                    />
 
-                  <figcaption>
-                    <span>{story.heroImageAlt || story.title}</span>
+                    <figcaption>
+                      <span>{story.heroImageAlt || story.title}</span>
 
-                    {imageCredit ? <p>Photo Credit: {imageCredit}</p> : null}
-                  </figcaption>
-                </figure>
+                      {imageCredit ? <p>Photo Credit: {imageCredit}</p> : null}
+                    </figcaption>
+                  </figure>
+                ) : null}
               </div>
 
-              <aside className="hooks-article-lead-rail">
-                <div className="hooks-article-source-action">
-                  <GooglePreferredSourceButton variant="article" />
-                </div>
+              {story.hasHeroImage ? (
+                <aside className="hooks-article-lead-rail">
+                  <div className="hooks-article-source-action">
+                    <GooglePreferredSourceButton variant="article" />
+                  </div>
 
-                <div className="hooks-article-media-side">
-                  <SidebarSection title="Trending Now">
-                    <div className="hooks-trending-list">
-                      {trendingStories.slice(0, 3).map((item, index) => (
-                        <TrendingStoryCard
-                          key={item.slug}
-                          story={item}
-                          index={index}
-                        />
-                      ))}
-                    </div>
-                  </SidebarSection>
-                </div>
-              </aside>
+                  <div className="hooks-article-media-side">
+                    <TrendingNowSection stories={trendingStories} />
+                  </div>
+                </aside>
+              ) : null}
             </div>
           </div>
         </section>
@@ -1606,6 +1610,16 @@ const NewsStoryArticlePage = () => {
 
             <aside className="hooks-article-right-rail">
               <div className="hooks-article-sticky-stack hooks-article-sticky-stack--right">
+                {!story.hasHeroImage ? (
+                  <>
+                    <div className="hooks-article-source-action">
+                      <GooglePreferredSourceButton variant="article" />
+                    </div>
+
+                    <TrendingNowSection stories={trendingStories} />
+                  </>
+                ) : null}
+
                 {/* Latest News */}
                 {moreStories.length ? (
                   <section className="border-t border-slate-200 pt-6">

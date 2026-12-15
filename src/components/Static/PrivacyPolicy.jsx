@@ -169,6 +169,7 @@ const PrivacyPolicy = () => {
         icon={FaShieldAlt}
         highlights={highlights}
         sections={sections}
+        pageClassName="hooks-company-page--white"
       />
     </>
   );

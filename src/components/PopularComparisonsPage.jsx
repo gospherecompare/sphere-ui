@@ -373,12 +373,8 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
         aria-labelledby="popular-phone-comparisons-title"
       >
         <div className="mb-4 flex items-end justify-between gap-3 px-1 sm:mb-5">
-          <div className="grid min-w-0 grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-              <span className="h-3 w-1 rounded-full bg-slate-950" />
-              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-            </span>
-            <div className="min-w-0">
+          <div className="min-w-0">
+            <div>
               <h1
                 id="popular-phone-comparisons-title"
                 className="max-w-3xl text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"

@@ -736,12 +736,8 @@ const MobilePhoneHighlights = ({
     <div className={`mx-auto w-full max-w-5xl ${className}`}>
       <section className="overflow-hidden bg-transparent px-1 py-5 sm:px-6 sm:py-7">
         <header className="max-w-3xl">
-          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-4">
-            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-              <span className="h-3 w-1 rounded-full bg-slate-950" />
-              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-            </span>
-            <div className="min-w-0">
+          <div className="min-w-0">
+            <div>
               <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
                 {highlightTitleWords.join(" ")}{" "}
                 {highlightTitleAccent ? (

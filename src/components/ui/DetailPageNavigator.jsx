@@ -234,21 +234,18 @@ const DetailPageNavigator = ({
         data-detail-page-navigator
         style={isPinned ? { top: stickyTopOffset } : undefined}
         className={`${
-          isPinned ? "fixed left-0 right-0" : "relative"
-        } z-[55] w-full !bg-white shadow-none transition-[top] duration-300 ease-out  ${className}`}
+          isPinned
+            ? "fixed left-0 right-0 lg:left-1/2 lg:right-auto lg:max-w-5xl lg:-translate-x-1/2"
+            : "relative"
+        } z-[55] w-full !bg-white shadow-none transition-[top] duration-300 ease-out ${className}`}
       >
-        <div className="relative mx-auto w-full max-w-[1440px] px-2 py-0 sm:px-5 lg:px-8 lg:py-1.5 ">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 right-3 top-0 border-t border-[#eef2f7] sm:hidden"
-          />
+        <div className="relative mx-auto w-full max-w-[1440px] px-2 py-0 sm:px-5 lg:px-8">
           <nav
             ref={scrollRef}
             aria-label="Smartphone detail page sections"
-            className="no-scrollbar mx-auto flex w-full max-w-7xl touch-auto snap-x snap-mandatory items-center gap-1.5 overflow-x-auto overscroll-x-contain scroll-smooth sm:gap-2"
+            className="no-scrollbar mx-auto flex w-full max-w-7xl touch-auto snap-x snap-mandatory items-center gap-0 overflow-x-auto overscroll-x-contain scroll-smooth"
           >
             {visibleSections.map((section) => {
-              const Icon = section.Icon;
               const isActive = activeId === section.id;
 
               return (
@@ -261,18 +258,12 @@ const DetailPageNavigator = ({
                   type="button"
                   onClick={() => navigate(section.id)}
                   aria-current={isActive ? "location" : undefined}
-                  className={`inline-flex min-h-9 shrink-0 snap-center items-center gap-1.5 rounded-none px-3 py-1.5 text-[11px] font-semibold transition-colors sm:min-h-10 sm:gap-2 sm:px-4 sm:text-[13px] ${
+                  className={`inline-flex min-h-10 shrink-0 snap-center items-center rounded-none border-b-2 px-3 py-2 text-xs font-medium transition-colors sm:min-h-12 sm:px-4 sm:text-[13px] ${
                     isActive
-                      ? "border-b-2 border-blue-600 text-blue-700 "
-                      : "border-b-2 border-transparent text-slate-600 hover:text-blue-700 "
+                      ? "border-blue-600 text-blue-600"
+                      : "border-transparent text-slate-600 hover:text-blue-600"
                   }`}
                 >
-                  {Icon ? (
-                    <Icon
-                      className="shrink-0 text-[10px] sm:text-[11px]"
-                      aria-hidden="true"
-                    />
-                  ) : null}
                   <span className="whitespace-nowrap">{section.label}</span>
                 </button>
               );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
+import { FaMagic, FaTimes } from "react-icons/fa";
 
 const ProductAiSummary = ({ summary = "" }) => {
   const [open, setOpen] = useState(false);
@@ -86,8 +86,9 @@ const ProductAiSummary = ({ summary = "" }) => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="ai-summary-trigger mx-secondary-button"
+        className="ai-summary-trigger mx-secondary-button !min-h-8 !gap-1.5 !px-2.5 !text-xs"
       >
+        <FaMagic className="text-sm" aria-hidden="true" />
         AI Summary
       </button>
 

@@ -41,7 +41,7 @@ const MobilesXSpecScore = ({
   return (
     <div
       className={`inline-flex max-w-full items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-blue-700 ${compact ? "h-9 rounded-lg px-2.5" : ""} ${dense ? "h-7 gap-1 !rounded-none px-1.5 py-1" : ""} ${className}`}
-      aria-label={`Spec score ${rounded} out of 100`}
+      aria-label={`MobilesX score ${rounded} out of 100`}
     >
       <MobilesXScoreLogo
         className={dense ? "h-5 w-5" : compact ? "h-7 w-7" : "h-8 w-8"}
@@ -62,7 +62,7 @@ const MobilesXSpecScore = ({
         <span
           className={`border-l border-blue-200 font-extrabold uppercase text-blue-700 ${dense ? "pl-1 text-[7px] tracking-[0.05em]" : "pl-2 text-[9px] tracking-[0.12em]"}`}
         >
-          Spec score
+          MobilesX score
         </span>
       ) : null}
     </div>

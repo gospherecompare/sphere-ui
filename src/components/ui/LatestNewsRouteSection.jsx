@@ -17,7 +17,7 @@ const NewsImage = ({ story, className = "", fit = "cover" }) => {
     setFailed(false);
   }, [story?.image, story?.slug]);
 
-  if (story?.image && !failed) {
+  if (story?.hasHeroImage && story?.image && !failed) {
     return (
       <img
         src={toCloudinaryResponsiveImage(story.image, 640)}
@@ -32,18 +32,7 @@ const NewsImage = ({ story, className = "", fit = "cover" }) => {
     );
   }
 
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-50 via-white to-slate-100 px-5 text-center">
-      <div>
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-blue-600">
-          {story?.label || "News"}
-        </p>
-        <p className="mt-2 line-clamp-3 text-sm font-bold leading-5 text-slate-900">
-          {story?.title || "Latest update"}
-        </p>
-      </div>
-    </div>
-  );
+  return null;
 };
 
 const StoryMeta = ({ story, compact = false, light = false }) => (
@@ -79,75 +68,91 @@ const StoryLabel = ({ story, light = false }) => (
   </span>
 );
 
-const LeadingStoryCard = ({ story }) => (
-  <Link
-    to={createNewsStoryPath(story.slug)}
-    className="group grid min-h-[320px] overflow-hidden rounded-xl bg-slate-950 lg:grid-cols-[1.08fr_0.92fr]"
-  >
-    <div className="relative min-h-[260px] overflow-hidden lg:min-h-full">
-      <NewsImage
-        story={story}
-        className="transition-transform duration-500 group-hover:scale-[1.035]"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/5 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-slate-950/35" />
-      <div className="absolute left-4 top-4 lg:hidden">
-        <StoryLabel story={story} light />
-      </div>
-    </div>
+const LeadingStoryCard = ({ story }) => {
+  const hasImage = Boolean(story?.hasHeroImage && story?.image);
 
-    <div className="flex min-w-0 flex-col justify-between p-5 sm:p-6 lg:p-7">
-      <div>
-        <div className="hidden lg:block">
-          <StoryLabel story={story} light />
+  return (
+    <Link
+      to={createNewsStoryPath(story.slug)}
+      className={`group grid min-h-[320px] overflow-hidden rounded-xl bg-slate-950 ${
+        hasImage ? "lg:grid-cols-[1.08fr_0.92fr]" : ""
+      }`}
+    >
+      {hasImage ? (
+        <div className="relative min-h-[260px] overflow-hidden lg:min-h-full">
+          <NewsImage
+            story={story}
+            className="transition-transform duration-500 group-hover:scale-[1.035]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/5 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-slate-950/35" />
+          <div className="absolute left-4 top-4 lg:hidden">
+            <StoryLabel story={story} light />
+          </div>
         </div>
-        <h3 className="mt-3 line-clamp-3 text-xl font-black leading-tight tracking-[-0.025em] text-white sm:text-2xl lg:text-[1.75rem]">
-          {story.title}
-        </h3>
-        {story.summary ? (
-          <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-300">
-            {story.summary}
-          </p>
-        ) : null}
-      </div>
+      ) : null}
 
-      <div className="mt-6 flex items-end justify-between gap-4">
-        <StoryMeta story={story} light />
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-600 text-white transition-transform duration-200 group-hover:translate-x-1">
-          <FaArrowRight className="text-xs" />
-        </span>
-      </div>
-    </div>
-  </Link>
-);
+      <div className="flex min-w-0 flex-col justify-between p-5 sm:p-6 lg:p-7">
+        <div>
+          <div className={hasImage ? "hidden lg:block" : ""}>
+            <StoryLabel story={story} light={hasImage} />
+          </div>
+          <h3 className="mt-3 line-clamp-3 text-xl font-black leading-tight tracking-[-0.025em] text-white sm:text-2xl lg:text-[1.75rem]">
+            {story.title}
+          </h3>
+          {story.summary ? (
+            <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-300">
+              {story.summary}
+            </p>
+          ) : null}
+        </div>
 
-const CompactStoryCard = ({ story }) => (
-  <Link
-    to={createNewsStoryPath(story.slug)}
-    className="group grid min-h-[92px] grid-cols-[100px_minmax(0,1fr)] items-center gap-2.5 rounded-xl bg-[#f7f9fc] p-2 transition-colors hover:bg-blue-50/70 min-[380px]:min-h-[104px] min-[380px]:grid-cols-[116px_minmax(0,1fr)] min-[380px]:gap-3 min-[380px]:p-2.5 sm:grid-cols-[132px_minmax(0,1fr)]"
-  >
-    <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl bg-transparent">
-      <NewsImage
-        story={story}
-        fit="contain"
-        className="rounded-xl"
-      />
-    </div>
-
-    <div className="flex min-w-0 flex-col justify-between py-1 pr-1">
-      <div>
-        <StoryLabel story={story} />
-        <h3 className="mt-2 line-clamp-2 text-sm font-extrabold leading-5 tracking-tight text-slate-950 sm:text-[15px]">
-          {story.title}
-        </h3>
+        <div className="mt-6 flex items-end justify-between gap-4">
+          <StoryMeta story={story} light />
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-600 text-white transition-transform duration-200 group-hover:translate-x-1">
+            <FaArrowRight className="text-xs" />
+          </span>
+        </div>
       </div>
+    </Link>
+  );
+};
 
-      <div className="mt-2 flex min-w-0 items-center justify-between gap-2 min-[380px]:mt-3 min-[380px]:gap-3">
-        <StoryMeta story={story} compact />
-        <FaArrowRight className="shrink-0 text-[10px] text-blue-600 transition-transform duration-200 group-hover:translate-x-1" />
+const CompactStoryCard = ({ story }) => {
+  const hasImage = Boolean(story?.hasHeroImage && story?.image);
+
+  return (
+    <Link
+      to={createNewsStoryPath(story.slug)}
+      className={`group grid min-h-[92px] ${
+        hasImage ? "grid-cols-[100px_minmax(0,1fr)]" : "grid-cols-1"
+      } items-center gap-2.5 rounded-xl bg-[#f7f9fc] p-2 transition-colors hover:bg-blue-50/70 min-[380px]:min-h-[104px] ${
+        hasImage
+          ? "min-[380px]:grid-cols-[116px_minmax(0,1fr)] min-[380px]:gap-3 min-[380px]:p-2.5 sm:grid-cols-[132px_minmax(0,1fr)]"
+          : "min-[380px]:gap-3 min-[380px]:p-2.5"
+      }`}
+    >
+      {hasImage ? (
+        <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl bg-transparent">
+          <NewsImage story={story} fit="contain" className="rounded-xl" />
+        </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-col justify-between py-1 pr-1">
+        <div>
+          <StoryLabel story={story} />
+          <h3 className="mt-2 line-clamp-2 text-sm font-extrabold leading-5 tracking-tight text-slate-950 sm:text-[15px]">
+            {story.title}
+          </h3>
+        </div>
+
+        <div className="mt-2 flex min-w-0 items-center justify-between gap-2 min-[380px]:mt-3 min-[380px]:gap-3">
+          <StoryMeta story={story} compact />
+          <FaArrowRight className="shrink-0 text-[10px] text-blue-600 transition-transform duration-200 group-hover:translate-x-1" />
+        </div>
       </div>
-    </div>
-  </Link>
-);
+    </Link>
+  );
+};
 
 const LatestNewsRouteSection = ({
   className = "",
@@ -165,7 +170,9 @@ const LatestNewsRouteSection = ({
     productId,
     productType,
   });
-  const visibleStories = stories.slice(0, limit);
+  const visibleStories = stories
+    .filter((story) => story?.hasHeroImage && story?.image)
+    .slice(0, limit);
   const leadingStory = visibleStories[0] || null;
   const compactStories = visibleStories.slice(1);
   const resolvedNewsLinkLabel =
@@ -183,12 +190,8 @@ const LatestNewsRouteSection = ({
     >
       <div className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
         <div className="min-w-0">
-          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-              <span className="h-3 w-1 rounded-full bg-slate-950" />
-              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-            </span>
-            <div className="min-w-0">
+          <div className="min-w-0">
+            <div>
               <h2 className="text-xl font-black tracking-[-0.025em] text-slate-950 sm:text-2xl lg:text-3xl">
                 {title}
               </h2>

@@ -116,9 +116,13 @@ const toProductPath = (item, entityType = "smartphones") => {
 
 const normalizeSmartphoneDetailPath = (pathname = "") => {
   const normalizedPath =
-    String(pathname || "").replace(/\/+$/g, "") || "/smartphones/directory/all-models/list";
-  if (!normalizedPath.startsWith("/smartphones/directory/all-models/list/")) return normalizedPath;
-  const tail = normalizedPath.slice("/smartphones/directory/all-models/list/".length);
+    String(pathname || "").replace(/\/+$/g, "") ||
+    "/smartphones/directory/all-models/list";
+  if (!normalizedPath.startsWith("/smartphones/directory/all-models/list/"))
+    return normalizedPath;
+  const tail = normalizedPath.slice(
+    "/smartphones/directory/all-models/list/".length,
+  );
   if (!tail || tail.includes("/")) return normalizedPath;
   if (SMARTPHONE_DETAIL_RESERVED_SEGMENTS.has(tail.toLowerCase())) {
     return normalizedPath;
@@ -504,9 +508,7 @@ const BrandLogo = ({ src = "", label = "", flat = false }) => {
   return (
     <span
       className={`flex h-11 w-11 items-center justify-center rounded-xl sm:h-14 sm:w-14 ${
-        flat
-          ? "bg-slate-50   "
-          : "bg-white     "
+        flat ? "bg-slate-50   " : "bg-white     "
       }`}
     >
       {imageSrc && !failed ? (
@@ -519,9 +521,7 @@ const BrandLogo = ({ src = "", label = "", flat = false }) => {
           onError={() => setFailed(true)}
         />
       ) : (
-        <span className="text-sm font-semibold text-slate-500 ">
-          {initial}
-        </span>
+        <span className="text-sm font-semibold text-slate-500 ">{initial}</span>
       )}
     </span>
   );
@@ -866,32 +866,67 @@ const AnimatedPhones = ({ variant = 0, className = "" }) => {
         />
         <g transform="rotate(-9 54 88)">
           <rect x="24" y="23" width="58" height="116" rx="12" fill="#111827" />
-          <rect x="27" y="26" width="52" height="110" rx="10" fill={backColor} />
+          <rect
+            x="27"
+            y="26"
+            width="52"
+            height="110"
+            rx="10"
+            fill={backColor}
+          />
           <path d="M29 99 76 49v84H29V99Z" fill="#fff" fillOpacity=".22" />
           <rect x="31" y="31" width="21" height="21" rx="7" fill="#111827" />
           <circle cx="38" cy="38" r="3.4" fill="#dbeafe" />
           <circle cx="46" cy="38" r="3.4" fill="#dbeafe" />
           <circle cx="38" cy="46" r="3.4" fill="#dbeafe" />
-          <rect x="45" y="131" width="16" height="2" rx="1" fill="#fff" fillOpacity=".75" />
+          <rect
+            x="45"
+            y="131"
+            width="16"
+            height="2"
+            rx="1"
+            fill="#fff"
+            fillOpacity=".75"
+          />
         </g>
         <g transform="rotate(8 96 87)">
           <rect x="70" y="20" width="58" height="120" rx="13" fill="#111827" />
-          <rect x="73" y="23" width="52" height="114" rx="10" fill={frontColor} />
+          <rect
+            x="73"
+            y="23"
+            width="52"
+            height="114"
+            rx="10"
+            fill={frontColor}
+          />
           <path d="M75 100 122 43v90H75v-33Z" fill="#fff" fillOpacity=".28" />
           <path d="M77 82 124 32v11L77 100V82Z" fill="#fff" fillOpacity=".42" />
-          <rect x="92" y="27" width="14" height="3" rx="1.5" fill="#111827" fillOpacity=".65" />
+          <rect
+            x="92"
+            y="27"
+            width="14"
+            height="3"
+            rx="1.5"
+            fill="#111827"
+            fillOpacity=".65"
+          />
           <circle cx="112" cy="28.5" r="1.5" fill="#111827" fillOpacity=".55" />
-          <rect x="91" y="132" width="16" height="2" rx="1" fill="#111827" fillOpacity=".4" />
+          <rect
+            x="91"
+            y="132"
+            width="16"
+            height="2"
+            rx="1"
+            fill="#111827"
+            fillOpacity=".4"
+          />
         </g>
       </g>
     </svg>
   );
 };
 
-const SmartphoneDiscoveryPricePanel = ({
-  items = [],
-  entityType,
-}) => {
+const SmartphoneDiscoveryPricePanel = ({ items = [], entityType }) => {
   const priceItems = items.slice(0, 6);
 
   return (
@@ -928,10 +963,7 @@ const SmartphoneDiscoveryPricePanel = ({
   );
 };
 
-const SmartphoneDiscoveryBrandPanel = ({
-  items = [],
-  entityType,
-}) => {
+const SmartphoneDiscoveryBrandPanel = ({ items = [], entityType }) => {
   const brandItems = items.slice(0, 9);
 
   return (
@@ -960,7 +992,6 @@ const SmartphoneDiscoveryBrandPanel = ({
             </Link>
           );
         })}
-
       </div>
     </article>
   );
@@ -1074,12 +1105,8 @@ const AdvancedSmartphoneDiscovery = ({
     <div className="smartphones-discovery-section mx-auto w-full max-w-5xl space-y-4 bg-transparent px-2 pt-5 text-slate-950 sm:space-y-5 sm:px-0 sm:pt-7">
       <section aria-labelledby="smartphone-discovery-title">
         <div className="flex items-end justify-between gap-4">
-          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-              <span className="h-3 w-1 rounded-full bg-slate-950" />
-              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-            </span>
-            <div className="min-w-0">
+          <div className="min-w-0">
+            <div>
               <h2
                 id="smartphone-discovery-title"
                 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
@@ -1112,12 +1139,8 @@ const AdvancedSmartphoneDiscovery = ({
 
       <section aria-labelledby="smartphone-discovery-brand-title">
         <div className="flex items-end justify-between gap-4">
-          <div className="grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-            <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-              <span className="h-3 w-1 rounded-full bg-slate-950" />
-              <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-            </span>
-            <div className="min-w-0">
+          <div className="min-w-0">
+            <div>
               <h2
                 id="smartphone-discovery-brand-title"
                 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
@@ -1670,8 +1693,8 @@ const ProductDiscoverySections = ({
             fullWidthBackground
               ? "mx-auto max-w-7xl py-4 text-sm text-slate-600 sm:py-5"
               : isLatestPhonesLayout || isBudgetSidebarLayout
-              ? "mx-auto max-w-7xl px-1 py-4 text-sm text-slate-600 sm:px-5 sm:py-5"
-              : "mx-auto max-w-7xl rounded-[28px] border border-slate-200 bg-white px-1 py-4 text-sm text-slate-600 sm:px-5 sm:py-5"
+                ? "mx-auto max-w-7xl px-1 py-4 text-sm text-slate-600 sm:px-5 sm:py-5"
+                : "mx-auto max-w-7xl rounded-[28px] border border-slate-200 bg-white px-1 py-4 text-sm text-slate-600 sm:px-5 sm:py-5"
           }
         >
           Loading discovery sections...

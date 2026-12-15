@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   FaCheck,
   FaChevronRight,
@@ -1204,11 +1204,6 @@ const CompetitorCards = ({
       !readPreloadedApiResponse(competitorsEndpoint),
   );
   const [error, setError] = useState("");
-  const railRef = useRef(null);
-  const [railControls, setRailControls] = useState({
-    canScrollLeft: false,
-    canScrollRight: false,
-  });
 
   useEffect(() => {
     if (!competitorsEndpoint) {
@@ -1373,48 +1368,6 @@ const CompetitorCards = ({
   ]);
   const hasRecentLaunches = showRecentLaunches && recentLaunchRows.length > 0;
 
-  useEffect(() => {
-    const updateRailControls = () => {
-      const node = railRef.current;
-      if (!node) {
-        setRailControls({
-          canScrollLeft: false,
-          canScrollRight: false,
-        });
-        return;
-      }
-
-      const maxScrollLeft = Math.max(0, node.scrollWidth - node.clientWidth);
-      const threshold = 4;
-
-      setRailControls({
-        canScrollLeft: node.scrollLeft > threshold,
-        canScrollRight: maxScrollLeft - node.scrollLeft > threshold,
-      });
-    };
-
-    const node = railRef.current;
-    if (!node) {
-      setRailControls({
-        canScrollLeft: false,
-        canScrollRight: false,
-      });
-      return undefined;
-    }
-
-    const frameId = window.requestAnimationFrame(updateRailControls);
-    const handleResize = () => updateRailControls();
-
-    node.addEventListener("scroll", updateRailControls, { passive: true });
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      node.removeEventListener("scroll", updateRailControls);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [limitedCompetitors.length, hasRecentLaunches]);
-
   const handleCompare = (competitor) => {
     if (compareDisabled) return;
     const competitorId = Number(competitor?.id);
@@ -1450,17 +1403,6 @@ const CompetitorCards = ({
       return;
     }
     navigate(basePath);
-  };
-
-  const scrollRail = (direction) => {
-    const node = railRef.current;
-    if (!node) return;
-
-    const step = Math.max(node.clientWidth * 0.82, 260);
-    node.scrollBy({
-      left: direction * step,
-      behavior: "smooth",
-    });
   };
 
   if (loading && limitedCompetitors.length === 0) {
@@ -1501,16 +1443,10 @@ const CompetitorCards = ({
     }
     return { prefix: text, highlight: "" };
   })();
-  const showRailControls =
-    railControls.canScrollLeft || railControls.canScrollRight;
   return (
     <div className={`w-full font-sans ${className}`}>
       <div className="rounded-[20px] bg-transparent px-0 py-2 sm:py-3">
-        <div className="mb-5 grid grid-cols-[14px_minmax(0,1fr)] gap-x-2">
-          <span className="mt-1 inline-flex h-5 shrink-0 items-center gap-1" aria-hidden="true">
-            <span className="h-3 w-1 rounded-full bg-slate-950" />
-            <span className="h-5 w-1.5 rounded-full bg-blue-600" />
-          </span>
+        <div className="mb-5">
           <div className="min-w-0">
             <h3 className="space-grotesk-title text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl">
               {headingParts.prefix}{" "}
@@ -1537,30 +1473,7 @@ const CompetitorCards = ({
           }`}
         >
           <div className="min-w-0">
-            {showRailControls ? (
-              <div className="mb-3 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollRail(-1)}
-                  disabled={!railControls.canScrollLeft}
-                  aria-label="Scroll competitors left"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <FaChevronRight className="rotate-180 text-sm" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollRail(1)}
-                  disabled={!railControls.canScrollRight}
-                  aria-label="Scroll competitors right"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <FaChevronRight className="text-sm" />
-                </button>
-              </div>
-            ) : null}
             <div
-              ref={railRef}
               className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-2 scroll-smooth"
             >
               {limitedCompetitors.map((competitor) => {

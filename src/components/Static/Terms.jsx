@@ -204,6 +204,7 @@ const Terms = () => {
         icon={FaFileContract}
         highlights={highlights}
         sections={sections}
+        pageClassName="hooks-company-page--white"
       />
     </>
   );

@@ -26,6 +26,7 @@ const RouteBreadcrumbs = () => {
   const { pathname } = useLocation();
   const isSmartphoneDetailRoute = Boolean(parseSmartphoneDetailPath(pathname));
   const isTvDetailRoute = /^\/tvs\/[^/]+\/?$/i.test(pathname);
+  const isTvListingRoute = /^\/tech\/tvs\/?$/i.test(pathname);
   const isSmartphonesCatalogRoute = Boolean(
     parseSmartphoneListingPath(pathname),
   );
@@ -34,6 +35,7 @@ const RouteBreadcrumbs = () => {
   if (
     isSmartphoneDetailRoute ||
     isTvDetailRoute ||
+    isTvListingRoute ||
     isSmartphonesCatalogRoute ||
     isNewsRoute
   ) {
@@ -101,9 +103,6 @@ const NotFound = React.lazy(() => import("./components/Static/NotFound"));
 const MobileDetailCard = React.lazy(
   () => import("./components/Device detail/Smartphone"),
 );
-const SmartphonePriceHistory = React.lazy(
-  () => import("./components/Device detail/SmartphonePriceHistory"),
-);
 const TVDetailCard = React.lazy(() => import("./components/Device detail/TV"));
 const NetworkingDetailCard = React.lazy(
   () => import("./components/Device detail/Network"),
@@ -152,7 +151,6 @@ function App() {
 
               {/* Approved technology routes */}
               <Route path="/tech/phonefinder" element={<PhoneFinderPage />} />
-              <Route path="/speed-test" element={<SpeedTestPage />} />
 
               {/* Approved smartphone listing routes */}
               <Route
@@ -189,13 +187,13 @@ function App() {
               />
               <Route path="/laptops/*" element={<LaptopRoute />} />
 
-              {/* Retired listing aliases stay on the shared NotFound route. */}
+              {/* These old listing names overlap the approved /smartphones/:slug
+                detail route, so keep explicit NotFound matches for them. */}
               <Route path="/smartphones/latest" element={<NotFound />} />
               <Route path="/smartphones/top" element={<NotFound />} />
               <Route path="/smartphones/upcoming" element={<NotFound />} />
 
               <Route path="/tech/tvs" element={<TVs />} />
-              <Route path="/tvs" element={<TVs />} />
               <Route path="/tvs/latest" element={<TVs />} />
               <Route path="/tvs/filter" element={<NotFound />} />
               <Route path="/tvs/features/:featureSlug" element={<TVs />} />
@@ -213,10 +211,7 @@ function App() {
                 path="/smartphones/brands/:brandSlug/:modelSlug"
                 element={<MobileDetailCard />}
               />
-              <Route
-                path="/smartphones/brands/:brandSlug/:modelSlug/price-history"
-                element={<SmartphonePriceHistory />}
-              />
+              <Route path="/smartphones/:slug" element={<MobileDetailCard />} />
               <Route path="/tvs/:slug" element={<TVDetailCard />} />
               <Route
                 path="/networking/:slug"
