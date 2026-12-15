@@ -33,6 +33,22 @@ const extract = (html, pattern, label) => {
   return decodeHtml(value.trim());
 };
 
+const assertResponsiveCloudinaryImage = (imageMarkup, label) => {
+  const source = imageMarkup.match(/\bsrc=["']([^"']+)["']/i)?.[1] || "";
+  if (!/https:\/\/res\.cloudinary\.com\/.*\/upload\//i.test(source)) return;
+
+  assert(
+    /\/upload\/c_limit,w_\d+,q_auto,f_auto\//i.test(source),
+    `${label} does not use a resized Cloudinary source`,
+  );
+  assert(
+    /\bsrcset=["'][^"']+\/upload\/c_limit,w_\d+,q_auto,f_auto\/[^"']+\s+\d+w/i.test(
+      imageMarkup,
+    ),
+    `${label} is missing responsive Cloudinary candidates`,
+  );
+};
+
 const inspectHead = (html, routeLabel) => {
   const title = extract(html, /<title>([\s\S]*?)<\/title>/i, `${routeLabel} title`);
   const description = extract(
@@ -142,6 +158,9 @@ const run = async () => {
   );
   const listingLinks = assertCanonicalNewsLinks(listingHtml, "/news");
   assert(listingLinks.length > 0, "/news/ has no crawlable article links");
+  [...listingHtml.matchAll(/<img\b[^>]*>/gi)].forEach(([imageMarkup], index) =>
+    assertResponsiveCloudinaryImage(imageMarkup, `/news image ${index + 1}`),
+  );
 
   const directoryEntries = await fs.readdir(newsDir, { withFileTypes: true });
   const articleFiles = directoryEntries.filter(
@@ -187,6 +206,15 @@ const run = async () => {
       /["']@type["']\s*:\s*["']BreadcrumbList["']/i.test(html),
       `${routeLabel} is missing initial BreadcrumbList JSON-LD`,
     );
+    const heroFigure = html.match(
+      /<figure class="mt-8">[\s\S]*?<\/figure>/i,
+    )?.[0];
+    if (heroFigure) {
+      const heroImage = heroFigure.match(/<img\b[^>]*>/i)?.[0];
+      if (heroImage) {
+        assertResponsiveCloudinaryImage(heroImage, `${routeLabel} hero image`);
+      }
+    }
     assertCanonicalNewsLinks(html, routeLabel);
     assert(
       sitemapXml.includes(`<loc>${expectedCanonical}</loc>`),

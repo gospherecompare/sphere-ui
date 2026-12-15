@@ -38,6 +38,10 @@ import GooglePreferredSourceButton from "../News/GooglePreferredSourceButton";
 import ProductDiscoverySections from "../ui/ProductDiscoverySections";
 import ContinueBrowsingSmartphones from "../ui/ContinueBrowsingSmartphones";
 import { NEWS_LISTING_SEO } from "../../utils/newsSeo";
+import {
+  toCloudinaryResponsiveImage,
+  toCloudinaryResponsiveSrcSet,
+} from "../../utils/cloudinaryImage";
 import "./news-listing.css";
 
 const NEWS_GRID_LIMIT = 50;
@@ -252,12 +256,23 @@ const useIsNewsMobileLayout = () => {
   return isMobile;
 };
 
-const StoryImage = ({ story, className = "" }) => (
+const StoryImage = ({
+  story,
+  className = "",
+  eager = false,
+  sizes = "(max-width: 640px) 100vw, 50vw",
+}) => (
   <div className={`hooks-news-image overflow-hidden bg-[#eaf0f8] ${className}`}>
     <img
-      src={story?.image}
+      src={toCloudinaryResponsiveImage(story?.image, 960)}
+      srcSet={toCloudinaryResponsiveSrcSet(story?.image, [
+        320, 640, 960, 1280, 1600,
+      ])}
+      sizes={sizes}
       alt={story?.heroImageAlt || story?.title || "Story image"}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
+      decoding="async"
       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
     />
   </div>
@@ -285,9 +300,10 @@ const StoryAuthorLine = ({ story, light = false, compact = false }) => (
       <FaUser className="absolute text-[#1263f6]" />
       {story?.authorImage ? (
         <img
-          src={story.authorImage}
+          src={toCloudinaryResponsiveImage(story.authorImage, 96)}
           alt=""
           loading="lazy"
+          decoding="async"
           onError={(event) => {
             event.currentTarget.onerror = null;
             event.currentTarget.style.display = "none";
@@ -449,6 +465,8 @@ const HeroStoryCarousel = ({ stories = [] }) => {
         <StoryImage
           key={activeStory.slug}
           story={activeStory}
+          eager
+          sizes="(min-width: 1024px) 1200px, 100vw"
           className="h-full w-full opacity-70"
         />
         <div className="absolute inset-0 rounded-[inherit] bg-gradient-to-t from-[#0b1020] via-[#1e3a8a]/60 to-transparent" />
