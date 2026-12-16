@@ -1106,13 +1106,13 @@ const NewsStoryArticlePage = () => {
 
   const { leadHtml: structuredLeadHtml, restHtml: structuredRestHtml } =
     useMemo(
-      () => splitStructuredArticleHtml(articleHtmlWithAnchors, 2),
+      () => splitStructuredArticleHtml(articleHtmlWithAnchors, 1),
       [articleHtmlWithAnchors],
     );
 
-  const introParagraphs = articleParagraphs.slice(0, 2);
+  const introParagraphs = articleParagraphs.slice(0, 1);
 
-  const remainingParagraphs = articleParagraphs.slice(2);
+  const remainingParagraphs = articleParagraphs.slice(1);
 
   const editorialHighlights = useMemo(() => {
     const candidates = [
@@ -1415,6 +1415,25 @@ const NewsStoryArticlePage = () => {
 
             <div className="hooks-article-main-column">
               <article className="hooks-article-content-card">
+                {hasStructuredArticle && articleHtmlWithAnchors ? (
+                  structuredLeadHtml ? (
+                    <div
+                      className={ARTICLE_PROSE_CLASS}
+                      dangerouslySetInnerHTML={{
+                        __html: structuredLeadHtml,
+                      }}
+                    />
+                  ) : null
+                ) : (
+                  <div className={ARTICLE_PROSE_CLASS}>
+                    {introParagraphs.map((paragraph, index) => (
+                      <p key={`${story.slug}-intro-${index + 1}`}>
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
                 {editorialHighlights.length ? (
                   <section className="hooks-article-highlights">
                     <div className="hooks-article-highlights__title">
@@ -1434,84 +1453,23 @@ const NewsStoryArticlePage = () => {
                 ) : null}
 
                 {hasStructuredArticle && articleHtmlWithAnchors ? (
-                  <>
-                    {structuredLeadHtml ? (
-                      <div
-                        className={ARTICLE_PROSE_CLASS}
-                        dangerouslySetInnerHTML={{
-                          __html: structuredLeadHtml,
-                        }}
-                      />
-                    ) : null}
-
-                    {relatedStories.length ? (
-                      <section className="hooks-article-also-read">
-                        <span>Also read</span>
-
-                        <div>
-                          {relatedStories.slice(0, 3).map((item) => (
-                            <Link
-                              key={item.slug}
-                              to={createNewsStoryPath(item.slug)}
-                            >
-                              {item.title}
-
-                              <FaArrowRight />
-                            </Link>
-                          ))}
-                        </div>
-                      </section>
-                    ) : null}
-
-                    {structuredRestHtml ? (
-                      <div
-                        className={ARTICLE_PROSE_CONTINUATION_CLASS}
-                        dangerouslySetInnerHTML={{
-                          __html: structuredRestHtml,
-                        }}
-                      />
-                    ) : null}
-                  </>
-                ) : (
-                  <>
-                    <div className={ARTICLE_PROSE_CLASS}>
-                      {introParagraphs.map((paragraph, index) => (
-                        <p key={`${story.slug}-intro-${index + 1}`}>
-                          {paragraph}
-                        </p>
-                      ))}
-                    </div>
-
-                    {relatedStories.length ? (
-                      <section className="hooks-article-also-read">
-                        <span>Also read</span>
-
-                        <div>
-                          {relatedStories.slice(0, 3).map((item) => (
-                            <Link
-                              key={item.slug}
-                              to={createNewsStoryPath(item.slug)}
-                            >
-                              {item.title}
-
-                              <FaArrowRight />
-                            </Link>
-                          ))}
-                        </div>
-                      </section>
-                    ) : null}
-
-                    {remainingParagraphs.length ? (
-                      <div className={ARTICLE_PROSE_CONTINUATION_CLASS}>
-                        {remainingParagraphs.map((paragraph, index) => (
-                          <p key={`${story.slug}-rest-${index + 1}`}>
-                            {paragraph}
-                          </p>
-                        ))}
-                      </div>
-                    ) : null}
-                  </>
-                )}
+                  structuredRestHtml ? (
+                    <div
+                      className={ARTICLE_PROSE_CONTINUATION_CLASS}
+                      dangerouslySetInnerHTML={{
+                        __html: structuredRestHtml,
+                      }}
+                    />
+                  ) : null
+                ) : remainingParagraphs.length ? (
+                  <div className={ARTICLE_PROSE_CONTINUATION_CLASS}>
+                    {remainingParagraphs.map((paragraph, index) => (
+                      <p key={`${story.slug}-rest-${index + 1}`}>
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                ) : null}
 
                 {storyTags.length ? (
                   <footer className="hooks-article-topic-footer">
