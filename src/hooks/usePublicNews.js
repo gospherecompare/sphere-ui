@@ -990,15 +990,20 @@ const normalizeBlogStory = (blog) => {
   const brandName = inferBlogBrandName(blog, linkedProducts);
   const brandedBlog = brandName ? { ...blog, brand_name: brandName } : blog;
   const highlights = buildHighlights(brandedBlog, category);
-  const image = safeText(blog.hero_image)
-    ? safeText(blog.hero_image)
+  const heroImageSource = safeText(blog.hero_image_source);
+  const heroImageSourceKey = heroImageSource.toLowerCase();
+  const heroImageWasRemoved = ["none", "removed", "empty"].includes(
+    heroImageSourceKey,
+  );
+  const heroImage = heroImageWasRemoved ? "" : safeText(blog.hero_image);
+  const image = heroImage
+    ? heroImage
     : createFallbackStoryArtwork({
         category,
         title,
         brandName,
         productType: blog.product_type,
       });
-  const heroImageSource = safeText(blog.hero_image_source);
   const heroImageCaption = safeText(blog.hero_image_caption);
   const imageCredit = formatImageCreditLabel(
     blog.image_credit,
@@ -1047,7 +1052,7 @@ const normalizeBlogStory = (blog) => {
     body: body.length ? body : [summary],
     contentHtml: articleHtml,
     image: image || DEFAULT_STORY_IMAGE,
-    hasHeroImage: Boolean(safeText(blog.hero_image)),
+    hasHeroImage: Boolean(heroImage),
     heroImageSource,
     heroImageAlt: safeText(blog.hero_image_alt) || title,
     heroImageCaption,
