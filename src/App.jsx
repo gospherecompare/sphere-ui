@@ -103,6 +103,9 @@ const NotFound = React.lazy(() => import("./components/Static/NotFound"));
 const MobileDetailCard = React.lazy(
   () => import("./components/Device detail/Smartphone"),
 );
+const SmartphonePriceHistory = React.lazy(
+  () => import("./components/Device detail/SmartphonePriceHistory"),
+);
 const TVDetailCard = React.lazy(() => import("./components/Device detail/TV"));
 const NetworkingDetailCard = React.lazy(
   () => import("./components/Device detail/Network"),
@@ -151,6 +154,7 @@ function App() {
 
               {/* Approved technology routes */}
               <Route path="/tech/phonefinder" element={<PhoneFinderPage />} />
+              <Route path="/speed-test" element={<SpeedTestPage />} />
 
               {/* Approved smartphone listing routes */}
               <Route
@@ -187,12 +191,6 @@ function App() {
               />
               <Route path="/laptops/*" element={<LaptopRoute />} />
 
-              {/* These old listing names overlap the approved /smartphones/:slug
-                detail route, so keep explicit NotFound matches for them. */}
-              <Route path="/smartphones/latest" element={<NotFound />} />
-              <Route path="/smartphones/top" element={<NotFound />} />
-              <Route path="/smartphones/upcoming" element={<NotFound />} />
-
               <Route path="/tech/tvs" element={<TVs />} />
               <Route path="/tvs/latest" element={<TVs />} />
               <Route path="/tvs/filter" element={<NotFound />} />
@@ -200,10 +198,13 @@ function App() {
               <Route path="/networking" element={<Networking />} />
 
               {/* Unified Trending Product Explorer */}
-              <Route path="/trending/smartphones" element={<NotFound />} />
               <Route
-                path="/trending/:category"
-                element={<TrendingProductsHub />}
+                path="/trending/tvs"
+                element={<TrendingProductsHub category="tvs" />}
+              />
+              <Route
+                path="/trending/networking"
+                element={<TrendingProductsHub category="networking" />}
               />
 
               {/* Product Detail Pages - SEO-friendly slug-based routes */}
@@ -211,7 +212,10 @@ function App() {
                 path="/smartphones/brands/:brandSlug/:modelSlug"
                 element={<MobileDetailCard />}
               />
-              <Route path="/smartphones/:slug" element={<MobileDetailCard />} />
+              <Route
+                path="/smartphones/brands/:brandSlug/:modelSlug/price-history"
+                element={<SmartphonePriceHistory />}
+              />
               <Route path="/tvs/:slug" element={<TVDetailCard />} />
               <Route
                 path="/networking/:slug"

@@ -98,9 +98,9 @@ const MobileBottomNavigation = () => {
   const isExplorePath = [
     "/smartphones",
     "/tech/tvs",
-    "/tvs",
     "/networking",
   ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  const isTvProductPath = pathname.startsWith("/tvs/");
 
   const items = [
     {
@@ -118,7 +118,7 @@ const MobileBottomNavigation = () => {
       label: "Explore",
       icon: FaCompass,
       onClick: () => handleMobileAction(MOBILE_OPEN_EXPLORE_EVENT),
-      active: isExplorePath,
+      active: isExplorePath || isTvProductPath,
     },
     {
       label: "Compare",

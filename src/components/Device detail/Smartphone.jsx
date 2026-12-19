@@ -46,6 +46,7 @@ import {
   FaEnvelope,
   FaExternalLinkAlt,
   FaStore,
+  FaCalendarAlt,
 } from "react-icons/fa";
 import "../../styles/hideScrollbar.css";
 import Spinner from "../ui/Spinner";
@@ -61,10 +62,7 @@ import {
   getCompactProcessorLabel,
   normalizeMemoryLabel,
 } from "../../utils/smartphoneHeaderSummary";
-import {
-  generateSlug,
-  extractNameFromSlug,
-} from "../../utils/slugGenerator";
+import { generateSlug, extractNameFromSlug } from "../../utils/slugGenerator";
 import { buildCanonicalComparePath } from "../../utils/compareRoutes";
 import {
   createWebPageSchema,
@@ -384,9 +382,6 @@ const SmartphoneRelatedSections = React.lazy(
 );
 const ProductAiSummary = React.lazy(
   () => import("../Product/ProductAiSummary"),
-);
-const ProductOffersPreview = React.lazy(
-  () => import("../ui/ProductOffersPreview"),
 );
 
 const DeferredSection = ({
@@ -2883,32 +2878,6 @@ Price: ${price}
   // section inside the main "specifications" view instead of rendering
   // a separate tab modal. If the target section is not present we fall back
   // to activating the tab normally so its standalone content renders.
-  const handleTabClick = (tabId) => {
-    // If the clicked tab is already active and is the specifications tab,
-    // just scroll to top of the specs container.
-    if (tabId === "specifications") {
-      setActiveTab("specifications");
-      const topEl = document.getElementById("spec-specifications");
-      if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-
-    // Ensure the specifications view is rendered, then try to scroll to the
-    // specific subsection (e.g. spec-display, spec-camera). If the subsection
-    // doesn't exist, fall back to activating the tab so its own content shows.
-    setActiveTab("specifications");
-    window.requestAnimationFrame(() => {
-      const el = document.getElementById(`spec-${tabId}`);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        document
-          .getElementById("spec-specifications")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  };
-
   const isScoreKey = (key) => /(^|[_-])score$/i.test(String(key || ""));
 
   const renderSpecItems = (data, limit = 5) => {
@@ -3712,8 +3681,7 @@ Price: ${price}
             <section className="rounded-[20px] bg-transparent px-0 py-2  sm:py-3">
               <div className="max-w-4xl pb-2">
                 <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
-                  Detailed{" "}
-                  <span className="text-blue-600">Specifications</span>
+                  Detailed <span className="text-blue-600">Specifications</span>
                 </h2>
                 <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
                   {fullSpecIntroText}
@@ -4064,6 +4032,7 @@ Price: ${price}
     currentMainCameraMp,
     batteryForShare,
   });
+
   const primaryImage = Array.isArray(mobileData?.images)
     ? mobileData.images[0]
     : null;
@@ -4185,10 +4154,7 @@ Price: ${price}
       metaName || mobileData?.name || mobileData?.model || headerTitle || "";
     const brandSlug = metaBrand ? generateSlug(metaBrand) : "";
 
-    pushLink(
-      SMARTPHONE_CANONICAL_LISTING_PATHS.all,
-      "Browse all smartphones",
-    );
+    pushLink(SMARTPHONE_CANONICAL_LISTING_PATHS.all, "Browse all smartphones");
 
     if (metaBrand && brandSlug) {
       pushLink(
@@ -4752,10 +4718,6 @@ Price: ${price}
   const heroRatingCount = Number.isFinite(Number(rawHeroRatingCount))
     ? Number(rawHeroRatingCount)
     : null;
-  const heroMemorySection = detailInfoSections.find(
-    (section) => section.key === "memory",
-  );
-
   // If initial loading state (no mobileData yet), render spinner now
   if (showInitialLoading) {
     return (
@@ -4849,16 +4811,16 @@ Price: ${price}
       <main className="min-h-screen bg-white">
         <section
           id="detail-overview"
-          className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full overflow-hidden bg-white"
+          className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full overflow-hidden bg-[linear-gradient(180deg,#f8fbff_0%,#ffffff_32%,#ffffff_100%)]"
         >
           <Breadcrumbs variant="detail" />
 
-          <div className="mx-auto w-full max-w-[1440px] px-3 pb-2 pt-5 sm:px-6 sm:pb-9 sm:pt-7 lg:px-8">
-            <div className="relative mx-auto w-full max-w-5xl bg-transparent ">
-              <div>
-                <div className="grid grid-cols-2 items-start gap-x-2 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-x-3">
-                  <h1 className="col-start-1 row-start-1 flex min-w-0 items-start gap-3 text-[1.125rem] font-bold leading-[1.12] tracking-[-0.035em] text-slate-950 md:text-[1.5rem]">
-                    <span className="min-w-0">
+          <div className="mx-auto w-full max-w-[1440px] px-4 pb-5 sm:px-6 sm:pb-7 lg:px-8 lg:pb-8">
+            <div className="mx-product-overview-grid relative mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 bg-transparent sm:grid-cols-[minmax(200px,0.82fr)_minmax(0,1.18fr)] sm:gap-x-5 sm:gap-y-0 lg:grid-cols-[minmax(260px,0.82fr)_minmax(0,1.18fr)] lg:gap-x-7">
+              <div className="row-start-1 min-w-0 sm:col-start-2">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h1 className="min-w-0 font-[Space_Grotesk] text-2xl font-bold leading-tight tracking-[-0.045em] text-[#0f172a] sm:text-[1.7rem] lg:text-[2rem]">
                       {headerModel ? (
                         <>
                           {headerTitle.slice(0, headerBrand.length)}{" "}
@@ -4867,10 +4829,83 @@ Price: ${price}
                       ) : (
                         headerTitle
                       )}
+                    </h1>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${displayState.isUpcoming ? "bg-violet-50 text-violet-700" : "bg-emerald-50 text-emerald-700"}`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${displayState.isUpcoming ? "bg-violet-500" : "bg-emerald-500"}`}
+                        aria-hidden="true"
+                      />
+                      {heroMarketLabel}
                     </span>
-                  </h1>
+                  </div>
 
-                  <div className="col-start-2 row-start-1 inline-flex items-center justify-self-end">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-600 sm:text-[13px]">
+                    {heroPhotoSpecScore != null ? (
+                      <MobilesXSpecScore score={heroPhotoSpecScore} compact />
+                    ) : null}
+                    {heroRatingValue != null ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                        <FaStar className="text-amber-500" aria-hidden="true" />
+                        {heroRatingValue.toFixed(1)}/5
+                        {heroRatingCount != null && heroRatingCount > 0 ? (
+                          <span className="font-normal text-slate-500">
+                            ({heroRatingCount} ratings)
+                          </span>
+                        ) : null}
+                      </span>
+                    ) : null}
+                    <span className="inline-flex items-center gap-1.5">
+                      <FaCalendarAlt
+                        className="text-slate-400"
+                        aria-hidden="true"
+                      />
+                      <span className="font-semibold">{heroDateLabel}:</span>
+                      {heroDateText}
+                    </span>
+                  </div>
+
+                  <div
+                    className={
+                      isPhoneDescriptionExpanded
+                        ? "space-y-1"
+                        : "flex min-w-0 items-center gap-2"
+                    }
+                  >
+                    {isPhoneDescriptionExpanded ? (
+                      <p
+                        id="smartphone-description"
+                        className="w-full max-w-3xl whitespace-normal break-words text-sm leading-6 text-[#64748b]"
+                      >
+                        {phoneDescription}
+                      </p>
+                    ) : (
+                      <p
+                        id="smartphone-description"
+                        className="min-w-0 max-w-3xl flex-1 truncate text-sm leading-6 text-[#64748b]"
+                      >
+                        {phoneDescription}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setIsPhoneDescriptionExpanded((expanded) => !expanded);
+                      }}
+                      className={`text-xs font-bold text-blue-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
+                        isPhoneDescriptionExpanded ? "block w-fit" : "shrink-0"
+                      }`}
+                      aria-expanded={isPhoneDescriptionExpanded}
+                      aria-controls="smartphone-description"
+                    >
+                      {isPhoneDescriptionExpanded ? "Read less" : "Read more"}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button
                       type="button"
                       disabled={compareDisabled}
@@ -4881,113 +4916,29 @@ Price: ${price}
                         }
                         navigate("/tech/compare");
                       }}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <FaPlus className="text-[10px]" aria-hidden="true" />
                       Compare
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleShare}
-                      aria-label="Share smartphone"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700 md:hidden"
-                    >
-                      <FaShareAlt className="text-xs" />
-                    </button>
-                  </div>
-
-                  <div
-                    className={`col-span-2 row-start-2 pl-4 md:col-span-3 ${
-                      isPhoneDescriptionExpanded
-                        ? ""
-                        : "flex items-start gap-1"
-                    }`}
-                  >
-                    <p
-                      id="smartphone-description"
-                      className={`text-xs text-slate-500 sm:text-[13px] ${
-                        !isPhoneDescriptionExpanded
-                          ? "min-w-0 flex-1 line-clamp-1"
-                          : ""
-                      }`}
-                    >
-                      {phoneDescription}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setIsPhoneDescriptionExpanded((expanded) => !expanded)
-                      }
-                      className={`text-xs font-semibold text-blue-600 hover:text-blue-700 ${
-                        isPhoneDescriptionExpanded
-                          ? "mt-1 block"
-                          : "shrink-0"
-                      }`}
-                      aria-expanded={isPhoneDescriptionExpanded}
-                      aria-controls="smartphone-description"
-                    >
-                      {isPhoneDescriptionExpanded ? "Read less" : "Read more"}
-                    </button>
-                  </div>
-
-                  <div className="hidden w-fit shrink-0 items-center gap-2 md:col-start-3 md:col-span-1 md:row-start-1 md:flex md:justify-self-end">
                     {mobileData?.aiSummary || mobileData?.ai_summary ? (
-                      <div className="hidden md:block">
-                        <React.Suspense fallback={null}>
-                          <ProductAiSummary
-                            summary={
-                              mobileData.aiSummary || mobileData.ai_summary
-                            }
-                          />
-                        </React.Suspense>
-                      </div>
+                      <React.Suspense fallback={null}>
+                        <ProductAiSummary
+                          summary={
+                            mobileData.aiSummary || mobileData.ai_summary
+                          }
+                        />
+                      </React.Suspense>
                     ) : null}
                     <button
                       type="button"
                       onClick={handleShare}
                       aria-label="Share smartphone"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700"
+                      className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
                     >
                       <FaShareAlt className="text-xs" />
+                      Share
                     </button>
-                  </div>
-
-                  <div className="col-span-2 row-start-3 grid grid-cols-1 gap-y-1 pl-4 text-xs text-slate-500 sm:text-[13px] md:col-span-3 md:row-start-3 md:flex md:items-center md:justify-between md:gap-x-4">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      {heroPhotoSpecScore != null ? (
-                        <MobilesXSpecScore
-                          score={heroPhotoSpecScore}
-                          compact
-                        />
-                      ) : null}
-                      {heroRatingValue != null ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-                          <FaStar
-                            className="text-amber-500"
-                            aria-hidden="true"
-                          />
-                          {heroRatingValue.toFixed(1)}/5
-                          {heroRatingCount != null && heroRatingCount > 0 ? (
-                            <span className="font-normal text-slate-500">
-                              ({heroRatingCount} ratings)
-                            </span>
-                          ) : null}
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${displayState.isUpcoming ? "bg-violet-500" : "bg-emerald-500"}`}
-                          aria-hidden="true"
-                        />
-                        {heroMarketLabel}
-                      </span>
-                      <span>
-                        <span className="font-semibold">{heroDateLabel}:</span>{" "}
-                        {heroDateText}
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -4996,15 +4947,16 @@ Price: ${price}
                 sections={detailPageSections}
                 activeId={activePageSection}
                 onNavigate={scrollToDetailSection}
+                slotClassName="row-start-4 sm:col-span-2 sm:row-start-3"
               />
 
-              <div className="mx-product-hero grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(230px,0.34fr)_minmax(0,0.66fr)] lg:gap-7">
+              <div className="mx-product-hero contents">
                 <div
                   id="detail-photos"
-                  className="rounded-[24px] bg-transparent p-3 sm:p-5 lg:p-6"
+                  className="row-start-2 min-w-0 rounded-2xl bg-white p-2 shadow-none sm:col-start-1 sm:row-span-2 sm:row-start-1 sm:p-2.5 lg:p-3"
                 >
-                  <div>
-                    <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[18px] bg-white p-4 sm:min-h-[430px] sm:p-8">
+                  <div className="grid min-w-0 grid-cols-1 sm:grid-cols-[48px_minmax(0,1fr)] sm:items-center sm:gap-2 lg:grid-cols-[52px_minmax(0,1fr)] lg:gap-3">
+                    <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-xl bg-[linear-gradient(145deg,#f8fafc_0%,#ffffff_58%,#f4f7fb_100%)] p-4 sm:col-start-2 sm:min-h-[280px] sm:p-4 lg:min-h-[360px] lg:p-8">
                       {heroPhotoSpecScore != null || mobileData?.isAiPhone ? (
                         <div className="absolute left-3 top-3 z-20 flex flex-col items-start gap-2">
                           {mobileData?.isAiPhone ? (
@@ -5048,7 +5000,7 @@ Price: ${price}
                         loading="eager"
                         fetchpriority="high"
                         decoding="async"
-                        className="relative z-[1] max-h-[240px] w-full max-w-[260px] object-contain sm:max-h-[390px] sm:max-w-[330px]"
+                        className="relative z-[1] max-h-[240px] w-full max-w-[260px] object-contain sm:max-h-[280px] sm:max-w-[260px] lg:max-h-[390px] lg:max-w-[330px]"
                         onError={(event) => {
                           event.currentTarget.src =
                             "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Crect width='360' height='360' rx='28' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-size='18' fill='%2394a3b8'%3EPhone image%3C/text%3E%3C/svg%3E";
@@ -5074,7 +5026,7 @@ Price: ${price}
                       ) : null}
                     </div>
                     {imageGalleryCount > 0 ? (
-                      <div className="mt-2 flex flex-col items-center gap-1.5">
+                      <div className="mt-2 flex flex-col items-center gap-1.5 sm:col-start-2 sm:row-start-2">
                         {carouselImages.length > 0 ? (
                           <p className="text-center text-[11px] font-medium text-slate-500">
                             {activeImage + 1} / {carouselImages.length}
@@ -5091,14 +5043,14 @@ Price: ${price}
                       </div>
                     ) : null}
                     {carouselImages.length > 1 ? (
-                      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center">
+                      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:col-start-1 sm:row-start-1 sm:row-span-2 sm:mt-0 sm:flex-col sm:overflow-y-auto sm:px-0">
                         {carouselImages.slice(0, 6).map((image, index) => (
                           <button
                             key={`${image}-${index}`}
                             type="button"
                             onClick={() => setActiveImage(index)}
                             aria-label={`View ${headerTitle} image ${index + 1}`}
-                            className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 bg-white p-1 transition-all ${
+                            className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg shadow-[0_2px_4px_-2px_rgba(0,0,0,0.12)] border border-slate-50 bg-white p-1 transition-all ${
                               activeImage === index
                                 ? "border-blue-500"
                                 : "border-transparent hover:border-blue-200"
@@ -5120,170 +5072,50 @@ Price: ${price}
 
                 <section
                   id="detail-highlights"
-                  className="scroll-mt-[136px] min-w-0 bg-transparent p-0 sm:scroll-mt-[148px]"
+                  className="row-start-3 min-w-0 bg-transparent p-0 sm:col-start-2 sm:row-start-2 sm:scroll-mt-[148px]"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
-                      Key Specs
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => handleTabClick("specifications")}
-                      className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-lg bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 sm:text-sm"
-                    >
-                      View all specs
-                      <FaArrowRight
-                        className="text-[10px]"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-
-                  <div className="mt-3">
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {detailInfoSections
-                      .filter(
-                        (section) => !["os", "memory"].includes(section.key),
+                      .filter((section) =>
+                        [
+                          "performance",
+                          "display",
+                          "camera",
+                          "battery",
+                        ].includes(section.key),
                       )
                       .map((section) => {
                         const iconMeta = highlightIconMap[section.key];
                         const Icon = iconMeta?.Icon;
-                        const sectionScore = section.scoreKey
-                          ? getSectionScore(section.scoreKey)
-                          : null;
-                        const sectionTitle =
-                          section.key === "performance"
-                            ? "Performance"
-                            : section.key === "design"
-                              ? "General"
-                              : section.title;
-                        const formatMemorySpec = (value, label) => {
-                          const text = (
-                            normalizePointText(value) || ""
-                          ).replace(
-                            /\b(\d+(?:\.\d+)?)\s*(GB|MB|TB)\b/gi,
-                            "$1 $2",
-                          );
-                          return text ? withPrefix(text, label) : null;
-                        };
-                        const performancePoints =
-                          section.key === "performance"
-                            ? [
-                                formatMemorySpec(
-                                  heroMemorySection?.leadPoint,
-                                  "RAM",
-                                ),
-                                ...(heroMemorySection?.points || []).map(
-                                  (point) => formatMemorySpec(point, "Storage"),
-                                ),
-                              ]
-                            : [];
-                        const generalPoints =
-                          section.key === "design"
-                            ? [
-                                withPrefix(
-                                  mobileData?.network?.sim_type ||
-                                    mobileData?.sim,
-                                  "SIM",
-                                ),
-                                withPrefix(
-                                  mobileData?.network?.technology ||
-                                    mobileData?.network?.network_type,
-                                  "Network",
-                                ),
-                              ]
-                            : [];
-                        const isWeightValue = (value) =>
-                          /^\s*(?:weight\s*:\s*)?\d+(?:\.\d+)?\s*(?:g|kg)\s*$/i.test(
-                            String(value || ""),
-                          );
-                        const dimensionText =
-                          section.key === "design"
-                            ? formatDimensionHeadline(buildDesignData)
-                            : null;
-                        const leadPoint =
-                          section.key === "design" &&
-                          isWeightValue(section.leadPoint)
-                            ? null
-                            : section.key === "battery" && section.leadPoint
-                              ? withPrefix(
-                                  normalizePointText(section.leadPoint).replace(
-                                    /\b(\d+(?:\.\d+)?)\s*mAh\b/gi,
-                                    "$1 mAh",
-                                  ),
-                                  "Capacity",
-                                )
-                              : section.key === "camera-front" &&
-                                  section.leadPoint
-                                ? withPrefix(section.leadPoint, "Resolution")
-                                : section.key === "design" && dimensionText
-                                  ? withPrefix(dimensionText, "Dimensions")
-                                  : section.leadPoint;
-                        const sectionPoints =
-                          section.key === "design"
-                            ? (section.points || []).filter(
-                                (point) => !isWeightValue(point),
-                              )
-                            : section.points || [];
-                        const points = [
-                          leadPoint,
-                          ...performancePoints,
-                          ...sectionPoints,
-                          ...generalPoints,
-                        ]
-                          .filter(Boolean)
-                          .slice(0, 5);
+                        const value = section.leadPoint || section.points?.[0];
+                        const detail = (section.points || []).find(
+                          (point) => point && point !== value,
+                        );
 
                         return (
                           <div
                             key={section.key}
-                            className="border-b border-slate-200 py-4 first:pt-3 last:border-b-0 last:pb-3"
+                            className="min-w-0 rounded-xl border border-slate-200 bg-white px-2.5 py-3 text-center sm:px-3"
                           >
-                            <h3 className="flex items-center justify-between gap-3 text-[13px] font-semibold text-slate-800 sm:text-sm">
-                              <span className="flex min-w-0 items-center gap-2">
-                                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-50">
-                                  {Icon ? (
-                                    <Icon
-                                      className={
-                                        "text-[13px] " + iconMeta.color
-                                      }
-                                      aria-hidden="true"
-                                    />
-                                  ) : null}
-                                </span>
-                                <span>{sectionTitle}</span>
-                              </span>
-                              {sectionScore != null ? (
-                                <span className="flex shrink-0 items-center gap-2">
-                                  <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 sm:w-20">
-                                    <span
-                                      className="block h-full rounded-full bg-blue-500"
-                                      style={{
-                                        width: `${Math.max(0, Math.min(100, Number(sectionScore)))}%`,
-                                      }}
-                                    />
-                                  </span>
-                                  <span className="text-[10px] font-medium text-slate-500">
-                                    {Math.round(Number(sectionScore))}/100
-                                  </span>
-                                </span>
+                            <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50">
+                              {Icon ? (
+                                <Icon
+                                  className={`text-sm ${iconMeta.color}`}
+                                  aria-hidden="true"
+                                />
                               ) : null}
-                            </h3>
-                            <ul className="mt-2 space-y-1.5 pl-1">
-                              {points.map((point, index) => (
-                                <li
-                                  key={section.key + "-" + index}
-                                  className="flex min-w-0 items-start gap-2 text-[13px] leading-[1.55] text-slate-600"
-                                >
-                                  <span
-                                    className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400"
-                                    aria-hidden="true"
-                                  />
-                                  <span className="min-w-0 break-words">
-                                    {formatSpecValue(point, section.title)}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
+                            </span>
+                            <p className="mt-2 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-[11px]">
+                              {section.title}
+                            </p>
+                            <p className="mt-1 line-clamp-2 text-xs font-bold leading-4 text-slate-900 sm:text-[13px]">
+                              {value || "Details coming soon"}
+                            </p>
+                            {detail ? (
+                              <p className="mt-1 line-clamp-1 text-[10px] leading-4 text-slate-500 sm:text-[11px]">
+                                {detail}
+                              </p>
+                            ) : null}
                           </div>
                         );
                       })}
@@ -5294,7 +5126,7 @@ Price: ${price}
               {hasBenchmarks ? (
                 <section
                   id="detail-benchmarks"
-                  className="mt-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+                  className="mt-4 rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2 sm:p-5"
                 >
                   <h2 className="text-base font-bold text-slate-900">
                     Benchmarks
@@ -5308,19 +5140,7 @@ Price: ${price}
                 </section>
               ) : null}
 
-              {mobileData?.aiSummary || mobileData?.ai_summary ? (
-                <div className="mb-3 flex justify-center md:hidden">
-                  <React.Suspense fallback={null}>
-                    <ProductAiSummary
-                      summary={
-                        mobileData.aiSummary || mobileData.ai_summary
-                      }
-                    />
-                  </React.Suspense>
-                </div>
-              ) : null}
-
-              <div className="mx-0 mb-0 mt-5 sm:mb-6">
+              <div className="mx-smartphone-variant-frame mx-0 mb-0 mt-5 sm:col-span-2 sm:mb-6">
                 <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.12fr)_minmax(330px,0.88fr)] lg:divide-x lg:divide-slate-200/80 ">
                   <div className="min-w-0 p-4 sm:p-6">
                     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -5492,16 +5312,6 @@ Price: ${price}
             </div>
           </div>
         </section>
-
-        <ProductOffersPreview
-          productName={[
-            mobileData?.brand,
-            mobileData?.name,
-            mobileData?.model,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        />
 
         <div
           id="detail-competitors"

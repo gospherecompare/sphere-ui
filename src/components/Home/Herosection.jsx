@@ -117,7 +117,7 @@ const HeroSection = () => {
     const type = intent.productType || "smartphone";
     const base =
       type === "tv"
-        ? "/tvs"
+        ? "/tech/tvs"
         : type === "laptop"
           ? "/laptops"
           : type === "networking"

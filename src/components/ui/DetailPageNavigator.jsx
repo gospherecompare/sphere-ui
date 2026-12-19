@@ -15,6 +15,7 @@ const DetailPageNavigator = ({
   activeId = "",
   onNavigate,
   className = "",
+  slotClassName = "",
 }) => {
   const slotRef = useRef(null);
   const navigatorRef = useRef(null);
@@ -222,7 +223,7 @@ const DetailPageNavigator = ({
   return (
     <div
       ref={slotRef}
-      className="relative z-[55] w-full bg-white"
+      className={`relative z-[55] w-full bg-transparent ${slotClassName}`}
       style={
         isPinned && navigatorHeight > 0
           ? { height: navigatorHeight }
@@ -235,15 +236,15 @@ const DetailPageNavigator = ({
         style={isPinned ? { top: stickyTopOffset } : undefined}
         className={`${
           isPinned
-            ? "fixed left-0 right-0 lg:left-1/2 lg:right-auto lg:max-w-5xl lg:-translate-x-1/2"
-            : "relative"
-        } z-[55] w-full !bg-white shadow-none transition-[top] duration-300 ease-out ${className}`}
+            ? "fixed inset-x-0 w-full bg-white shadow-none lg:left-1/2 lg:right-auto lg:max-w-5xl lg:-translate-x-1/2"
+            : "relative bg-transparent shadow-none"
+        } z-[55] w-full transition-[top] duration-300 ease-out ${className}`}
       >
-        <div className="relative mx-auto w-full max-w-[1440px] px-2 py-0 sm:px-5 lg:px-8">
+        <div className="relative mx-auto w-full max-w-[1440px] px-2 py-0 sm:px-5 lg:max-w-5xl lg:px-0">
           <nav
             ref={scrollRef}
             aria-label="Smartphone detail page sections"
-            className="no-scrollbar mx-auto flex w-full max-w-7xl touch-auto snap-x snap-mandatory items-center gap-0 overflow-x-auto overscroll-x-contain scroll-smooth"
+            className="no-scrollbar mx-auto flex w-full max-w-7xl touch-auto snap-x snap-mandatory items-center gap-0 overflow-x-auto overscroll-x-contain scroll-smooth lg:max-w-5xl"
           >
             {visibleSections.map((section) => {
               const isActive = activeId === section.id;

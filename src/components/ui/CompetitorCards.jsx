@@ -923,7 +923,9 @@ const InsightSection = ({ type, items = [] }) => {
               className={`mt-0.5 text-[11px] ${meta.itemClass}`}
               aria-hidden="true"
             />
-            <span className={`font-sans text-[13px] font-medium leading-5 ${meta.itemClass}`}>
+            <span
+              className={`font-sans text-[13px] font-medium leading-5 ${meta.itemClass}`}
+            >
               {item.text}
             </span>
           </li>
@@ -987,7 +989,7 @@ const CompetitorCard = ({
   const compareLabel = `Compare ${baseProductName || "this device"} vs ${displayName}`;
 
   return (
-    <article className="group relative w-[56vw] max-w-[340px] shrink-0 self-stretch snap-start overflow-hidden  bg-white border-1 border-slate-200 ">
+    <article className="group relative w-[56vw] max-w-[340px] shrink-0 self-stretch snap-start overflow-hidden   border shadow-[0_2px_10px_rgba(15,23,42,0.035)] border-slate-100 ">
       <div className="flex h-full flex-col">
         <div className="relative h-40 shrink-0 overflow-hidden sm:h-44">
           <Link
@@ -1068,7 +1070,7 @@ const CompetitorCard = ({
             ) : null}
           </div>
 
-          <div className="-mx-4 -mb-4 mt-auto border-t border-blue-100 bg-transparent px-4 pb-4 pt-4 sm:-mx-5 sm:-mb-5 sm:px-5 sm:pb-5">
+          <div className="-mx-4 -mb-4 mt-auto border-t border-blue-100 bg-blue-50 px-4 pb-4 pt-4 sm:-mx-5 sm:-mb-5 sm:px-5 sm:pb-5">
             <div className="mb-3 flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-500 ">
               <span className="min-w-0 truncate">
                 {baseProductName || `This ${productLabel}`}
@@ -1085,7 +1087,7 @@ const CompetitorCard = ({
               <Link
                 to={cardProductPath}
                 aria-label={`View ${displayName} details`}
-                className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded bg-white px-2 py-2.5 text-[11px] font-bold text-slate-700 transition hover:text-blue-600 sm:px-3 sm:py-3 sm:text-xs"
+                className="inline-flex min-h-10 items-center justify-center whitespace-nowrap border-1 border-slate-200 rounded bg-white px-2 py-2.5 text-[11px] font-bold text-slate-700 transition hover:text-blue-600 sm:px-3 sm:py-3 sm:text-xs"
               >
                 View details
               </Link>
@@ -1394,10 +1396,7 @@ const CompetitorCards = ({
     const slug = toSlug(item?.name);
     const basePath = String(
       productBasePath || "/smartphones/directory/all-models/list",
-    ).replace(
-      /\/$/,
-      "",
-    );
+    ).replace(/\/$/, "");
     if (slug) {
       navigate(createProductPath(basePath, slug));
       return;
@@ -1473,9 +1472,7 @@ const CompetitorCards = ({
           }`}
         >
           <div className="min-w-0">
-            <div
-              className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-2 scroll-smooth"
-            >
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-2 scroll-smooth">
               {limitedCompetitors.map((competitor) => {
                 const competitorId = Number(competitor?.id);
                 const currentId = Number(productId);

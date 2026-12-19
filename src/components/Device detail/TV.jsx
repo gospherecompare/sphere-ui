@@ -965,7 +965,7 @@ const TVDetailCard = () => {
 
   usePageEngagementTracker({
     productId: currentProductId,
-    pagePath: typeof window !== "undefined" ? window.location.pathname : "/tvs",
+    pagePath: typeof window !== "undefined" ? window.location.pathname : "/tech/tvs",
     source: "tv-detail",
     enabled: Boolean(currentProductId),
   });

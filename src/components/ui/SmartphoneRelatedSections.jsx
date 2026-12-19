@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { FaMobileAlt } from "react-icons/fa";
+import { FaChevronRight, FaMobileAlt } from "react-icons/fa";
 import useDevice from "../../hooks/useDevice";
 import { createSmartphoneDetailPath } from "../../utils/slugGenerator";
 import { toCloudinaryResponsiveImage } from "../../utils/cloudinaryImage";
@@ -122,34 +122,52 @@ const RelatedPhoneCard = ({ phone }) => (
   <Link
     to={createSmartphoneDetailPath(phone.name)}
     aria-label={`View ${phone.name} price and specifications`}
-    className="grid w-[230px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 rounded-md border-1 border-slate-200 bg-white p-3 !shadow-none transition-colors hover:border-blue-200 hover:!shadow-none"
+    className="group grid w-[250px] shrink-0 snap-start grid-cols-[76px_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-[0_2px_10px_rgba(15,23,42,0.035)] transition duration-200 "
   >
-    <div className="flex h-[104px] w-[72px] items-center justify-center overflow-hidden bg-white p-1">
+    <div className="flex h-[104px] w-[76px] items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-1.5">
       {phone.image ? (
         <img
-          src={toCloudinaryResponsiveImage(phone.image, 160)}
+          src={toCloudinaryResponsiveImage(phone.image, 180)}
           alt={phone.name}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-contain"
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.05]"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
         />
       ) : (
-        <FaMobileAlt className="text-xl text-slate-300" aria-hidden="true" />
+        <FaMobileAlt className="text-2xl text-slate-300" aria-hidden="true" />
       )}
     </div>
     <div className="min-w-0">
-      <p className="truncate text-sm font-bold text-slate-900">{phone.name}</p>
-      <p className="mt-1.5 text-sm font-bold text-slate-900">
+      <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
+        {phone.brand || "Smartphone"}
+      </p>
+      <p className="line-clamp-2 min-h-10 text-[13px] font-semibold leading-5 text-slate-900 transition-colors group-hover:text-blue-700">
+        {phone.name}
+      </p>
+      <p className="mt-1.5 truncate text-sm font-extrabold tracking-tight text-slate-950">
         {formatPrice(phone.price)}
       </p>
-      {phone.allowSpecScore && phone.specScore != null ? (
-        <MobilesXSpecScore
-          score={phone.specScore}
-          dense
-          showLabel={false}
-          className="mt-2 !max-w-full"
+      <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
+        {phone.allowSpecScore && phone.specScore != null ? (
+          <MobilesXSpecScore
+            score={phone.specScore}
+            dense
+            showLabel={false}
+            className="!max-w-full !rounded-md !bg-blue-50 !px-2"
+          />
+        ) : (
+          <span className="text-[10px] font-medium text-slate-400">
+            View specifications
+          </span>
+        )}
+        <FaChevronRight
+          className="shrink-0 text-[10px] text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+          aria-hidden="true"
         />
-      ) : null}
+      </div>
     </div>
   </Link>
 );
@@ -276,26 +294,33 @@ const SmartphoneRelatedSections = ({
   ];
 
   return (
-    <div className="space-y-7 py-2 sm:py-3">
+    <div className="space-y-7 py-2 sm:space-y-8 sm:py-3">
       {sections
         .filter((section) => section.items.length > 0)
-        .map((section) => (
-          <section key={section.key} className="min-w-0">
-            <div className="mb-3">
-              <h2 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
-                {section.title}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {section.description}
-              </p>
-            </div>
-            <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 pr-4">
-              {section.items.map((phone) => (
-                <RelatedPhoneCard key={phone.id} phone={phone} />
-              ))}
-            </div>
-          </section>
-        ))}
+        .map((section) => {
+          return (
+            <section key={section.key} className="min-w-0">
+              <div className="mb-4 flex items-end justify-between gap-4 border-b border-slate-100 pb-3">
+                <div className="min-w-0 border-l-[3px] border-blue-600 pl-3">
+                  <h2 className="text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
+                    {section.title}
+                  </h2>
+                  <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
+                    {section.description}
+                  </p>
+                </div>
+                <span className="shrink-0 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 sm:text-[11px]">
+                  {String(section.items.length).padStart(2, "0")} phones
+                </span>
+              </div>
+              <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-4 scroll-smooth">
+                {section.items.map((phone) => (
+                  <RelatedPhoneCard key={phone.id} phone={phone} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
     </div>
   );
 };

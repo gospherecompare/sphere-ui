@@ -194,11 +194,6 @@ test("Phone Finder, TV and comparison JSON-LD use their canonical page URLs", as
       expectedType: "CollectionPage",
     },
     {
-      pathname: "/tvs",
-      canonicalPath: "/tech/tvs",
-      expectedType: "CollectionPage",
-    },
-    {
       pathname: "/popular-comparisons",
       canonicalPath: "/popular-comparisons",
       expectedType: "CollectionPage",
@@ -297,7 +292,7 @@ test("every generated app URL serves directly without an HTTP redirect", async (
   expect(failures, "sitemap URLs must return 200 with no Location header").toEqual([]);
 });
 
-test("Amplify Gen 3 serves SPA deep links through its fallback", async () => {
+test("Amplify Gen 3 uses only the index HTML SPA fallback", async () => {
   const redirectConfigPaths = [
     path.join(testDir, "../amplify-redirects.json"),
     path.join(testDir, "../public/_redirects"),
@@ -310,7 +305,7 @@ test("Amplify Gen 3 serves SPA deep links through its fallback", async () => {
     await fs.readFile(path.join(testDir, "../amplify.jsonc"), "utf8"),
   );
   expect(amplifyConfig.spa_fallback).toBe("/index.html");
-  expect(amplifyConfig.routes || {}).toEqual({});
+  expect(amplifyConfig.routes).toBeUndefined();
 
   const canonicalHtml = await fs.readFile(
     path.join(distDir, "smartphones/directory/all-models/list.html"),
@@ -338,6 +333,7 @@ test("discontinued URL patterns render NotFound without navigation", async ({ pa
     "/laptops/filter/new",
     "/tvs/filter",
     "/tvs/filter/new",
+    "/tvs",
     "/trending",
     "/trending/smartphones",
     "/trending/smartphone",
@@ -408,7 +404,6 @@ test("approved static routes load without client navigation", async ({ page }) =
     "/smartphones/discover/upcoming/launches",
     "/tech/trending/smartphones",
     "/tech/tvs",
-    "/tvs",
     "/tvs/latest",
     "/laptops",
     "/laptops/latest",
@@ -436,20 +431,85 @@ test("approved static routes load without client navigation", async ({ page }) =
   }
 });
 
-test("the legacy TV root stays in place and declares the tech TV canonical", async ({ page }) => {
+test("current routes keep the commit SEO templates after hydration", async ({ page }) => {
+  const cases = [
+    [
+      "/smartphones/directory/all-models/list",
+      /^Best Smartphones in India \(/,
+      "Explore the latest smartphones with prices in India",
+    ],
+    [
+      "/smartphones/discover/latest/launches",
+      /^Latest Smartphones in India \(/,
+      "Browse the latest smartphones across camera",
+    ],
+    [
+      "/smartphones/discover/upcoming/launches",
+      /^Upcoming Smartphones in India \(/,
+      "Browse upcoming smartphones in India",
+    ],
+    [
+      "/tech/trending/smartphones",
+      /^Trending Smartphones in India \(/,
+      "Browse trending smartphones in India",
+    ],
+    [
+      "/smartphones/price-range/under-10000/phones",
+      /^Best Phones Under /,
+      "Explore the best smartphones under",
+    ],
+    [
+      "/tech/tvs",
+      /^Best TVs in India \(/,
+      "Browse the best TVs in India ranked",
+    ],
+    [
+      "/tvs/latest",
+      /^Latest TVs in India \(/,
+      "Browse newly launched TVs with",
+    ],
+    [
+      "/tech/compare",
+      /^Compare Smartphones, TVs and Devices/,
+      "Compare these devices on price",
+    ],
+    [
+      "/popular-comparisons",
+      /^Popular Smartphone Comparisons in India/,
+      "Explore popular smartphone comparisons",
+    ],
+    [
+      "/news",
+      /^Tech News, Gadget Launches, Reviews & Buying Guides/,
+      "Stay updated with the latest smartphone",
+    ],
+  ];
+
+  for (const [pathname, titlePattern, descriptionFragment] of cases) {
+    const url = `${PREVIEW_ORIGIN}${pathname}`;
+    const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+    expect(response?.status(), `${pathname} response`).toBe(200);
+    expect(response?.request().redirectedFrom(), `${pathname} redirected`).toBeNull();
+    await expect(page).toHaveURL(url);
+    await expect(page).toHaveTitle(titlePattern);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      new RegExp(escapeRegExp(descriptionFragment)),
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      `${SITE_ORIGIN}${pathname}`,
+    );
+  }
+});
+
+test("the retired TV listing root renders NotFound without navigation", async ({ page }) => {
   const url = `${PREVIEW_ORIGIN}/tvs`;
   const response = await page.goto(url, { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
   expect(response?.request().redirectedFrom()).toBeNull();
   await expect(page).toHaveURL(url);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    `${SITE_ORIGIN}/tech/tvs`,
-  );
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
-    "content",
-    `${SITE_ORIGIN}/tech/tvs`,
-  );
+  await expect(page.getByRole("heading", { name: "Error 404" })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     "noindex, follow",
@@ -505,27 +565,15 @@ test("canonical smartphone route shows the correct Infinix product", async ({ pa
 });
 
 test("a mismatched API product cannot appear for an unknown canonical route", async ({ page }) => {
-  const wrongProduct = {
-    id: 270,
-    product_type: "smartphone",
-    name: "Infinix GT 50 Pro",
-    slug: "infinix-gt-50-pro",
-    brand: "Infinix",
-  };
   const lookupRequests = [];
   await page.route("**/public/smartphones/by-brand-and-slug/vivo/no-such-model-codex-987", async (route) => {
     lookupRequests.push(route.request().url());
     await route.abort("failed");
   });
-  await page.route("**/public/smartphones/by-slug/vivo-no-such-model-codex-987", async (route) => {
+  await page.route("**/public/smartphones/by-slug/**", async (route) => {
     lookupRequests.push(route.request().url());
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify(wrongProduct),
-    });
+    await route.abort("failed");
   });
-
   const url = `${PREVIEW_ORIGIN}/smartphones/brands/vivo/no-such-model-codex-987`;
   const response = await page.goto(url, { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
@@ -534,7 +582,7 @@ test("a mismatched API product cannot appear for an unknown canonical route", as
   await expect(page.getByRole("heading", { name: "Error 404" })).toBeVisible({ timeout: 20000 });
   await expect(page.getByRole("heading", { name: "Infinix GT 50 Pro" })).toHaveCount(0);
   expect(lookupRequests.some((requestUrl) => requestUrl.includes("by-brand-and-slug/vivo/no-such-model-codex-987"))).toBe(true);
-  expect(lookupRequests.some((requestUrl) => requestUrl.includes("by-slug/vivo-no-such-model-codex-987"))).toBe(true);
+  expect(lookupRequests.some((requestUrl) => requestUrl.includes("by-slug/"))).toBe(false);
 });
 
 test("canonical smartphone price-history route remains available", async ({ page }) => {

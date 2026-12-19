@@ -118,7 +118,7 @@ const BrandIdentity = ({ variant = "desktop", darkBackground = false }) => {
       ? "block h-[20px] w-[50px]"
       : variant === "assistant"
         ? "block h-[14px] w-[24px]"
-      : "block h-[28px] w-[58px]";
+        : "block h-[28px] w-[58px]";
 
   // White header -> dark M / blue X; dark surfaces -> white M / blue X.
   const primaryColor = darkBackground ? "#FFFFFF" : "#111318";
@@ -300,8 +300,7 @@ const Header = () => {
     }
   }, [recentSearches]);
 
-  const isSmartphoneDetailRoute =
-    /^\/smartphones\/[^/]+$/i.test(currentPath);
+  const isSmartphoneDetailRoute = /^\/smartphones\/[^/]+$/i.test(currentPath);
 
   useEffect(() => {
     setActiveDesktopMenu("");
@@ -1454,7 +1453,10 @@ const Header = () => {
     if (!target) return false;
     if (target === "/") return currentPath === "/";
     if (target === "/tech/compare")
-      return currentPath === "/tech/compare" || currentPath.startsWith("/tech/compare/");
+      return (
+        currentPath === "/tech/compare" ||
+        currentPath.startsWith("/tech/compare/")
+      );
     if (target === SMARTPHONE_CANONICAL_LISTING_PATHS.latest)
       return currentPath === SMARTPHONE_CANONICAL_LISTING_PATHS.latest;
     if (target === SMARTPHONE_CANONICAL_LISTING_PATHS.trending)
@@ -1464,7 +1466,6 @@ const Header = () => {
       return (
         currentPath === "/tech/tvs" ||
         currentPath.startsWith("/tech/tvs/") ||
-        currentPath === "/tvs" ||
         currentPath.startsWith("/tvs/")
       );
     }
@@ -1919,7 +1920,9 @@ const Header = () => {
                       ? "/trending/tvs"
                       : categoryId === "networking"
                         ? "/trending/networking"
-                        : toCanonicalPagePath(`/${category.id}?filter=trending`);
+                        : toCanonicalPagePath(
+                            `/${category.id}?filter=trending`,
+                          );
                 } else if (name.includes("compare")) {
                   href = toCanonicalPagePath("/tech/compare");
                 }
@@ -2107,7 +2110,11 @@ const Header = () => {
     );
   };
 
-  const SuggestionEmptyState = ({ query, variant = "desktop", error = false }) => {
+  const SuggestionEmptyState = ({
+    query,
+    variant = "desktop",
+    error = false,
+  }) => {
     const tooShort = String(query || "").trim().length === 1;
     const intent = parseSearchIntent(query);
     const browseCategory = intent.productType
@@ -2127,14 +2134,14 @@ const Header = () => {
         ? "Keep typing to search"
         : browseOnlyQuery
           ? `Browse ${browseCategory}`
-        : "No matches found";
+          : "No matches found";
     const description = error
       ? "You can retry or press Enter to search all products."
       : tooShort
         ? "Type at least two characters to see product suggestions."
         : browseOnlyQuery
           ? "Press Enter to see matching products."
-        : "Try a different brand, model, or feature.";
+          : "Try a different brand, model, or feature.";
 
     return (
       <div
@@ -2652,12 +2659,7 @@ const Header = () => {
     </nav>
   );
 
-  const SearchBrandRow = ({
-    brand,
-    id,
-    selected = false,
-    onMouseEnter,
-  }) => {
+  const SearchBrandRow = ({ brand, id, selected = false, onMouseEnter }) => {
     const imageUrl = getSuggestionImage(brand);
     return (
       <button
@@ -2707,7 +2709,10 @@ const Header = () => {
     );
 
     return (
-      <div id="desktop-search-panel" className="absolute right-0 top-full z-[80] mt-2 w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-none border border-[#e2eaf5] bg-white shadow-[0_12px_36px_rgba(15,35,75,0.12)] mx-search-panel">
+      <div
+        id="desktop-search-panel"
+        className="absolute right-0 top-full z-[80] mt-2 w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-none border border-[#e2eaf5] bg-white shadow-[0_12px_36px_rgba(15,35,75,0.12)] mx-search-panel"
+      >
         <div className="max-h-[min(640px,calc(100dvh-7rem))] overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <SearchAssistantBanner query={query} />
           {!query ? (
@@ -2895,7 +2900,7 @@ const Header = () => {
                           ? `mobile-search-brand-option-${selectedSuggestionIndex}`
                           : selectedSuggestionIndex >= 0
                             ? `mobile-search-option-${selectedSuggestionIndex}`
-                          : undefined
+                            : undefined
                       }
                       placeholder="Describe what you need or search a product..."
                       value={searchQuery}
@@ -2932,7 +2937,10 @@ const Header = () => {
               <SearchCategoryTabs />
 
               {/* Scrollable Content Area */}
-              <div id="mobile-search-results" className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+              <div
+                id="mobile-search-results"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]"
+              >
                 <div className="min-h-full px-2.5 py-3 sm:px-6 sm:py-5">
                   <SearchAssistantBanner query={query} />
                   {query ? (
@@ -2963,16 +2971,16 @@ const Header = () => {
                             {brandResults
                               .slice(0, SEARCH_SUGGESTION_LIMIT)
                               .map((brand, index) => (
-                              <SearchBrandRow
-                                id={`mobile-search-brand-option-${index}`}
-                                selected={selectedSuggestionIndex === index}
-                                onMouseEnter={() =>
-                                  setSelectedSuggestionIndex(index)
-                                }
-                                key={`${brand.id || brand.name}-mobile-brand`}
-                                brand={brand}
-                              />
-                            ))}
+                                <SearchBrandRow
+                                  id={`mobile-search-brand-option-${index}`}
+                                  selected={selectedSuggestionIndex === index}
+                                  onMouseEnter={() =>
+                                    setSelectedSuggestionIndex(index)
+                                  }
+                                  key={`${brand.id || brand.name}-mobile-brand`}
+                                  brand={brand}
+                                />
+                              ))}
                           </div>
                         ) : isSearching ? (
                           [...Array(3)].map((_, index) => (
@@ -3039,7 +3047,8 @@ const Header = () => {
                             trackSearchInterest({
                               query,
                               product_type:
-                                resultType || parseSearchIntent(query).productType,
+                                resultType ||
+                                parseSearchIntent(query).productType,
                               event_type: "search_submitted",
                               source: "global-search",
                             });
@@ -3132,7 +3141,7 @@ const Header = () => {
     <>
       <div
         ref={mobileHeaderRef}
-        className="text-[var(--hooks-text)] border-0 bg-white shadow-none lg:hidden"
+        className="text-[var(--hooks-text)] border-b border-slate-50 bg-white shadow-[0_2px_4px_-2px_rgba(0,0,0,0.12)] lg:hidden"
       >
         <div className="grid min-h-[58px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-[0.7rem] px-[0.8rem] pb-2 pt-[max(0.55rem,env(safe-area-inset-top))]">
           <button
@@ -3190,7 +3199,7 @@ const Header = () => {
       </div>
 
       <div
-        className="relative border-0 bg-white text-[var(--hooks-text)] shadow-none hidden lg:block"
+        className="relative border-0 bg-white text-[var(--hooks-text)] shadow-[0_2px_4px_-2px_rgba(0,0,0,0.12)]  hidden lg:block"
         onMouseLeave={() => setActiveDesktopMenu("")}
       >
         <div className="mx-auto grid min-h-[70px] w-[min(calc(100%-2rem),92rem)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-[clamp(1rem,2vw,2.2rem)]">
@@ -3261,7 +3270,9 @@ const Header = () => {
                   autoComplete="off"
                   role="combobox"
                   aria-autocomplete="list"
-                  aria-expanded={Boolean(searchQuery.trim()) && showSearchSuggestions}
+                  aria-expanded={
+                    Boolean(searchQuery.trim()) && showSearchSuggestions
+                  }
                   aria-controls="desktop-search-panel"
                   aria-activedescendant={
                     selectedSuggestionIndex >= 0
@@ -3335,7 +3346,11 @@ const Header = () => {
             href: SMARTPHONE_CANONICAL_LISTING_PATHS.all,
           },
           { title: "TVs", icon: FaTv, href: "/tech/tvs" },
-          { title: "Popular Brands", icon: FaStore, href: "/#home-v2-brand-list" },
+          {
+            title: "Popular Brands",
+            icon: FaStore,
+            href: "/#home-v2-brand-list",
+          },
         ],
       },
       {
