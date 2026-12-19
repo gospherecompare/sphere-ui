@@ -1110,6 +1110,7 @@ const run = async () => {
     /^\/(?:technews|phone-finder|compare|search|brands|brand|career|speedtest|mobiles|smartphone|devices|appliances|products|blog|blogs)(?:\/|$)/i,
     /^\/india\/smartphones(?:\/|$)/i,
     /^\/smartphones(?:\/(?:filter|brand|feature)(?:\/|$)|\/(?:latest|top|upcoming)\/?$|\/discover\/trending\/weekly\/?$|\/?$)/i,
+    /^\/tvs\/?$/i,
     /^\/tvs\/filter(?:\/|$)/i,
     /^\/trending(?:\/(?:smartphones|smartphone|laptop|laptops|tv)(?:\/|$)|\/?$)/i,
   ];

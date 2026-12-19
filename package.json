@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/verify-indexable-routes.mjs && node scripts/verify-news-indexing.mjs",
+    "sync:amplify-config": "node scripts/sync-amplify-config.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test:e2e": "playwright test",

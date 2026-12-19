@@ -2812,82 +2812,65 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     return `${shortened.slice(0, lastWordBoundary > 0 ? lastWordBoundary : 177).trimEnd()}...`;
   };
 
-  let seoTitle = `Mobile Phones in India (${currentMonthYear}) | MobilesX`;
+  let seoTitle = `Best Smartphones in India (${currentMonthYear}) | MobilesX`;
   let seoDescription = sanitizeDescription(
-    "Browse smartphones in India by brand, budget and features. Compare specifications, variants and prices to find the right phone on MobilesX.",
+    "Explore the latest smartphones with prices in India, full specifications, features, reviews, comparisons, images, and buying guides on MobilesX.",
   );
   const featureHeroText = currentFeatureMeta
     ? `Compare ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones with ${currentFeatureMeta.name.toLowerCase()}${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Browse product photos, key specifications, variants, spec scores, and seller prices, then compare camera, display, battery, and performance details.`
     : "";
 
   if (isSingleSmartphonePath) {
-    seoTitle = `Explore Mobile Phones in India (${currentYear}) | Prices & Specifications | MobilesX`;
+    seoTitle = `Best Smartphones in India (${currentMonthYear}) | MobilesX`;
     seoDescription =
-      "Browse smartphones in India by brand, budget and features. Compare specifications, variants and prices to find the right phone on MobilesX.";
+      "Explore the latest smartphones with prices in India, full specifications, features, reviews, comparisons, images, and buying guides on MobilesX.";
   } else if (isNewFilterPath) {
-    seoTitle = currentBrandObj
-      ? `${currentBrandObj.name} Latest Mobile Phones in India (${currentMonthYear}) | MobilesX`
-      : `Latest Smartphones in India ${currentYear} | MobilesX`;
-    seoDescription = sanitizeDescription(
-      `See the latest ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Compare launch details, specifications, variants and prices on MobilesX.`,
-    );
+    seoTitle = `Latest Smartphones in India (${currentMonthYear}) | MobilesX`;
+    seoDescription =
+      "Browse the latest smartphones across camera, battery, display, and performance with updated prices, full specifications, and launch details on MobilesX.";
   } else if (isTrendingFilterPath) {
-    seoTitle = currentBrandObj
-      ? `${currentBrandObj.name} Trending Mobile Phones in India (${currentMonthYear}) | MobilesX`
-      : `Trending Smartphones in India This Week (${currentMonthYear}) | MobilesX`;
-    seoDescription = sanitizeDescription(
-      `Explore trending ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Compare popular models by key specifications, features and prices on MobilesX.`,
-    );
+    seoTitle = `Trending Smartphones in India (${currentMonthYear}) | MobilesX`;
+    seoDescription =
+      "Browse trending smartphones in India with updated prices, full specifications, and key features across camera, battery, display, performance, RAM, storage, and network support on MobilesX.";
   } else if (isUpcomingFilterPath) {
-    seoTitle = currentBrandObj
-      ? `${currentBrandObj.name} Upcoming Mobile Phones in India (${currentMonthYear}) | MobilesX`
-      : `Upcoming Mobile Phones in India – ${currentMonthYear} | MobilesX`;
-    seoDescription = sanitizeDescription(
-      `Track upcoming ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Check expected launch dates, preview specs and reported prices on MobilesX.`,
-    );
+    seoTitle = `Upcoming Smartphones in India (${currentMonthYear}) | MobilesX`;
+    seoDescription =
+      "Browse upcoming smartphones in India, track expected launch timelines, compare preview specifications, and watch preorder-ready devices before they arrive on MobilesX.";
   } else if (currentFeatureMeta) {
-    const featureTitle = getSmartphoneFeatureTitle(currentFeatureMeta.name).replace(
-      /\s+(?:phones|smartphones)$/i,
-      "",
-    );
-    const featurePricePhrase = seoPriceFilterLabel
-      ? ` ${seoPriceFilterLabel.toLowerCase()}`
-      : "";
+    const featureContextParts = [
+      currentBrandObj?.name || "",
+      currentFeatureMeta.name,
+      "Smartphones",
+      seoPriceFilterLabel,
+    ].filter(Boolean);
+    const featureContext = featureContextParts.join(" ");
+    const featureLabel = currentFeatureMeta.name.toLowerCase();
+    const featureTitle = getSmartphoneFeatureTitle(currentFeatureMeta.name);
+    const featureDescription = currentFeatureMeta.description
+      ? currentFeatureMeta.description.toLowerCase()
+      : featureLabel;
 
-    const featureTitleBySlug = {
-      "5g": `5G Mobile Phones in India (${currentMonthYear}) | MobilesX`,
-      "high-camera": `Best Camera Mobile Phones in India (${currentMonthYear}) | MobilesX`,
-      "long-battery": `Best Battery Backup Smartphones in India (${currentMonthYear}) | MobilesX`,
-      amoled: `Mobile Phones with AMOLED Display in India (${currentMonthYear}) | MobilesX`,
-      gaming: "Gaming Mobile Phones in India | MobilesX",
-    };
     seoTitle = currentBrandObj
-      ? `Best ${currentBrandObj.name} ${featureTitle} Mobile Phones${featurePricePhrase} in India (${currentMonthYear}) | MobilesX`
-      : featureTitleBySlug[currentFeatureMeta.id] ||
-        `Best ${featureTitle} Mobile Phones${featurePricePhrase} in India (${currentMonthYear}) | MobilesX`;
+      ? `Best ${currentBrandObj.name} ${featureTitle} in India (${currentMonthYear}) | MobilesX`
+      : `Best ${featureTitle} in India (${currentMonthYear}) | MobilesX`;
     seoDescription = sanitizeDescription(
-      `Find ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones with ${currentFeatureMeta.name}${featurePricePhrase} in India. Compare key specifications and prices on MobilesX.`,
+      `Explore ${featureContext.toLowerCase()} in India with updated prices and detailed specifications covering battery camera display and performance comparisons on MobilesX. Discover phones focused on ${featureDescription}.`,
     );
   } else if (priceFilter) {
-    const pricePhrase = seoPriceFilterLabel.toLowerCase();
-    const brandPrefix = currentBrandObj?.name ? `${currentBrandObj.name} ` : "";
-    const budgetPrice = priceFilterDisplayLabel
-      .replace(/^Under\s+/i, "")
-      .trim();
-    seoTitle = priceFilter.min === 0 && !currentBrandObj
-      ? `Best Mobile Phones Under ${budgetPrice} in India – ${currentMonthYear} | MobilesX`
-      : `Best ${brandPrefix}Mobile Phones ${pricePhrase} in India (${currentMonthYear}) | MobilesX`;
-    seoDescription = sanitizeDescription(
-      `Compare ${brandPrefix}smartphones ${pricePhrase} in India. Review key specifications, RAM and storage options, and prices on MobilesX.`,
-    );
+    const priceLabel = priceFilter.max.toLocaleString("en-IN");
+    seoTitle =
+      priceFilter.max === MAX_PRICE
+        ? `Best Phones Above ₹${priceFilter.min.toLocaleString("en-IN")} in India (${currentMonthYear}) | MobilesX`
+        : `Best Phones Under ₹${priceLabel} in India (${currentMonthYear}) | MobilesX`;
+    seoDescription = `Explore the best smartphones ${seoPriceFilterLabel.toLowerCase()} with detailed specs, latest prices, reviews, and comparisons to choose the right phone for your budget on MobilesX.`;
   } else if (currentBrandObj) {
-    const brandTitle =
-      currentBrandObj.name.toLowerCase() === "apple"
-        ? "Apple"
-        : currentBrandObj.name;
-    seoTitle = `${brandTitle} Mobile Phones in India (${currentMonthYear}) | MobilesX`;
+    const brandTitle = currentBrandObj.name.toLowerCase() === "apple"
+      ? "Apple iPhones"
+      : `${currentBrandObj.name} Smartphones`;
+    seoTitle = `Best ${brandTitle} in India (${currentMonthYear}) | MobilesX`;
     seoDescription = sanitizeDescription(
-      `Explore ${brandTitle} smartphones in India. Compare models by specifications, features, variants and prices on MobilesX.`,
+      currentBrandObj.description ||
+        `Discover the latest ${currentBrandObj.name} smartphones with prices, specifications, launches, reviews, comparisons, news, and buying guides on MobilesX.`,
     );
   }
   // Heading label: prefer new launches, then price-filtered collection
@@ -5996,7 +5979,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
               <Breadcrumbs variant="plain" />
             ) : null}
 
-            <div className="px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+            <div className="px-4 pb-5 sm:px-6 sm:pb-7 lg:px-8 lg:pb-8">
               <div className="relative mx-auto max-w-7xl">
                 <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
                   <div className={`${heroContentWidthClass} min-w-0`}>

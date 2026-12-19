@@ -940,10 +940,11 @@ const mergeProducts = (items) => {
   return Array.from(map.values());
 };
 
-const TrendingProductsHub = () => {
+const TrendingProductsHub = ({ category: categoryProp } = {}) => {
   const navigate = useNavigate();
-  const { category } = useParams();
+  const { category: routeCategory } = useParams();
   const { getStoreLogo, getLogo, getStore } = useStoreLogos();
+  const category = categoryProp || routeCategory;
   const requestedCategory = String(category || "").toLowerCase();
   const isInvalidCategory =
     ["smartphones", "laptops"].includes(requestedCategory) ||

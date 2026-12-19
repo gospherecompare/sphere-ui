@@ -6,7 +6,6 @@ import {
   DEFAULT_SITE_ORIGIN,
   toCanonicalPageUrl,
 } from "../utils/publicUrl";
-import { normalizeMetaDescription } from "../utils/metaDescription";
 
 const SITE_ORIGIN = DEFAULT_SITE_ORIGIN;
 const DEFAULT_ROBOTS = "index, follow, max-image-preview:large";
@@ -122,7 +121,6 @@ const SEO = ({
     () => normalizeSeoTitle(ogTitle || title),
     [ogTitle, title],
   );
-  const metaDescription = normalizeMetaDescription(description);
   const resolvedOgDescription = ogDescription || description;
   const hasStaticSchema = React.useMemo(
     () => hasMatchingPrerenderSchema(canonicalUrl),
@@ -227,12 +225,8 @@ const SEO = ({
     <Helmet prioritizeSeoTags>
       {/* ===== BASIC META TAGS ===== */}
       <title>{normalizedTitle}</title>
-      {metaDescription && (
-        <meta
-          key="description"
-          name="description"
-          content={metaDescription}
-        />
+      {description && (
+        <meta key="description" name="description" content={description} />
       )}
       <meta name="robots" content={robots} />
       <meta

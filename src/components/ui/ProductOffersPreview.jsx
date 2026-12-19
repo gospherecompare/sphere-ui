@@ -276,12 +276,6 @@ const ProductOffersPreview = ({ productName = "" }) => {
             ))}
           </div>
 
-          {visibleOffers.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-xs text-slate-600">
-              No offers are available in this category.
-            </p>
-          ) : null}
-
           {hasMoreOffers ? (
             <button
               type="button"

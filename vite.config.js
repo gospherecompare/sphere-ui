@@ -43,7 +43,6 @@ import {
   buildCanonicalComparePath,
   isCanonicalComparePath,
 } from "./src/utils/compareRoutes.js";
-import { normalizeMetaDescription } from "./src/utils/metaDescription.js";
 import { buildCompareSeoMetadata } from "./src/utils/compareSeo.js";
 import { POPULAR_COMPARISONS_SEO } from "./src/utils/popularComparisonsSeo.js";
 import { PHONE_FINDER_SEO } from "./src/utils/phoneFinderSeo.js";
@@ -102,7 +101,6 @@ const KNOWN_DISCOVERED_COMPARE_ROUTES = [
 const MAX_NEWS_ROUTES = 1000;
 const POPULAR_COMPARISON_PRELOAD_ROWS = 12;
 const MAX_CLIENT_PRELOAD_BYTES = 512 * 1024;
-const SMARTPHONE_SEO_SUFFIX = "-price-in-india";
 const SMARTPHONE_FILTER_SEO = {
   "under-10000": { label: "Under ₹10,000" },
   "under-15000": { label: "Under ₹15,000" },
@@ -177,7 +175,6 @@ const PRELOAD_CANONICAL_PATHS = new Set([
   ...SMARTPHONE_FILTER_ROUTE_PATHS,
   "/laptops",
   "/tech/tvs",
-  "/tvs",
   "/tvs/latest",
   "/networking",
   "/tech/compare",
@@ -320,7 +317,6 @@ const STATIC_PRERENDER_ROUTES = [
   ...SMARTPHONE_PRICE_FILTERS.map((slug) => buildSmartphoneFilterPath(slug)),
   ...SMARTPHONE_FILTER_ROUTE_PATHS,
   "/tech/tvs",
-  "/tvs",
   "/tvs/latest",
   "/laptops",
   "/laptops/latest",
@@ -359,22 +355,6 @@ const normalizePath = (routePath = "/") => {
   }
 
   return pathName || "/";
-};
-
-const stripSmartphoneSeoSuffix = (slug = "") => {
-  const value = String(slug || "")
-    .toLowerCase()
-    .trim();
-  if (!value) return "";
-  if (value.endsWith(SMARTPHONE_SEO_SUFFIX)) {
-    return value.slice(0, -SMARTPHONE_SEO_SUFFIX.length).replace(/-+$/g, "");
-  }
-  return value;
-};
-
-const toSmartphoneSeoSlug = (slug = "") => {
-  const base = stripSmartphoneSeoSuffix(slug);
-  return base ? `${base}${SMARTPHONE_SEO_SUFFIX}` : "";
 };
 
 const getSmartphoneCanonicalRoutePath = (row = {}) => {
@@ -418,7 +398,7 @@ const extractDetailSlugName = (path, prefix, normalizeTail) => {
 };
 
 const getTvListingRouteMeta = (path = "") => {
-  if (path === "/tech/tvs" || path === "/tvs") return { type: "all" };
+  if (path === "/tech/tvs") return { type: "all" };
   if (path === "/tvs/latest") return { type: "latest" };
   const match = String(path || "").match(/^\/tvs\/features\/([^/]+)$/i);
   if (!match) return null;
@@ -662,9 +642,11 @@ const resolveCompareRouteFromApi = async (
   const page = body?.page || null;
   const items = Array.isArray(page?.items) ? page.items : [];
   if (!page || items.length < 2 || items.length > 3) return "";
+  const resolvedPath = normalizePath(page.route_path || routePath);
+  if (!resolvedPath.startsWith("/tech/compare/")) return "";
 
   const resolvedRoute = addCompareRouteMeta(
-    normalizeApiCompareRoutePath(page.route_path || routePath),
+    resolvedPath,
     createCompareRouteMetaFromPage(page, fallbackMeta),
   );
   return resolvedRoute;
@@ -677,14 +659,6 @@ const toCanonicalPath = (rawPath) => {
     return directSmartphoneListing.canonicalPath;
   }
   return parseSmartphoneDetailPath(pathName)?.canonicalPath || pathName;
-};
-
-// The comparison API still returns historical `/compare/:slug` identifiers.
-// Use those records to generate the current canonical route tree without
-// making the retired browser paths routable or redirecting them.
-const normalizeApiCompareRoutePath = (rawPath) => {
-  const routePath = toCanonicalPath(normalizePath(rawPath));
-  return routePath.replace(/^\/compare\//i, "/tech/compare/");
 };
 
 const getCanonicalCompareProductPath = (item = {}) => {
@@ -1060,11 +1034,7 @@ const fetchRouteSpecificPreloadedPayload = async (
   const smartphoneDetailRoute = parseSmartphoneDetailPath(canonicalPath);
   if (smartphoneDetailRoute) {
     const brandDetailEndpoint = `${API_BASE_URL}/public/smartphones/by-brand-and-slug/${encodeURIComponent(smartphoneDetailRoute.brandSlug)}/${encodeURIComponent(smartphoneDetailRoute.modelSlug)}`;
-    const legacyDetailEndpoint = `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(`${smartphoneDetailRoute.brandSlug}-${smartphoneDetailRoute.modelSlug}`)}`;
     let detailPayload = await fetchApiBody(brandDetailEndpoint, { quiet: true });
-    if (!detailPayload) {
-      detailPayload = await fetchApiBody(legacyDetailEndpoint, { quiet: true });
-    }
     const productId =
       resolveProductId(detailPayload) ||
       (smartphoneContext?.entityType === "smartphones"
@@ -1290,7 +1260,6 @@ const fetchDetailRoutesFromApi = async () => {
         return routePath ? [routePath] : [];
       },
       getName: (item) => item?.name || item?.model || item?.product_name,
-      toDetailSlug: (slug) => toSmartphoneSeoSlug(slug),
     },
     {
       endpoint: `${API_BASE_URL}/tvs`,
@@ -1427,7 +1396,7 @@ const fetchCompareRoutesFromApi = async (existingRoutes = []) => {
 
   for (const row of rows) {
     if (routes.length >= MAX_COMPARE_ROUTES) break;
-    const routePath = normalizeApiCompareRoutePath(
+    const routePath = normalizePath(
       row?.route_path || (row?.slug ? `/tech/compare/${row.slug}` : ""),
     );
     if (
@@ -2051,7 +2020,6 @@ const NOINDEX_SITEMAP_PATHS = new Set([
   "/signup",
   "/account",
   "/wishlist",
-  "/tvs",
 ]);
 
 const shouldIncludeInSitemap = (routePath = "/") => {
@@ -2227,8 +2195,7 @@ const createStaticRouteHtmlPlugin = ({
 
 const resolveSeo = (routePath) => {
   const requestedPath = toCanonicalPath(normalizePath(routePath));
-  const isLegacyTvListingPath = requestedPath === "/tvs";
-  const canonicalPath = isLegacyTvListingPath ? "/tech/tvs" : requestedPath;
+  const canonicalPath = requestedPath;
   const smartphoneDetailName = getSmartphoneDetailName(canonicalPath);
   const laptopListingRoute = parseLaptopListingPath(canonicalPath);
   const laptopListingSeo = buildLaptopListingSeoMeta(laptopListingRoute || {}, {
@@ -2273,15 +2240,15 @@ const resolveSeo = (routePath) => {
   const rules = [
     {
       test: (p) => p === "/",
-      title: "Mobile Phones & TVs | AI-Powered Comparisons & Insights | MobilesX",
+      title: "MobilesX: Compare Smartphones, TVs & Gadgets in India",
       description:
-        "Explore smartphones, laptops and TVs on MobilesX. Compare prices, specifications and features, then read the latest technology news and buying guides.",
+        "MobilesX is an AI-powered platform to discover and compare smartphones, TVs, laptops and gadgets in India with latest prices, detailed specs, reviews, comparisons, tech news and AI summaries.",
       keywords: `MobilesX, best gadget comparison site, mobile price comparison india, compare laptops smartphones tvs, latest smartphones in india ${CURRENT_YEAR}, best smartphones in ${CURRENT_YEAR}, latest laptops in india ${CURRENT_YEAR}, latest smart tvs in india ${CURRENT_YEAR}, new launch and trending gadgets, top selling gadgets india, compare specs`,
     },
     {
       test: () => Boolean(smartphoneDetailName),
-      title: `${smartphoneDetailName} | Price, Specs & Features | MobilesX`,
-      description: `Explore ${smartphoneDetailName} price in India, specifications and variants. Compare its key features, prices and offers on MobilesX.`,
+      title: `${smartphoneDetailName} Price in India, Specs & Features (${CURRENT_MONTH_SHORT_YEAR}) | MobilesX`,
+      description: `Discover the ${smartphoneDetailName} price in India, detailed specs, features, variants, reviews, comparisons and AI summary insights. Find its key strengths and compare it with similar smartphones on MobilesX.`,
       keywords: `${smartphoneDetailName.toLowerCase()}, ${smartphoneDetailName.toLowerCase()} price in india, ${smartphoneDetailName.toLowerCase()} specifications, ${smartphoneDetailName.toLowerCase()} launch date, compare smartphones, mobile price comparison india`,
     },
     {
@@ -2292,22 +2259,22 @@ const resolveSeo = (routePath) => {
     },
     {
       test: () => tvListingRoute?.type === "all",
-      title: "Smart TVs in India: Compare Prices, Specs & Features | MobilesX",
+      title: `Best TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "Compare smart TVs in India by price, screen size, resolution, picture quality and smart features. Explore current models, key specifications and prices on MobilesX.",
+        "Browse the best TVs in India ranked using buyer interest, trend momentum, and freshness signals. Compare screen sizes, specifications, variant pricing, and store availability on MobilesX.",
       keywords: `smart tvs in india, compare smart tv prices, tv specifications, best smart tv features, 4k tv india, oled tv india, ${CURRENT_YEAR} tv models`,
     },
     {
       test: () => tvListingRoute?.type === "latest",
       title: `Latest TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "See the latest TV launches in India with screen sizes, display specifications and current prices on MobilesX.",
+        "Browse newly launched smart TVs in India with updated prices, display specifications, screen sizes, and store availability on MobilesX.",
       keywords: `latest smart tvs in india ${CURRENT_YEAR}, new tv launches india, latest tv prices, compare smart tv specs`,
     },
     {
       test: () => tvListingRoute?.type === "feature",
       title: `Best ${tvListingRoute?.feature?.id === "ultra-hd-4k" ? "4K" : tvListingRoute?.feature?.id === "smart-tv" ? "Smart" : tvListingRoute?.feature?.seoName || ""} TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
-      description: `Find ${tvListingRoute?.feature?.seoName || ""} TVs in India. Compare screen sizes, display specifications, smart features and prices on MobilesX.`,
+      description: `Browse the best ${tvListingRoute?.feature?.seoName || ""} TVs in India with updated prices, display specifications, screen sizes, smart features, and store availability on MobilesX.`,
       keywords: `best ${String(
         tvListingRoute?.feature?.seoName || "",
       ).toLowerCase()} tvs in india, ${String(
@@ -2324,9 +2291,11 @@ const resolveSeo = (routePath) => {
       test: () =>
         Boolean(smartphoneBrandLabel) && Boolean(smartphoneFeatureMeta?.name),
       title: `${getSmartphoneFeatureTitle(smartphoneListingRoute?.featureSlug, smartphoneFeatureMeta?.name || "")} in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
-      description: `Find ${smartphoneBrandLabel} smartphones with ${String(
+      description: `Explore ${smartphoneBrandLabel.toLowerCase()} ${String(
         smartphoneFeatureMeta?.name || "",
-      ).toLowerCase()} in India. Compare key specifications and prices on MobilesX.`,
+      ).toLowerCase()} smartphones in India with updated prices and detailed specifications covering battery camera display and performance comparisons on MobilesX. Discover phones focused on ${String(
+        smartphoneFeatureMeta?.description || smartphoneFeatureMeta?.name || "",
+      ).toLowerCase()}.`,
       keywords: `${smartphoneBrandLabel.toLowerCase()} ${String(
         smartphoneFeatureMeta?.name || "",
       ).toLowerCase()} smartphones, ${smartphoneBrandLabel.toLowerCase()} phones in india, ${String(
@@ -2335,21 +2304,12 @@ const resolveSeo = (routePath) => {
     },
     {
       test: () => Boolean(smartphoneFeatureMeta?.name),
-      title:
-        smartphoneListingRoute?.featureSlug === "5g"
-          ? `5G Mobile Phones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`
-          : smartphoneListingRoute?.featureSlug === "high-camera"
-            ? `Best Camera Mobile Phones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`
-            : smartphoneListingRoute?.featureSlug === "long-battery"
-              ? `Best Battery Backup Smartphones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`
-              : smartphoneListingRoute?.featureSlug === "amoled"
-                ? `Mobile Phones with AMOLED Display in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`
-                : smartphoneListingRoute?.featureSlug === "gaming"
-                  ? "Gaming Mobile Phones in India | MobilesX"
-                  : `${getSmartphoneFeatureTitle(smartphoneListingRoute?.featureSlug, smartphoneFeatureMeta?.name || "")} in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
-      description: `Find smartphones with ${String(
+      title: `${getSmartphoneFeatureTitle(smartphoneListingRoute?.featureSlug, smartphoneFeatureMeta?.name || "")} in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
+      description: `Explore ${String(
         smartphoneFeatureMeta?.name || "",
-      ).toLowerCase()} in India. Compare key specifications, features and prices on MobilesX.`,
+      ).toLowerCase()} smartphones in India with updated prices and detailed specifications covering battery camera display and performance comparisons on MobilesX. Discover phones focused on ${String(
+        smartphoneFeatureMeta?.description || smartphoneFeatureMeta?.name || "",
+      ).toLowerCase()}.`,
       keywords: `${String(
         smartphoneFeatureMeta?.name || "",
       ).toLowerCase()} smartphones, best ${String(
@@ -2358,24 +2318,24 @@ const resolveSeo = (routePath) => {
     },
     {
       test: () => Boolean(smartphoneBrandLabel),
-      title: `${smartphoneBrandLabel} Mobile Phones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
-      description: `Explore ${smartphoneBrandLabel} smartphones in India. Compare models by specifications, features, variants and prices on MobilesX.`,
+      title: `Best ${smartphoneBrandLabel} Smartphones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
+      description: `Explore ${smartphoneBrandLabel} smartphones on MobilesX. Compare models check prices specifications reviews and find the best phone for your needs.`,
       keywords: `${smartphoneBrandLabel.toLowerCase()} smartphones, ${smartphoneBrandLabel.toLowerCase()} phones in india, ${smartphoneBrandLabel.toLowerCase()} mobile price, compare smartphone specs, mobile price comparison india`,
     },
     {
       test: () => Boolean(smartphoneFilterMeta),
       title:
         smartphoneFilterSlug === "new"
-          ? `Latest Smartphones in India ${CURRENT_YEAR} | MobilesX`
+          ? `Latest Smartphones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`
           : smartphoneFilterMeta?.label?.startsWith("Under")
-            ? `Best Mobile Phones Under ${smartphoneFilterMeta.label.replace(/^Under\s+/, "").replace(/\u20B9\s+/g, "\u20B9")} in India \u2013 ${CURRENT_MONTH_LONG_YEAR} | MobilesX`
+            ? `Best Phones Under ${smartphoneFilterMeta.label.replace(/^Under\s+/, "")} in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`
             : `Best Phones ${smartphoneFilterMeta?.label || ""} in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
         smartphoneFilterSlug === "new"
-          ? "See the latest smartphone launches in India. Compare launch details, specifications, variants and prices on MobilesX."
-          : `Compare smartphones ${String(
+          ? "Discover newly launched smartphones with updated prices, full specifications, and reviews. Stay updated with the latest mobile releases on MobilesX."
+          : `Explore the best smartphones ${String(
               smartphoneFilterSeoLabel || "",
-            ).toLowerCase()} in India by specifications, features and prices to find the right phone on MobilesX.`,
+            ).toLowerCase()} with detailed specs latest prices reviews and comparisons to choose the right phone for your budget.`,
       keywords:
         smartphoneFilterSlug === "new"
           ? `latest smartphones ${CURRENT_YEAR}, new launch mobiles, smartphone releases`
@@ -2387,23 +2347,23 @@ const resolveSeo = (routePath) => {
     },
     {
       test: () => smartphoneFilterSlug === "trending",
-      title: `Trending Smartphones in India This Week (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
+      title: `Trending Smartphones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "Explore trending smartphones in India. Compare popular models by key specifications, features and prices on MobilesX.",
+        "Track trending smartphones based on momentum and user interest to spot what is popular right now.",
       keywords: `trending smartphones india, trending phones ${CURRENT_YEAR}, popular mobiles, compare smartphone prices and specifications`,
     },
     {
       test: () => smartphoneFilterSlug === "upcoming",
-      title: `Upcoming Mobile Phones in India \u2013 ${CURRENT_MONTH_LONG_YEAR} | MobilesX`,
+      title: `Upcoming Smartphones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "Track upcoming smartphones in India. Check expected launch dates, preview specifications and reported prices on MobilesX.",
+        "Browse upcoming smartphones in India, track expected launch timelines, compare preview specifications, and watch preorder-ready devices before they arrive on MobilesX.",
       keywords: `upcoming smartphones ${CURRENT_YEAR}, upcoming mobiles, expected phone prices, smartphone launch dates, mobile price comparison india`,
     },
     {
       test: () => Boolean(smartphoneListingRoute),
-      title: `Explore Mobile Phones in India (${CURRENT_YEAR}) | Prices & Specifications | MobilesX`,
+      title: `Best Smartphones in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "Browse smartphones in India by brand, budget and features. Compare specifications, variants and prices to find the right phone on MobilesX.",
+        "Compare smartphones by price, RAM/ROM variants, camera, battery, and performance. Find trending and latest mobile launches on MobilesX.",
       keywords: `smartphones, latest smartphones in india ${CURRENT_YEAR}, best smartphones in ${CURRENT_YEAR}, new launch mobiles, trending phone in india, most popular mobiles, mobile price comparison india, compare smartphone specs, compare smartphone prices, 5g phones in india, ai phone, ai budget phone, ${BUDGET_PHONE_KEYWORDS}`,
     },
     {
@@ -2413,10 +2373,10 @@ const resolveSeo = (routePath) => {
       keywords: `laptops, latest laptops in india ${CURRENT_YEAR}, laptop prices list ${CURRENT_YEAR}, compare laptops india, laptop comparison site, laptop compare specs, gaming laptops india, student laptops india, productivity laptops, vacuum cooler laptop and phone`,
     },
     {
-      test: (p) => p.startsWith("/tvs") || p === "/tech/tvs",
+      test: (p) => p === "/tech/tvs",
       title: `Best TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "Compare TVs in India by screen size, picture quality and smart features. Review specifications and prices to find the right TV on MobilesX.",
+        "Browse the best TVs in India ranked using buyer interest, trend momentum, and freshness signals. Compare screen sizes, specifications, variant pricing, and store availability on MobilesX.",
       keywords: `best tvs in india ${CURRENT_YEAR}, smart tv prices list ${CURRENT_YEAR}, smart tv comparison india, compare tv prices india, compare tv specs, 43 inch tv, 55 inch tv, 65 inch tv, 75 inch tv, best 4k tv india, best 8k tv india, oled tv india, android tv price india, led tv under 30000`,
     },
     {
@@ -2541,9 +2501,7 @@ const resolveSeo = (routePath) => {
       matched?.description ||
       "Compare smartphones, laptops, TVs, and networking devices with specs, variants, pricing insights, and trend signals on MobilesX.",
     keywords: matched?.keywords || DEFAULT_SEO_KEYWORDS,
-    robots:
-      matched?.robots ||
-      (isLegacyTvListingPath ? "noindex, follow" : DEFAULT_INDEX_ROBOTS),
+    robots: matched?.robots || DEFAULT_INDEX_ROBOTS,
   };
 };
 
@@ -2632,16 +2590,13 @@ const getRouteSitemapLastmod = (routePath = "/") => {
     [
       SMARTPHONE_CANONICAL_LISTING_PATHS.all,
       "/tech/tvs",
-      "/tvs",
       "/networking",
     ].includes(normalizedRoute)
   ) {
     const categoryPath =
       normalizedRoute === SMARTPHONE_CANONICAL_LISTING_PATHS.all
         ? "/smartphones"
-        : normalizedRoute === "/tech/tvs"
-          ? "/tvs"
-          : normalizedRoute;
+        : normalizedRoute;
     return toSitemapLastmod(publishedCategoryRouteMeta.get(categoryPath));
   }
   return null;
@@ -2657,9 +2612,7 @@ const getComparePageFromPayload = (canonicalPath = "", preloadedApiPayload) => {
   const items = Array.isArray(page?.items) ? page.items.filter(Boolean) : [];
   if (!page || items.length < 2 || items.length > 3) return null;
 
-  const resolvedPath = normalizeApiCompareRoutePath(
-    page.route_path || `/tech/compare/${slug}`,
-  );
+  const resolvedPath = normalizePath(page.route_path || `/tech/compare/${slug}`);
   if (resolvedPath !== normalizePath(canonicalPath)) return null;
 
   return { ...page, items };
@@ -3832,7 +3785,6 @@ const buildClientPreloadedPayload = (routePath, payload) => {
     ];
   } else if (
     canonicalPath === "/tech/tvs" ||
-    canonicalPath === "/tvs" ||
     canonicalPath === "/tvs/latest" ||
     getTvListingRouteMeta(canonicalPath)?.type === "feature"
   ) {
@@ -4729,7 +4681,7 @@ const applySeoToHtml = (html, routePath, preloadedApiPayload) => {
   next = replaceMetaTag(
     next,
     /<meta\s+name=["']description["'][^>]*>/i,
-    `<meta name="description" content="${escapeHtml(normalizeMetaDescription(seo.description))}">`,
+    `<meta name="description" content="${escapeHtml(seo.description)}">`,
   );
   next = replaceMetaTag(
     next,
@@ -4785,7 +4737,7 @@ const applyNewsArticleSeoToHtml = (html, routePath, preloadedApiPayload) => {
   next = replaceMetaTag(
     next,
     /<meta\s+name=["']description["'][^>]*>/i,
-    `<meta name="description" content="${escapeHtml(normalizeMetaDescription(articleSeo.description))}">`,
+    `<meta name="description" content="${escapeHtml(articleSeo.description)}">`,
   );
   next = replaceMetaTag(
     next,

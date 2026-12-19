@@ -1009,19 +1009,7 @@ export const fetchSmartphone = createAsyncThunk(
       const detailUrl = isNumericId
         ? `${API_BASE_URL}/public/product/${encodeURIComponent(normalizedIdentifier)}`
         : `${API_BASE_URL}/public/smartphones/by-brand-and-slug/${encodeURIComponent(routeLookup.brandSlug)}/${encodeURIComponent(normalizedIdentifier)}`;
-      let body;
-      try {
-        body = await fetchPublicJson(detailUrl, { cacheTtlMs: 60_000 });
-      } catch (error) {
-        if (isNumericId) throw error;
-        // Some API deployments lack the canonical brand/model endpoint. This
-        // fallback is only reachable from a canonical route and is validated below.
-        const compositeSlug = `${routeLookup.brandSlug}-${normalizedIdentifier}`;
-        body = await fetchPublicJson(
-          `${API_BASE_URL}/public/smartphones/by-slug/${encodeURIComponent(compositeSlug)}`,
-          { cacheTtlMs: 60_000 },
-        );
-      }
+      const body = await fetchPublicJson(detailUrl, { cacheTtlMs: 60_000 });
 
       if (!body || !body.id) throw new Error("Invalid product data");
       if (

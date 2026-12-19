@@ -1949,9 +1949,7 @@ const TVs = () => {
   const [params] = useSearchParams();
   const normalizedPathname =
     String(location.pathname || "/").replace(/\/+$/g, "") || "/";
-  const isTechTvPath = normalizedPathname === "/tech/tvs";
-  const isLegacyTvListingPath = normalizedPathname === "/tvs";
-  const tvRootPath = isTechTvPath ? "/tech/tvs" : "/tvs";
+  const tvRootPath = "/tech/tvs";
   const isLatestPath = normalizedPathname === "/tvs/latest";
   const routeFeatureSlug = String(routeFeatureSlugParam || "")
     .trim()
@@ -3296,18 +3294,18 @@ const TVs = () => {
     }
   }, [isExpandedHeroDescriptionPath]);
 
-  let seoTitle = "Smart TVs in India: Compare Prices, Specs & Features | MobilesX";
+  let seoTitle = `Best TVs in India (${currentMonthYear}) | MobilesX`;
   let seoDescription =
-    "Compare smart TVs in India by price, screen size, resolution, picture quality and smart features. Explore current models, key specifications and prices on MobilesX.";
+    "Browse the best TVs in India ranked using buyer interest, trend momentum, and freshness signals. Compare updated prices, screen sizes, display specifications, and smart TV features on MobilesX.";
 
   if (filter === "trending") {
     seoTitle = `Trending TVs in India (${currentMonthYear}) | MobilesX`;
     seoDescription =
-      "Explore trending TVs in India. Compare popular models by screen size, display features and current prices on MobilesX.";
+      "Browse trending TVs with rising demand, key specifications, and latest prices to find the right smart TV on MobilesX.";
   } else if (filter === "new") {
     seoTitle = `Latest TVs in India (${currentMonthYear}) | MobilesX`;
     seoDescription =
-      "See the latest TV launches in India with screen sizes, display specifications and current prices on MobilesX.";
+      "Browse newly launched TVs with updated specifications, panel details, refresh rates, and best store prices on MobilesX.";
   }
 
   if (routeFeatureMeta) {
@@ -3318,7 +3316,7 @@ const TVs = () => {
           ? "Smart"
           : routeFeatureSeoName;
     seoTitle = `Best ${featureTitle} TVs in India (${currentMonthYear}) | MobilesX`;
-    seoDescription = `Find ${routeFeatureSeoName} TVs in India. Compare screen sizes, display specifications, smart features and prices on MobilesX.`;
+    seoDescription = `Browse the best ${routeFeatureSeoName} TVs in India with updated prices, display specifications, screen sizes, smart features, and store availability on MobilesX.`;
   }
 
   if (currentBrandObj && !routeFeatureMeta) {
@@ -3482,7 +3480,6 @@ const TVs = () => {
         description={seoDescription}
         url={listSchemaUrl}
         image={listOgImage || null}
-        robots={isLegacyTvListingPath ? "noindex, follow" : undefined}
       >
         {listSchemaJson && (
           <script type="application/ld+json">{listSchemaJson}</script>

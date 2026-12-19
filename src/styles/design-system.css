@@ -2168,6 +2168,11 @@ html[data-route-group="products"]
   box-shadow: none !important;
 }
 
+.mx-product-detail .mx-smartphone-variant-frame {
+  border: 1px solid #d9e2ee;
+  border-radius: 0;
+}
+
 .mx-product-detail .mx-product-summary-card {
   border: 1px solid var(--mx-border);
   border-radius: var(--mx-radius-card);
