@@ -6,8 +6,10 @@
     "output_directory": "dist"
   },
   "routes": {
-    "spa_fallback": [
-      "/index.html"
-    ]
+    "spa_fallback": {
+      "source": "/<*>",
+      "target": "/index.html",
+      "status": "200"
+    }
   }
 }
