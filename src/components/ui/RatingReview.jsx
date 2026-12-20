@@ -12,7 +12,7 @@ import { readPreloadedApiResponse } from "../../utils/preloadedApi";
 
 const buildRatingsEndpoint = (productId) =>
   productId
-    ? `https://api.apisphere.in/api/public/products/${encodeURIComponent(
+    ? `https://api.mobilesx.in/api/public/products/${encodeURIComponent(
         productId,
       )}/ratings`
     : null;
@@ -54,8 +54,8 @@ const RatingReview = ({
 
   const [submitLoading, setSubmitLoading] = useState(false);
   const ratingsEndpoint = buildRatingsEndpoint(productId);
-  const [fetchLoading, setFetchLoading] = useState(
-    () => (productId ? !readPreloadedApiResponse(ratingsEndpoint) : false),
+  const [fetchLoading, setFetchLoading] = useState(() =>
+    productId ? !readPreloadedApiResponse(ratingsEndpoint) : false,
   );
 
   const token = Cookies.get("arenak");
@@ -132,7 +132,7 @@ const RatingReview = ({
       }
 
       const response = await fetch(
-        `https://api.apisphere.in/api/public/products/${prodId}/ratings`,
+        `https://api.mobilesx.in/api/public/products/${prodId}/ratings`,
         {
           method: "POST",
           headers: {
@@ -182,7 +182,7 @@ const RatingReview = ({
 
     try {
       const response = await fetch(
-        `https://api.apisphere.in/api/reviews/${reviewId}`,
+        `https://api.mobilesx.in/api/reviews/${reviewId}`,
         {
           method: "DELETE",
           headers: {

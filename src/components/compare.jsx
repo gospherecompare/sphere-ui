@@ -298,7 +298,7 @@ const resolveCompareApiBase = () => {
     }
   }
 
-  return "https://api.apisphere.in/api";
+  return "https://api.mobilesx.in/api";
 };
 const API_BASE = resolveCompareApiBase();
 const COMPARE_PAGE_RESOLVE_ENDPOINT = `${API_BASE}/public/compare-pages/resolve`;
@@ -606,10 +606,7 @@ const joinCompareNamesWithoutCommas = (names = []) => {
   return clean.join(" and ");
 };
 
-const buildCompareTitleText = ({
-  names = [],
-  publishedTitle = "",
-} = {}) => {
+const buildCompareTitleText = ({ names = [], publishedTitle = "" } = {}) => {
   const overridden = String(publishedTitle || "").trim();
   if (overridden) return overridden;
 
@@ -2210,8 +2207,8 @@ const MobileCompare = () => {
     const loadSignals = async () => {
       try {
         const [trendingRes, comparedRes] = await Promise.all([
-          fetch("https://api.apisphere.in/api/public/trending/all"),
-          fetch("https://api.apisphere.in/api/public/trending/most-compared"),
+          fetch("https://api.mobilesx.in/api/public/trending/all"),
+          fetch("https://api.mobilesx.in/api/public/trending/most-compared"),
         ]);
 
         if (!cancelled && trendingRes.ok) {

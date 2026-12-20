@@ -886,7 +886,7 @@ const Networking = () => {
       const rawPid = device.product_id ?? device.productId ?? device.id;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.apisphere.in/api/public/product/${pid}/view`, {
+        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
           method: "POST",
         }).catch(() => {});
       }

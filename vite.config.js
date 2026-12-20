@@ -42,7 +42,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SITE_ORIGIN = "https://mobilesx.in";
-const DEFAULT_REMOTE_API_BASE_URL = "https://api.apisphere.in/api";
+const DEFAULT_REMOTE_API_BASE_URL = "https://api.mobilesx.in/api";
 const DEFAULT_LOCAL_API_BASE_URL = "http://localhost:5000/api";
 const trimTrailingSlash = (value = "") =>
   String(value || "").replace(/\/+$/g, "");
@@ -488,7 +488,9 @@ const joinCompareNamesWithoutCommas = (names = []) => {
   return clean.join(" and ");
 };
 const limitSeoText = (value, maxLength) => {
-  const text = String(value || "").replace(/\s+/g, " ").trim();
+  const text = String(value || "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (text.length <= maxLength) return text;
   return `${text.slice(0, Math.max(1, maxLength - 3)).trim()}...`;
 };
@@ -515,7 +517,8 @@ const buildCompareSeoTitle = (names = []) => {
   const cleanNames = (Array.isArray(names) ? names : [])
     .map((name) => String(name || "").trim())
     .filter(Boolean);
-  if (!cleanNames.length) return "Compare Smartphones, TVs and Devices | MobileX";
+  if (!cleanNames.length)
+    return "Compare Smartphones, TVs and Devices | MobileX";
 
   const suffix = ": Specs & Price | MobileX";
   const compactNames = cleanNames.map(compactCompareName);
@@ -2285,7 +2288,8 @@ const resolveSeo = (routePath) => {
         trendingLabels[trendingCategory] || trendingLabels.smartphones,
       ).toLowerCase()} based on momentum and user interest to spot what is popular right now.`,
       keywords:
-        trendingKeywordSets[trendingCategory] || trendingKeywordSets.smartphones,
+        trendingKeywordSets[trendingCategory] ||
+        trendingKeywordSets.smartphones,
     },
     {
       test: (p) => p === "/news",
@@ -3197,7 +3201,10 @@ const getListingPrerenderRows = (canonicalPath, payload) => {
     const listingRoute = parseSmartphoneListingPath(canonicalPath);
     if (listingRoute?.upcoming || canonicalPath.includes("/upcoming")) {
       candidates.push(`${API_BASE_URL}/public/upcoming/smartphones`);
-    } else if (listingRoute?.filter === "new" || canonicalPath.includes("/filter/new")) {
+    } else if (
+      listingRoute?.filter === "new" ||
+      canonicalPath.includes("/filter/new")
+    ) {
       candidates.push(`${API_BASE_URL}/public/new/smartphones`);
     }
     candidates.push(
@@ -3290,7 +3297,11 @@ const injectListingRouteContent = (html, routePath, payload) => {
     canonicalPath === "/trending/tvs" ||
     canonicalPath === "/trending/networking" ||
     isPopularComparisonsRoute;
-  if (!isListingRoute || getSmartphoneDetailName(canonicalPath) || getTvDetailName(canonicalPath)) {
+  if (
+    !isListingRoute ||
+    getSmartphoneDetailName(canonicalPath) ||
+    getTvDetailName(canonicalPath)
+  ) {
     return html;
   }
 

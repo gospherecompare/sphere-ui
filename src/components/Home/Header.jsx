@@ -931,7 +931,7 @@ const Header = () => {
       setIsSearching(true);
       setShowSearchSuggestions(true);
       try {
-        const url = `https://api.apisphere.in/api/search?q=${encodeURIComponent(
+        const url = `https://api.mobilesx.in/api/search?q=${encodeURIComponent(
           q,
         )}&limit=${SEARCH_SUGGESTION_LIMIT}`;
         const r = await fetch(url, {
@@ -997,13 +997,13 @@ const Header = () => {
       if (typeof navigator !== "undefined" && navigator.sendBeacon) {
         const blob = new Blob([body], { type: "application/json" });
         navigator.sendBeacon(
-          "https://api.apisphere.in/api/public/search-interest",
+          "https://api.mobilesx.in/api/public/search-interest",
           blob,
         );
         return;
       }
 
-      fetch("https://api.apisphere.in/api/public/search-interest", {
+      fetch("https://api.mobilesx.in/api/public/search-interest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,

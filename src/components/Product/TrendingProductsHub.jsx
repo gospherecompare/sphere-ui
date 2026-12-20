@@ -49,7 +49,7 @@ const ROUTE_FEED_CACHE_KEY = "hooks_smartphone_route_feed_v1";
 const TRENDING_PRODUCTS_PER_PAGE = 20;
 const MAX_COMPARE_ITEMS = 4;
 const RUPEE = "\u20B9";
-const API_BASE = "https://api.apisphere.in";
+const API_BASE = "https://api.mobilesx.in";
 const SITE_ORIGIN = "https://mobilesx.in";
 const CURRENT_MONTH_YEAR = new Intl.DateTimeFormat("en-US", {
   month: "long",

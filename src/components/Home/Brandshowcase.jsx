@@ -6,7 +6,7 @@ import { buildCanonicalComparePath } from "../../utils/compareRoutes";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
 
 const MOST_COMPARED_ENDPOINT =
-  "https://api.apisphere.in/api/public/trending/most-compared";
+  "https://api.mobilesx.in/api/public/trending/most-compared";
 
 const mapMostComparedRows = (json) =>
   (json?.mostCompared || []).map((r) => ({
@@ -24,11 +24,12 @@ const PopularComparisons = ({
   variant = "default",
   className = "",
 }) => {
-  const [data, setData] = useState(
-    () =>
-      initialData?.length
-        ? initialData
-        : mapMostComparedRows(readPreloadedApiResponse(MOST_COMPARED_ENDPOINT) || {}),
+  const [data, setData] = useState(() =>
+    initialData?.length
+      ? initialData
+      : mapMostComparedRows(
+          readPreloadedApiResponse(MOST_COMPARED_ENDPOINT) || {},
+        ),
   );
   const isFlat = variant === "flat";
   const isLoaded = useRevealAnimation();

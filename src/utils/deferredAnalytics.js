@@ -43,7 +43,7 @@ export const sendDeferredProductView = (productId) => {
   const pid = Number(productId);
   if (!Number.isInteger(pid) || pid <= 0) return;
   sendDeferredPost(
-    `https://api.apisphere.in/api/public/product/${pid}/view`,
+    `https://api.mobilesx.in/api/public/product/${pid}/view`,
     {},
   );
 };

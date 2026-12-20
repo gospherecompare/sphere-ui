@@ -1973,7 +1973,7 @@ const TVs = () => {
       for (const deviceType of deviceTypeCandidates) {
         try {
           const data = await fetchPublicJson(
-            `https://api.apisphere.in/api/public/popular-features?deviceType=${encodeURIComponent(deviceType)}&days=7&limit=16`,
+            `https://api.mobilesx.in/api/public/popular-features?deviceType=${encodeURIComponent(deviceType)}&days=7&limit=16`,
             { signal: controller?.signal },
           );
           const order = Array.isArray(data?.results)
@@ -3055,7 +3055,7 @@ const TVs = () => {
 
   const trackFeatureClick = (featureId) => {
     try {
-      const url = "https://api.apisphere.in/api/public/feature-click";
+      const url = "https://api.mobilesx.in/api/public/feature-click";
       const body = new URLSearchParams({
         device_type: "tv",
         feature_id: featureId,
@@ -3069,7 +3069,7 @@ const TVs = () => {
     }
 
     try {
-      fetch("https://api.apisphere.in/api/public/feature-click", {
+      fetch("https://api.mobilesx.in/api/public/feature-click", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
@@ -3116,7 +3116,7 @@ const TVs = () => {
         null;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.apisphere.in/api/public/product/${pid}/view`, {
+        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
           method: "POST",
         }).catch(() => {});
       }

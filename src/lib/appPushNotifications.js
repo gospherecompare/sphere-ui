@@ -6,7 +6,7 @@ import {
   isFirebaseMessagingSupported,
 } from "./firebase";
 
-const DEFAULT_REMOTE_API_BASE = "https://api.apisphere.in/api";
+const DEFAULT_REMOTE_API_BASE = "https://api.mobilesx.in/api";
 const DEFAULT_LOCAL_API_BASE = "http://localhost:5000/api";
 const DEFAULT_PUSH_TOPIC =
   String(import.meta.env.VITE_PUSH_TOPIC || "").trim() || "news-all";
@@ -23,7 +23,9 @@ const SW_PATH = "/firebase-messaging-sw.js";
 const SW_READY_TIMEOUT_MS = 10000;
 
 const normalizeApiBase = (value = "") =>
-  String(value || "").trim().replace(/\/+$/, "");
+  String(value || "")
+    .trim()
+    .replace(/\/+$/, "");
 
 const buildApiUrl = (base, routePath) => {
   const normalizedBase = normalizeApiBase(base);
@@ -104,7 +106,9 @@ const createRequestError = (message, status, url) => {
 
 const getJson = async (routePath) => {
   const urls = [
-    ...new Set(getApiBaseCandidates().map((base) => buildApiUrl(base, routePath))),
+    ...new Set(
+      getApiBaseCandidates().map((base) => buildApiUrl(base, routePath)),
+    ),
   ];
   let lastError = null;
 
@@ -156,7 +160,9 @@ const getJson = async (routePath) => {
 
 const postJson = async (routePath, body) => {
   const urls = [
-    ...new Set(getApiBaseCandidates().map((base) => buildApiUrl(base, routePath))),
+    ...new Set(
+      getApiBaseCandidates().map((base) => buildApiUrl(base, routePath)),
+    ),
   ];
   let lastError = null;
   let sawRouteMissing = false;
@@ -314,7 +320,8 @@ const getPushServerStatus = async ({ force = false } = {}) => {
           }
         : {
             configured: false,
-            reason: "Update alerts are temporarily unavailable. Please try again later.",
+            reason:
+              "Update alerts are temporarily unavailable. Please try again later.",
           };
 
     writeStoredServerStatus(status);
@@ -322,7 +329,8 @@ const getPushServerStatus = async ({ force = false } = {}) => {
   }
 };
 
-const getStoredToken = () => String(readStoredValue(TOKEN_STORAGE_KEYS, "")).trim();
+const getStoredToken = () =>
+  String(readStoredValue(TOKEN_STORAGE_KEYS, "")).trim();
 
 const setStoredToken = (token = "") => {
   writeStoredValue(TOKEN_STORAGE_KEYS, token ? String(token) : "");
@@ -467,9 +475,12 @@ export const registerForAppPush = async () => {
     if ([502, 503, 504].includes(Number(error?.status))) {
       writeStoredServerStatus({
         configured: false,
-        reason: "Update alerts are temporarily unavailable. Please try again later.",
+        reason:
+          "Update alerts are temporarily unavailable. Please try again later.",
       });
-      throw new Error("Update alerts are temporarily unavailable. Please try again later.");
+      throw new Error(
+        "Update alerts are temporarily unavailable. Please try again later.",
+      );
     }
 
     throw error;
