@@ -5,11 +5,9 @@
     "build": "npm run build",
     "output_directory": "dist"
   },
-  "routes": [
-    {
-      "source": "/<*>",
-      "target": "/index.html",
-      "status": "200"
-    }
-  ]
+  "routes": {
+    "spa_fallback": [
+      "/index.html"
+    ]
+  }
 }
