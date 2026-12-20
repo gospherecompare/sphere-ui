@@ -3,13 +3,13 @@
   "deploy": {
     "install": "npm ci",
     "build": "npm run build",
-    "output_directory": "dist"
+    "output_directory": "dist",
   },
   "routes": {
     "spa_fallback": {
       "source": "/<*>",
       "target": "/index.html",
-      "status": "200"
-    }
-  }
+      "status": 200,
+    },
+  },
 }
