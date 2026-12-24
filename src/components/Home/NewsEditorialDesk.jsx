@@ -13,6 +13,7 @@ const SIDEBAR_TABS = [
 const TOPIC_CHIPS = ["#android", "#samsung", "#apple", "#iphone"];
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kolkata",
   month: "short",
   day: "numeric",
   year: "numeric",

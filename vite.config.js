@@ -225,6 +225,7 @@ const SMARTPHONE_FEATURE_TITLE_MAP = {
 const getSmartphoneFeatureTitle = (slug, fallback = "") =>
   SMARTPHONE_FEATURE_TITLE_MAP[slug] || `Best ${fallback} Smartphones`;
 const NEWS_DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
   day: "2-digit",
   month: "short",
   year: "numeric",
@@ -2765,6 +2766,7 @@ const formatNewsPrerenderDate = (value = "") => {
   const date = parseNewsDate(value);
   if (!date) return "";
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
     month: "short",
     day: "numeric",
     year: "numeric",

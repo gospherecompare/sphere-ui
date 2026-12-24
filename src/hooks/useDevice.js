@@ -315,9 +315,13 @@ export function useDevice({ resources = ALL_DEVICE_RESOURCES } = {}) {
     refreshLaptops,
     homeAppliances: state.homeAppliances,
     homeAppliancesLoading: state.homeAppliancesLoading,
+    homeAppliancesLoaded: state.homeAppliancesLoaded,
+    tvCatalogFailed: state.tvCatalogFailed,
     refreshHomeAppliances,
     clearHistory: clearHistoryFn,
     loading: state.loading,
+    smartphonesLoaded: state.loaded,
+    smartphoneCatalogFailed: state.smartphoneCatalogFailed,
     error: state.error,
     refreshDevices,
   };

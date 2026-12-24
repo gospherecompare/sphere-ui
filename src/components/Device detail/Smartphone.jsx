@@ -49,7 +49,7 @@ import {
 import "../../styles/hideScrollbar.css";
 import "../../styles/smartphone-detail.css";
 import SmartphonePhotos from "../ui/SmartphonePhotos";
-import Spinner from "../ui/Spinner";
+import ProductFallback from "../ProductFallback";
 import NotFound from "../Static/NotFound";
 import Breadcrumbs from "../Breadcrumbs";
 import ProductAiSummary from "../Product/ProductAiSummary";
@@ -562,7 +562,8 @@ const MobileDetailCard = () => {
     selectedDevice,
     fetchDevice,
     loading,
-    error,
+    smartphonesLoaded,
+    smartphoneCatalogFailed,
     smartphone,
     smartphoneAll,
     brands,
@@ -723,33 +724,6 @@ const MobileDetailCard = () => {
     location.search,
     location.state,
     navigate,
-    shouldRenderAliasNotFound,
-  ]);
-
-  useEffect(() => {
-    if (shouldRenderAliasNotFound) return;
-    // Resolve smartphone details from the canonical slug instead of query ids
-    // so legacy `?id=` URLs do not become a separate route source.
-    if (routeSlug) {
-      const localDevice = findDeviceBySlug(routeSlug);
-      if (localDevice) return; // already available locally
-
-      // If devices not loaded or currently empty, trigger a refresh
-      if (!Array.isArray(smartphone) || smartphone.length === 0) {
-        // Refresh the full smartphone list so the slug can be resolved locally
-        try {
-          refreshDevices();
-        } catch (e) {
-          // ignore
-        }
-      }
-    }
-    // If nothing else, no-op; the global loader will fetch lists on mount.
-  }, [
-    routeSlug,
-    findDeviceBySlug,
-    refreshDevices,
-    smartphone,
     shouldRenderAliasNotFound,
   ]);
 
@@ -1960,12 +1934,7 @@ const MobileDetailCard = () => {
     },
     [scoreSummary],
   );
-  useEffect(() => {
-    if (error) console.error("Device fetch error:", error);
-  }, [error]);
-
-  // While fetching, show spinner to avoid null access to `mobileData`
-  const showInitialLoading = loading && !mobileData;
+  const showInitialLoading = (!smartphonesLoaded || loading) && !mobileData;
 
   const variants = useMemo(
     () =>
@@ -4576,18 +4545,13 @@ Price: ${price}
     return () => observer.disconnect();
   }, [detailPageSections, showInitialLoading, currentProductId]);
 
-  if (loading && !mobileData) {
-    return (
-      <div className="max-w-4xl mx-auto p-8">
-        <div className="rounded-lg bg-white p-8 text-center ">
-          <Spinner />
-          <div className="text-sm text-gray-500 mt-3">Please wait</div>
-        </div>
-      </div>
-    );
+  if (showInitialLoading) return <ProductFallback />;
+
+  if (!mobileData && (smartphoneCatalogFailed || !smartphone?.length)) {
+    return <ProductFallback retry={refreshDevices} />;
   }
 
-  if (!loading && !mobileData) {
+  if (!mobileData) {
     return (
       <div className="max-w-4xl mx-auto p-4">
         <div className="rounded-lg bg-white p-8 text-center ">
@@ -5069,18 +5033,6 @@ Price: ${price}
 
   if (shouldRenderAliasNotFound) {
     return <NotFound />;
-  }
-
-  // If initial loading state (no mobileData yet), render spinner now
-  if (showInitialLoading) {
-    return (
-      <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
-        <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
-          <Spinner />
-          <div className="text-sm text-gray-500 mt-3">Please wait</div>
-        </div>
-      </div>
-    );
   }
 
   return (

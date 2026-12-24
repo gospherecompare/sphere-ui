@@ -54,7 +54,7 @@ import {
 } from "react-icons/fa";
 
 import "../../styles/hideScrollbar.css";
-import Spinner from "../ui/Spinner";
+import ProductFallback from "../ProductFallback";
 import { tvMeta } from "../../constants/meta";
 import useStoreLogos from "../../hooks/useStoreLogos";
 import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
@@ -199,7 +199,7 @@ const TVDetailCard = () => {
   const [expandedSpecSections, setExpandedSpecSections] = useState({});
   // Review form removed
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [applianceData, setApplianceData] = useState(null);
   const navigate = useNavigate();
 
@@ -228,6 +228,8 @@ const TVDetailCard = () => {
   const {
     homeAppliances,
     homeAppliancesLoading,
+    homeAppliancesLoaded,
+    tvCatalogFailed,
     refreshHomeAppliances,
     brands,
   } = useDevice({ resources: ["tvs", "brands"] });
@@ -641,6 +643,7 @@ const TVDetailCard = () => {
 
   useEffect(() => {
     setLoading(true);
+    if (!homeAppliancesLoaded || homeAppliancesLoading) return;
     setApplianceData(null);
     let cancelled = false;
 
@@ -787,7 +790,7 @@ const TVDetailCard = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [location.search, homeAppliances, routeProductId, routeSlug]);
+  }, [location.search, homeAppliances, homeAppliancesLoaded, homeAppliancesLoading, routeProductId, routeSlug]);
 
   // Redirect to canonical SEO-friendly appliance URL when data is available
   useEffect(() => {
@@ -2282,23 +2285,15 @@ const TVDetailCard = () => {
     );
   };
 
-  if (loading) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-        <div className="flex flex-col items-center gap-4 rounded-2xl px-8 py-6 shadow-xl">
-          <Spinner
-            size={40}
-            className="border-4 border-cyan-500 border-t-blue-500"
-          />
-          <p className="text-lg font-bold text-white tracking-wide">
-            Loading Product Details...
-          </p>
-        </div>
-      </div>
-    );
+  if (!homeAppliancesLoaded || homeAppliancesLoading || loading) {
+    return <ProductFallback />;
   }
 
-  if (!loading && !applianceData) {
+  if (!applianceData && (tvCatalogFailed || !homeAppliances?.length)) {
+    return <ProductFallback retry={refreshHomeAppliances} />;
+  }
+
+  if (!applianceData) {
     return (
       <div className="mx-auto max-w-7xl w-full px-2 py-4 sm:px-4 sm:py-6 lg:px-6 lg:py-8">
         <div className="rounded-2xl border border-slate-100 bg-white p-12 text-center shadow-[0_2px_2px_rgba(0,0,0,0.1)]">

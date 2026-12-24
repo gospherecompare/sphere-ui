@@ -17,6 +17,7 @@ import MobileBottomNavigation from "./components/ui/MobileBottomNavigation";
 import AiChat from "./components/AiChat";
 import AppPushOptInPrompt from "./components/ui/AppPushOptInPrompt";
 import RouteExperience from "./components/ui/RouteExperience";
+import ProductFallback from "./components/ProductFallback";
 import { useDevice } from "./hooks/useDevice";
 import {
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
@@ -244,7 +245,7 @@ function App() {
         <aside className="hidden xl:block absolute right-45 top-20 h-40 z-30 w-[170px]">
           {/* BannerSlot disabled (incomplete). */}
         </aside>
-        <React.Suspense fallback={null}>
+        <React.Suspense fallback={<ProductFallback routePending />}>
           <RouteBreadcrumbs />
           <Routes>
             {/* Home */}

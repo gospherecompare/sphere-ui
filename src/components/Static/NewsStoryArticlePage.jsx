@@ -44,6 +44,7 @@ import { buildNewsArticleSeo } from "../../utils/newsSeo";
 const SITE_ORIGIN = "https://mobilesx.in";
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kolkata",
   month: "short",
   day: "numeric",
   year: "numeric",

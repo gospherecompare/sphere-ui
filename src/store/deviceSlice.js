@@ -1020,6 +1020,8 @@ const initialState = {
   loading: false,
   error: null,
   loaded: false,
+  smartphoneCatalogFailed: false,
+  tvCatalogFailed: false,
   networkingLoading: false,
   networkingLoaded: false,
   homeAppliancesLoading: false,
@@ -1162,10 +1164,12 @@ const deviceSlice = createSlice({
     builder
       .addCase(fetchSmartphones.pending, (state) => {
         state.loading = true;
+        state.smartphoneCatalogFailed = false;
         state.error = null;
       })
       .addCase(fetchSmartphones.fulfilled, (state, action) => {
         const page = action.payload?.items || action.payload || [];
+        state.smartphoneCatalogFailed = false;
         state.smartphone = page;
         state.smartphoneAll = page;
         state.smartphonePagination = action.payload?.pagination || null;
@@ -1174,6 +1178,7 @@ const deviceSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchSmartphones.rejected, (state, action) => {
+        state.smartphoneCatalogFailed = true;
         state.loading = false;
         state.loaded = true;
         state.error =
@@ -1300,14 +1305,17 @@ const deviceSlice = createSlice({
     builder
       .addCase(fetchHomeAppliances.pending, (state) => {
         state.homeAppliancesLoading = true;
+        state.tvCatalogFailed = false;
         state.error = null;
       })
       .addCase(fetchHomeAppliances.fulfilled, (state, action) => {
         state.homeAppliances = action.payload || [];
+        state.tvCatalogFailed = false;
         state.homeAppliancesLoading = false;
         state.homeAppliancesLoaded = true;
       })
       .addCase(fetchHomeAppliances.rejected, (state, action) => {
+        state.tvCatalogFailed = true;
         state.homeAppliancesLoading = false;
         state.homeAppliancesLoaded = true;
         state.error =
