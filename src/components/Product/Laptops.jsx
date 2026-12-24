@@ -1,4 +1,5 @@
 // src/components/LaptopList.jsx
+import { trackFeatureClick, trackProductView } from "../../utils/deferredAnalytics";
 import React, { useState, useEffect, useMemo } from "react";
 import SEO from "../SEO";
 import {
@@ -1441,41 +1442,9 @@ const Laptops = () => {
     return count;
   };
 
-  const trackFeatureClick = (featureId) => {
-    try {
-      const url = "https://api.mobilesx.in/api/public/feature-click";
-      const body = new URLSearchParams({
-        device_type: "laptop",
-        feature_id: featureId,
-      });
-      if (navigator && typeof navigator.sendBeacon === "function") {
-        navigator.sendBeacon(url, body);
-        return;
-      }
-    } catch {
-      // fall back to fetch
-    }
-
-    try {
-      fetch("https://api.mobilesx.in/api/public/feature-click", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-        },
-        body: new URLSearchParams({
-          device_type: "laptop",
-          feature_id: featureId,
-        }),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
-  };
-
   const setFeatureParam = (featureId) => {
     const sp = stripLaptopSeoQueryParams(search || "");
-    if (featureId) trackFeatureClick(featureId);
+    if (featureId) trackFeatureClick("laptop", featureId);
     navigate(
       buildLaptopListingPath({
         brand: routeBrandSlug,
@@ -1503,9 +1472,7 @@ const Laptops = () => {
       const rawPid = device.product_id ?? device.productId ?? device.id;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
-          method: "POST",
-        }).catch(() => {});
+        trackProductView(pid);
       }
     } catch {}
   };

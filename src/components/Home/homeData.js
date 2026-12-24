@@ -248,6 +248,7 @@ export const productRowsFromPayload = (payload) => {
     payload?.latest,
     payload?.launches,
     payload?.smartphones,
+    payload?.tvs,
     payload?.products,
     payload?.results,
     payload?.data,

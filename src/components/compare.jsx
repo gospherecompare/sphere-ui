@@ -44,16 +44,25 @@ import useDevice from "../hooks/useDevice";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import normalizeProduct from "../utils/normalizeProduct";
 import SEO from "./SEO";
+import NewsPhoneBrowse from "./News/NewsPhoneBrowse";
+import {
+  CompareBuilder,
+  CompareHeader,
+  CompareMatchups,
+  ComparePicker,
+  ComparisonTable,
+} from "./ui/CompareWorkspace";
 import {
   createWebApplicationSchema,
   createItemListSchema,
-  createProductSchema,
 } from "../utils/schemaGenerators";
 import { buildListSeoKeywords } from "../utils/seoKeywordBuilder";
 import { normalizeSeoTitle } from "../utils/seoTitle";
 import { toCanonicalPageUrl } from "../utils/publicUrl";
 import { readPreloadedApiResponse } from "../utils/preloadedApi";
 import { buildCanonicalComparePathFromDevices } from "../utils/compareRoutes";
+import { siteComparisonPath } from "../utils/publicUrl";
+import { createProductPath } from "../utils/slugGenerator";
 import { normalizeApiBaseUrl } from "../utils/apiUrl";
 
 const Search = FaSearch;
@@ -912,7 +921,7 @@ const MobileCompare = () => {
   const [catalogVisibleCount, setCatalogVisibleCount] = useState(6);
   const [isComparing, setIsComparing] = useState(false);
   const [showCatalogModal, setShowCatalogModal] = useState(false);
-  const [activeCatalogSlot, setActiveCatalogSlot] = useState(0);
+  const [popularPairs, setPopularPairs] = useState([]);
   const [sharedDescription, setSharedDescription] = useState("");
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [modalDevice, setModalDevice] = useState(null);
@@ -931,6 +940,7 @@ const MobileCompare = () => {
 
   const {
     devices: availableDevices = [],
+    brands = [],
     loading,
     getDevice,
   } = useDevice({
@@ -1018,12 +1028,7 @@ const MobileCompare = () => {
     [activeDevices],
   );
 
-  const openCatalogPanel = (_slotIndex = activeDevices.length) => {
-    const safeSlot = Math.max(
-      0,
-      Math.min(activeDevices.length, maxDevices - 1),
-    );
-    setActiveCatalogSlot(safeSlot);
+  const openCatalogPanel = () => {
     setSearchQuery("");
     setShowCatalogModal(true);
     requestAnimationFrame(() => {
@@ -1297,7 +1302,10 @@ const MobileCompare = () => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         if (!cancelled) {
-          setPublishedComparePage(data?.page || null);
+          const page = data?.page;
+          setPublishedComparePage(page?.route_path
+            ? { ...page, route_path: siteComparisonPath(page.route_path) }
+            : page || null);
         }
       } catch {
         if (!cancelled) {
@@ -2250,6 +2258,22 @@ const MobileCompare = () => {
           const rows = Array.isArray(comparedJson?.mostCompared)
             ? comparedJson.mostCompared
             : [];
+
+          const pairs = rows
+            .filter((row) =>
+              row.product_type === "smartphone" &&
+              row.compared_product_type === "smartphone" &&
+              row.product_name && row.compared_product_name,
+            )
+            .slice(0, 3)
+            .map((row) => {
+              const phones = [
+                { id: row.product_id, name: row.product_name, image: row.product_image },
+                { id: row.compared_product_id, name: row.compared_product_name, image: row.compared_product_image },
+              ];
+              return { phones, path: buildCanonicalComparePathFromDevices({ devices: phones }) };
+            });
+          setPopularPairs(pairs);
 
           const compareMap = {};
           rows.forEach((row) => {
@@ -4055,7 +4079,11 @@ const MobileCompare = () => {
       const all = [...comparedDevices, ...selectedDevices];
       all.forEach((d) => {
         if (d?.id == null) return;
-        if (next[d.id] === undefined) next[d.id] = 0;
+        if (next[d.id] === undefined) {
+          next[d.id] = d.productType === "tv"
+            ? normalizeVariantIndex(d.selectedVariantIndex)
+            : 0;
+        }
       });
       Object.keys(next).forEach((k) => {
         if (!all.some((d) => String(d.id) === String(k))) {
@@ -4446,62 +4474,30 @@ const MobileCompare = () => {
     ],
   );
 
-  const compareSchemaJson = useMemo(() => {
-    const schema = createWebApplicationSchema({
-      name: normalizedMetaTitle,
-      description: metaDescription,
-      url: canonicalCompareUrl,
-      applicationCategory: "UtilityApplication",
-    });
-    return JSON.stringify(schema);
-  }, [normalizedMetaTitle, metaDescription, canonicalCompareUrl]);
-
-  const compareItemListSchemaJson = useMemo(() => {
-    if (!Array.isArray(activeDevices) || activeDevices.length < 2) return null;
-
-    const schema = createItemListSchema({
+  const compareSchema = useMemo(() => {
+    const page = {
       name: normalizedMetaTitle,
       url: canonicalCompareUrl,
       description: metaDescription,
-      items: activeDevices.map((device) => ({
-        name: device?.name || device?.model || device?.title || "",
-        image:
-          device?.image ||
-          (Array.isArray(device?.images) ? device.images[0] : ""),
-        url: canonicalCompareUrl,
-      })),
-    });
-    return JSON.stringify(schema);
-  }, [
-    activeDevices,
-    normalizedMetaTitle,
-    metaDescription,
-    canonicalCompareUrl,
-  ]);
-
-  const compareProductSchemasJson = useMemo(() => {
-    if (!Array.isArray(activeDevices) || activeDevices.length < 2) return [];
-
-    return activeDevices
-      .map((device) => {
-        const name = device?.name || device?.model || device?.title || "";
-        if (!name) return null;
-        const price = resolveLowestPriceForSeo(device);
-        const schema = createProductSchema({
-          name,
-          description: `${name} price, specifications, and comparison details on MobilesX.`,
-          image:
-            device?.image ||
-            (Array.isArray(device?.images) ? device.images[0] : ""),
-          url: canonicalCompareUrl,
-          brand: device?.brand || "",
-          price: price != null ? price : undefined,
-          priceCurrency: "INR",
-        });
-        return JSON.stringify(schema);
-      })
-      .filter(Boolean);
-  }, [activeDevices, canonicalCompareUrl]);
+    };
+    const schemas = [createWebApplicationSchema({ ...page, applicationCategory: "UtilityApplication" })];
+    if (Array.isArray(activeDevices) && activeDevices.length >= 2) {
+      schemas.push(createItemListSchema({
+        ...page,
+        items: activeDevices.map((device) => {
+          const name = device.name || device.model || device.title || "";
+          const type = String(device.product_type || device.deviceType || "").toLowerCase();
+          const category = /tv|television/.test(type) ? "tvs" : type.includes("network") ? "networking" : "smartphones";
+          return {
+            name,
+            image: device.image || device.images?.[0],
+            url: createProductPath(category, name),
+          };
+        }),
+      }));
+    }
+    return schemas;
+  }, [activeDevices, normalizedMetaTitle, metaDescription, canonicalCompareUrl]);
 
   const effectiveCatalogCategoryValue =
     catalogLockedType || catalogCategoryFilter;
@@ -4934,9 +4930,6 @@ const MobileCompare = () => {
     if (!item?.base) return;
     addDevice(item.base, item.variantIndex ?? 0);
     setSearchQuery("");
-    setActiveCatalogSlot((slot) =>
-      Math.min(maxDevices - 1, Math.max(slot + 1, activeDevices.length + 1)),
-    );
     requestAnimationFrame(() => {
       catalogSearchInputRef.current?.focus();
     });
@@ -6084,579 +6077,166 @@ const MobileCompare = () => {
     ).length + (compareInsights.warnings?.length || 0),
   );
 
-  const comparisonPickerModal = showCatalogModal ? (
-    <div
-      className="hc-picker-backdrop fixed inset-0 z-[1000] flex items-end justify-center p-0 sm:items-center sm:p-5"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) closeCatalogModal();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="compare-picker-title"
-        className="hc-picker-modal flex max-h-[100dvh] w-full flex-col overflow-hidden shadow-2xl sm:max-h-[min(820px,calc(100vh-40px))] sm:max-w-[700px] sm:rounded-[22px]"
-      >
-        <header className="hc-picker-header flex items-start justify-between gap-4 border-b px-4 py-4 sm:px-6 sm:py-5">
-          <div>
-            <h2
-              id="compare-picker-title"
-              className="bg-gradient-to-r from-blue-600 via-violet-500 to-orange-500 bg-clip-text text-2xl font-black tracking-[-0.03em] text-transparent sm:text-3xl"
-            >
-              Comparison
-            </h2>
-            <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-              Select two to {maxDevices} phones, then start the side-by-side
-              comparison.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={closeCatalogModal}
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-900"
-            aria-label="Close comparison picker"
+  const canCompare = activeDevices.length >= MIN_DEVICES;
+  const showResults = isComparing && canCompare;
+  const removeSelection = (id) => {
+    if (activeDevices.length === 1 && isComparing) {
+      clearAll();
+    } else if (isComparing) {
+      removeComparedDevice(id);
+    } else {
+      removeDevice(id);
+    }
+  };
+
+  const cards = compareSummaryCards.map(({ device, price, selectedVariant }) => {
+    const name = getDeviceName(device);
+    const selectedIndex = normalizeVariantIndex(
+      variantSelection[device.id] ?? device.selectedVariantIndex ?? 0,
+    );
+    const variants = Array.isArray(device.variants) ? device.variants : [];
+    const offers = getStoreRowsForDevice(device);
+    const variantLabel = (variant, index) => {
+      const size = device.productType === "tv" && device._raw?.variants?.[index]?.screen_size;
+      return size || formatVariantCompactLabel(variant, index);
+    };
+    return {
+      id: device.id,
+      device,
+      name,
+      image: getPrimaryImage(device),
+      price: price ? formatPrice(price) : "Price unavailable",
+      stores: offers.length
+        ? offers.map((offer) => ({
+            ...offer,
+            label: offer.price ? formatPrice(offer.price) : "",
+          }))
+        : [{ storeName: "Selected variant", label: price ? formatPrice(price) : "Not listed" }],
+      variant: variants.length > 1 ? (
+        <label className="relative mt-1 inline-flex max-w-full items-center gap-1 border-b border-slate-200 py-1 text-xs font-medium text-slate-600 focus-within:outline-2 focus-within:outline-blue-600">
+          <span aria-hidden="true" className="text-balance">
+            {variantLabel(variants[selectedIndex], selectedIndex)}
+          </span>
+          <span aria-hidden="true">▾</span>
+          <select
+            aria-label={`Change ${name} variant`}
+            value={selectedIndex}
+            onChange={(event) => updateVariantSelection(device, event.target.value)}
+            className="absolute inset-0 h-full w-full opacity-0"
           >
-            <X className="h-5 w-5" />
-          </button>
-        </header>
+            {variants.map((variant, index) => (
+              <option key={index} value={index}>
+                {variantLabel(variant, index)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <span className="mt-1 block text-xs text-slate-500">
+          {selectedVariant
+            ? variantLabel(selectedVariant, selectedIndex)
+            : getQuickMemoryText(device)}
+        </span>
+      ),
+    };
+  });
 
-        <div className="hc-picker-body min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
-          {Array.from({ length: maxDevices }, (_, slotIndex) => {
-            const device = activeDevices[slotIndex];
-            const variant = device ? getSelectedVariant(device) : null;
-            const selectedIndex = device
-              ? normalizeVariantIndex(
-                  variantSelection[device.id] ??
-                    device.selectedVariantIndex ??
-                    0,
-                )
-              : 0;
-            const isActiveEmptySlot =
-              !device && activeCatalogSlot === slotIndex;
-
-            return (
-              <React.Fragment key={`picker-slot-${slotIndex}`}>
-                <div className="relative">
-                  {device ? (
-                    <div className="flex min-h-[66px] items-center gap-3 rounded-[12px] border border-slate-200 bg-white px-3 py-2.5 shadow-[0_6px_20px_rgba(15,23,42,0.05)]">
-                      <div className="flex h-11 w-10 flex-none items-center justify-center rounded-[8px] bg-slate-50 p-1">
-                        <img
-                          src={getPrimaryImage(device) || null}
-                          alt={getDeviceName(device)}
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-black text-slate-950 sm:text-base">
-                          {getDeviceName(device)}
-                        </p>
-                        <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
-                          {variant
-                            ? formatVariantCompactLabel(variant, selectedIndex)
-                            : getQuickMemoryText(device)}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          isComparing
-                            ? removeComparedDevice(device.id)
-                            : removeDevice(device.id)
-                        }
-                        className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                        aria-label={`Remove ${getDeviceName(device)}`}
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <input
-                        ref={isActiveEmptySlot ? catalogSearchInputRef : null}
-                        type="search"
-                        value={isActiveEmptySlot ? searchQuery : ""}
-                        onFocus={() => {
-                          setActiveCatalogSlot(slotIndex);
-                          setSearchQuery("");
-                        }}
-                        onChange={(event) => {
-                          setActiveCatalogSlot(slotIndex);
-                          setSearchQuery(event.target.value);
-                        }}
-                        placeholder="Search phones for compare..."
-                        autoComplete="off"
-                        aria-expanded={isActiveEmptySlot && hasModalSearchQuery}
-                        className={`h-14 w-full rounded-[12px] border bg-white pl-11 pr-4 text-sm font-semibold text-slate-800 outline-none transition placeholder:font-medium placeholder:text-slate-400 ${
-                          isActiveEmptySlot
-                            ? "border-blue-400 ring-4 ring-blue-50"
-                            : "border-slate-200 focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
-                        }`}
-                      />
-
-                      {isActiveEmptySlot && hasModalSearchQuery ? (
-                        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-[270px] overflow-y-auto rounded-[12px] border border-slate-200 bg-white p-1.5 shadow-[0_20px_55px_rgba(15,23,42,0.18)]">
-                          <p className="px-3 pb-1.5 pt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
-                            Search results
-                          </p>
-                          {modalSearchResults.map((item) => {
-                            const base = item.base;
-                            const variantItem = item.variant;
-                            const variantIndex = item.variantIndex ?? 0;
-                            const productId = getResolvedProductId(base);
-                            const price = getCardPrice(base, variantItem);
-                            return (
-                              <button
-                                key={`picker-result-${productId ?? getDeviceName(base)}-${variantIndex}`}
-                                type="button"
-                                onClick={() => handleCatalogSelection(item)}
-                                className="flex w-full items-center gap-3 rounded-[9px] px-3 py-2.5 text-left transition hover:bg-blue-50"
-                              >
-                                <div className="flex h-10 w-9 flex-none items-center justify-center rounded-[7px] bg-slate-50 p-1">
-                                  <img
-                                    src={getPrimaryImage(base) || null}
-                                    alt=""
-                                    className="h-full w-full object-contain"
-                                  />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-sm font-bold text-slate-900">
-                                    {getDeviceName(base)}
-                                  </p>
-                                  <p className="mt-0.5 truncate text-[10px] font-medium text-slate-500">
-                                    {formatVariantCompactLabel(
-                                      variantItem,
-                                      variantIndex,
-                                    )}
-                                  </p>
-                                </div>
-                                <span className="flex-none text-xs font-black text-slate-700">
-                                  {price ? formatPrice(price) : ""}
-                                </span>
-                              </button>
-                            );
-                          })}
-                          {modalSearchResults.length === 0 ? (
-                            <div className="px-4 py-8 text-center">
-                              <p className="text-sm font-bold text-slate-700">
-                                No phones found
-                              </p>
-                              <p className="mt-1 text-xs text-slate-500">
-                                Try another phone or brand name.
-                              </p>
-                            </div>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-
-                {slotIndex < maxDevices - 1 ? (
-                  <div className="flex h-9 items-center justify-center">
-                    <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-slate-300 bg-white px-1 text-[10px] font-black text-slate-950">
-                      VS
-                    </span>
-                  </div>
-                ) : null}
-              </React.Fragment>
-            );
-          })}
-        </div>
-
-        <footer className="hc-picker-footer border-t px-4 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={startComparison}
-            disabled={activeDevices.length < MIN_DEVICES}
-            className={`inline-flex h-12 w-full items-center justify-center rounded-[10px] text-sm font-black transition ${
-              activeDevices.length >= MIN_DEVICES
-                ? "bg-blue-600 text-white hover:bg-blue-700"
-                : "cursor-not-allowed bg-slate-300 text-white"
-            }`}
-          >
-            {activeDevices.length >= MIN_DEVICES
-              ? `Compare ${activeDevices.length} Phones`
-              : "Select at least 2 phones"}
-          </button>
-          <p className="mt-2 text-center text-[11px] font-medium text-slate-500">
-            {activeDevices.length >= MIN_DEVICES
-              ? `You can add ${Math.max(0, maxDevices - activeDevices.length)} more phone${maxDevices - activeDevices.length === 1 ? "" : "s"}.`
-              : `${MIN_DEVICES - activeDevices.length} more phone${MIN_DEVICES - activeDevices.length === 1 ? "" : "s"} needed to compare.`}
-          </p>
-        </footer>
-      </section>
-    </div>
-  ) : null;
+  const showPhoneLinks = !catalogLockedType || catalogLockedType === "smartphone";
+  const pickerItems = hasModalSearchQuery ? modalSearchResults : visibleCatalogDevices;
+  const picker = {
+    phone: showPhoneLinks,
+    hasCatalogue: availableDevices.length > 0,
+    count: activeDevices.length,
+    limit: maxDevices,
+    remaining: visibleRemainingSlots,
+    query: searchQuery,
+    onQuery: setSearchQuery,
+    onPick: handleCatalogSelection,
+    inputRef: catalogSearchInputRef,
+    listRef: searchResultsRef,
+    loading,
+    onMore: !hasModalSearchQuery && filteredDevices.length > pickerItems.length
+      ? () => setCatalogVisibleCount((count) => count + 12)
+      : null,
+    items: pickerItems.map((item) => {
+      const { base, variant, variantIndex } = item;
+      const id = getDeviceKey(base);
+      const price = getCardPrice(base, variant);
+      return {
+        item,
+        id,
+        name: getDeviceName(base),
+        image: getPrimaryImage(base),
+        detail: variant ? formatVariantCompactLabel(variant, variantIndex) : base.brand,
+        price: price ? formatPrice(price) : "",
+        selected: activeDeviceIdSet.has(id),
+        disabled: getResolvedProductType(base) === "smartphone" &&
+          getCompareLimitForDevices([...activeDevices, base]) <= activeDevices.length,
+      };
+    }),
+  };
 
   return (
-    <main className="hooks-compare-page pb-16 max-[720px]:pb-0">
+    <main className="mx-compare-page min-h-screen min-w-0 text-slate-900">
       <SEO
         title={normalizedMetaTitle}
         description={metaDescription}
         url={canonicalCompareUrl}
-        schema={compareSchemaJson}
-      >
-        {compareItemListSchemaJson ? (
-          <script type="application/ld+json">
-            {compareItemListSchemaJson}
-          </script>
-        ) : null}
-        {compareProductSchemasJson.map((json, index) => (
-          <script
-            key={`compare-product-schema-${index}`}
-            type="application/ld+json"
-          >
-            {json}
-          </script>
-        ))}
-      </SEO>
+        schema={compareSchema}
+      />
 
-      <div className="hc-shell pt-5 lg:pt-7">
-        <nav className="flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs font-semibold text-slate-500 hide-scrollbar">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="hover:text-blue-600"
-          >
-            Home
-          </button>
-          <ChevronRight className="h-3 w-3 text-slate-300" />
-          <span className="text-blue-600">Compare</span>
-        </nav>
+      <div className="mx-auto w-full min-w-0 max-w-[1360px] px-0 pb-10 pt-4 sm:px-5 sm:pb-14 sm:pt-6 lg:px-6 xl:px-8">
+        <CompareHeader
+          phone={showPhoneLinks}
+          title={isSeoCompareRoute ? seoSelectedNames.join(" vs ") : ""}
+          description={isSeoCompareRoute ? metaDescription : ""}
+          count={cards.length}
+          limit={maxDevices}
+          onAdd={openCatalogPanel}
+          onShare={shareComparison}
+          onClear={clearAll}
+        />
 
-        <header className="hc-section flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <p className="hc-eyebrow">MobilesX comparison intelligence</p>
-            <h1 className="hc-heading font-[Space_Grotesk]">
-              Compare smartphones side by side
-            </h1>
-            <p className="hc-copy">
-              {isComparing && activeDevices.length >= MIN_DEVICES
-                ? `${activeDevices.map((device) => getDeviceName(device)).join(" vs ")} — compare price, performance, camera, battery, launch timing and complete specifications in one decision-focused view.`
-                : "Select two to four phones. MobilesX will explain meaningful differences, the newer choice, category leaders, price value and the trade-offs you make."}
-            </p>
-          </div>
-
-          <div className="hc-top-actions">
-            {isComparing && activeDevices.length < maxDevices ? (
-              <button
-                type="button"
-                onClick={() => openCatalogPanel(activeDevices.length)}
-                className="hc-action hc-action--primary"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add phone
-              </button>
-            ) : null}
-            {activeDevices.length > 0 ? (
-              <button
-                type="button"
-                onClick={shareComparison}
-                className="hc-action"
-              >
-                <Share2 className="h-3.5 w-3.5" /> Share
-              </button>
-            ) : null}
-            {activeDevices.length > 0 ? (
-              <button type="button" onClick={clearAll} className="hc-action">
-                <Trash2 className="h-3.5 w-3.5" /> Clear
-              </button>
-            ) : null}
-          </div>
-        </header>
-
-        {!isComparing ? (
-          <section className="hc-section hc-card hc-setup">
-            <div className="hc-setup-grid">
-              {Array.from({ length: maxDevices }, (_, slotIndex) => {
-                const device = activeDevices[slotIndex];
-                if (!device) {
-                  return (
-                    <div key={`setup-slot-${slotIndex}`} className="hc-slot">
-                      <button
-                        type="button"
-                        onClick={() => openCatalogPanel(slotIndex)}
-                        className="hc-slot-add"
-                      >
-                        <span>
-                          <span className="hc-slot-add__icon">
-                            <Plus className="h-6 w-6" />
-                          </span>
-                          <strong className="block text-sm font-black text-slate-900">
-                            Add phone {slotIndex + 1}
-                          </strong>
-                          <span className="mt-1 block text-xs text-slate-500">
-                            Search by phone or brand
-                          </span>
-                        </span>
-                      </button>
-                    </div>
-                  );
-                }
-
-                const variant = getSelectedVariant(device);
-                const selectedIndex = normalizeVariantIndex(
-                  variantSelection[device.id] ??
-                    device.selectedVariantIndex ??
-                    0,
-                );
-                const variants = Array.isArray(device?.variants)
-                  ? device.variants
-                  : [];
-                const price = getCardPrice(device, variant);
-                return (
-                  <article
-                    key={`setup-device-${device.id}`}
-                    className="hc-slot hc-slot--filled"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => removeDevice(device.id)}
-                      className="hc-device__remove"
-                      aria-label={`Remove ${getDeviceName(device)}`}
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                    <div className="hc-device__image !h-[122px] !pt-2">
-                      <img
-                        src={getPrimaryImage(device) || null}
-                        alt={getDeviceName(device)}
-                      />
-                    </div>
-                    <h2 className="hc-device__name !min-h-0 !text-sm">
-                      {getDeviceName(device)}
-                    </h2>
-                    <p className="hc-device__price !text-base">
-                      {price ? formatPrice(price) : "Price unavailable"}
-                    </p>
-                    {variants.length > 1 ? (
-                      <select
-                        value={selectedIndex}
-                        onChange={(event) =>
-                          updateVariantSelection(device, event.target.value)
-                        }
-                      >
-                        {variants.map((item, index) => (
-                          <option
-                            key={`${device.id}-setup-variant-${index}`}
-                            value={index}
-                          >
-                            {formatVariantCompactLabel(item, index)}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <p className="mt-2 text-[11px] font-semibold text-slate-500">
-                        {variant
-                          ? formatVariantCompactLabel(variant, selectedIndex)
-                          : getQuickMemoryText(device)}
-                      </p>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-
-            <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <Info className="h-3.5 w-3.5 text-blue-600" /> Select at least
-                two phones. Every result updates when the selected variant
-                changes.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {activeDevices.length < maxDevices ? (
-                  <button
-                    type="button"
-                    onClick={() => openCatalogPanel(activeDevices.length)}
-                    className="hc-action"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> Add phone
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={startComparison}
-                  disabled={activeDevices.length < MIN_DEVICES}
-                  className={`hc-action hc-action--primary ${activeDevices.length < MIN_DEVICES ? "cursor-not-allowed opacity-45" : ""}`}
-                >
-                  Compare {Math.max(MIN_DEVICES, activeDevices.length)} phones
-                </button>
-              </div>
-            </div>
-          </section>
-        ) : null}
+        {publishedCompareLoading && !cards.length ? (
+          <p role="status" className="py-20 text-center text-slate-500">Loading your comparison…</p>
+        ) : showResults ? (
+          <ComparisonTable
+            cards={cards}
+            sections={studioComparisonTables.filter((section) => section.rows.length)}
+            getValue={getStudioRowValue}
+            onRemove={removeSelection}
+            hideCommon={hideCommonSpecs}
+            onHideCommon={setHideCommonSpecs}
+            heroRef={comparisonHeroRef}
+            condensed={showStickyCompareBar}
+          />
+        ) : (
+          <CompareBuilder
+            cards={cards}
+            picker={picker}
+            canCompare={canCompare}
+            onAdd={openCatalogPanel}
+            onRemove={removeSelection}
+            onCompare={startComparison}
+          />
+        )}
       </div>
 
-      {isComparing && activeDevices.length >= MIN_DEVICES ? (
-        <>
-          <section
-            ref={comparisonHeroRef}
-            className="hc-shell hc-section hc-stage"
-            id="compare-spec-workspace"
-          >
-            <div
-              className="hc-stage-grid"
-              style={{ "--hc-device-count": Math.max(2, activeDevices.length) }}
-            >
-              {compareSummaryCards.map(
-                (
-                  {
-                    device,
-                    price,
-                    selectedVariant,
-                    comparisonScore,
-                    isOverallWinner,
-                  },
-                  deviceIndex,
-                ) => {
-                  const selectedIndex = normalizeVariantIndex(
-                    variantSelection[device.id] ??
-                      device.selectedVariantIndex ??
-                      0,
-                  );
-                  const variants = Array.isArray(device?.variants)
-                    ? device.variants
-                    : [];
-                  return (
-                    <article
-                      key={`studio-device-${device.id}`}
-                      className={`hc-device ${isOverallWinner ? "hc-device--winner" : ""} ${deviceIndex < compareSummaryCards.length - 1 ? "hc-device--with-vs" : ""}`}
-                    >
-                      <span className="hc-device__index">
-                        {deviceIndex + 1}
-                      </span>
-                      {isOverallWinner ? (
-                        <span className="hc-device__badge">
-                          <FaTrophy className="h-3 w-3" /> Best overall
-                        </span>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={() => removeComparedDevice(device.id)}
-                        className="hc-device__remove"
-                        aria-label={`Remove ${getDeviceName(device)}`}
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                      <div className="hc-device__main">
-                        <div className="hc-device__image">
-                          <img
-                            src={getPrimaryImage(device) || null}
-                            alt={getDeviceName(device)}
-                          />
-                        </div>
-                        <div className="hc-device__details">
-                          <p className="hc-device__brand">
-                            {String(
-                              device?.brand ||
-                                device?.manufacturer ||
-                                "Smartphone",
-                            )}
-                          </p>
-                          <h3 className="hc-device__name">
-                            {getDeviceName(device)}
-                          </h3>
-                          <p className="hc-device__variant">
-                            {selectedVariant
-                              ? formatVariantCompactLabel(
-                                  selectedVariant,
-                                  selectedIndex,
-                                )
-                              : getQuickMemoryText(device)}
-                          </p>
-                          <p className="hc-device__price">
-                            {price ? formatPrice(price) : "Price unavailable"}
-                          </p>
-                          <div className="hc-device__score">
-                            <strong>
-                              {formatComparisonScore(comparisonScore)}
-                            </strong>
-                            <span>MobilesX score</span>
-                          </div>
-                        </div>
-                      </div>
-                      {variants.length > 1 ? (
-                        <select
-                          value={selectedIndex}
-                          onChange={(event) =>
-                            updateVariantSelection(device, event.target.value)
-                          }
-                          aria-label={`Change ${getDeviceName(device)} variant`}
-                        >
-                          {variants.map((item, index) => (
-                            <option
-                              key={`${device.id}-studio-variant-${index}`}
-                              value={index}
-                            >
-                              {formatVariantCompactLabel(item, index)}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => openCatalogPanel(deviceIndex)}
-                          className="hc-device__change"
-                        >
-                          Change phone
-                        </button>
-                      )}
-                    </article>
-                  );
-                },
-              )}
-            </div>
-          </section>
-
-          <div
-            className={`hc-compare-toolbar ${showStickyCompareBar ? "is-condensed" : ""}`}
-          >
-            <div className="hc-shell hc-compare-toolbar__inner">
-              <label className="hc-toggle hc-toolbar-toggle">
-                <input
-                  type="checkbox"
-                  checked={hideCommonSpecs}
-                  onChange={(event) => setHideCommonSpecs(event.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                />
-                Hide common features
-              </label>
-              <nav className="hc-view-tabs" aria-label="Comparison categories">
-                {COMPARE_VIEW_TABS.map((tab) => {
-                  const TabIcon = tab.icon;
-                  const active = activeStudioView === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => selectStudioView(tab.id)}
-                      className={`hc-view-tab ${active ? "is-active" : ""}`}
-                    >
-                      <TabIcon className="h-4 w-4" /> {tab.label}
-                    </button>
-                  );
-                })}
-              </nav>
-              <div
-                className="hc-toolbar-devices"
-                aria-hidden={!showStickyCompareBar}
-              >
-                {showStickyCompareBar
-                  ? activeDevices.map((device) => (
-                      <span
-                        key={`toolbar-device-${device.id}`}
-                        className="hc-toolbar-device"
-                      >
-                        <img src={getPrimaryImage(device) || null} alt="" />
-                        <span>{getDeviceName(device)}</span>
-                      </span>
-                    ))
-                  : null}
+      {showResults ? (
+        <details className="mx-compare-analysis hooks-compare-page">
+          <summary className="cursor-pointer px-4 py-4 text-base font-bold text-blue-700">
+            Compare scores, trade-offs and buying advice
+          </summary>
+          <div className="hc-shell grid gap-3 sm:grid-cols-2">
+            {compareSummaryCards.map(({ device, comparisonScore, isOverallWinner }) => (
+              <div key={device.id} className="flex items-center justify-between gap-2 border-b border-slate-200 p-3">
+                <strong>{getDeviceName(device)}</strong>
+                <span className="text-sm text-blue-700">
+                  {isOverallWinner && "Best overall · "}MobilesX score {formatComparisonScore(comparisonScore)}
+                </span>
               </div>
-            </div>
+            ))}
           </div>
-
           <section
             className="hc-shell hc-section hc-analysis-grid"
             id="compare-overview"
@@ -7490,79 +7070,6 @@ const MobileCompare = () => {
             </div>
           </section>
 
-          <section
-            className="hc-shell hc-section hc-card rounded-[20px] p-4 sm:p-5"
-            id="compare-prices"
-          >
-            <div className="hc-section-title">
-              <div>
-                <p className="hc-eyebrow">Current store prices</p>
-                <h2>Check the selected variant before buying</h2>
-                <p>
-                  Store rows remain tied to each selected variant so a cheaper
-                  unrelated configuration does not distort the comparison.
-                </p>
-              </div>
-            </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              {activeDevices.map((device) => {
-                const stores = getStoreRowsForDevice(device);
-                const price = getCardPrice(device, getSelectedVariant(device));
-                return (
-                  <article
-                    key={`stores-${device.id}`}
-                    className="rounded-[14px] border border-slate-200 bg-slate-50/60 p-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={getPrimaryImage(device) || null}
-                        alt=""
-                        className="h-14 w-11 object-contain"
-                      />
-                      <div>
-                        <h3 className="text-sm font-black text-slate-950">
-                          {getDeviceName(device)}
-                        </h3>
-                        <p className="mt-1 text-sm font-black text-blue-600">
-                          {price ? formatPrice(price) : "Price unavailable"}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-4 space-y-2">
-                      {(stores.length
-                        ? stores
-                        : [{ storeName: "Selected variant", price, url: "" }]
-                      ).map((store, index) => (
-                        <div
-                          key={`${device.id}-store-${store.storeName}-${index}`}
-                          className="flex items-center justify-between gap-3 rounded-[9px] bg-white px-3 py-2.5"
-                        >
-                          <span className="text-xs font-bold text-slate-700">
-                            {store.storeName}
-                          </span>
-                          {store.url ? (
-                            <a
-                              href={store.url}
-                              target="_blank"
-                              rel="nofollow sponsored noopener noreferrer"
-                              className="text-xs font-black text-blue-600"
-                            >
-                              {store.price ? formatPrice(store.price) : "View"}
-                            </a>
-                          ) : (
-                            <span className="text-xs font-black text-slate-900">
-                              {store.price ? formatPrice(store.price) : "—"}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
           {suggestedDevices.length ? (
             <section className="hc-shell hc-section">
               <div className="hc-section-title">
@@ -7641,10 +7148,41 @@ const MobileCompare = () => {
               </article>
             </div>
           </section>
-        </>
+        </details>
       ) : null}
 
-      {comparisonPickerModal}
+      {showPhoneLinks && (
+        <div className="mx-compare-discovery">
+          {!cards.length && <CompareMatchups pairs={popularPairs} />}
+          <NewsPhoneBrowse brands={brands.filter((brand) => brand.name).slice(0, 9)} className="mt-8 pb-8" />
+        </div>
+      )}
+
+      {showCatalogModal && (
+        <ComparePicker
+          picker={picker}
+          onClose={closeCatalogModal}
+          onCompare={startComparison}
+          canCompare={canCompare}
+        >
+          {cards.length > 0 && (
+            <div className="flex shrink-0 flex-wrap gap-2 border-b border-slate-100 px-4 py-3">
+              {cards.map((card) => (
+                <button
+                  type="button"
+                  key={card.id}
+                  onClick={() => removeSelection(card.id)}
+                  aria-label={`Remove ${card.name}`}
+                  className="flex max-w-full items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-800"
+                >
+                  <span className="truncate">{card.name}</span>
+                  <X className="h-2.5 w-2.5 shrink-0" />
+                </button>
+              ))}
+            </div>
+          )}
+        </ComparePicker>
+      )}
     </main>
   );
 };

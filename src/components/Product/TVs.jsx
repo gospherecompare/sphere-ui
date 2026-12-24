@@ -1,10 +1,10 @@
 // src/components/HomeApplianceList.jsx
+import { trackFeatureClick, trackProductView } from "../../utils/deferredAnalytics";
 import React, { useState, useEffect, useMemo } from "react";
 import SEO from "../SEO";
 import {
   FaHome,
-  FaFilter,
-  FaTimes,
+  FaChevronDown,
   FaSearch,
   FaStore,
   FaMoneyBill,
@@ -39,7 +39,6 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import useStoreLogos from "../../hooks/useStoreLogos";
 import Spinner from "../ui/Spinner";
 import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
-import ProductDiscoverySections from "../ui/ProductDiscoverySections";
 import { toCanonicalPageUrl } from "../../utils/publicUrl";
 import useDeviceFieldProfiles from "../../hooks/useDeviceFieldProfiles";
 import { useSearchParams } from "react-router-dom";
@@ -71,7 +70,6 @@ import {
 import {
   TV_MAX_PRICE,
   TV_MIN_PRICE,
-  TV_PRICE_STEP,
 } from "../../utils/tvPriceRanges";
 import { isPublishedProduct } from "../../utils/publishedProducts";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
@@ -82,16 +80,74 @@ import MobileListingControls, {
 import MobilesXSpecScore from "../ui/MobileXSpecScore";
 import CategoryListingShell from "../ui/CategoryListingShell";
 import ProductListingCard from "../ui/ProductListingCard";
-import ProductHighlightStrip from "../ui/ProductHighlightStrip";
 import ProductFilterSheet from "../ui/ProductFilterSheet";
 import PopularFeatureFilterSheet from "../ui/PopularFeatureFilterSheet";
-import ProductCardMedia from "../ui/ProductCardMedia";
-import ProductCardIdentity from "../ui/ProductCardIdentity";
-import ProductCardFooter from "../ui/ProductCardFooter";
 import ProductVariantSelector from "../ui/ProductVariantSelector";
-import Breadcrumbs from "../Breadcrumbs";
+import { TvFilterSidebar, TvPriceRange } from "./TvListingFilters";
+import { buildCanonicalComparePathFromDevices } from "../../utils/compareRoutes";
+import "../../styles/tv-listing.css";
 
 const SITE_ORIGIN = "https://mobilesx.in";
+const TV_NEWS_PROPS = {
+  className: "mt-6",
+  detail: true,
+  photosOnly: true,
+  subtitle: "Fresh TV launches, display technology updates, and buying context from the MobilesX news desk.",
+};
+
+const formatTvHighlightValue = (label, value) => {
+  const text = String(value ?? "—").trim() || "—";
+
+  if (label === "Resolution") {
+    const match = text.match(/^(.*?)\s*(\(\s*\d{3,5}\s*[x×]\s*\d{3,5}\s*\))$/i);
+    if (match) {
+      return (
+        <span className="flex flex-col">
+          <span>{match[1].trim()}</span>
+          <span>{match[2].replace(/x/g, "×")}</span>
+        </span>
+      );
+    }
+
+    const normalized = text.replace(/\s*\(\s*/, "\n(");
+    if (normalized.includes("\n")) {
+      return normalized.split("\n").map((part, index) => (
+        <React.Fragment key={`${label}-${index}`}>
+          {index > 0 ? <br /> : null}
+          {part.trim()}
+        </React.Fragment>
+      ));
+    }
+  }
+
+  if (label === "Refresh rate") {
+    const normalized = text.replace(/\s+&\s+/g, " & ");
+    const parts = normalized.split(/\s+&\s+/);
+    if (parts.length === 2) {
+      return (
+        <span className="flex flex-col">
+          <span>{parts[0]}</span>
+          <span>& {parts[1]}</span>
+        </span>
+      );
+    }
+  }
+
+  if (label === "Smart TV") {
+    const match = text.match(/^(.*?)\s+(Built-in|Built In)$/i);
+    if (match) {
+      return (
+        <span className="flex flex-col">
+          <span>{match[1]}</span>
+          <span>{match[2].replace("Built In", "Built-in")}</span>
+        </span>
+      );
+    }
+  }
+
+  return text;
+};
+
 const TV_MOBILE_SORT_OPTIONS = [
   {
     value: "featured",
@@ -116,10 +172,11 @@ const TV_MOBILE_SORT_OPTIONS = [
 ];
 
 // Enhanced Image Carousel
-const ImageCarousel = ({ images = [] }) => {
+const ImageCarousel = ({ images = [], compact = false, altText = "TV" }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const imageFrameClass =
-    "relative flex h-[190px] w-full items-center justify-center overflow-hidden sm:h-[210px] xl:h-[226px]";
+  const imageFrameClass = compact
+    ? "relative flex h-[132px] w-full items-center justify-center overflow-hidden sm:h-[220px]"
+    : "relative flex h-[190px] w-full items-center justify-center overflow-hidden sm:h-[210px] xl:h-[226px]";
   const imageClass = "h-full w-full object-contain p-2";
 
   useEffect(() => {
@@ -147,7 +204,7 @@ const ImageCarousel = ({ images = [] }) => {
         <div className={imageFrameClass}>
           <img
             src={images[0]}
-            alt="product"
+            alt={altText}
             className={imageClass}
             loading="lazy"
           />
@@ -164,7 +221,7 @@ const ImageCarousel = ({ images = [] }) => {
         <div className={`${imageFrameClass} relative`}>
           <img
             src={images[currentIndex]}
-            alt={`product-view-${currentIndex + 1}`}
+            alt={`${altText}, photo ${currentIndex + 1}`}
             className={imageClass}
             loading="lazy"
           />
@@ -1889,6 +1946,8 @@ const TVs = () => {
   const [releaseYearFilterQuery, setReleaseYearFilterQuery] = useState("");
   const [activeTvFilterSection, setActiveTvFilterSection] =
     useState("Search & Brands");
+  const [expandedTvCardDescriptions, setExpandedTvCardDescriptions] = useState({});
+  const [compareIds, setCompareIds] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
   const [showSort, setShowSort] = useState(false);
   const [showPopularFeaturePicker, setShowPopularFeaturePicker] =
@@ -2149,10 +2208,13 @@ const TVs = () => {
       brand: brandArr.length ? brandArr : prev.brand,
       applianceType: typeArr.length ? typeArr : prev.applianceType,
       energyRating: energyArr.length ? energyArr : prev.energyRating,
-      priceRange: {
-        min: !isNaN(priceMin) ? priceMin : prev.priceRange.min,
-        max: !isNaN(priceMax) ? priceMax : prev.priceRange.max,
-      },
+      // A sort-only URL change should keep the range selected in the sheet.
+      priceRange: rawMin || rawMax
+        ? {
+            min: !isNaN(priceMin) ? priceMin : prev.priceRange.min,
+            max: !isNaN(priceMax) ? priceMax : prev.priceRange.max,
+          }
+        : prev.priceRange,
     }));
 
     if (typeParam && !sortParam) {
@@ -2515,6 +2577,10 @@ const TVs = () => {
       params.delete("type");
       params.delete("q");
       params.delete("energy");
+      params.delete("priceMin");
+      params.delete("priceMax");
+      params.delete("minPrice");
+      params.delete("maxPrice");
       if (sortBy && sortBy !== "featured") {
         params.set("sort", sortBy);
       } else {
@@ -2563,6 +2629,7 @@ const TVs = () => {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
+        aria-label={placeholder}
         className="h-11 w-full rounded-xl border border-blue-200 bg-transparent pl-10 pr-4 text-[13px] font-medium text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-blue-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
       />
     </div>
@@ -2583,39 +2650,41 @@ const TVs = () => {
       );
     }
     return (
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-2">
         {items.map((item) => {
           const value = typeof item === "object" ? item.value : item;
           const label = typeof item === "object" ? item.label : item;
           const selected = selectedValues.includes(value);
           const meta = metaFor ? metaFor(item) : null;
           return (
-            <button
+            <label
               key={String(value)}
-              type="button"
-              onClick={() => onToggle(value)}
-              className={`flex min-h-11 items-center justify-between gap-3 rounded-xl border px-3.5 text-left transition ${
+              className={`group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
                 selected
-                  ? "border-blue-500 bg-blue-50 text-blue-700"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50"
+                  ? "border-blue-300 bg-blue-50 text-blue-700"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-slate-50"
               }`}
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <span
-                  className={`grid h-4 w-4 shrink-0 place-items-center rounded-md border ${selected ? "border-blue-500 bg-blue-600 text-white" : "border-slate-300 bg-white"}`}
-                >
+              <span className="flex min-w-0 items-center gap-2">
+                <span className={`grid h-4.5 w-4.5 shrink-0 place-items-center rounded-md border text-[9px] transition ${selected ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white text-transparent group-hover:border-blue-300"}`}>
                   {selected ? (
                     <span className="text-[9px] font-black">✓</span>
                   ) : null}
                 </span>
-                <span className="truncate text-[12px] font-bold">{label}</span>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={() => onToggle(value)}
+                  className="sr-only"
+                />
+                <span className="min-w-0 truncate text-[13px] font-bold">{label}</span>
               </span>
               {meta != null ? (
-                <span className="text-[10px] font-bold text-slate-400">
+                <span className={`shrink-0 text-[10px] font-bold ${selected ? "text-blue-500" : "text-slate-400"}`}>
                   {meta}
                 </span>
               ) : null}
-            </button>
+            </label>
           );
         })}
       </div>
@@ -2685,69 +2754,11 @@ const TVs = () => {
           : 0,
       icon: FaMoneyBill,
       content: (
-        <div className="space-y-5">
-          <div>
-            <h4 className="text-[18px] font-black tracking-[-0.02em] text-slate-950">
-              Price Range
-            </h4>
-            <p className="mt-1 text-[12px] font-medium text-slate-500">
-              Set your TV budget
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-4">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                Budget range
-              </span>
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-black text-blue-700">
-                {formatRupeeNumber(filters.priceRange.min)} –{" "}
-                {formatRupeeNumber(filters.priceRange.max)}
-              </span>
-            </div>
-            <div className="relative h-8">
-              <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-200" />
-              <div
-                className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-blue-600"
-                style={{
-                  left: `${((filters.priceRange.min - MIN_PRICE) / (MAX_PRICE - MIN_PRICE)) * 100}%`,
-                  width: `${((filters.priceRange.max - filters.priceRange.min) / (MAX_PRICE - MIN_PRICE)) * 100}%`,
-                }}
-              />
-              <input
-                type="range"
-                min={MIN_PRICE}
-                max={MAX_PRICE}
-                step={TV_PRICE_STEP}
-                value={filters.priceRange.min}
-                onChange={(e) =>
-                  updatePriceRange(
-                    Number(e.target.value),
-                    filters.priceRange.max,
-                  )
-                }
-                className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
-              />
-              <input
-                type="range"
-                min={MIN_PRICE}
-                max={MAX_PRICE}
-                step={TV_PRICE_STEP}
-                value={filters.priceRange.max}
-                onChange={(e) =>
-                  updatePriceRange(
-                    filters.priceRange.min,
-                    Number(e.target.value),
-                  )
-                }
-                className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
-              />
-            </div>
-            <div className="mt-3 flex justify-between text-[10px] font-semibold text-slate-400">
-              <span>{formatRupeeNumber(MIN_PRICE)}</span>
-              <span>{formatRupeeNumber(MAX_PRICE)}</span>
-            </div>
-          </div>
-        </div>
+        <TvPriceRange
+          range={filters.priceRange}
+          devices={resolvedVariantCards}
+          onChange={updatePriceRange}
+        />
       ),
     },
     {
@@ -3053,40 +3064,8 @@ const TVs = () => {
     );
   })();
 
-  const trackFeatureClick = (featureId) => {
-    try {
-      const url = "https://api.mobilesx.in/api/public/feature-click";
-      const body = new URLSearchParams({
-        device_type: "tv",
-        feature_id: featureId,
-      });
-      if (navigator && typeof navigator.sendBeacon === "function") {
-        navigator.sendBeacon(url, body);
-        return;
-      }
-    } catch {
-      // fall back to fetch
-    }
-
-    try {
-      fetch("https://api.mobilesx.in/api/public/feature-click", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-        },
-        body: new URLSearchParams({
-          device_type: "tv",
-          feature_id: featureId,
-        }),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
-  };
-
   const setFeatureParam = (featureId) => {
-    if (featureId) trackFeatureClick(featureId);
+    if (featureId) trackFeatureClick("tv", featureId);
     const featureMeta = getTvRouteFeatureMeta(featureId);
     navigate(featureMeta ? `/tvs/features/${featureMeta.id}` : "/tvs");
   };
@@ -3116,13 +3095,41 @@ const TVs = () => {
         null;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
-          method: "POST",
-        }).catch(() => {});
+        trackProductView(pid);
       }
     } catch {}
 
     navigate(`/tvs/${slug}`);
+  };
+
+  const openTvFeatures = () => {
+    setPendingPopularFeature(normalizedFeature || "");
+    setShowPopularFeaturePicker(true);
+  };
+
+  const compareItems = compareIds
+    .map((id) => resolvedVariantCards.find((device) => String(device.productId) === id))
+    .filter(Boolean);
+
+  const handleCompareToggle = (id, event) => {
+    event.stopPropagation();
+    setCompareIds((ids) => {
+      if (ids.includes(id)) return ids.filter((item) => item !== id);
+      return ids.length < 3 ? [...ids, id] : ids;
+    });
+  };
+
+  const handleCompareNow = () => {
+    // React icons cannot be serialized into browser history.
+    const devices = compareItems.map((device) => ({
+      ...device,
+      applianceTypeIcon: undefined,
+      productType: "tv",
+      selectedVariantIndex: Math.max(0, device.variants?.indexOf(device.variant) ?? 0),
+    }));
+    navigate(buildCanonicalComparePathFromDevices({ devices }), {
+      state: { initialProducts: devices },
+    });
   };
 
   const currentYear = new Date().getFullYear();
@@ -3302,7 +3309,7 @@ const TVs = () => {
   }, [sortedVariants, siteOrigin]);
 
   const listCanonicalPath = isLatestPath
-    ? "/tvs/filter/new"
+    ? "/tvs/latest"
     : routeFeatureMeta
       ? `/tvs/features/${routeFeatureMeta.id}`
       : "/tvs";
@@ -3349,11 +3356,6 @@ const TVs = () => {
     return [collectionSchema, itemListSchema];
   }, [seoTitle, seoDescription, listSchemaUrl, listOgImage, listSchemaItems]);
 
-  const listSchemaJson = useMemo(
-    () => (listSchema ? JSON.stringify(listSchema) : null),
-    [listSchema],
-  );
-
   // Get appliance type icon component
   const ApplianceTypeIcon = ({ applianceType }) => {
     const IconComponent = getApplianceTypeIcon(applianceType);
@@ -3368,15 +3370,12 @@ const TVs = () => {
         description={seoDescription}
         url={listSchemaUrl}
         image={listOgImage || null}
-      >
-        {listSchemaJson && (
-          <script type="application/ld+json">{listSchemaJson}</script>
-        )}
-      </SEO>
+        schema={listSchema}
+      />
       {/* Main Content */}
       <div className="relative mx-auto max-w-[1440px] px-3 pb-10 sm:px-6 sm:pb-14 lg:px-8 lg:pb-20">
         <div className="relative">
-          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-gradient-to-b from-white via-blue-50/70 to-[#f3f6fb]">
+          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-white">
             <div className="px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
               <div className="relative mx-auto max-w-7xl">
                 <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
@@ -3385,7 +3384,7 @@ const TVs = () => {
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
                       {headerLabel}
                     </div>
-                    <h1 className="hooks-category-hero__title max-w-4xl font-[Space_Grotesk] text-4xl font-bold leading-[0.98] tracking-[-0.055em] sm:text-5xl lg:text-7xl">
+                    <h1 className="hooks-category-hero__title max-w-4xl font-[Space_Grotesk] !text-2xl font-bold leading-[0.98] tracking-[-0.055em] sm:!text-3xl lg:!text-5xl">
                       {heroTitleText}
                     </h1>
 
@@ -3396,13 +3395,6 @@ const TVs = () => {
                     </p>
 
                     <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setShowFilters(true)}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
-                      >
-                        <FaFilter /> Refine TVs
-                      </button>
                       <button
                         type="button"
                         onClick={() => setShowSort(true)}
@@ -3429,7 +3421,7 @@ const TVs = () => {
                   </div>
 
                   <div
-                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px]"
+                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px] lg:scale-[0.6]"
                     aria-label="TV technology illustration"
                     role="img"
                   >
@@ -3463,15 +3455,11 @@ const TVs = () => {
 
         <div className="mt-2 sm:mt-3">
           <MobileListingControls
-            showDesktop
+            productLabel="TV"
             activeFilterCount={getActiveFiltersCount()}
             activeFeatureCount={normalizedFeature ? 1 : 0}
             onOpenFilters={() => setShowFilters(true)}
-            onOpenSort={() => setShowSort(true)}
-            onOpenPopularFeatures={() => {
-              setPendingPopularFeature(normalizedFeature || "");
-              setShowPopularFeaturePicker(true);
-            }}
+            onOpenPopularFeatures={openTvFeatures}
             currentFeatureLabel={
               popularFeatures.find(
                 (feature) => feature.id === normalizedFeature,
@@ -3499,19 +3487,6 @@ const TVs = () => {
           applyLabel="Apply feature"
         />
 
-        <div className="mb-3 overflow-hidden">
-          <div className="hidden items-center justify-end gap-4 lg:flex">
-            {getActiveFiltersCount() > 0 && (
-              <button
-                onClick={clearFilters}
-                className="flex items-center gap-2 rounded-[18px] px-4 py-2.5 text-sm font-medium text-blue-600 transition-colors duration-200 hover:bg-blue-50 hover:text-blue-700"
-              >
-                <FaTimes />
-                Clear
-              </button>
-            )}
-          </div>
-
           <div className="space-y-3 sm:space-y-4 lg:hidden">
             {getActiveFiltersCount() > 0 && (
               <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-white p-4 shadow-[0_2px_2px_rgba(0,0,0,0.1)]">
@@ -3537,17 +3512,24 @@ const TVs = () => {
               </div>
             )}
           </div>
-        </div>
 
-        <div className="flex flex-col gap-4 md:gap-6">
-          {/* Products List - Right */}
-          <div className="w-full">
-            {/* Results Summary */}
-            {/* BannerSlot disabled (incomplete). */}
-
-            {/* Products Grid */}
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3 xl:gap-6">
-              {sortedVariants.map((device, idx) => {
+        <div className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 md:gap-6 lg:flex-row">
+          <TvFilterSidebar
+            sections={tvFilterSections}
+            onReset={clearFilters}
+            onSearch={() => {
+              setActiveTvFilterSection("Search & Brands");
+              setShowFilters(true);
+            }}
+            onFeatures={openTvFeatures}
+            feature={normalizedFeature}
+            sortBy={sortBy}
+            onSort={setSortBy}
+            sortOptions={TV_MOBILE_SORT_OPTIONS}
+          />
+          <div className="min-w-0 w-full lg:flex-1">
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:items-stretch md:gap-5 md:auto-rows-fr lg:grid-cols-1 lg:items-start lg:auto-rows-auto lg:gap-4">
+              {sortedVariants.map((device) => {
                 const hasStoreSection =
                   Array.isArray(device.storePrices) &&
                   device.storePrices.length > 0;
@@ -3564,33 +3546,41 @@ const TVs = () => {
                 const storeRows = Array.isArray(device.storePrices)
                   ? device.storePrices.slice(0, 2)
                   : [];
-                const primaryVariant =
-                  Array.isArray(device.variants) && device.variants.length > 0
-                    ? device.variants[0]
-                    : null;
 
                 const highlightItems = [
                   {
-                    label: "Display",
-                    value: firstNonEmpty(device.specs?.screenSize, "—"),
+                    label: "Screen size",
+                    value: formatTvHighlightValue(
+                      "Display",
+                      firstNonEmpty(device.specs?.screenSize, "—"),
+                    ),
                     icon: FaTv,
                   },
                   {
                     label: "Resolution",
-                    value: firstNonEmpty(device.specs?.resolution, "—"),
+                    value: formatTvHighlightValue(
+                      "Resolution",
+                      firstNonEmpty(device.specs?.resolution, "—"),
+                    ),
                     icon: FaExpand,
                   },
                   {
                     label: "Refresh rate",
-                    value: firstNonEmpty(device.specs?.refreshRate, "—"),
+                    value: formatTvHighlightValue(
+                      "Refresh rate",
+                      firstNonEmpty(device.specs?.refreshRate, "—"),
+                    ),
                     icon: FaSyncAlt,
                   },
                   {
-                    label: "Smart TV",
-                    value: firstNonEmpty(device.specs?.operatingSystem, "—"),
+                    label: "Smart platform",
+                    value: formatTvHighlightValue(
+                      "Smart TV",
+                      firstNonEmpty(device.specs?.operatingSystem, "—"),
+                    ),
                     icon: FaBolt,
                   },
-                ];
+                ].filter(({ value }) => value !== "—");
 
                 const variantItems = Array.isArray(device.variants)
                   ? device.variants.map((variant, variantIndex) => ({
@@ -3604,175 +3594,300 @@ const TVs = () => {
                       source: variant,
                     }))
                   : [];
+                const productKey = String(device.productId);
+                const selectedVariantId = device.variant
+                  ? getTvVariantIdentity(device.variant)
+                  : undefined;
+                const isCardDescriptionExpanded = Boolean(
+                  expandedTvCardDescriptions[productKey],
+                );
+                const rawDescription = firstNonEmpty(
+                  device.description,
+                  device.short_description,
+                  device.shortDescription,
+                  device.summary,
+                );
+                const generatedDescriptionParts = [
+                  device.specs?.screenSize
+                    ? `${device.specs.screenSize} screen`
+                    : "",
+                  device.specs?.resolution
+                    ? `${device.specs.resolution} resolution`
+                    : "",
+                  device.specs?.displayType
+                    ? `${device.specs.displayType} panel`
+                    : "",
+                  device.specs?.refreshRate
+                    ? `${device.specs.refreshRate} refresh rate`
+                    : "",
+                  device.specs?.operatingSystem
+                    ? `${device.specs.operatingSystem} smart platform`
+                    : "",
+                ].filter(Boolean);
+                const cardDescription = (
+                  rawDescription ||
+                  (generatedDescriptionParts.length
+                    ? `${device.name || device.model || "This TV"} features ${generatedDescriptionParts.join(", ")}.`
+                    : "Compare the display details, available sizes, and seller prices for this television.")
+                )
+                  .replace(/<[^>]*>/g, " ")
+                  .replace(/\s+/g, " ")
+                  .trim();
+                const descriptionHasMore = cardDescription.length > 120;
+                const titleText = device.name || device.model || "TV";
+                const brandText = String(device.brand || "").trim();
+                const titleModel = brandText &&
+                  titleText.toLowerCase().startsWith(brandText.toLowerCase())
+                    ? titleText.slice(brandText.length).trim()
+                    : titleText;
+                const isCompareSelected = compareIds.includes(productKey);
+                const compareDisabled = compareItems.length >= 3 && !isCompareSelected;
 
                 return (
                   <ProductListingCard
-                    key={`${device.id}-${idx}`}
+                    key={productKey}
                     onClick={(e) => handleView(device, e)}
-                    className="h-full"
+                    className={`smartphone-catalog-card ${isCompareSelected ? "is-compare-selected" : ""}`}
                   >
-                    <div className="flex h-full flex-col p-0">
-                      {/* Same top arrangement as Smartphones: image left + identity right on every breakpoint */}
-                      <div className="grid grid-cols-[116px_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-4 sm:p-4 xl:grid-cols-[148px_minmax(0,1fr)]">
-                        <ProductCardMedia className="relative h-[190px] min-h-[190px] items-center justify-center rounded-xl bg-gradient-to-b from-blue-50 via-white to-slate-50 sm:h-[210px] sm:min-h-[210px] xl:h-[226px] xl:min-h-[226px]">
-                          <span className="absolute left-2 top-2 z-10 inline-flex max-w-[100px] items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.08em] text-white sm:text-[9px]">
-                            <FaTv aria-hidden="true" />
-                            Smart TV
+                    <div className="block">
+                      <div className="mb-3 px-1">
+                        <div className="flex items-start justify-between gap-4">
+                          <h3 className="flex min-w-0 items-start gap-2 text-base font-black leading-6 text-slate-950">
+                            <span className="mt-1 inline-flex h-4 shrink-0 items-center gap-1" aria-hidden="true">
+                              <span className="h-2.5 w-1 rounded-full bg-slate-950" />
+                              <span className="h-4 w-1.5 rounded-full bg-blue-600" />
+                            </span>
+                            <span className="min-w-0">
+                              {brandText && titleModel !== titleText ? (
+                                <>
+                                  {brandText}{" "}
+                                  <span className="text-blue-600">{titleModel}</span>
+                                </>
+                              ) : (
+                                <span className="text-blue-600">{titleText}</span>
+                              )}
+                            </span>
+                          </h3>
+                          <button
+                            type="button"
+                            aria-pressed={isCompareSelected}
+                            disabled={compareDisabled}
+                            onClick={(event) => handleCompareToggle(productKey, event)}
+                            className="shrink-0 text-xs font-bold text-blue-700 transition hover:text-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {isCompareSelected ? "✓ Comparing" : "+ Compare"}
+                          </button>
+                        </div>
+                        {hasLaunchDate ? (
+                          <p className="mt-1 pl-3 text-xs text-slate-500">
+                            Launched: {launchDateParsed.toLocaleDateString("en-IN", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </p>
+                        ) : null}
+                        <p className="mt-2 pl-3 text-xs leading-5 text-slate-600">
+                          <span className={isCardDescriptionExpanded ? "block" : "line-clamp-2"}>
+                            {descriptionHasMore && !isCardDescriptionExpanded
+                              ? `${cardDescription.slice(0, 120).replace(/[,\s]+$/, "")}…`
+                              : cardDescription}
                           </span>
-                          <ImageCarousel images={device.images} />
-                        </ProductCardMedia>
-
-                        <ProductCardIdentity
-                          brand={device.brand || "Smart TV"}
-                          title={device.name || device.model || "TV"}
-                          score={score}
-                          meta={
-                            <>
-                              <div>
-                                Market status:{" "}
-                                <strong className="text-slate-700">
-                                  {statusLabel}
-                                </strong>
-                              </div>
-                              {hasLaunchDate ? (
-                                <div className="flex items-center gap-1.5">
-                                  <FaCalendarAlt className="text-slate-400" />
-                                  <span>
-                                    Launched:{" "}
-                                    <strong className="text-slate-700">
-                                      {launchDateParsed.toLocaleDateString(
-                                        "en-US",
-                                        {
-                                          day: "2-digit",
-                                          month: "short",
-                                          year: "numeric",
-                                        },
-                                      )}
-                                    </strong>
-                                  </span>
-                                </div>
-                              ) : null}
-                            </>
-                          }
-                          price={formatPriceDisplay(device.price)}
-                        />
+                          {descriptionHasMore ? (
+                            <button
+                              type="button"
+                              aria-expanded={isCardDescriptionExpanded}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setExpandedTvCardDescriptions((previous) => ({
+                                  ...previous,
+                                  [productKey]: !previous[productKey],
+                                }));
+                              }}
+                              className="mt-0.5 inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900"
+                            >
+                              {isCardDescriptionExpanded ? "Read less" : "Read more"}
+                              <FaChevronDown className={`text-[9px] transition-transform ${isCardDescriptionExpanded ? "rotate-180" : ""}`} />
+                            </button>
+                          ) : null}
+                        </p>
                       </div>
 
-                      {/* Same four-cell highlight strip as Smartphone cards */}
-                      <ProductHighlightStrip
-                        className="mx-2.5 sm:mx-3"
-                        items={highlightItems}
-                      />
-
-                      {/* Same compact variant treatment */}
-                      <div className="px-2.5 pb-2.5 sm:px-3 sm:pb-3">
-                        {variantItems.length > 0 ? (
-                          <ProductVariantSelector
-                            label="Available sizes"
-                            variants={variantItems}
-                            selectedId={
-                              primaryVariant
-                                ? getTvVariantIdentity(primaryVariant, 0)
-                                : undefined
-                            }
-                            onSelect={(variant) =>
-                              handleSelectTvSize(device, variant.source, {
-                                stopPropagation: () => {},
-                              })
-                            }
-                          />
-                        ) : null}
-
-                        {/* Same compact store panel as Smartphone cards */}
-                        {hasStoreSection ? (
-                          <div className="mt-3 rounded-xl bg-slate-50 p-2 sm:p-3">
-                            <div className="mb-1.5 flex items-center justify-between gap-2 px-1 sm:mb-2">
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800 sm:text-xs">
-                                <FaStore className="text-emerald-500" />
-                                Check Price On
+                      <div className="smartphone-card-spec-panel rounded-xl border border-slate-200 bg-white p-2 sm:p-3">
+                        <div className="grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3">
+                          <div className="flex min-w-0 flex-col">
+                            <div className="smartphone-card-media relative flex min-h-[132px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[220px]">
+                              <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold uppercase text-white">
+                                <FaTv aria-hidden="true" /> Smart TV
                               </span>
-                              <span className="text-[9px] font-semibold text-slate-400 sm:text-[10px]">
-                                Best prices
-                              </span>
+                              <ImageCarousel
+                                images={device.images}
+                                compact
+                                altText={device.name || device.model || "TV"}
+                              />
                             </div>
+                          </div>
 
-                            <div className="space-y-1.5 sm:space-y-2">
-                              {storeRows.map((storePrice, storeIndex) => {
-                                const storeName =
-                                  storePrice.store ||
-                                  storePrice.store_name ||
-                                  storePrice.storeName ||
-                                  "Online Store";
-                                const logoSrc =
-                                  storePrice.logo ||
-                                  (getStoreLogo
-                                    ? getStoreLogo(storeName)
-                                    : getLogo(storeName));
-
-                                return (
-                                  <div
-                                    key={`${device.id}-store-${storeIndex}`}
-                                    className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-white px-2 py-2 sm:min-h-12 sm:px-2.5"
-                                  >
-                                    <div className="flex min-w-0 items-center gap-2.5">
-                                      {logoSrc ? (
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white">
-                                          <img
-                                            src={logoSrc}
-                                            alt={storeName}
-                                            className="h-full w-full object-contain"
-                                          />
-                                        </div>
-                                      ) : (
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50">
-                                          <FaStore className="text-xs text-slate-400" />
-                                        </div>
-                                      )}
-                                      <span className="truncate text-[11px] font-semibold text-slate-800 sm:text-xs">
-                                        {storeName}
-                                      </span>
-                                    </div>
-
-                                    <div className="flex shrink-0 items-center gap-2">
-                                      <span className="whitespace-nowrap text-[11px] font-bold text-emerald-600 sm:text-xs">
-                                        {formatPriceDisplay(storePrice.price)}
-                                      </span>
-                                      {storePrice.url ? (
-                                        <a
-                                          href={storePrice.url}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          onClick={(e) => e.stopPropagation()}
-                                          className="inline-flex min-h-8 items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1.5 text-[9px] font-bold text-white transition hover:bg-blue-700 sm:px-3 sm:text-[10px]"
-                                        >
-                                          Buy Now
-                                          <FaExternalLinkAlt className="text-[9px]" />
-                                        </a>
-                                      ) : (
-                                        <span className="text-[10px] font-semibold text-slate-400">
-                                          Coming Soon
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
+                          <div className="min-w-0">
+                            <h4 className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                              Key Specifications
+                            </h4>
+                            <div className="space-y-2">
+                              {highlightItems.map(({ label, value, icon }) => (
+                                <div
+                                  key={`${device.id}-${label}`}
+                                  className="flex min-w-0 items-start gap-2 text-xs leading-4 text-slate-800"
+                                >
+                                  {React.createElement(icon, {
+                                    className: "mt-0.5 w-3.5 shrink-0 text-slate-400",
+                                    "aria-hidden": true,
+                                  })}
+                                  <span className="line-clamp-2 min-w-0">
+                                    <span className="font-medium text-slate-500">
+                                      {label}:
+                                    </span>{" "}
+                                    <span className="font-semibold text-slate-800">
+                                      {value}
+                                    </span>
+                                  </span>
+                                </div>
+                              ))}
                             </div>
+                            <button
+                              type="button"
+                              onClick={(event) => handleView(device, event)}
+                              className="ml-auto mt-2 block text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                            >
+                              View All Specs
+                            </button>
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+                              <div>
+                                <span className="block text-[10px] font-medium text-slate-500">{statusLabel}</span>
+                                {device.price ? (
+                                  <strong className="mt-0.5 block text-lg font-black text-slate-950">
+                                    {formatPriceDisplay(device.price)}
+                                  </strong>
+                                ) : null}
+                              </div>
+                              <MobilesXSpecScore score={score} label="MobilesX score" className="tv-spec-score" compact />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Keep sizes and retailer offers inside the product panel. */}
+                        {variantItems.length > 0 || hasStoreSection ? (
+                            <div className="mt-3 pt-3">
+                            {variantItems.length > 0 ? (
+                              <ProductVariantSelector
+                                label="Available sizes"
+                                variants={variantItems}
+                                selectedId={selectedVariantId}
+                                onSelect={(variant) => handleSelectTvSize(device, variant.source)}
+                              />
+                            ) : null}
+
+                            {/* Same compact store panel as Smartphone cards */}
+                            {hasStoreSection ? (
+                              <div className="smartphone-price-panel mt-3 rounded-lg bg-slate-100 p-2">
+                                <div className="flex flex-col gap-2">
+                                  {storeRows.map((storePrice, storeIndex) => {
+                                    const storeName =
+                                      storePrice.store ||
+                                      storePrice.store_name ||
+                                      storePrice.storeName ||
+                                      "Online Store";
+                                    const logoSrc =
+                                      storePrice.logo ||
+                                      (getStoreLogo
+                                        ? getStoreLogo(storeName)
+                                        : getLogo(storeName));
+
+                                    return (
+                                      <div
+                                        key={`${device.id}-store-${storeIndex}`}
+                                        className="smartphone-store-row flex min-h-10 items-center justify-between gap-2 rounded-lg bg-white px-2 py-1.5"
+                                      >
+                                        <div className="flex min-w-0 items-center gap-1.5">
+                                          {logoSrc ? (
+                                            <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+                                              <img
+                                                src={logoSrc}
+                                                alt={storeName}
+                                                className="h-full w-full object-contain"
+                                              />
+                                            </div>
+                                          ) : (
+                                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50">
+                                              <FaStore className="text-[9px] text-slate-400" />
+                                            </div>
+                                          )}
+                                          <span className="min-w-0 truncate text-[11px] font-semibold text-slate-700 sm:text-xs">
+                                            {storeName}
+                                          </span>
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                                          <span className="whitespace-nowrap text-[11px] font-extrabold text-emerald-600 sm:text-xs">
+                                            {formatPriceDisplay(storePrice.price)}
+                                          </span>
+                                          {storePrice.url ? (
+                                            <a
+                                              href={storePrice.url}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              onClick={(e) => e.stopPropagation()}
+                                              className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-md bg-blue-600 px-3 text-[10px] font-bold text-white transition hover:bg-blue-700 sm:text-[11px]"
+                                            >
+                                              {storePrice.cta_label || "Buy Now"}
+                                              <FaExternalLinkAlt className="text-[9px]" />
+                                            </a>
+                                          ) : (
+                                            <span className="inline-flex min-h-9 items-center whitespace-nowrap rounded-md bg-slate-200 px-3 text-[10px] font-bold text-slate-500 sm:text-[11px]">
+                                              {storePrice.cta_label || "Coming Soon"}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ) : null}
                           </div>
                         ) : null}
                       </div>
 
-                      <ProductCardFooter
-                        onView={(event) => {
-                          event.stopPropagation();
-                          handleView(device, event);
-                        }}
-                      />
                     </div>
                   </ProductListingCard>
                 );
               })}
             </div>
+
+            {compareItems.length >= 2 ? (
+              <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 z-[68] max-w-sm rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200 lg:bottom-8 md:left-auto md:right-8">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {compareItems.length} TVs selected
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCompareIds([])}
+                      className="mt-0.5 text-xs font-semibold text-blue-700 hover:underline"
+                    >
+                      Clear selection
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCompareNow}
+                    className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    Compare Now
+                  </button>
+                </div>
+              </div>
+            ) : null}
 
             {/* No Results State */}
             {sortedVariants.length === 0 && (
@@ -3846,18 +3961,9 @@ const TVs = () => {
         </div>
 
         <LatestNewsRouteSection
-          className="mt-6"
+          {...TV_NEWS_PROPS}
           productType="tv"
-          subtitle="Fresh TV launches, display technology updates, and buying context from the MobilesX news desk."
-        />
-
-        <ProductDiscoverySections
-          entityType="tvs"
-          catalogItems={devices}
-          brandCatalog={deviceContext?.brands || []}
-          currentBrand={currentBrandObj?.name || filterBrand || ""}
-          className="mt-6"
-          layout="latestPhones"
+          fallback={<LatestNewsRouteSection {...TV_NEWS_PROPS} />}
         />
 
         <MobileSortSheet
@@ -3889,6 +3995,7 @@ const TVs = () => {
             }
             mobileSections={tvFilterSections}
             selectedSummary={tvSelectedFilterSummary}
+            mobileFilterStyle="smartphone"
           />
         )}
       </div>

@@ -5,6 +5,7 @@ import { FaTimes } from "react-icons/fa";
 const AiSummary = ({ summary = "" }) => {
   const [open, setOpen] = useState(false);
   const [visibleSummary, setVisibleSummary] = useState("");
+  const normalizedSummary = String(summary || "").replace(/\s+/g, " ").trim();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -28,7 +29,6 @@ const AiSummary = ({ summary = "" }) => {
       return undefined;
     }
 
-    const normalizedSummary = String(summary).replace(/\s+/g, " ").trim();
     const revealSpeed =
       normalizedSummary.length > 700
         ? 8
@@ -48,7 +48,7 @@ const AiSummary = ({ summary = "" }) => {
     }, revealSpeed);
 
     return () => window.clearInterval(interval);
-  }, [open, summary]);
+  }, [open, normalizedSummary, summary]);
 
   if (!summary) {
     return null;
@@ -74,11 +74,31 @@ const AiSummary = ({ summary = "" }) => {
               }}
             >
               <div
-                className="relative max-h-[88vh] w-[calc(100vw-2rem)] max-w-5xl overflow-y-auto rounded-none border-0 bg-white px-5 py-6 font-[Inter,sans-serif] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-[calc(100vw-4rem)] sm:px-10 sm:py-9"
+                className="relative max-h-[88vh] w-[calc(100vw-2rem)] max-w-5xl overflow-y-auto rounded-none border-0 bg-white px-5 py-6 font-[Space_Grotesk,ui-sans-serif,system-ui,sans-serif] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-[calc(100vw-4rem)] sm:px-10 sm:py-9"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="ai-summary-title"
               >
+                {visibleSummary.length < normalizedSummary.length ? (
+                  <svg
+                    className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    role="status"
+                    aria-label="Generating AI summary"
+                  >
+                    <rect
+                      className="news-ai-summary-border-snake"
+                      x="0"
+                      y="0"
+                      width="100"
+                      height="100"
+                      fill="none"
+                      pathLength="100"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setOpen(false)}

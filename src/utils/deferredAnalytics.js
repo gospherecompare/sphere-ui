@@ -1,3 +1,5 @@
+import { buildApiUrl } from "./apiUrl";
+
 const scheduleIdle = (callback) => {
   if (typeof window === "undefined") return;
   if (typeof window.requestIdleCallback === "function") {
@@ -7,43 +9,31 @@ const scheduleIdle = (callback) => {
   window.setTimeout(callback, 900);
 };
 
-const toJsonBlob = (value) =>
-  new Blob([JSON.stringify(value ?? {})], { type: "application/json" });
+// Unlike sendBeacon, fetch can carry the API's per-page key header.
+const sendEvent = (url, body) => {
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body ?? {}),
+    keepalive: true,
+  }).catch(() => {});
+};
 
 export const sendDeferredPost = (url, body = {}) => {
-  if (!url || typeof window === "undefined") return;
-
-  scheduleIdle(() => {
-    try {
-      if (
-        typeof navigator !== "undefined" &&
-        typeof navigator.sendBeacon === "function"
-      ) {
-        navigator.sendBeacon(url, toJsonBlob(body));
-        return;
-      }
-    } catch {
-      // Fall through to fetch.
-    }
-
-    try {
-      fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body ?? {}),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      // Best-effort analytics should never affect page rendering.
-    }
-  });
+  if (url) scheduleIdle(() => sendEvent(url, body));
 };
 
-export const sendDeferredProductView = (productId) => {
+export const trackFeatureClick = (deviceType, featureId) =>
+  sendEvent(buildApiUrl("/public/feature-click"), {
+    device_type: deviceType,
+    feature_id: featureId,
+  });
+
+export const trackProductView = (productId) => {
   const pid = Number(productId);
   if (!Number.isInteger(pid) || pid <= 0) return;
-  sendDeferredPost(
-    `https://api.mobilesx.in/api/public/product/${pid}/view`,
-    {},
-  );
+  sendEvent(buildApiUrl(`/public/product/${pid}/view`), {});
 };
+
+export const sendDeferredProductView = (productId) =>
+  scheduleIdle(() => trackProductView(productId));

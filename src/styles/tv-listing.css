@@ -1,0 +1,120 @@
+.hooks-breadcrumb-wrap:has(+ .hooks-tv-listing) {
+  display: none;
+}
+
+.hooks-product-listing.hooks-tv-listing {
+  background: #fff !important;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+.hooks-tv-listing button:enabled {
+  cursor: pointer;
+}
+
+.hooks-tv-listing .news-compact-card {
+  min-height: 104px;
+  align-items: center;
+}
+
+.hooks-tv-listing .news-compact-photo {
+  display: grid;
+  width: 100%;
+  place-items: center;
+}
+
+.hooks-tv-listing .news-compact-photo img {
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  border-radius: inherit;
+}
+
+@media (max-width: 379px) {
+  .hooks-tv-listing .news-compact-card {
+    min-height: 92px;
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px;
+  }
+}
+
+.hooks-tv-listing .smartphone-filter-sheet footer button:last-child {
+  background-color: #145ff5;
+  color: #fff;
+}
+
+.hooks-tv-listing .smartphone-filter-sheet footer button:last-child:hover {
+  background-color: #144fc6;
+}
+
+/* The sidebar accordion already names each filter. */
+.hooks-tv-listing .tv-filter-options > div > div:first-child {
+  display: none;
+}
+
+.hooks-tv-listing .smartphone-sidebar-filter-content .mt-3.grid {
+  gap: 0 !important;
+}
+
+.hooks-tv-listing .smartphone-sidebar-filter-content label.group {
+  box-shadow: none !important;
+}
+
+.hooks-tv-listing .smartphone-sidebar-filter-content input[type="search"] {
+  padding-inline: 2rem;
+  text-align: center;
+  border: 1px solid #d9e2ee;
+  border-radius: 0;
+}
+
+.hooks-tv-listing .smartphone-sidebar-filter-content label:has(input:focus-visible) {
+  outline: 2px solid #145ff5;
+  outline-offset: -2px;
+}
+
+/* Both sliders share one track. Only the handles capture pointer events. */
+.tv-budget input[type="range"]::-webkit-slider-thumb {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.tv-budget input[type="range"]::-moz-range-thumb {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.tv-budget input[type="radio"]:checked {
+  border-color: #145ff5 !important;
+}
+
+@media (max-width: 1023px) {
+  .hooks-tv-listing .fixed.inset-0.z-50 {
+    z-index: 85;
+  }
+
+  .hooks-tv-listing .smartphones-mobile-toolbar > div {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .hooks-tv-listing .smartphones-mobile-toolbar button {
+    min-width: 0;
+    gap: 0.4rem;
+    padding-inline: 0.5rem;
+  }
+
+  /* The hero opens the full sort sheet on smaller screens. */
+  .hooks-tv-listing .smartphones-mobile-toolbar label {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .hooks-tv-listing .smartphone-card-media {
+    min-height: 132px;
+  }
+
+  .hooks-tv-listing .tv-spec-score > span:last-child {
+    display: none;
+  }
+}

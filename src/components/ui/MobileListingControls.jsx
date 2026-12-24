@@ -20,6 +20,7 @@ const MobileListingControls = ({
   className = "",
   showDesktop = false,
   showPopularFeatures = true,
+  productLabel = "smartphone",
 }) => (
   <div
     className={`smartphones-mobile-toolbar ${showDesktop ? "" : "lg:hidden"} sticky top-[var(--mobile-listing-controls-top,52px)] z-40 -mx-3 mb-3 bg-transparent px-3 py-2  ${className}`}
@@ -31,7 +32,7 @@ const MobileListingControls = ({
         type="button"
         onClick={onOpenFilters}
         className={`grid shrink-0 place-items-center border border-[#e2e8f0] bg-transparent text-blue-600 active:border-blue-300 active:bg-blue-50/60     ${showDesktop ? "h-12 w-12 rounded-2xl" : "h-11 w-11 rounded-xl"}`}
-        aria-label="Open smartphone filters and search"
+        aria-label={`Open ${productLabel} filters and search`}
       >
         <FaSearch className="text-xs" />
       </button>
@@ -81,7 +82,7 @@ const MobileListingControls = ({
           <select
             value={sortBy}
             onChange={(event) => onSortChange?.(event.target.value)}
-            aria-label="Sort smartphones"
+            aria-label={`Sort ${productLabel}s`}
             className="ml-1 max-w-[7.5rem] cursor-pointer appearance-none bg-transparent pr-4 text-[11px] font-extrabold text-[#0f172a] outline-none  "
           >
             {sortOptions.map((option) => (

@@ -9,7 +9,6 @@ import {
   FaBalanceScale,
   FaThumbsDown,
   FaThumbsUp,
-  FaCheckDouble,
   FaAdjust,
   FaCheckCircle,
 } from "react-icons/fa";
@@ -887,11 +886,10 @@ const insightSectionMeta = (type) => {
       title: "Pros over this phone",
       Icon: FaThumbsUp,
       itemIcon: FaCheck,
-      shellClass: "border-blue-100 bg-transparent ",
+      shellClass: "bg-white ",
       titleClass: "text-emerald-700 ",
-      iconClass:
-        "bg-emerald-50 text-emerald-600  ",
-      itemClass: "text-emerald-600 ",
+      iconClass: "bg-emerald-50 text-emerald-600  ",
+      itemClass: "text-emerald-700 ",
     };
   }
 
@@ -900,11 +898,10 @@ const insightSectionMeta = (type) => {
       title: "Cons vs this phone",
       Icon: FaThumbsDown,
       itemIcon: FaTimesCircle,
-      shellClass: "border-blue-100 bg-transparent ",
+      shellClass: "bg-white ",
       titleClass: "text-rose-700 ",
-      iconClass:
-        "bg-rose-50 text-rose-600  ",
-      itemClass: "text-rose-500 ",
+      iconClass: "bg-rose-50 text-rose-600  ",
+      itemClass: "text-rose-700 ",
     };
   }
 
@@ -912,11 +909,10 @@ const insightSectionMeta = (type) => {
     title: "Similarities",
     Icon: FaBalanceScale,
     itemIcon: FaCheckCircle,
-    shellClass: "border-blue-100 bg-transparent ",
+    shellClass: "bg-white ",
     titleClass: "text-blue-700 ",
-    iconClass:
-      "bg-blue-50 text-blue-600  ",
-    itemClass: "text-blue-500 ",
+    iconClass: "bg-blue-50 text-blue-600  ",
+    itemClass: "text-blue-700 ",
   };
 };
 
@@ -925,7 +921,7 @@ const InsightSection = ({ type, items = [] }) => {
   const meta = insightSectionMeta(type);
 
   return (
-    <section className={`rounded-xl border p-3 ${meta.shellClass}`}>
+    <section className={`rounded-none p-3 ${meta.shellClass}`}>
       <div className="flex items-center gap-2.5">
         <span
           className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${meta.iconClass}`}
@@ -948,7 +944,9 @@ const InsightSection = ({ type, items = [] }) => {
               className={`mt-0.5 text-[11px] ${meta.itemClass}`}
               aria-hidden="true"
             />
-            <span className="text-[12px] leading-[1.45] text-slate-600 ">
+            <span
+              className={`font-sans text-[13px] font-medium leading-5 ${meta.itemClass}`}
+            >
               {item.text}
             </span>
           </li>
@@ -1012,140 +1010,133 @@ const CompetitorCard = ({
   const compareLabel = `Compare ${baseProductName || "this device"} vs ${displayName}`;
 
   return (
-    <article className="group relative w-[86vw] max-w-[340px] shrink-0 self-stretch snap-start overflow-hidden rounded-2xl  border border-blue-200  sm:w-[320px] xl:w-[308px]">
+    <article className="group relative w-[56vw] max-w-[340px] shrink-0 self-stretch snap-start overflow-hidden border shadow-[0_2px_10px_rgba(15,23,42,0.035)] border-slate-100">
       <div className="flex h-full flex-col">
-        <div className="p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-blue-600 ">
-              <FaCheckDouble className="text-[10px]" aria-hidden="true" />
-              Recommended
-            </span>
-            {displayScore != null ? (
-              <span className="rounded-full border border-blue-200 px-2.5 py-1 text-[10px] font-bold text-blue-700  ">
+        <div className="relative h-40 shrink-0 overflow-hidden sm:h-44">
+          <Link
+            to={cardProductPath}
+            aria-label={`View ${displayName} specs, price, and details`}
+            className="flex h-full w-full items-center justify-center p-5"
+          >
+            {competitor?.image_url ? (
+              <img
+                src={competitor.image_url}
+                alt={displayName}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            ) : (
+              <FaPlusSquare className="text-3xl text-slate-300" />
+            )}
+          </Link>
+          {displayScore != null ? (
+            <div className="absolute right-3 top-3">
+              <span className="rounded-full bg-white px-2.5 py-1.5 text-[10px] font-bold text-blue-700 shadow-sm">
                 {Math.round(displayScore)}% match
               </span>
-            ) : null}
-          </div>
-
-          <div className="mt-4 grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4">
-            <Link
-              to={cardProductPath}
-              aria-label={`View ${displayName} specs, price, and details`}
-              className="flex h-28 w-[88px] items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 p-2.5 transition  "
-            >
-              {competitor?.image_url ? (
-                <img
-                  src={competitor.image_url}
-                  alt={displayName}
-                  loading="lazy"
-                  className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                  onError={(event) => {
-                    event.currentTarget.style.display = "none";
-                  }}
-                />
-              ) : (
-                <FaPlusSquare className="text-2xl text-slate-300" />
-              )}
-            </Link>
-
-            <div className="min-w-0">
-              <h3 className="space-grotesk-title line-clamp-2 text-lg font-bold leading-tight text-slate-950 ">
-                <Link
-                  to={cardProductPath}
-                  className="transition hover:text-blue-600 "
-                >
-                  {displayName}
-                </Link>
-              </h3>
-              <p className="mt-1 text-sm text-slate-500 ">
-                By{" "}
-                <span className="font-semibold text-slate-700 ">
-                  {buyFrom}
-                </span>
-              </p>
-              <div className="mt-3">
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 ">
-                  Best price
-                </p>
-                <p className="mt-0.5 text-lg font-black text-emerald-600 ">
-                  {formatPrice(competitor?.price)}
-                </p>
-              </div>
             </div>
-          </div>
-
-          <p className="mt-4 min-h-[42px] border-y border-slate-100 py-3 text-[12px] leading-5 text-slate-500  ">
-            {matchSummary}
-          </p>
-        </div>
-
-        <div className="space-y-2.5 p-4 pt-0 sm:p-5 sm:pt-0">
-          <InsightSection type="advantage" items={visibleGroups.advantage} />
-          <InsightSection
-            type="disadvantage"
-            items={visibleGroups.disadvantage}
-          />
-          <InsightSection type="common" items={visibleGroups.common} />
-
-          {hiddenInsightCount > 0 || isExpanded ? (
-            <button
-              type="button"
-              onClick={() => setLocalExpanded((current) => !current)}
-              className="inline-flex items-center gap-1.5 px-1 pt-1 text-xs font-bold text-blue-600 transition hover:text-blue-700  "
-            >
-              {isExpanded ? "Show less" : `Show ${hiddenInsightCount} more`}
-              <FaChevronRight
-                className={`text-[9px] transition-transform ${isExpanded ? "-rotate-90" : "rotate-90"}`}
-              />
-            </button>
           ) : null}
         </div>
 
-        <div className="mt-auto border-t border-slate-100  p-4   sm:p-5">
-          <div className="mb-3 flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-500 ">
-            <span className="min-w-0 truncate">
-              {baseProductName || `This ${productLabel}`}
-            </span>
-            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[9px] font-black text-blue-700  ">
-              VS
-            </span>
-            <span className="min-w-0 truncate text-slate-700 ">
-              {displayName}
-            </span>
+        <div className="flex flex-1 flex-col p-4 sm:p-5">
+          <div className="min-w-0">
+            <h3 className="space-grotesk-title line-clamp-2 text-lg font-bold leading-snug text-slate-950">
+              <Link
+                to={cardProductPath}
+                className="transition hover:text-blue-600"
+              >
+                {displayName}
+              </Link>
+            </h3>
+            <p className="mt-1 text-sm text-slate-500">
+              By <span className="font-semibold text-slate-700">{buyFrom}</span>
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                Best price
+              </p>
+              <p className="text-lg font-black leading-none text-emerald-600">
+                {formatPrice(competitor?.price)}
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-[0.8fr_1.2fr] gap-2">
-            <Link
-              to={cardProductPath}
-              aria-label={`View ${displayName} details`}
-              className="inline-flex items-center justify-center rounded-xl border border-blue-200  px-3 py-3 text-xs font-bold text-slate-700 transition hover:border-blue-300 hover:text-blue-600     "
-            >
-              View details
-            </Link>
-            {comparePath && !compareDisabled ? (
-              <Link
-                to={comparePath}
-                onClick={(event) => {
-                  if (typeof onCompare !== "function") return;
-                  event.preventDefault();
-                  onCompare(competitor);
-                }}
-                aria-label={compareLabel}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-3 text-xs font-bold text-white transition hover:bg-blue-700"
-              >
-                Compare
-                <FaChevronRight className="text-[10px]" />
-                <span className="sr-only">{compareLabel}</span>
-              </Link>
-            ) : (
+          <p className="mt-3 min-h-[42px] py-3 text-[12px] leading-5 text-slate-500">
+            {matchSummary}
+          </p>
+
+          <div className="space-y-2.5">
+            <InsightSection type="advantage" items={visibleGroups.advantage} />
+            <InsightSection
+              type="disadvantage"
+              items={visibleGroups.disadvantage}
+            />
+            <InsightSection type="common" items={visibleGroups.common} />
+
+            {hiddenInsightCount > 0 || isExpanded ? (
               <button
                 type="button"
-                disabled
-                className="inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-slate-200 px-3 py-3 text-xs font-bold text-slate-400 "
+                onClick={() => setLocalExpanded((current) => !current)}
+                className="inline-flex items-center gap-1.5 px-1 pt-1 text-xs font-bold text-blue-600 transition hover:text-blue-700  "
               >
-                Compare
+                {isExpanded ? "Show less" : `Show ${hiddenInsightCount} more`}
+                <FaChevronRight
+                  className={`text-[9px] transition-transform ${isExpanded ? "-rotate-90" : "rotate-90"}`}
+                />
               </button>
-            )}
+            ) : null}
+          </div>
+
+          <div className="-mx-4 -mb-4 mt-auto border-t border-blue-100 bg-blue-50 px-4 pb-4 pt-4 sm:-mx-5 sm:-mb-5 sm:px-5 sm:pb-5">
+            <div className="mb-3 flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-500 ">
+              <span className="min-w-0 truncate">
+                {baseProductName || `This ${productLabel}`}
+              </span>
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-white text-[9px] font-black text-blue-700 shadow-sm">
+                VS
+              </span>
+              <span className="min-w-0 truncate text-slate-700 ">
+                {displayName}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[0.8fr_1.2fr]">
+              <Link
+                to={cardProductPath}
+                aria-label={`View ${displayName} details`}
+                className="inline-flex min-h-10 items-center justify-center whitespace-nowrap border-1 border-slate-200 rounded bg-white px-2 py-2.5 text-[11px] font-bold text-slate-700 transition hover:text-blue-600 sm:px-3 sm:py-3 sm:text-xs"
+              >
+                View details
+              </Link>
+              {comparePath && !compareDisabled ? (
+                <Link
+                  to={comparePath}
+                  onClick={(event) => {
+                    if (typeof onCompare !== "function") return;
+                    event.preventDefault();
+                    onCompare(competitor);
+                  }}
+                  aria-label={compareLabel}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded bg-blue-600 px-2 py-2.5 text-[11px] font-bold text-white transition hover:bg-blue-700 sm:px-3 sm:py-3 sm:text-xs"
+                >
+                  Compare
+                  <FaChevronRight className="text-[10px]" />
+                  <span className="sr-only">{compareLabel}</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex min-h-10 cursor-not-allowed items-center justify-center whitespace-nowrap rounded bg-slate-200 px-2 py-2.5 text-[11px] font-bold text-slate-400 sm:px-3 sm:py-3 sm:text-xs"
+                >
+                  Compare
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -1555,21 +1546,42 @@ const CompetitorCards = ({
 
   return (
     <div className={`w-full font-sans ${className}`}>
-      <div className="rounded-[20px] bg-transparent px-0 py-2  sm:py-3">
-        <div className="mb-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-blue-600">
-            Recommended Comparisons
-          </p>
-          <h3 className="space-grotesk-title mt-2 text-lg tracking-tight text-slate-900 sm:text-2xl">
-            {headingParts.prefix}{" "}
-            {headingParts.highlight ? (
-              <span className="text-blue-600">{headingParts.highlight}</span>
-            ) : null}
-          </h3>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
-            Compare close alternatives by price, specs, and practical
-            differences.
-          </p>
+      <div className="bg-transparent py-2 sm:py-3">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="space-grotesk-title text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl">
+              {headingParts.prefix}{" "}
+              {headingParts.highlight ? (
+                <span className="text-blue-600">{headingParts.highlight}</span>
+              ) : null}
+            </h3>
+            <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
+              Compare close alternatives by price, specs, and practical
+              differences.
+            </p>
+          </div>
+          {showRailControls ? (
+            <div className="hidden shrink-0 items-center gap-2 sm:flex">
+              <button
+                type="button"
+                onClick={() => scrollRail(-1)}
+                disabled={!railControls.canScrollLeft}
+                aria-label="Scroll competitors left"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40   "
+              >
+                <FaChevronRight className="rotate-180 text-sm" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollRail(1)}
+                disabled={!railControls.canScrollRight}
+                aria-label="Scroll competitors right"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40   "
+              >
+                <FaChevronRight className="text-sm" />
+              </button>
+            </div>
+          ) : null}
         </div>
 
         {error ? (
@@ -1585,28 +1597,6 @@ const CompetitorCards = ({
           }`}
         >
           <div className="min-w-0">
-            {showRailControls ? (
-              <div className="mb-3 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollRail(-1)}
-                  disabled={!railControls.canScrollLeft}
-                  aria-label="Scroll competitors left"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40   "
-                >
-                  <FaChevronRight className="rotate-180 text-sm" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollRail(1)}
-                  disabled={!railControls.canScrollRight}
-                  aria-label="Scroll competitors right"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40   "
-                >
-                  <FaChevronRight className="text-sm" />
-                </button>
-              </div>
-            ) : null}
             <div
               ref={railRef}
               className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-2 scroll-smooth"

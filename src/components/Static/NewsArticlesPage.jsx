@@ -10,7 +10,6 @@ import {
   FaClock,
   FaFire,
   FaInstagram,
-  FaMobileAlt,
   FaNewspaper,
   FaRocket,
   FaRss,
@@ -35,6 +34,8 @@ import {
 } from "../../hooks/usePublicNews";
 import GooglePreferredSourceButton from "../News/GooglePreferredSourceButton";
 import { NEWS_LISTING_SEO } from "../../utils/newsSeo";
+import NewsPhoneBrowse from "../News/NewsPhoneBrowse";
+import { hasStoryPhoto } from "../News/hasStoryPhoto";
 import "./news-listing.css";
 
 const NEWS_GRID_LIMIT = 50;
@@ -613,14 +614,6 @@ const uniqueStoriesBySlug = (items = []) => {
   });
 };
 
-const getBrandShortLabel = (name = "") =>
-  String(name || "Brand")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || "")
-    .join("");
-
 const normalizeBrandKey = (brand = {}) =>
   String(brand?.slug || brand?.name || brand?.id || "")
     .trim()
@@ -769,27 +762,25 @@ const NewsHero = ({ title, description, leadStory }) => (
         <div className="hooks-news-hero__visual" aria-hidden="true">
           <div className="hooks-news-hero__news-card">
             <span className="hooks-news-hero__card-kicker">
-              MobilesX intelligence
+              MobilesX News
             </span>
             <strong>NEWS</strong>
-            <p className="!font-[Space_Grotesk] !text-white/85 !text-[0.82rem] !font-bold !leading-[1.18] !tracking-[-0.04em]">
+            <p>
               Smarter insights.
               <br />
               Better decisions.
             </p>
             <span className="hooks-news-hero__card-badge">
-              <FaBolt className="h-3 w-3" /> MobilesX news
+              <FaBolt className="h-3 w-3" /> Daily brief
             </span>
           </div>
 
-          <div className="hooks-news-hero__device-card">
-            {leadStory?.image ? (
+          {leadStory?.image ? (
+            <div className="hooks-news-hero__device-card">
               <img src={leadStory.image} alt="" loading="eager" />
-            ) : (
-              <FaMobileAlt className="h-8 w-8" />
-            )}
-            <span>Product intelligence</span>
-          </div>
+              <span>Product intelligence</span>
+            </div>
+          ) : null}
 
           <div className="hooks-news-hero__brief-card">
             <span>Today</span>
@@ -797,8 +788,6 @@ const NewsHero = ({ title, description, leadStory }) => (
             <i />
             <i />
           </div>
-
-          <FaRocket className="hooks-news-hero__spark" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -1141,38 +1130,49 @@ const LatestNewsTimeline = ({ stories = [] }) => {
       />
 
       <div className="hooks-news-latest__list">
-        {stories.map((story, index) => (
-          <Link
-            key={story.slug}
-            to={createNewsStoryPath(story.slug)}
-            className="hooks-news-latest__item group"
-          >
-            <span className="hooks-news-latest__number" aria-hidden="true">
-              <b>{String(index + 1).padStart(2, "0")}</b>
-            </span>
+        {stories.map((story, index) => {
+          const hasImage = hasStoryPhoto(story);
 
-            <div className="hooks-news-latest__copy">
-              <div className="hooks-news-latest__meta">
-                <span>{getLatestStoryPill(story)}</span>
-                <time>
-                  <FaClock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  {formatStoryDate(story)}
-                </time>
+          return (
+            <Link
+              key={story.slug}
+              to={createNewsStoryPath(story.slug)}
+              className={`hooks-news-latest__item group ${
+                hasImage ? "" : "is-without-image"
+              }`}
+            >
+              <span className="hooks-news-latest__number" aria-hidden="true">
+                <b>{String(index + 1).padStart(2, "0")}</b>
+              </span>
+
+              <div className="hooks-news-latest__copy">
+                <div className="hooks-news-latest__meta">
+                  <span>{getLatestStoryPill(story)}</span>
+                  <time>
+                    <FaClock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    {formatStoryDate(story)}
+                  </time>
+                </div>
+
+                <h3>{story.title}</h3>
+
+                {story.summary ? <p>{story.summary}</p> : null}
               </div>
 
-              <h3>{story.title}</h3>
+              {hasImage ? (
+                <StoryImage
+                  story={story}
+                  className="hooks-news-latest__image"
+                />
+              ) : null}
 
-              {story.summary ? <p>{story.summary}</p> : null}
-            </div>
-
-            <StoryImage story={story} className="hooks-news-latest__image" />
-
-            <span className="hooks-news-latest__arrow" aria-hidden="true">
-              <span>Read</span>
-              <FaArrowRight className="h-3 w-3" />
-            </span>
-          </Link>
-        ))}
+              <span className="hooks-news-latest__arrow" aria-hidden="true">
+                <span>Read</span>
+                <FaArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -1348,125 +1348,6 @@ const StorySection = ({
   );
 };
 
-const BrandRailCard = ({ brand }) => {
-  const [imageFailed, setImageFailed] = useState(false);
-  const showLogo = Boolean(brand?.logo) && !imageFailed;
-  const shortLabel = getBrandShortLabel(brand?.name);
-
-  return (
-    <Link
-      to={`/brand/${encodeURIComponent(brand?.slug || brand?.name || "")}`}
-      className="hooks-news-brand-card group border border-blue-200"
-      title={brand?.name || "Brand"}
-    >
-      <span className="hooks-news-brand-card__logo">
-        {showLogo ? (
-          <img
-            src={brand.logo}
-            alt={brand.name}
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-          />
-        ) : (
-          <span>{shortLabel}</span>
-        )}
-      </span>
-      <strong>{brand?.name || "Brand"}</strong>
-    </Link>
-  );
-};
-
-const BrandRailSection = ({ brands = [] }) => {
-  const railRef = useRef(null);
-  const [isRailDragging, setIsRailDragging] = useState(false);
-  const dragStateRef = useRef({
-    active: false,
-    moved: false,
-    startX: 0,
-    scrollLeft: 0,
-  });
-
-  const stopRailDrag = () => {
-    dragStateRef.current.active = false;
-    setIsRailDragging(false);
-  };
-
-  const handleRailMouseDown = (event) => {
-    const rail = railRef.current;
-    if (!rail) return;
-
-    event.preventDefault();
-    dragStateRef.current = {
-      active: true,
-      moved: false,
-      startX: event.pageX,
-      scrollLeft: rail.scrollLeft,
-    };
-    setIsRailDragging(true);
-  };
-
-  const handleRailMouseMove = (event) => {
-    if (!dragStateRef.current.active) return;
-
-    const rail = railRef.current;
-    if (!rail) return;
-
-    const deltaX = event.pageX - dragStateRef.current.startX;
-    if (Math.abs(deltaX) > 6) {
-      dragStateRef.current.moved = true;
-      event.preventDefault();
-    }
-
-    rail.scrollLeft = dragStateRef.current.scrollLeft - deltaX;
-  };
-
-  const handleRailClickCapture = (event) => {
-    if (!dragStateRef.current.moved) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    dragStateRef.current.moved = false;
-  };
-
-  if (!brands.length) return null;
-
-  return (
-    <section id="brands" className="hooks-news-brands">
-      <SectionHeader
-        title="Popular Brands"
-        eyebrow="Browse by maker"
-        actionLabel="Explore brands"
-      />
-
-      <div className="relative">
-        <div
-          ref={railRef}
-          onMouseDown={handleRailMouseDown}
-          onMouseMove={handleRailMouseMove}
-          onMouseUp={stopRailDrag}
-          onMouseLeave={stopRailDrag}
-          onClickCapture={handleRailClickCapture}
-          onDragStart={(event) => event.preventDefault()}
-          className={`-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:snap-none sm:gap-4 sm:px-0 sm:pb-2 sm:select-none ${
-            isRailDragging ? "sm:cursor-grabbing" : "sm:cursor-grab"
-          }`}
-        >
-          {brands.map((brand) => (
-            <BrandRailCard
-              key={brand?.id || brand?.slug || brand?.name}
-              brand={brand}
-            />
-          ))}
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-4 right-0 top-0 w-10 bg-gradient-to-l from-[#f7f8fb] to-transparent sm:hidden"
-        />
-      </div>
-    </section>
-  );
-};
-
 const SideList = ({ title, stories = [] }) => {
   if (!stories.length) return null;
 
@@ -1481,28 +1362,36 @@ const SideList = ({ title, stories = [] }) => {
       </div>
 
       <div className="hooks-news-side-panel__list">
-        {stories.slice(0, 6).map((story, index) => (
-          <Link
-            key={story.slug}
-            to={createNewsStoryPath(story.slug)}
-            className="hooks-news-side-story group"
-          >
-            <span className="hooks-news-side-story__number">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <div className="hooks-news-side-story__copy">
-              <h3>{story.title}</h3>
-              <p>
-                <span>{story.brandName || formatStoryLabel(story)}</span>
-                <time>{formatStoryDate(story)}</time>
-              </p>
-            </div>
-            <StoryImage
-              story={story}
-              className="hooks-news-side-story__image"
-            />
-          </Link>
-        ))}
+        {stories.slice(0, 6).map((story, index) => {
+          const hasImage = hasStoryPhoto(story);
+
+          return (
+            <Link
+              key={story.slug}
+              to={createNewsStoryPath(story.slug)}
+              className={`hooks-news-side-story group ${
+                hasImage ? "" : "is-without-image"
+              }`}
+            >
+              <span className="hooks-news-side-story__number">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div className="hooks-news-side-story__copy">
+                <h3>{story.title}</h3>
+                <p>
+                  <span>{story.brandName || formatStoryLabel(story)}</span>
+                  <time>{formatStoryDate(story)}</time>
+                </p>
+              </div>
+              {hasImage ? (
+                <StoryImage
+                  story={story}
+                  className="hooks-news-side-story__image"
+                />
+              ) : null}
+            </Link>
+          );
+        })}
       </div>
 
       <Link to="/news" className="hooks-news-side-panel__footer">
@@ -1527,24 +1416,32 @@ const LatestLaunches = ({ stories = [] }) => {
       </div>
 
       <div className="hooks-news-launch-list">
-        {stories.slice(0, 6).map((story) => (
-          <Link
-            key={story.slug}
-            to={createNewsStoryPath(story.slug)}
-            className="hooks-news-launch-item group"
-          >
-            <StoryImage
-              story={story}
-              className="hooks-news-launch-item__image"
-            />
-            <div className="hooks-news-launch-item__copy">
-              <span>{story.brandName || story.label || "Launch"}</span>
-              <h3>{story.productName || story.title}</h3>
-              <time>{formatStoryDate(story)}</time>
-            </div>
-            <FaChevronRight aria-hidden="true" />
-          </Link>
-        ))}
+        {stories.slice(0, 6).map((story) => {
+          const hasImage = hasStoryPhoto(story);
+
+          return (
+            <Link
+              key={story.slug}
+              to={createNewsStoryPath(story.slug)}
+              className={`hooks-news-launch-item group ${
+                hasImage ? "" : "is-without-image"
+              }`}
+            >
+              {hasImage ? (
+                <StoryImage
+                  story={story}
+                  className="hooks-news-launch-item__image"
+                />
+              ) : null}
+              <div className="hooks-news-launch-item__copy">
+                <span>{story.brandName || story.label || "Launch"}</span>
+                <h3>{story.productName || story.title}</h3>
+                <time>{formatStoryDate(story)}</time>
+              </div>
+              <FaChevronRight aria-hidden="true" />
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -1640,7 +1537,7 @@ const NewsArticlesPage = () => {
   const pageDescription = getNewsPageDescription(taxonomyRoute);
 
   if (shouldRenderArticle) {
-    return <NewsStoryArticlePage />;
+    return <NewsStoryArticlePage brands={featuredBrands} />;
   }
 
   if (shouldRedirectUnknownRoute) {
@@ -1692,7 +1589,10 @@ const NewsArticlesPage = () => {
             taxonomyRoute?.description ||
             "Expert analysis on product launches, industry moves, and innovations that help you buy smarter."
           }
-          leadStory={heroCarouselStories[0]}
+          leadStory={
+            heroCarouselStories.find(hasStoryPhoto) ||
+            layout.latest.find(hasStoryPhoto)
+          }
         />
 
         <div className="hooks-news-shell mx-auto max-w-[1280px] px-4 pb-5 sm:px-6 sm:pb-10 lg:px-8">
@@ -1743,8 +1643,6 @@ const NewsArticlesPage = () => {
                     stories={display.guides}
                   />
 
-                  <BrandRailSection brands={featuredBrands} />
-
                   <LatestNewsTimeline stories={display.latest} />
                 </div>
 
@@ -1759,6 +1657,8 @@ const NewsArticlesPage = () => {
             </div>
           )}
         </div>
+
+        <NewsPhoneBrowse brands={featuredBrands} className="pb-8" />
       </main>
     </>
   );

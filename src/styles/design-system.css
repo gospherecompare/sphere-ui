@@ -72,6 +72,14 @@ body {
   background: transparent;
 }
 
+/* Keep the Finder panel beside the questions as the document scrolls. */
+@media (min-width: 1024px) {
+  body:has(.hooks-smartphone-finder-page),
+  body:has(.hooks-smartphone-finder-page) :is(#root, .hooks-app-shell) {
+    overflow-x: clip;
+  }
+}
+
 .hooks-app-shell::before {
   position: fixed;
   inset: 0;
@@ -667,6 +675,14 @@ html[data-route-group="company"] h1 {
 /* Dark mode compatibility for existing Tailwind utility-heavy pages */
 
 @media (max-width: 1023px) {
+  html,
+  body,
+  #root,
+  .hooks-app-shell,
+  .hooks-product-detail {
+    background: #ffffff !important;
+  }
+
   .hooks-decision-grid,
   .hooks-link-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1718,30 +1734,37 @@ html[data-route-group="company"] h1 {
 
 /* Apple-inspired smartphone catalog cards. */
 .smartphone-catalog-card {
-  border: 1px solid rgba(210, 214, 220, 0.78);
-  border-radius: 22px !important;
-  background: #ffffff !important;
-  box-shadow:
-    0 12px 32px rgba(15, 23, 42, 0.07),
-    0 2px 8px rgba(15, 23, 42, 0.04);
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: none;
 }
 
 .smartphone-catalog-card:hover {
-  border-color: rgba(0, 113, 227, 0.28);
-  box-shadow:
-    0 18px 38px rgba(15, 23, 42, 0.11),
-    0 4px 12px rgba(0, 113, 227, 0.06);
-  transform: translateY(-2px);
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+.smartphone-catalog-card .smartphone-card-title-accent::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 1rem;
+  background: #145ff5;
+  content: "";
+  transform: translateY(-50%);
 }
 
 .smartphone-catalog-card .smartphone-card-media {
   border: 0;
   border-radius: 16px;
-  background: linear-gradient(180deg, #f5f5f7 0%, #fbfbfd 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  min-height: 11.5rem;
 }
 
 .smartphone-catalog-card .text-blue-700,
@@ -1763,9 +1786,24 @@ html[data-route-group="company"] h1 {
   background-color: #f5f5f7 !important;
 }
 
-.smartphone-catalog-card .rounded-xl,
-.smartphone-catalog-card .rounded-lg {
-  border-radius: 14px;
+.smartphone-catalog-card .smartphone-price-panel,
+.smartphone-catalog-card .smartphone-store-row {
+  border: 0;
+  background: #ffffff !important;
+  box-shadow: none;
+}
+
+.smartphone-catalog-card [class*="rounded-"]:not([class*="rounded-full"]) {
+  border-radius: 0 !important;
+}
+
+.smartphone-catalog-card .smartphone-price-panel,
+.smartphone-catalog-card .smartphone-store-row,
+.smartphone-catalog-card .smartphone-store-row > div:last-child > a,
+.smartphone-catalog-card .smartphone-store-row > div:last-child > span:last-child,
+.smartphone-catalog-card [aria-label^="MobilesX score"],
+.smartphone-catalog-card [aria-label^="Rating"] {
+  border-radius: 0 !important;
 }
 
 .smartphone-catalog-card .border-blue-200,
@@ -1801,4 +1839,197 @@ html[data-route-group="company"] h1 {
   font-size: 0.8125rem;
   line-height: 1.25;
   white-space: nowrap;
+}
+
+.smartphone-catalog-card.is-compare-selected {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.smartphone-catalog-card .smartphone-card-spec-highlights {
+  background: linear-gradient(120deg, #edf5ff 0%, #f8fbff 52%, #eef4ff 100%);
+}
+
+.smartphone-catalog-card .smartphone-card-spec-highlights > div:not(:first-child) {
+  border-color: rgba(191, 211, 242, 0.78) !important;
+}
+
+.smartphone-catalog-card .smartphone-card-footer {
+  margin-top: 0.75rem;
+}
+
+.smartphone-catalog-card button[aria-haspopup="dialog"] {
+  justify-content: center;
+}
+
+.smartphone-sidebar-filter-content [class*="max-h-"] {
+  max-height: none !important;
+}
+
+.smartphone-sidebar-filter-content .overflow-y-auto {
+  overflow-y: visible !important;
+}
+
+.smartphone-sidebar-filter-content .mt-3.grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.25rem !important;
+}
+
+.smartphone-sidebar-filter-content label.group {
+  min-height: 2.75rem !important;
+  width: 100% !important;
+  justify-content: space-between !important;
+  gap: 0.625rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0.625rem 0.125rem !important;
+  color: #344054 !important;
+  line-height: 1.3 !important;
+}
+
+.smartphone-sidebar-filter-content label.group:hover {
+  background: #f7faff !important;
+  box-shadow: none !important;
+}
+
+.smartphone-sidebar-filter-content label.group:has(input:checked) {
+  background: #f0f6ff !important;
+}
+
+.smartphone-sidebar-filter-content label.group > span:first-child {
+  gap: 0.55rem !important;
+}
+
+.smartphone-sidebar-filter-content label.group > span:first-child > span:first-child {
+  height: 1rem !important;
+  width: 1rem !important;
+  border: 1px solid #aebbd0 !important;
+  border-radius: 0 !important;
+  background: #e5ebf4 !important;
+}
+
+.smartphone-sidebar-filter-content label.group:has(input:checked) > span:first-child > span:first-child {
+  background: #145ff5 !important;
+  color: #fff !important;
+}
+
+.smartphone-sidebar-filter-content label.group > span:first-child > span:last-child {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: normal !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  line-height: 1.15rem !important;
+}
+
+.smartphone-sidebar-filter-content input[type="number"],
+.smartphone-sidebar-filter-content input[type="text"] {
+  min-width: 0;
+  min-height: 2.5rem !important;
+  border: 1px solid #d5dfec !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  text-align: center;
+}
+
+.smartphone-sidebar-filter-content section > button {
+  position: relative;
+  min-height: 3.25rem !important;
+  padding: 0.75rem 0.875rem !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+  background: #eef5ff !important;
+  color: #101828 !important;
+}
+
+.smartphone-sidebar-filter-content section > button:hover {
+  background: #e8f1ff !important;
+}
+
+.smartphone-sidebar-filter-content section > button strong,
+.smartphone-sidebar-filter-content section > button > svg {
+  color: #101828 !important;
+}
+
+.smartphone-sidebar-filter-content section > div[id] {
+  padding: 0.25rem 0.875rem 0.875rem !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.smartphone-sidebar-filter-content > div > section {
+  overflow: hidden;
+  border: 1px solid #d9e2ee !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+}
+
+.smartphone-sidebar-filter-content .mt-3.grid > label.group:not(:last-child),
+.smartphone-sidebar-filter-content [class~="space-y-1.5"] > label:not(:last-child) {
+  border-bottom: 1px solid #e3eaf4 !important;
+}
+
+.smartphone-sidebar-filter-content .mt-3.grid > label.group:last-child,
+.smartphone-sidebar-filter-content [class~="space-y-1.5"] > label:last-child {
+  border-bottom: 0 !important;
+}
+
+.smartphone-sidebar-filter-content label.group > span:last-child {
+  min-width: 2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.smartphone-sidebar-filter-content input[name="smartphone-price-band"] + span {
+  width: 1.125rem !important;
+  height: 1.125rem !important;
+  border: 1px solid #aebbd0 !important;
+  background: #e5ebf4 !important;
+}
+
+.smartphone-sidebar-filter-content input[name="smartphone-price-band"]:checked + span {
+  background: #145ff5 !important;
+}
+
+.smartphone-sidebar-filter-content input[name="smartphone-price-band"]:checked + span > span {
+  background: #fff !important;
+}
+
+.smartphone-sidebar-filter-content input[type="range"]::-webkit-slider-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0 !important;
+  border-radius: 50%;
+  appearance: none;
+  background: #145ff5;
+  box-shadow: none !important;
+}
+
+.smartphone-sidebar-filter-content input[type="range"]::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0 !important;
+  border-radius: 50%;
+  background: #145ff5;
+  box-shadow: none !important;
+}
+
+.hooks-smartphones-page .smartphone-filter-sheet,
+.hooks-smartphones-page .smartphone-filter-sheet *,
+.hooks-smartphones-page .smartphone-filter-sheet *::before,
+.hooks-smartphones-page .smartphone-filter-sheet *::after {
+  box-shadow: none !important;
+}
+
+.hooks-smartphones-page .smartphone-filter-sheet {
+  border-color: #d9e2ee !important;
+}
+
+.smartphone-filter-sheet :focus-visible,
+.smartphone-sidebar-filter-content :focus-visible {
+  outline: 2px solid #145ff5 !important;
+  outline-offset: 2px !important;
 }

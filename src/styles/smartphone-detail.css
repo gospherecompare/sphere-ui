@@ -1,0 +1,135 @@
+.mx-phone-detail {
+  color-scheme: light;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+.mx-phone-detail main {
+  background: #fff !important;
+}
+
+.mx-phone-row {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+@media (min-width: 1024px) {
+  .mx-phone-browse .hooks-news-price-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .mx-phone-browse .hooks-news-brand-grid {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+
+.mx-phone-detail :where(button:enabled) {
+  cursor: pointer;
+}
+
+.mx-phone-detail [id^="detail-"],
+.mx-phone-detail #spec-specifications section[id^="spec-"] {
+  scroll-margin-top: calc(var(--site-sticky-header-offset, 70px) + var(--detail-page-nav-height, 48px) + 12px);
+}
+
+/* Ignore the unused banner over the top-right product controls. */
+.hooks-app-shell:has(> .mx-phone-detail) > aside:empty {
+  pointer-events: none;
+}
+
+.mx-phone-crumbs nav {
+  max-width: 64rem;
+  min-height: 30px;
+  margin: 0 auto;
+  padding: 6px 0;
+  font-size: 11px;
+}
+
+.mx-phone-detail .ai-summary-trigger {
+  min-height: 32px;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.mx-phone-detail .ai-summary-trigger::before {
+  content: "✦";
+  font-size: 16px;
+}
+
+.mx-phone-nav > div {
+  max-width: 64rem;
+  padding: 0;
+}
+
+.mx-phone-nav nav {
+  gap: 0;
+}
+
+.mx-phone-nav button {
+  min-height: 40px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mx-phone-nav button:hover,
+.mx-phone-nav button[aria-current] {
+  color: #155dfc;
+}
+
+.mx-phone-nav button[aria-current] {
+  border-color: currentColor;
+}
+
+.mx-phone-nav button svg {
+  display: none;
+}
+
+.mx-phone-detail #spec-specifications section[id^="spec-"] {
+  border: 1px solid #e2e8f0;
+  background: white;
+  box-shadow: 0 4px 14px #0f172a08;
+}
+
+.mx-phone-detail #spec-specifications section[id^="spec-"] > div:first-child {
+  background: #eef5ff;
+}
+
+.mx-phone-viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  border: 0;
+  padding: 0;
+  color: #0f172a;
+}
+
+.mx-phone-viewer::backdrop {
+  background: rgb(15 23 42 / 70%);
+}
+
+html:has(.mx-phone-viewer[open]) {
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .mx-phone-nav button {
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  .mx-phone-viewer {
+    width: min(1440px, 100% - 40px);
+    height: min(940px, 90dvh);
+    border-radius: 8px;
+  }
+}

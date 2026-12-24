@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const origin = "https://mobilesx.in";
+const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+const read = (file) => readFileSync(path.join(dist, file), "utf8");
+const sitemap = read("sitemap.xml");
+const robots = read("robots.txt");
+assert.match(robots, /User-agent:\s*\*\s*Allow:\s*\//i);
+assert.deepEqual([...robots.matchAll(/^Sitemap:\s*(\S+)/gmi)].map((m) => m[1]), [
+  origin + "/sitemap.xml", origin + "/news-sitemap.xml",
+]);
+const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const indexed = new Set(urls);
+assert(indexed.has(origin + "/") && indexed.size === urls.length);
+for (const [, date] of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
+  assert(Date.parse(date) <= Date.now(), "Invalid sitemap date " + date);
+}
+for (const [, url] of read("news-sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  assert(indexed.has(url) && url.startsWith(origin + "/news/"), "Invalid news URL " + url);
+}
+
+const graph = new Map();
+let offers = 0;
+let images = 0;
+for (const url of urls) {
+  const { pathname } = new URL(url);
+  assert.equal(url, origin + pathname, "Unexpected host, query or fragment");
+  assert(pathname === "/" || !pathname.endsWith("/"), url);
+  const html = read(path.join(pathname, "index.html"));
+  const body = html.split('<div id="root">')[1]?.split("</body>")[0];
+  assert(body && !html.includes("__HOOKS_PRERENDER_DATA__"), url);
+  const single = (regex) => {
+    const results = [...html.matchAll(regex)];
+    assert.equal(results.length, 1, url + " expected one " + regex);
+    return results[0][1];
+  };
+  assert.equal(single(/<link rel="canonical" href="([^"]+)"/gi), url);
+  assert.equal(single(/<meta property="og:url" content="([^"]+)"/gi), url);
+  assert.match(single(/<meta name="robots" content="([^"]+)"/gi), /\bindex\b/i);
+  single(/<title>([^<]+)<\/title>/gi);
+  single(/<meta name="description" content="([^"]+)"/gi);
+  single(/<h1\b[^>]*>([\s\S]+?)<\/h1>/gi);
+  const links = new Set();
+  for (const [, href] of body.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)) {
+    const target = new URL(href, url);
+    if (target.origin !== origin || target.search || target.hash) continue;
+    assert(indexed.has(target.href), url + " links to " + href + " outside the sitemap");
+    links.add(target.href);
+  }
+  graph.set(url, links);
+  const schemas = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)]
+    .flatMap(([, json]) => JSON.parse(json));
+  const byType = (type) => schemas.filter((entry) => entry["@type"] === type);
+  assert(byType("BreadcrumbList").length <= 1, "Duplicate breadcrumbs " + url);
+  if (body.includes('data-product-prerendered="true"')) {
+    assert.equal(byType("Product").length, 1, url);
+    const product = byType("Product")[0];
+    assert.equal(product.url, url);
+    assert.equal(byType("BreadcrumbList")[0]?.itemListElement.at(-1).item, url);
+    assert(product.name && product.additionalProperty?.length, "Missing specifications " + url);
+    const offer = product.offers;
+    if (offer) {
+      assert(offer.priceCurrency === "INR" && Number(offer.price) > 0, url);
+      assert.equal(offer.url, url);
+      assert(body.includes(Number(offer.price).toLocaleString("en-IN")), "Price mismatch " + url);
+      offers++;
+    }
+    if (product.image) {
+      assert.match(product.image, /^https:\/\//);
+      assert(body.includes(product.image.replaceAll("&", "&amp;")), "Image mismatch " + url);
+      images++;
+    }
+  }
+}
+const reachable = new Set([origin + "/"]);
+for (const url of reachable) for (const link of graph.get(url)) reachable.add(link);
+const missing = urls.filter((url) => !reachable.has(url));
+assert.deepEqual(missing, [], "Unreachable URLs " + missing.join(", "));
+for (const file of ["app.html", "404.html"]) {
+  const html = read(file);
+  assert.match(html, /name="robots" content="noindex/);
+  assert(!html.includes('rel="canonical"'), "Fallback declares a canonical " + file);
+}
+console.log(`[seo] ${urls.length} indexable URLs reachable from home, ${offers} priced products, ${images} product images. Canonicals, robots, HTML and JSON-LD passed.`);

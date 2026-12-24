@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { Link, useLocation } from "react-router-dom";
 import { createBreadcrumbSchema } from "../utils/schemaGenerators";
 import { toCanonicalPagePath, toCanonicalPageUrl } from "../utils/publicUrl";
+import { PHONE_FINDER_PATH } from "../utils/phoneFinderSeo";
 
 const decodeSegment = (value = "") => {
   try {
@@ -75,6 +76,13 @@ const buildCrumbs = (pathname, dynamicHeading) => {
 
   const segments = cleanPath.split("/").filter(Boolean);
   const crumbs = [{ label: "Home", path: "/" }];
+  if (cleanPath === PHONE_FINDER_PATH) {
+    return [
+      ...crumbs,
+      { label: "Smartphones", path: "/smartphones" },
+      { label: "Phone Finder", path: PHONE_FINDER_PATH },
+    ];
+  }
   let accumulated = "";
 
   segments.forEach((segment, index) => {
@@ -165,13 +173,21 @@ const Breadcrumbs = ({ variant = "default" }) => {
 
   if (crumbs.length <= 1 || (!isPlain && isCompareRoute)) return null;
 
+  const hasPageBreadcrumbs = typeof document !== "undefined" &&
+    [...document.querySelectorAll("script[data-hooks-prerender-schema]")].some(
+      (tag) => tag.dataset.hooksPrerenderCanonical === toCanonicalPageUrl(location.pathname) &&
+        tag.textContent.includes('"BreadcrumbList"'),
+    );
+
   return (
     <div className={isPlain ? "bg-transparent" : "hooks-breadcrumb-wrap"}>
-      <Helmet>
-        <script type="application/ld+json" data-hooks-breadcrumb-schema="true">
-          {JSON.stringify(schema)}
-        </script>
-      </Helmet>
+      {!hasPageBreadcrumbs && (
+        <Helmet>
+          <script type="application/ld+json" data-hooks-breadcrumb-schema="true">
+            {JSON.stringify(schema).replace(/</g, "\\u003c")}
+          </script>
+        </Helmet>
+      )}
 
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-8">
         <nav

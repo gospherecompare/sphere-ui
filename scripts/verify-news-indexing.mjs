@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SITE_ORIGIN = "https://mobilex.in";
+const SITE_ORIGIN = "https://mobilesx.in";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const clientRoot = path.resolve(scriptDir, "..");
 const distDir = path.join(clientRoot, "dist");
@@ -33,6 +33,7 @@ const extract = (html, pattern, label) => {
 };
 
 const inspectHead = (html, routeLabel) => {
+  assert(!/hook-prerender-data|__HOOKS_PRERENDER_DATA__/.test(html), `${routeLabel} embeds raw API data`);
   const title = extract(html, /<title>([\s\S]*?)<\/title>/i, `${routeLabel} title`);
   const description = extract(
     html,
@@ -114,7 +115,7 @@ const run = async () => {
   const listingHead = inspectHead(listingHtml, "/news/");
 
   assert(
-    listingHead.canonical === `${SITE_ORIGIN}/news/`,
+    listingHead.canonical === `${SITE_ORIGIN}/news`,
     `/news/ canonical is ${listingHead.canonical}`,
   );
   assert(
@@ -144,7 +145,7 @@ const run = async () => {
   const rows = [];
   for (const entry of articleDirectories) {
     const slug = entry.name;
-    const routeLabel = `/news/${slug}/`;
+    const routeLabel = `/news/${slug}`;
     const html = await fs.readFile(
       path.join(newsDir, slug, "index.html"),
       "utf8",

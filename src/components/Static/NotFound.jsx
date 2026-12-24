@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "../SEO";
 import { toCanonicalPageUrl } from "../../utils/publicUrl";
 
 const NotFound = () => {
@@ -25,7 +25,7 @@ const NotFound = () => {
             This page took a wrong turn
           </h1>
           <p className="mt-4 text-sm sm:text-base text-gray-600">
-            The address does not match an active Hooks page:
+            This address doesn’t match a MobilesX page.
           </p>
           <p className="mt-1 text-sm sm:text-base font-medium text-gray-900 break-all">
             {path}

@@ -138,7 +138,7 @@ export const createProductSchema = ({
       "@type": "Offer",
       price: normalizedPrice,
       priceCurrency: priceCurrency,
-      availability: `https://schema.org/${availability}`,
+      ...(availability && { availability: `https://schema.org/${availability}` }),
       url: toAbsolutePageUrl(url || "/"),
     };
   }

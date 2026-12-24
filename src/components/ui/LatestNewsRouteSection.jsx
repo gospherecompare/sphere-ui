@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowRight, FaClock } from "react-icons/fa";
+import { hasStoryPhoto } from "../News/hasStoryPhoto";
 import {
   createNewsStoryPath,
   usePublicNewsFeed,
 } from "../../hooks/usePublicNews";
 
-const NewsImage = ({ story, className = "" }) => {
+const NewsImage = ({ story, contain = false, className = "" }) => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -19,7 +20,7 @@ const NewsImage = ({ story, className = "" }) => {
         src={story.image}
         alt={story.heroImageAlt || story.title}
         loading="lazy"
-        className={`h-full w-full object-cover ${className}`}
+        className={`h-full w-full ${contain ? "object-contain" : "object-cover"} ${className}`}
         onError={() => setFailed(true)}
       />
     );
@@ -113,14 +114,15 @@ const LeadingStoryCard = ({ story }) => (
   </Link>
 );
 
-const CompactStoryCard = ({ story }) => (
+const CompactStoryCard = ({ story, detail = false }) => (
   <Link
     to={createNewsStoryPath(story.slug)}
-    className="group grid min-h-[112px] grid-cols-[116px_minmax(0,1fr)] gap-3 rounded-xl bg-[#f7f9fc] p-2.5 transition-colors hover:bg-blue-50/70 sm:grid-cols-[132px_minmax(0,1fr)]"
+    className="news-compact-card group grid min-h-[112px] grid-cols-[116px_minmax(0,1fr)] gap-3 rounded-xl bg-[#f7f9fc] p-2.5 transition-colors hover:bg-blue-50/70 sm:grid-cols-[132px_minmax(0,1fr)]"
   >
-    <div className="overflow-hidden rounded-lg bg-white">
+    <div className={detail ? "news-compact-photo aspect-[4/3] self-center overflow-hidden rounded-xl" : "overflow-hidden rounded-lg bg-white"}>
       <NewsImage
         story={story}
+        contain={detail}
         className="transition-transform duration-300 group-hover:scale-[1.04]"
       />
     </div>
@@ -175,29 +177,9 @@ const MobileStoryCard = ({ story }) => (
   </Link>
 );
 
-const LatestNewsRouteSection = ({
-  className = "",
-  limit = 4,
-  title = "Latest News",
-  subtitle = "Fresh mobile launches, product updates, and buying context from the MobilesX news desk.",
-  productType = "",
-  newsLinkLabel = "",
-}) => {
-  const { stories, loading, error } = usePublicNewsFeed({ limit, productType });
-  const visibleStories = stories.slice(0, limit);
-  const leadingStory = visibleStories[0] || null;
-  const compactStories = visibleStories.slice(1);
+const MobileStoryCarousel = ({ visibleStories }) => {
   const mobileCarouselRef = useRef(null);
   const [activeMobileIndex, setActiveMobileIndex] = useState(0);
-
-  const resolvedNewsLinkLabel =
-    newsLinkLabel ||
-    (productType === "tv"
-      ? "Latest TV news"
-      : productType === "laptop"
-        ? "Latest laptop news"
-        : "Latest smartphone news");
-
   const mobileStorySignature = useMemo(
     () => visibleStories.map((story) => story?.slug || "").join("|"),
     [visibleStories],
@@ -260,24 +242,92 @@ const LatestNewsRouteSection = ({
     return () => window.clearInterval(intervalId);
   }, [activeMobileIndex, mobileStorySignature, visibleStories.length]);
 
-  if (!loading && (!visibleStories.length || error)) return null;
+  return (
+    <>
+      <div
+        ref={mobileCarouselRef}
+        onScroll={syncActiveMobileIndex}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pr-7 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {visibleStories.map((story) => (
+          <MobileStoryCard key={story.slug} story={story} />
+        ))}
+      </div>
+
+      {visibleStories.length > 1 ? (
+        <div className="mt-3 flex justify-center gap-1.5">
+          {visibleStories.map((story, index) => (
+            <button
+              key={`${story.slug}-dot`}
+              type="button"
+              aria-label={`Go to story ${index + 1}`}
+              onClick={() => scrollToMobileStory(index)}
+              className={`h-1.5 rounded-full transition-all duration-200 ${
+                activeMobileIndex === index
+                  ? "w-5 bg-blue-600"
+                  : "w-1.5 bg-slate-300"
+              }`}
+            />
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
+};
+
+const LatestNewsRouteSection = ({
+  className = "",
+  limit = 4,
+  title = "Latest News",
+  subtitle = "Fresh mobile launches, product updates, and buying context from the MobilesX news desk.",
+  productType = "",
+  newsLinkLabel = "",
+  detail = false,
+  photosOnly = false,
+  fetchLimit = limit,
+  excludeSlugs = [],
+  fallback = null,
+}) => {
+  const { stories, loading, error } = usePublicNewsFeed({
+    limit: fetchLimit,
+    productType,
+  });
+  const visibleStories = stories
+    .filter((story) => !excludeSlugs.includes(story.slug) && (!photosOnly || hasStoryPhoto(story)))
+    .slice(0, limit);
+  const leadingStory = visibleStories[0] || null;
+  const compactStories = visibleStories.slice(1);
+  const resolvedNewsLinkLabel =
+    newsLinkLabel ||
+    (productType === "tv"
+      ? "Latest TV news"
+      : productType === "laptop"
+        ? "Latest laptop news"
+        : "Latest smartphone news");
+
+  if (!loading && (!visibleStories.length || error)) {
+    if (fallback) return fallback;
+    if (!detail || photosOnly) return null;
+  }
 
   return (
     <section
-      className={`smartphones-news-section mx-auto w-full max-w-7xl rounded-[20px] bg-transparent p-0           sm:p-6 ${className}`}
+      className={`smartphones-news-section mx-auto w-full rounded-[20px] bg-transparent p-0 ${detail ? "max-w-5xl" : "max-w-7xl sm:p-6"} ${className}`}
     >
       <div className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-blue-700 sm:text-[11px]">
-              Latest Updates
-            </p>
-          </div>
-          <h2 className="mt-2 text-xl font-black tracking-[-0.025em] text-slate-950 sm:text-2xl lg:text-3xl">
+          {!detail && (
+            <div className="mb-2 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.28em] text-blue-700 sm:text-[11px]">
+                Latest Updates
+              </p>
+            </div>
+          )}
+          <h2 className="text-xl font-black tracking-[-0.025em] text-slate-950 sm:text-2xl lg:text-3xl">
             {title}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
+          <p className={`mt-1.5 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6 ${detail ? "hidden sm:block" : ""}`}>
             {subtitle}
           </p>
         </div>
@@ -293,7 +343,7 @@ const LatestNewsRouteSection = ({
 
       {loading && !visibleStories.length ? (
         <div className="grid gap-3 lg:grid-cols-[1.45fr_0.85fr]">
-          <div className="min-h-[360px] animate-pulse rounded-2xl bg-slate-200" />
+          <div className={`animate-pulse rounded-2xl bg-slate-200 ${photosOnly ? "min-h-[104px] sm:min-h-[360px]" : "min-h-[360px]"}`} />
           <div className="space-y-3">
             {[1, 2, 3].map((item) => (
               <div
@@ -305,46 +355,38 @@ const LatestNewsRouteSection = ({
         </div>
       ) : null}
 
+      {!loading && !visibleStories.length && (
+        <p className="text-sm text-slate-500">
+          {error
+            ? "Latest stories are temporarily unavailable."
+            : excludeSlugs.length
+              ? "No additional smartphone stories yet."
+              : "No stories available yet."}{" "}
+          <Link to="/news" className="font-semibold text-blue-600 sm:hidden">Browse news</Link>
+        </p>
+      )}
+
       {visibleStories.length ? (
         <>
-          <div className="hidden gap-3 sm:grid lg:grid-cols-[1.45fr_0.85fr]">
+          <div className={`hidden gap-3 sm:grid ${compactStories.length || !detail ? "lg:grid-cols-[1.45fr_0.85fr]" : ""}`}>
             {leadingStory ? <LeadingStoryCard story={leadingStory} /> : null}
             <div className="grid content-start gap-3">
               {compactStories.map((story) => (
-                <CompactStoryCard key={story.slug} story={story} />
+                <CompactStoryCard key={story.slug} story={story} detail={detail} />
               ))}
             </div>
           </div>
 
           <div className="sm:hidden">
-            <div
-              ref={mobileCarouselRef}
-              onScroll={syncActiveMobileIndex}
-              className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pr-7 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {visibleStories.map((story) => (
-                <MobileStoryCard key={story.slug} story={story} />
-              ))}
-            </div>
-
-            {visibleStories.length > 1 ? (
-              <div className="mt-3 flex justify-center gap-1.5">
-                {visibleStories.map((story, index) => (
-                  <button
-                    key={`${story.slug}-dot`}
-                    type="button"
-                    aria-label={`Go to story ${index + 1}`}
-                    onClick={() => scrollToMobileStory(index)}
-                    className={`h-1.5 rounded-full transition-all duration-200 ${
-                      activeMobileIndex === index
-                        ? "w-5 bg-blue-600"
-                        : "w-1.5 bg-slate-300"
-                    }`}
-                  />
+            {detail ? (
+              <div className="grid gap-3">
+                {visibleStories.map((story) => (
+                  <CompactStoryCard key={story.slug} story={story} detail />
                 ))}
               </div>
-            ) : null}
-
+            ) : (
+              <MobileStoryCarousel visibleStories={visibleStories} />
+            )}
             <Link
               to="/news"
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white"

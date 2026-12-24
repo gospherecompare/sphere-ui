@@ -5,8 +5,12 @@ import {
   FaArrowRight,
   FaChevronLeft,
   FaChevronRight,
+  FaEnvelope,
   FaFacebookF,
+  FaInstagram,
   FaLink,
+  FaLinkedinIn,
+  FaTelegramPlane,
   FaUser,
   FaWhatsapp,
 } from "react-icons/fa";
@@ -30,7 +34,8 @@ import {
 
 import GoogleSwgBasic from "../News/GoogleSwgBasic";
 import GooglePreferredSourceButton from "../News/GooglePreferredSourceButton";
-import MobilesXLogo from "../ui/MobileX";
+import NewsPhoneBrowse from "../News/NewsPhoneBrowse";
+import { hasStoryPhoto } from "../News/hasStoryPhoto";
 
 import "./news-article.css";
 
@@ -44,36 +49,48 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-const POPULAR_MOBILE_LIST = [
-  {
-    label: "Best Phones Under ₹30,000",
-    href: "/smartphones/filter/under-30000",
-  },
-  {
-    label: "Best Phones Under ₹20,000",
-    href: "/smartphones/filter/under-20000",
-  },
-  {
-    label: "Best Phones Under ₹15,000",
-    href: "/smartphones/filter/under-15000",
-  },
-  {
-    label: "Samsung Galaxy S Series",
-    href: "/smartphones/samsung",
-  },
-  {
-    label: "Best 6000mAh Battery Phones",
-    href: "/smartphones",
-  },
-  {
-    label: "Best Fast Charging Phones",
-    href: "/smartphones",
-  },
-];
-
 const MOBILE_RELATED_STORIES_PER_PAGE = 2;
 const DESKTOP_RELATED_STORIES_PER_PAGE = 4;
 const RELATED_STORIES_MOBILE_QUERY = "(max-width: 639px)";
+
+const getRelatedPageItems = (pageCount, currentPage, compact = false) => {
+  const current = currentPage + 1;
+  const leadingCount = compact ? 3 : 5;
+  const edgeWindow = compact ? 1 : 2;
+
+  if (pageCount <= leadingCount + 1) {
+    return Array.from({ length: pageCount }, (_, index) => index + 1);
+  }
+
+  if (current <= leadingCount - 1) {
+    return [
+      ...Array.from({ length: leadingCount }, (_, index) => index + 1),
+      "ellipsis",
+      pageCount,
+    ];
+  }
+
+  if (current >= pageCount - edgeWindow) {
+    return [
+      1,
+      "ellipsis",
+      ...Array.from(
+        { length: leadingCount },
+        (_, index) => pageCount - leadingCount + index + 1,
+      ),
+    ];
+  }
+
+  return [
+    1,
+    "ellipsis",
+    current - 1,
+    current,
+    current + 1,
+    "ellipsis",
+    pageCount,
+  ];
+};
 
 const ArticleAuthorAvatar = ({ story, className = "" }) => {
   const [authorImageFailed, setAuthorImageFailed] = useState(false);
@@ -531,23 +548,20 @@ const useStoryImageState = (story) => {
 };
 
 const StoryImageFallback = ({ story }) => (
-  <div className="flex h-full w-full items-end bg-gradient-to-br from-[#0f172a] via-[#2563eb] to-[#7c3aed] p-5 text-white">
-    <div className="max-w-[13rem]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
-        {getStoryCategory(story)}
-      </p>
-
-      <h3 className="mt-3 text-sm font-black leading-tight sm:text-base">
-        {story?.title || "MobilesX editorial"}
-      </h3>
-    </div>
+  <div
+    className="hooks-article-cover"
+    data-category={story?.category}
+    aria-hidden="true"
+  >
+    <span>{getStoryCategory(story)}</span>
+    <strong>{story?.title || "MobilesX editorial"}</strong>
   </div>
 );
 
 const StoryImage = ({ story, className = "", eager = false }) => {
   const [imageError, setImageError] = useStoryImageState(story);
 
-  const hasImage = Boolean(story?.image) && !imageError;
+  const hasImage = hasStoryPhoto(story) && !imageError;
 
   return (
     <div className={`relative overflow-hidden bg-[#eef2f7] ${className}`}>
@@ -565,53 +579,6 @@ const StoryImage = ({ story, className = "", eager = false }) => {
     </div>
   );
 };
-
-const InstagramBrandIcon = ({ className = "" }) => (
-  <svg
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-    focusable="false"
-    className={className}
-  >
-    <defs>
-      <linearGradient
-        id="instagram-share-gradient"
-        x1="3"
-        y1="21"
-        x2="21"
-        y2="3"
-      >
-        <stop offset="0" stopColor="#feda75" />
-        <stop offset="0.28" stopColor="#fa7e1e" />
-        <stop offset="0.5" stopColor="#d62976" />
-        <stop offset="0.74" stopColor="#962fbf" />
-        <stop offset="1" stopColor="#4f5bd5" />
-      </linearGradient>
-    </defs>
-
-    <rect
-      x="3.25"
-      y="3.25"
-      width="17.5"
-      height="17.5"
-      rx="5.2"
-      fill="none"
-      stroke="url(#instagram-share-gradient)"
-      strokeWidth="2"
-    />
-
-    <circle
-      cx="12"
-      cy="12"
-      r="4.1"
-      fill="none"
-      stroke="url(#instagram-share-gradient)"
-      strokeWidth="2"
-    />
-
-    <circle cx="17.1" cy="6.9" r="1.25" fill="url(#instagram-share-gradient)" />
-  </svg>
-);
 
 const ArticleShareLinks = ({ title, description, url }) => {
   const [copied, setCopied] = useState(false);
@@ -678,25 +645,43 @@ const ArticleShareLinks = ({ title, description, url }) => {
     {
       name: "Facebook",
       icon: FaFacebookF,
-      className: "text-[#1877f2]",
+      className: "is-facebook",
       url: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedQuote}`,
     },
     {
       name: "X",
       icon: FaXTwitter,
-      className: "text-[#111827]",
+      className: "is-x",
       url: `https://x.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,
+    },
+    {
+      name: "LinkedIn",
+      icon: FaLinkedinIn,
+      className: "is-linkedin",
+      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
     },
     {
       name: "WhatsApp",
       icon: FaWhatsapp,
-      className: "text-[#25d366]",
+      className: "is-whatsapp",
       url: `https://wa.me/?text=${encodedText}%0A%0A${encodedUrl}`,
     },
     {
+      name: "Telegram",
+      icon: FaTelegramPlane,
+      className: "is-telegram",
+      url: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
+    },
+    {
+      name: "Email",
+      icon: FaEnvelope,
+      className: "is-email",
+      url: `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(`${shareText}\n\n${currentUrl}`)}`,
+    },
+    {
       name: "Instagram",
-      icon: InstagramBrandIcon,
-      className: "text-[#d62976]",
+      icon: FaInstagram,
+      className: "is-instagram",
       onClick: shareOnInstagram,
     },
   ];
@@ -705,9 +690,6 @@ const ArticleShareLinks = ({ title, description, url }) => {
     <div className="hooks-article-share" aria-label="Share this article">
       {shareLinks.map((item) => {
         const Icon = item.icon;
-
-        const className = `hooks-article-share__button ${item.className}`;
-
         if (item.onClick) {
           return (
             <button
@@ -715,7 +697,7 @@ const ArticleShareLinks = ({ title, description, url }) => {
               type="button"
               onClick={item.onClick}
               aria-label={`Share on ${item.name}`}
-              className={className}
+              className={`hooks-article-share__button ${item.className}`}
             >
               <Icon className="h-3.5 w-3.5" />
             </button>
@@ -726,10 +708,10 @@ const ArticleShareLinks = ({ title, description, url }) => {
           <a
             key={item.name}
             href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            target={item.url.startsWith("mailto:") ? undefined : "_blank"}
+            rel={item.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
             aria-label={`Share on ${item.name}`}
-            className={className}
+            className={`hooks-article-share__button ${item.className}`}
           >
             <Icon className="h-3.5 w-3.5" />
           </a>
@@ -740,7 +722,7 @@ const ArticleShareLinks = ({ title, description, url }) => {
         type="button"
         onClick={copyLink}
         aria-label="Copy article link"
-        className="hooks-article-share__button text-[#475569]"
+        className="hooks-article-share__button is-copy"
       >
         <FaLink className="h-3.5 w-3.5" />
       </button>
@@ -864,6 +846,16 @@ const SidebarSection = ({ title, children }) => (
   </section>
 );
 
+const TrendingNowSection = ({ stories }) => (
+  <SidebarSection title="Trending Now">
+    <div className="hooks-trending-list">
+      {stories.slice(0, 3).map((item, index) => (
+        <TrendingStoryCard key={item.slug} story={item} index={index} />
+      ))}
+    </div>
+  </SidebarSection>
+);
+
 const RelatedStoryTile = ({ story, featured = false }) => (
   <Link
     to={createNewsStoryPath(story.slug)}
@@ -899,10 +891,6 @@ const RelatedStoryTile = ({ story, featured = false }) => (
 
       <div className="hooks-related-story__footer">
         <strong>Read article</strong>
-
-        <span aria-hidden="true">
-          <FaArrowRight />
-        </span>
       </div>
     </div>
   </Link>
@@ -974,7 +962,7 @@ const ErrorState = ({ message = "" }) => (
   </main>
 );
 
-const NewsStoryArticlePage = () => {
+const NewsStoryArticlePage = ({ brands = [] }) => {
   const { slug = "" } = useParams();
 
   const { story, loading, error, notFound } = usePublicNewsStory(slug);
@@ -1090,13 +1078,13 @@ const NewsStoryArticlePage = () => {
 
   const { leadHtml: structuredLeadHtml, restHtml: structuredRestHtml } =
     useMemo(
-      () => splitStructuredArticleHtml(articleHtmlWithAnchors, 2),
+      () => splitStructuredArticleHtml(articleHtmlWithAnchors, 1),
       [articleHtmlWithAnchors],
     );
 
-  const introParagraphs = articleParagraphs.slice(0, 2);
+  const introParagraphs = articleParagraphs.slice(0, 1);
 
-  const remainingParagraphs = articleParagraphs.slice(2);
+  const remainingParagraphs = articleParagraphs.slice(1);
 
   const editorialHighlights = useMemo(() => {
     const candidates = [
@@ -1274,6 +1262,14 @@ const NewsStoryArticlePage = () => {
     return <ErrorState message={error} />;
   }
 
+  const hasPhoto = hasStoryPhoto(story);
+  const articleCategory = [
+    stripMarkup(story?.brandName || story?.productName),
+    stripMarkup(story?.category || story?.label),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <>
       <SEO
@@ -1293,14 +1289,17 @@ const NewsStoryArticlePage = () => {
       <main className="hooks-article-page">
         <section className="hooks-article-header">
           <div className="hooks-article-shell hooks-article-header__grid">
-            <div className="hooks-article-header__headline">
-              <h1>{story.title}</h1>
-
-              <p className="hooks-article-deck">{articleDescription}</p>
-            </div>
-
             <div className="hooks-article-lead-grid">
               <div className="hooks-article-lead-main">
+                <div className="hooks-article-header__headline">
+                  <p className="hooks-article-category">
+                    {articleCategory || "Technology"}
+                  </p>
+                  <h1>{story.title}</h1>
+
+                  <p className="hooks-article-deck">{articleDescription}</p>
+                </div>
+
                 <div className="hooks-article-header__meta">
                   <div className="hooks-article-byline-row">
                     <ArticleAuthorAvatar story={story} />
@@ -1326,74 +1325,50 @@ const NewsStoryArticlePage = () => {
                         {story.readTime || "3 min read"}
                       </span>
                     </div>
-                  </div>
 
-                  <div className="hooks-article-header-actions">
-                    <ArticleShareLinks
-                      title={story.title}
-                      description={articleDescription}
-                      url={canonicalUrl}
-                    />
+                    <div className="hooks-article-header-actions">
+                      <ArticleShareLinks
+                        title={story.title}
+                        description={articleDescription}
+                        url={canonicalUrl}
+                      />
 
-                    {story.aiSummary ? (
-                      <AiSummary summary={story.aiSummary} />
-                    ) : null}
+                      {story.aiSummary ? (
+                        <AiSummary summary={story.aiSummary} />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
 
-                <figure className="hooks-article-hero-media">
-                  <StoryImage
-                    story={story}
-                    eager
-                    className="hooks-article-hero-media__image"
-                  />
+                {hasPhoto ? (
+                  <figure className="hooks-article-hero-media">
+                    <StoryImage
+                      story={story}
+                      eager
 
-                  <figcaption>
-                    <span>{story.heroImageAlt || story.title}</span>
+                      className="hooks-article-hero-media__image"
+                    />
 
-                    {imageCredit ? <p>Photo Credit: {imageCredit}</p> : null}
-                  </figcaption>
-                </figure>
+                    <figcaption>
+                      <span>{story.heroImageAlt || story.title}</span>
+
+                      {imageCredit ? <p>Photo Credit: {imageCredit}</p> : null}
+                    </figcaption>
+                  </figure>
+                ) : null}
               </div>
 
-              <aside className="hooks-article-lead-rail">
-                <div className="hooks-article-source-card">
-                  <div className="hooks-article-source-card__brand">
-                    <MobilesXLogo
-                      className="hooks-article-source-card__logo"
-                      aria-label="MobilesX"
-                      darkBackground={false}
-                    />
-
-                    <div>
-                      <strong>MobilesX News</strong>
-
-                      <span>Research smarter</span>
-                    </div>
+              {hasPhoto ? (
+                <aside className="hooks-article-lead-rail">
+                  <div className="hooks-article-source-action">
+                    <GooglePreferredSourceButton variant="article" />
                   </div>
 
-                  <p>
-                    Add MobilesX as a preferred source to see our technology
-                    reporting more often.
-                  </p>
-
-                  <GooglePreferredSourceButton variant="article" />
-                </div>
-
-                <div className="hooks-article-media-side">
-                  <SidebarSection title="Trending Now">
-                    <div className="hooks-trending-list">
-                      {trendingStories.slice(0, 3).map((item, index) => (
-                        <TrendingStoryCard
-                          key={item.slug}
-                          story={item}
-                          index={index}
-                        />
-                      ))}
-                    </div>
-                  </SidebarSection>
-                </div>
-              </aside>
+                  <div className="hooks-article-media-side">
+                    <TrendingNowSection stories={trendingStories} />
+                  </div>
+                </aside>
+              ) : null}
             </div>
           </div>
         </section>
@@ -1417,6 +1392,25 @@ const NewsStoryArticlePage = () => {
 
             <div className="hooks-article-main-column">
               <article className="hooks-article-content-card">
+                {hasStructuredArticle && articleHtmlWithAnchors ? (
+                  structuredLeadHtml ? (
+                    <div
+                      className={ARTICLE_PROSE_CLASS}
+                      dangerouslySetInnerHTML={{
+                        __html: structuredLeadHtml,
+                      }}
+                    />
+                  ) : null
+                ) : (
+                  <div className={ARTICLE_PROSE_CLASS}>
+                    {introParagraphs.map((paragraph, index) => (
+                      <p key={`${story.slug}-intro-${index + 1}`}>
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
                 {editorialHighlights.length ? (
                   <section className="hooks-article-highlights">
                     <div className="hooks-article-highlights__title">
@@ -1436,84 +1430,23 @@ const NewsStoryArticlePage = () => {
                 ) : null}
 
                 {hasStructuredArticle && articleHtmlWithAnchors ? (
-                  <>
-                    {structuredLeadHtml ? (
-                      <div
-                        className={ARTICLE_PROSE_CLASS}
-                        dangerouslySetInnerHTML={{
-                          __html: structuredLeadHtml,
-                        }}
-                      />
-                    ) : null}
-
-                    {relatedStories.length ? (
-                      <section className="hooks-article-also-read">
-                        <span>Also read</span>
-
-                        <div>
-                          {relatedStories.slice(0, 3).map((item) => (
-                            <Link
-                              key={item.slug}
-                              to={createNewsStoryPath(item.slug)}
-                            >
-                              {item.title}
-
-                              <FaArrowRight />
-                            </Link>
-                          ))}
-                        </div>
-                      </section>
-                    ) : null}
-
-                    {structuredRestHtml ? (
-                      <div
-                        className={ARTICLE_PROSE_CONTINUATION_CLASS}
-                        dangerouslySetInnerHTML={{
-                          __html: structuredRestHtml,
-                        }}
-                      />
-                    ) : null}
-                  </>
-                ) : (
-                  <>
-                    <div className={ARTICLE_PROSE_CLASS}>
-                      {introParagraphs.map((paragraph, index) => (
-                        <p key={`${story.slug}-intro-${index + 1}`}>
-                          {paragraph}
-                        </p>
-                      ))}
-                    </div>
-
-                    {relatedStories.length ? (
-                      <section className="hooks-article-also-read">
-                        <span>Also read</span>
-
-                        <div>
-                          {relatedStories.slice(0, 3).map((item) => (
-                            <Link
-                              key={item.slug}
-                              to={createNewsStoryPath(item.slug)}
-                            >
-                              {item.title}
-
-                              <FaArrowRight />
-                            </Link>
-                          ))}
-                        </div>
-                      </section>
-                    ) : null}
-
-                    {remainingParagraphs.length ? (
-                      <div className={ARTICLE_PROSE_CONTINUATION_CLASS}>
-                        {remainingParagraphs.map((paragraph, index) => (
-                          <p key={`${story.slug}-rest-${index + 1}`}>
-                            {paragraph}
-                          </p>
-                        ))}
-                      </div>
-                    ) : null}
-                  </>
-                )}
+                  structuredRestHtml ? (
+                    <div
+                      className={ARTICLE_PROSE_CONTINUATION_CLASS}
+                      dangerouslySetInnerHTML={{
+                        __html: structuredRestHtml,
+                      }}
+                    />
+                  ) : null
+                ) : remainingParagraphs.length ? (
+                  <div className={ARTICLE_PROSE_CONTINUATION_CLASS}>
+                    {remainingParagraphs.map((paragraph, index) => (
+                      <p key={`${story.slug}-rest-${index + 1}`}>
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                ) : null}
 
                 {storyTags.length ? (
                   <footer className="hooks-article-topic-footer">
@@ -1527,204 +1460,118 @@ const NewsStoryArticlePage = () => {
                   </footer>
                 ) : null}
 
-                <section className="hooks-article-author-card">
-                  <ArticleAuthorAvatar
-                    story={story}
-                    className="hooks-article-author-card__avatar"
+              </article>
+            </div>
+
+            {relatedStories.length ? (
+              <section className="hooks-related-section">
+                <div className="hooks-related-section__topline">
+                  <SectionTitle
+                    eyebrow="Continue reading"
+                    title="Related News"
+                    subtitle="Fresh reporting selected for this story."
+                    hideSubtitleOnMobile
                   />
 
-                  <div>
-                    <span>About the author</span>
+                  <Link
+                    to="/news"
+                    className="hooks-related-section__all-link"
+                  >
+                    View all news
+                  </Link>
+                </div>
 
-                    <h2>{storyAuthor}</h2>
-
-                    <p>
-                      {story?.authorBio ||
-                        "Technology reporting and buying intelligence from MobilesX news."}
-                    </p>
-                  </div>
-                </section>
-              </article>
-
-              {relatedStories.length ? (
-                <section className="hooks-related-section">
-                  <div className="hooks-related-section__topline">
-                    <SectionTitle
-                      eyebrow="Continue reading"
-                      title="Related News"
-                      subtitle="Fresh reporting selected for this story."
-                      hideSubtitleOnMobile
+                <div className="hooks-related-grid">
+                  {paginatedRelatedStories.map((item, index) => (
+                    <RelatedStoryTile
+                      key={item.slug}
+                      story={item}
+                      featured={index === 0}
                     />
+                  ))}
+                </div>
 
-                    <Link
-                      to="/news"
-                      className="hooks-related-section__all-link"
+                {relatedPageCount > 1 ? (
+                  <div className="hooks-related-pagination">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRelatedPage((page) => Math.max(0, page - 1))
+                      }
+                      disabled={currentRelatedPage === 0}
+                      aria-label="Show previous related stories"
                     >
-                      View all news <FaArrowRight />
-                    </Link>
-                  </div>
+                      <FaChevronLeft />
+                    </button>
 
-                  <div className="hooks-related-grid">
-                    {paginatedRelatedStories.map((item, index) => (
-                      <RelatedStoryTile
-                        key={item.slug}
-                        story={item}
-                        featured={index === 0}
-                      />
-                    ))}
-                  </div>
-
-                  {relatedPageCount > 1 ? (
-                    <div className="hooks-related-pagination">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRelatedPage((page) => Math.max(0, page - 1))
-                        }
-                        disabled={currentRelatedPage === 0}
-                        aria-label="Show previous related stories"
-                      >
-                        <FaChevronLeft />
-                      </button>
-
-                      <div>
-                        {Array.from({
-                          length: relatedPageCount,
-                        }).map((_, index) => {
-                          const isActive = index === currentRelatedPage;
-
+                    <div
+                      className="hooks-related-pagination__pages"
+                      role="group"
+                      aria-label="Related news pages"
+                    >
+                      {getRelatedPageItems(
+                        relatedPageCount,
+                        currentRelatedPage,
+                        isRelatedMobileLayout,
+                      ).map((item, index) => {
+                        if (item === "ellipsis") {
                           return (
-                            <button
-                              key={`related-page-${index + 1}`}
-                              type="button"
-                              onClick={() => setRelatedPage(index)}
-                              aria-label={`Show related stories page ${index + 1}`}
-                              aria-current={isActive ? "page" : undefined}
-                              className={isActive ? "is-active" : ""}
-                            />
+                            <span
+                              key={`related-ellipsis-${index}`}
+                              className="hooks-related-pagination__ellipsis"
+                              aria-hidden="true"
+                            >
+                              …
+                            </span>
                           );
-                        })}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRelatedPage((page) =>
-                            Math.min(relatedPageCount - 1, page + 1),
-                          )
                         }
-                        disabled={currentRelatedPage >= relatedPageCount - 1}
-                        aria-label="Show next related stories"
-                      >
-                        <FaChevronRight />
-                      </button>
+
+                        const pageIndex = item - 1;
+                        const isActive = pageIndex === currentRelatedPage;
+
+                        return (
+                          <button
+                            key={`related-page-${item}`}
+                            type="button"
+                            onClick={() => setRelatedPage(pageIndex)}
+                            aria-label={`Show related stories page ${item}`}
+                            aria-current={isActive ? "page" : undefined}
+                            className={isActive ? "is-active" : ""}
+                          >
+                            {item}
+                          </button>
+                        );
+                      })}
                     </div>
-                  ) : null}
-                </section>
-              ) : null}
-            </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRelatedPage((page) =>
+                          Math.min(relatedPageCount - 1, page + 1),
+                        )
+                      }
+                      disabled={currentRelatedPage >= relatedPageCount - 1}
+                      aria-label="Show next related stories"
+                    >
+                      <FaChevronRight />
+                    </button>
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
 
             <aside className="hooks-article-right-rail">
               <div className="hooks-article-sticky-stack hooks-article-sticky-stack--right">
-                {/* MobilesX News card */}
-                <section
-                  className="
-                    relative overflow-hidden
-                    rounded-2xl
-                    border border-slate-200
-                    bg-white
-                    p-6 sm:p-7
-                  "
-                >
-                  <div
-                    aria-hidden="true"
-                    className="
-                      pointer-events-none
-                      absolute -right-16 -top-16
-                      h-40 w-40
-                      rounded-full
-                      bg-[#2563EB]/[0.06]
-                      blur-3xl
-                    "
-                  />
-
-                  <div className="relative z-10">
-                    <div className="flex items-center gap-3">
-                      <MobilesXLogo
-                        className="h-7 w-auto sm:h-8"
-                        aria-label="MobilesX"
-                        darkBackground={false}
-                      />
-
-                      <span
-                        className="
-                          text-[0.68rem]
-                          font-extrabold
-                          tracking-[0.16em]
-                          text-[#2563EB]
-                        "
-                      >
-                        MOBILESX NEWS
-                      </span>
+                {!hasPhoto ? (
+                  <>
+                    <div className="hooks-article-source-action">
+                      <GooglePreferredSourceButton variant="article" />
                     </div>
 
-                    <h2
-                      className="
-                        mt-6
-                        max-w-[420px]
-                        text-xl
-                        font-bold
-                        tracking-[-0.025em]
-                        text-slate-900
-                        sm:text-2xl
-                      "
-                    >
-                      News with buying context.
-                    </h2>
-
-                    <p
-                      className="
-                        mt-3
-                        max-w-[500px]
-                        text-sm
-                        leading-6
-                        text-slate-600
-                        sm:text-[0.95rem]
-                      "
-                    >
-                      Technology launches, practical comparisons and device
-                      intelligence without the noise.
-                    </p>
-
-                    <Link
-                      to="/news"
-                      className="
-                        mt-6
-                        inline-flex
-                        items-center
-                        gap-2
-                        rounded-lg
-                        bg-[#2563EB]
-                        px-4
-                        py-2.5
-                        text-sm
-                        font-bold
-                        text-white
-                        no-underline
-                        transition
-                        hover:bg-[#1D4ED8]
-                        focus:outline-none
-                        focus:ring-2
-                        focus:ring-[#2563EB]/30
-                        focus:ring-offset-2
-                        focus:ring-offset-white
-                      "
-                    >
-                      Latest News
-                      <FaArrowRight className="text-xs" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </section>
+                    <TrendingNowSection stories={trendingStories} />
+                  </>
+                ) : null}
 
                 {/* Latest News */}
                 {moreStories.length ? (
@@ -1840,129 +1687,15 @@ const NewsStoryArticlePage = () => {
                     </div>
                   </section>
                 ) : null}
-
-                {/* Popular Mobile Lists */}
-                <section className="border-t border-slate-200 pt-6">
-                  <div>
-                    <p
-                      className="
-                        text-[10px]
-                        font-extrabold
-                        uppercase
-                        tracking-[0.18em]
-                        text-[#2563EB]
-                      "
-                    >
-                      Explore
-                    </p>
-
-                    <h2
-                      className="
-                        mt-1
-                        text-lg
-                        font-black
-                        tracking-[-0.025em]
-                        text-slate-900
-                      "
-                    >
-                      Popular Mobile Lists
-                    </h2>
-
-                    <p
-                      className="
-                        mt-1
-                        text-xs
-                        leading-5
-                        text-slate-500
-                      "
-                    >
-                      Useful smartphone research paths for faster buying
-                      decisions.
-                    </p>
-                  </div>
-
-                  <div
-                    className="
-                      mt-4
-                      overflow-hidden
-                      rounded-xl
-                      border
-                      border-slate-200
-                      bg-white
-                    "
-                  >
-                    {POPULAR_MOBILE_LIST.map((item, index) => (
-                      <Link
-                        key={item.label}
-                        to={item.href}
-                        className="
-                            group
-                            flex
-                            items-center
-                            gap-3
-                            border-b
-                            border-slate-100
-                            px-4
-                            py-3.5
-                            no-underline
-                            last:border-b-0
-                            transition
-                            hover:bg-slate-50
-                          "
-                      >
-                        <span
-                          className="
-                              flex
-                              h-7
-                              w-7
-                              shrink-0
-                              items-center
-                              justify-center
-                              rounded-md
-                              bg-[#2563EB]/[0.08]
-                              text-[10px]
-                              font-black
-                              text-[#2563EB]
-                            "
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-
-                        <span
-                          className="
-                              min-w-0
-                              flex-1
-                              text-sm
-                              font-semibold
-                              leading-5
-                              text-slate-700
-                              transition
-                              group-hover:text-slate-900
-                            "
-                        >
-                          {item.label}
-                        </span>
-
-                        <FaArrowRight
-                          className="
-                              h-3
-                              w-3
-                              shrink-0
-                              text-slate-300
-                              transition
-                              group-hover:translate-x-0.5
-                              group-hover:text-[#2563EB]
-                            "
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    ))}
-                  </div>
-                </section>
               </div>
             </aside>
           </div>
         </section>
+
+        <NewsPhoneBrowse
+          brands={brands}
+          className="hooks-article-product-discovery pb-6"
+        />
       </main>
     </>
   );

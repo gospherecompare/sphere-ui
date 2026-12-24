@@ -2,8 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SITE_ORIGIN = "https://mobilex.in";
-const MAX_COMPARE_PAYLOAD_BYTES = 75_000;
+const SITE_ORIGIN = "https://mobilesx.in";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const clientRoot = path.resolve(scriptDir, "..");
 const distDir = path.join(clientRoot, "dist");
@@ -48,6 +47,7 @@ const readRouteHtml = async (url) => {
 };
 
 const inspectIndexableHead = (html, url) => {
+  assert(!/hook-prerender-data|__HOOKS_PRERENDER_DATA__/.test(html), `${url} embeds raw API data`);
   const title = extract(html, /<title>([\s\S]*?)<\/title>/i, `${url} title`);
   const description = extract(
     html,
@@ -88,24 +88,12 @@ const inspectIndexableHead = (html, url) => {
   return { title, description, canonical };
 };
 
-const getPreloadedPayload = (html, url) => {
-  const source = extract(
-    html,
-    /<script\s+id=["']hook-prerender-data["'][^>]*>\s*window\.__HOOKS_PRERENDER_DATA__=([\s\S]*?);\s*<\/script>/i,
-    `${url} route-specific prerender payload`,
-  );
-  const bytes = Buffer.byteLength(source, "utf8");
-  assert(
-    bytes <= MAX_COMPARE_PAYLOAD_BYTES,
-    `${url} embeds ${bytes.toLocaleString()} payload bytes; expected no more than ${MAX_COMPARE_PAYLOAD_BYTES.toLocaleString()}`,
-  );
-
-  try {
-    return { bytes, payload: JSON.parse(source) };
-  } catch (error) {
-    throw new Error(`${url} has invalid prerender payload JSON`, { cause: error });
-  }
-};
+const readSchemas = (html) =>
+  [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .flatMap(([, source]) => {
+      const schema = JSON.parse(source);
+      return schema["@graph"] || schema;
+    });
 
 const findDuplicateGroups = (rows, field) => {
   const groups = new Map();
@@ -153,11 +141,10 @@ const run = async () => {
     );
   });
 
-  const compareUrls = urls.filter((url) => /^\/compare\/[^/]+\/$/.test(new URL(url).pathname));
+  const compareUrls = urls.filter((url) => /^\/compare\/[^/]+$/.test(new URL(url).pathname));
   assert(compareUrls.length > 0, "Sitemap contains no comparison detail URLs");
 
   const rows = [];
-  let totalPayloadBytes = 0;
   for (const url of compareUrls) {
     const html = await readRouteHtml(url);
     const head = inspectIndexableHead(html, url);
@@ -172,36 +159,15 @@ const run = async () => {
       productArticles.length >= 2 && productArticles.length <= 3,
       `${url} has ${productArticles.length} initial product cards`,
     );
-    for (const schemaType of ["BreadcrumbList", "WebApplication", "ItemList"]) {
-      assert(
-        new RegExp(`["']@type["']\\s*:\\s*["']${schemaType}["']`, "i").test(html),
-        `${url} is missing ${schemaType} JSON-LD`,
-      );
-    }
-
-    const { bytes, payload } = getPreloadedPayload(html, url);
-    const payloadEntries = Object.entries(payload?.byUrl || {});
+    const schemas = readSchemas(html);
+    const find = (type) => schemas.find((schema) => schema["@type"] === type);
+    assert(find("BreadcrumbList"), `${url} is missing BreadcrumbList JSON-LD`);
+    assert(find("WebApplication")?.url === url, `${url} has an inconsistent WebApplication URL`);
     assert(
-      payloadEntries.length === 1,
-      `${url} embeds ${payloadEntries.length} API payloads instead of one route-specific payload`,
-    );
-    const [endpoint, response] = payloadEntries[0] || [];
-    assert(
-      /\/public\/compare-pages\/resolve\?slug=/i.test(endpoint || ""),
-      `${url} prerender payload is not the comparison resolver response`,
-    );
-    const items = Array.isArray(response?.page?.items) ? response.page.items : [];
-    assert(
-      items.length >= 2 && items.length <= 3,
-      `${url} resolver payload has ${items.length} products`,
-    );
-    assert(
-      new URL(url).pathname.replace(/\/$/, "") ===
-        String(response.page.route_path || "").replace(/\/$/, ""),
-      `${url} resolver route_path does not match its canonical path`,
+      find("ItemList")?.itemListElement?.length === productArticles.length,
+      `${url} comparison schema and rendered product counts differ`,
     );
 
-    totalPayloadBytes += bytes;
     rows.push({ url, ...head });
   }
 
@@ -212,19 +178,19 @@ const run = async () => {
   const controls = await Promise.all([
     verifyControlRoute(
       urls,
-      /^\/smartphones\/(?!brand\/|filter\/|feature\/)[^/]+\/$/,
+      /^\/smartphones\/(?!brand\/|filter\/|feature\/)[^/]+$/,
       "smartphone detail",
     ),
     verifyControlRoute(
       urls,
-      /^\/tvs\/(?!brand\/|filter\/|feature\/)[^/]+\/$/,
+      /^\/tvs\/(?!brand\/|filter\/|feature\/)[^/]+$/,
       "TV detail",
     ),
-    verifyControlRoute(urls, /^\/news\/[^/]+\/$/, "news article"),
+    verifyControlRoute(urls, /^\/news\/[^/]+$/, "news article"),
   ]);
 
   console.log(
-    `[indexable-routes] Verified ${compareUrls.length} comparison detail URLs, ${controls.length} unrelated control routes, sitemap/canonical parity, initial comparison content, schemas, unique metadata, and slim route-specific payloads (${Math.round(totalPayloadBytes / compareUrls.length).toLocaleString()} average bytes).`,
+    `[indexable-routes] Verified ${compareUrls.length} comparison detail URLs, ${controls.length} unrelated control routes, sitemap/canonical parity, initial comparison content, schemas, unique metadata, and absence of inline API payloads.`,
   );
 };
 

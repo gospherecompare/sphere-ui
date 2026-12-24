@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "verify:seo": "node scripts/verify-seo.mjs && node scripts/verify-indexable-routes.mjs && node scripts/verify-news-indexing.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

@@ -1,4 +1,5 @@
 // src/components/NetworkingList.jsx
+import { trackProductView } from "../../utils/deferredAnalytics";
 import React, { useState, useEffect, useMemo } from "react";
 import SEO from "../SEO";
 import {
@@ -886,9 +887,7 @@ const Networking = () => {
       const rawPid = device.product_id ?? device.productId ?? device.id;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
-          method: "POST",
-        }).catch(() => {});
+        trackProductView(pid);
       }
     } catch {}
 
@@ -1052,10 +1051,6 @@ const Networking = () => {
     return [collectionSchema, itemListSchema];
   }, [seoTitle, seoDescription, listSchemaUrl, listOgImage, listSchemaItems]);
 
-  const listSchemaJson = useMemo(
-    () => (listSchema ? JSON.stringify(listSchema) : null),
-    [listSchema],
-  );
 
   return (
     <div className="hooks-product-listing hooks-networking-listing min-h-screen">
@@ -1065,11 +1060,8 @@ const Networking = () => {
         description={seoDescription}
         url={listSchemaUrl}
         image={listOgImage || null}
-      >
-        {listSchemaJson && (
-          <script type="application/ld+json">{listSchemaJson}</script>
-        )}
-      </SEO>
+        schema={listSchema}
+      />
       {/* Main Content */}
       <div className="hooks-product-listing__inner max-w-7xl mx-auto p-4 sm:p-6 md:p-8 lg:p-10">
         {/* Hero Section - Professional Styling */}

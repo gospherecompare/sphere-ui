@@ -1,4 +1,5 @@
 // src/components/MobileFeaturesFinder.jsx
+import { trackFeatureClick } from "../../utils/deferredAnalytics";
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FaChartLine, FaFire, FaMobileAlt, FaSearch } from "react-icons/fa";
@@ -153,41 +154,9 @@ const MobileFeaturesFinder = () => {
     return features.slice(0, 16);
   }, [smartphones, activeFeature, popularFeatureOrder]);
 
-  const trackFeatureClick = (featureId) => {
-    try {
-      const url = "https://api.mobilesx.in/api/public/feature-click";
-      const body = new URLSearchParams({
-        device_type: "smartphone",
-        feature_id: featureId,
-      });
-      if (navigator && typeof navigator.sendBeacon === "function") {
-        navigator.sendBeacon(url, body);
-        return;
-      }
-    } catch {
-      // fall back to fetch
-    }
-
-    try {
-      fetch("https://api.mobilesx.in/api/public/feature-click", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-        },
-        body: new URLSearchParams({
-          device_type: "smartphone",
-          feature_id: featureId,
-        }),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
-  };
-
   const handleFeatureClick = (featureId) => {
     setActiveFeature(featureId);
-    trackFeatureClick(featureId);
+    trackFeatureClick("smartphone", featureId);
     navigate(buildSmartphoneFeaturePath(featureId));
   };
 

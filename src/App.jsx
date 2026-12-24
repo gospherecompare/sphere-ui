@@ -14,6 +14,7 @@ import {
   useParams,
 } from "react-router-dom";
 import MobileBottomNavigation from "./components/ui/MobileBottomNavigation";
+import AiChat from "./components/AiChat";
 import AppPushOptInPrompt from "./components/ui/AppPushOptInPrompt";
 import RouteExperience from "./components/ui/RouteExperience";
 import { useDevice } from "./hooks/useDevice";
@@ -22,6 +23,7 @@ import {
   buildPublicSmartphoneListingPath as buildSmartphoneListingPath,
 } from "./utils/smartphoneListingRoutes";
 import { toCanonicalPagePath } from "./utils/publicUrl";
+import { PHONE_FINDER_PATH } from "./utils/phoneFinderSeo";
 
 const RouteBreadcrumbs = () => {
   const { pathname } = useLocation();
@@ -46,6 +48,9 @@ const RouteBreadcrumbs = () => {
 const Home = React.lazy(() => import("./components/Home/Home"));
 const Smartphones = React.lazy(
   () => import("./components/Product/Smartphones"),
+);
+const PhoneFinderPage = React.lazy(
+  () => import("./components/Product/PhoneFinderPage"),
 );
 const UpcomingSmartphonesList = React.lazy(
   () => import("./components/Product/UpcomingSmartphonesList"),
@@ -250,6 +255,8 @@ function App() {
             <Route path="/brands" element={<BrandsRedirect />} />
             <Route path="/brand/:slug" element={<BrandLandingRedirect />} />
             <Route path="/smartphones" element={<Smartphones />} />
+            <Route path={PHONE_FINDER_PATH} element={<PhoneFinderPage />} />
+            <Route path="/phonefinder" element={<Navigate to={PHONE_FINDER_PATH} replace />} />
             <Route
               path="/smartphones/feature/:featureSlug/brand/:brandSlug"
               element={<SmartphoneListingOrderRedirect />}
@@ -380,6 +387,7 @@ function App() {
         {/* BannerSlot disabled (incomplete). */}
         <Footer />
         <MobileBottomNavigation />
+        <AiChat />
         {/* BannerSlot disabled (incomplete). */}
       </div>
     </Router>

@@ -2,7 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 import { normalizeSeoTitle } from "../utils/seoTitle";
-import { toCanonicalPageUrl } from "../utils/publicUrl";
+import { siteComparisonPath, toCanonicalPageUrl } from "../utils/publicUrl";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const DEFAULT_ROBOTS = "index, follow, max-image-preview:large";
@@ -34,18 +34,10 @@ const toAbsoluteUrl = (value, fallbackPath = "/") => {
 
 /**
  * Get the canonical URL for the current page
- * Falls back to window.location.href if available
+ * Always use the public host, including when previewing a static build.
  */
 const getCanonicalUrl = (customUrl, pathname) => {
-  if (customUrl) return toCanonicalPageUrl(customUrl);
-
-  if (typeof window !== "undefined") {
-    const origin = window.location?.origin || SITE_ORIGIN;
-    const path = pathname || window.location?.pathname || "/";
-    return toCanonicalPageUrl(path, origin);
-  }
-
-  return toCanonicalPageUrl(pathname || "/", SITE_ORIGIN);
+  return toCanonicalPageUrl(siteComparisonPath(customUrl || pathname || "/"), SITE_ORIGIN);
 };
 
 const inferImageType = (url) => {
@@ -110,8 +102,7 @@ const SEO = ({
 }) => {
   const { pathname } = useLocation();
 
-  // Resolve canonical URL - critical for dynamic pages!
-  // Falls back to current window.location.href if url not provided
+  // Use the same public canonical on direct loads and client navigation.
   const canonicalUrl = React.useMemo(
     () => getCanonicalUrl(url, pathname),
     [url, pathname],
@@ -214,7 +205,7 @@ const SEO = ({
     if (!resolvedSchema) return null;
     return typeof resolvedSchema === "string"
       ? resolvedSchema
-      : JSON.stringify(resolvedSchema);
+      : JSON.stringify(resolvedSchema).replace(/</g, "\\u003c");
   }, [hasStaticSchema, resolvedSchema]);
 
   return (

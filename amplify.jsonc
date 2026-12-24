@@ -5,5 +5,13 @@
     "build": "npm run build",
     "output_directory": "dist",
   },
-  "spa_fallback": "/index.html",
+  "routes": {
+    "/index.html": { "status": 301, "to": "/" },
+    "/smartphones/": { "status": 301, "to": "/smartphones" },
+    "/news/": { "status": 301, "to": "/news" },
+    "/tvs/": { "status": 301, "to": "/tvs" },
+    "/compare/": { "status": 301, "to": "/compare" },
+    "/phonefinder": { "status": 301, "to": "/tech/phonefinder" }
+  },
+  "spa_fallback": "/app.html",
 }

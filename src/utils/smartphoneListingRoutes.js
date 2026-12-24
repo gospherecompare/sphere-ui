@@ -2,6 +2,13 @@ import { toCanonicalPagePath } from "./publicUrl";
 
 const SMARTPHONE_LISTING_BASE_PATH = "/smartphones";
 
+export const SMARTPHONE_CANONICAL_LISTING_PATHS = {
+  all: SMARTPHONE_LISTING_BASE_PATH,
+  latest: `${SMARTPHONE_LISTING_BASE_PATH}/filter/new`,
+  upcoming: `${SMARTPHONE_LISTING_BASE_PATH}/upcoming`,
+  trending: "/trending/smartphones",
+};
+
 export const SMARTPHONE_FEATURE_ROUTE_META = {
   "ai-features": {
     name: "AI Features",

@@ -1,0 +1,48 @@
+html:has(.mx-chat-dialog[open]) {
+  overflow: hidden;
+}
+
+.mx-chat-dialog[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.mx-chat-dialog::backdrop {
+  background: rgb(2 6 23 / 80%);
+  backdrop-filter: blur(3px);
+}
+
+.mx-assistant-panel {
+  border-color: #e2eaf5;
+  box-shadow: 0 12px 36px rgb(15 35 75 / 12%);
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+.mx-assistant-panel .mx-assistant-messages {
+  background: linear-gradient(180deg, #f4f8ff, #fff 76%);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .mx-chat-dialog[open] {
+    padding: 0 24px calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1024px) {
+  .mx-chat-dialog[open] {
+    padding: 12px;
+  }
+}

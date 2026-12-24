@@ -1,0 +1,130 @@
+import { toCanonicalPageUrl, tvSizeVariant } from "../src/utils/publicUrl.js";
+import { createBreadcrumbSchema, createProductSchema, createWebPageSchema } from "../src/utils/schemaGenerators.js";
+
+const money = new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", maximumFractionDigits: 0,
+});
+const label = (value) => {
+  if (typeof value !== "string" && typeof value !== "number") return "";
+  const text = String(value).trim();
+  return /^(?:null|undefined|unknown|n\/a|not set|-)$/i.test(text) ? "" : text;
+};
+const lowest = (prices) => prices.map(Number)
+  .filter((price) => Number.isFinite(price) && price > 0).sort((a, b) => a - b)[0];
+
+const safeImage = (image) => {
+  const src = typeof image === "string" ? image : image?.url;
+  if (!src || !/^https:\/\//i.test(src)) return "";
+  try { return new URL(src).href; } catch { return ""; }
+};
+
+// Extract only the facts that are also presented in the public catalog.
+export function describeProduct(row, path) {
+  const phone = path.startsWith("/smartphones/");
+  const variants = (phone ? row.variants : row.variants_json) || [];
+  const name = label(row.name || row.product_name);
+  const brand = label(row.brand_name || row.brand);
+  const tv = row.key_specs_json || {};
+  const screen = label(variants[0]?.screen_size || tv.screen_size);
+  const price = phone
+    ? lowest([row.best_price ?? row.price])
+    : lowest(variants.map((variant) =>
+        lowest((variant.store_prices || []).map((offer) => offer.price)) ?? variant.base_price));
+  const image = [...(row.images || []), ...(row.images_json || []),
+    ...variants.flatMap((variant) => variant.images || [])].map(safeImage).find(Boolean);
+  const storage = [...new Set(variants.map((v) => label(v.storage)).filter(Boolean))].join(", ");
+  const display = row.display || {};
+  const specs = (phone ? [
+    ["Processor", row.performance?.chipset],
+    ["Screen size", display.size || display.screen_size],
+    ["Display", display.type || display.display_type || display.panel],
+    ["Resolution", display.resolution],
+    ["Refresh rate", display.refresh_rate],
+    ["Main camera", row.camera?.rear?.main?.name || row.camera?.rear_camera?.main?.name],
+    ["Storage options", storage],
+    ["Battery", row.battery?.capacity],
+    ["Charging", row.battery?.wired_charging || row.battery?.fast_charging],
+    ["Network", row.network?.network_support],
+  ] : [
+    ["Screen size", screen],
+    ["Panel", tv.panel_type || row.display_json?.panel_type],
+    ["Resolution", tv.resolution || row.display_json?.resolution],
+    ["Refresh rate", tv.refresh_rate || row.display_json?.refresh_rate],
+    ["Operating system", tv.operating_system || row.smart_tv_json?.operating_system],
+    ["Audio output", tv.audio_output || row.audio_json?.output_power],
+    ["Processor", row.video_engine_json?.processor],
+    ["Model", row.basic_info_json?.model_number || row.model],
+  ]).map(([key, value]) => [key, label(value)]).filter(([, value]) => value);
+  const prices = variants.map((variant) => {
+    const option = phone
+      ? [label(variant.ram), label(variant.storage)].filter(Boolean).join(" / ")
+      : label(variant.screen_size);
+    const amount = lowest((variant.store_prices || []).map((offer) => offer.price))
+      ?? lowest([variant.base_price]);
+    return { option, amount };
+  }).filter(({option, amount}) => option && amount);
+  return { name, path, brand, price, image, specs, prices, phone, id: row.product_id,
+    category: phone ? "/smartphones" : "/tvs", label: phone ? "Smartphones" : "TVs" };
+}
+
+export function sizeSpecificTv(row, baseSlug, requestedSlug) {
+  const index = tvSizeVariant(requestedSlug, baseSlug, row.variants_json);
+  if (index < 0) return null;
+  const variant = row.variants_json[index];
+  return {
+    ...row, product_name: `${row.product_name} (${variant.screen_size})`,
+    variants_json: [variant], images_json: variant.images || [],
+  };
+}
+
+export function deviceSchemas(device, seo) {
+  const { name, path, brand, price, image, specs } = device;
+  const url = toCanonicalPageUrl(path);
+  const schema = createProductSchema({
+    name, description: seo.description, url, brand, price,
+    // A listed price alone doesn't establish stock or purchase availability.
+    availability: null,
+  });
+  if (image) schema.image = image;
+  if (specs.length) {
+    schema.additionalProperty = specs.map(([name, value]) => ({
+      "@type": "PropertyValue", name, value,
+    }));
+  }
+  return [
+    createWebPageSchema({ name: seo.title, description: seo.description, url }),
+    createBreadcrumbSchema([
+      { label: "Home", url: "/" },
+      { label: device.label, url: device.category },
+      { label: name, url },
+    ]),
+    schema,
+  ];
+}
+
+export function renderProductDetails(device, escape) {
+  const { name, brand, price, image, specs, prices } = device;
+  const rows = specs.map(([key, value]) =>
+    `<div class="flex gap-4 border-b py-2"><dt class="w-40 font-semibold">${escape(key)}</dt><dd>${escape(value)}</dd></div>`,
+  ).join("");
+  const options = [...new Set(prices.map(({ option, amount }) =>
+    `<li>${escape(option)} · ${money.format(amount)}</li>`,
+  ))];
+  return `<section class="mt-6 flex flex-wrap gap-8" aria-label="Price and specifications">
+    ${image ? `<img src="${escape(image)}" alt="${escape(name)}" width="300" height="300" class="object-contain">` : ""}
+    <div class="min-w-0 flex-1">
+      ${price ? `<p class="text-2xl font-bold">${options.length > 1 ? "From " : ""}${money.format(price)}</p>` : ""}
+      <h2 class="mt-4 text-xl font-bold">Key specifications</h2>
+      <dl>${brand ? `<div class="flex gap-4 border-b py-2"><dt class="w-40 font-semibold">Brand</dt><dd>${escape(brand)}</dd></div>` : ""}${rows}</dl>
+      ${options.length > 1 ? `<h2 class="mt-4 text-xl font-bold">Variants and prices</h2><ul>${options.join("")}</ul>` : ""}
+    </div>
+  </section>`;
+}
+
+export function renderLinks(title, items, escape) {
+  if (!items.length) return "";
+  const links = items.map(({path, name, price}) =>
+    `<li><a class="font-semibold text-blue-700" href="${escape(path)}">${escape(name)}</a>${price ? ` · ${money.format(price)}` : ""}</li>`,
+  );
+  return `<section class="mx-auto max-w-[1280px] px-4 py-6"><h2 class="mb-3 text-xl font-bold">${escape(title)}</h2><ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${links.join("")}</ul></section>`;
+}

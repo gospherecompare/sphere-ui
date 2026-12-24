@@ -9,10 +9,16 @@ import { store } from "./store";
 import { HelmetProvider } from "react-helmet-async";
 import { installApiAliasFetch } from "./utils/installApiAliasFetch";
 import { installFetchActivityTracker } from "./utils/installFetchActivityTracker";
-import { installPreloadedFetchInterceptor } from "./utils/installPreloadedFetch";
+import { createEncryptedFetch } from "./utils/apiResponseEncryption";
+import { API_BASE_URL, DEFAULT_REMOTE_API_BASE_URL } from "./utils/apiUrl";
 
+// Keep the transport below alias rewriting and activity tracking.
+window.fetch = createEncryptedFetch(
+  window.fetch.bind(window),
+  [API_BASE_URL, DEFAULT_REMOTE_API_BASE_URL, window.location.origin],
+  window.location.origin,
+);
 installApiAliasFetch();
-installPreloadedFetchInterceptor();
 installFetchActivityTracker();
 
 createRoot(document.getElementById("root")).render(

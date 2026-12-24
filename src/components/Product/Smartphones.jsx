@@ -1,9 +1,12 @@
 // src/components/DeviceList.jsx
+import { trackFeatureClick, trackProductView } from "../../utils/deferredAnalytics";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   FaStar,
   FaBatteryFull,
+  FaCamera,
   FaMemory,
+  FaMicrochip,
   FaSyncAlt,
   FaFingerprint,
   FaWifi,
@@ -18,7 +21,8 @@ import {
   FaShoppingBag,
   FaCalendarAlt,
   FaMobileAlt,
-  FaInfoCircle,
+  FaCheck,
+  FaSortAmountDown,
   FaChevronDown,
   FaChevronRight,
   FaExternalLinkAlt,
@@ -174,6 +178,57 @@ const compareMemoryFilterLabels = (a, b) => {
   return parse(a) - parse(b);
 };
 
+const PriceInput = ({ value, onChange, ...props }) => {
+  // Allow a partially typed amount while the other end of the range is set.
+  const [draft, setDraft] = useState(null);
+  return (
+    <input
+      {...props}
+      type="number"
+      inputMode="numeric"
+      value={draft ?? value}
+      onChange={({ target }) => {
+        setDraft(target.value);
+        if (target.value && target.validity.valid) onChange(target.valueAsNumber);
+      }}
+      onBlur={() => setDraft(null)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
+    />
+  );
+};
+
+const SidebarFilter = ({ section }) => {
+  const [expanded, setExpanded] = useState(true);
+  const panelId = React.useId();
+  return (
+    <section className="overflow-hidden border border-slate-200 bg-white">
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-2 text-left"
+        onClick={() => setExpanded((open) => !open)}
+        aria-expanded={expanded}
+        aria-controls={panelId}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <strong className="truncate text-sm font-bold">{section.title}</strong>
+          {section.badge > 0 && (
+            <span className="text-xs font-bold text-blue-700">{section.badge}</span>
+          )}
+        </span>
+        <FaChevronDown
+          aria-hidden="true"
+          className={`shrink-0 text-sm transition-transform ${expanded ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div id={panelId} hidden={!expanded}>
+        {section.content}
+      </div>
+    </section>
+  );
+};
+
 // Product image carousel with automatic five-second rotation
 const ImageCarousel = ({
   images = [],
@@ -301,9 +356,93 @@ const ImageCarousel = ({
   );
 };
 
+// Preview the photos already present on the listing, without a detail request.
+const ProductPhotos = ({ name, images, onClose }) => {
+  const dialog = React.useRef(null);
+  const [index, setIndex] = useState(0);
+  const move = (step) =>
+    setIndex((current) => (current + step + images.length) % images.length);
+
+  useEffect(() => {
+    dialog.current.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={`${name} image gallery`}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current.close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") move(-1);
+        if (event.key === "ArrowRight") move(1);
+      }}
+      className="fixed inset-0 m-auto h-dvh max-h-[940px] w-full max-w-[1440px] bg-white text-slate-800 backdrop:bg-slate-950/70 sm:h-[90vh] sm:w-[calc(100%-2.5rem)] sm:rounded-lg"
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-4 py-2 sm:px-6">
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold sm:text-base">{name}</h2>
+            <p className="text-xs text-slate-500" aria-live="polite">
+              Product Images | {index + 1} of {images.length}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => dialog.current.close()}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"
+            aria-label="Close image gallery"
+          >
+            <FaTimes />
+          </button>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center px-8 py-4 sm:px-14 sm:py-6">
+            <img
+              src={images[index]}
+              alt={`${name}, view ${index + 1}`}
+              className="h-full w-full object-contain"
+            />
+            {images.length > 1 && [-1, 1].map((step) => (
+              <button
+                key={step}
+                type="button"
+                aria-label={step === 1 ? "Next image" : "Previous image"}
+                onClick={() => move(step)}
+                className={`absolute grid h-10 w-10 place-items-center rounded-full bg-white/90 shadow-sm ring-1 ring-slate-200 hover:text-blue-700 ${step === 1 ? "right-2 sm:right-5" : "left-2 rotate-180 sm:left-5"}`}
+              >
+                <FaChevronRight />
+              </button>
+            ))}
+          </div>
+          <div className={`${images.length === 1 ? "hidden" : "flex"} gap-2 overflow-auto border-slate-200 bg-slate-50 p-3 lg:flex lg:w-[190px] lg:flex-col lg:border-l`}>
+            <span className="hidden text-xs font-medium lg:block">
+              Product Images ({images.length})
+            </span>
+            {images.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                aria-label={`View image ${i + 1}`}
+                aria-current={i === index ? "true" : undefined}
+                onClick={() => setIndex(i)}
+                className="h-16 w-[72px] shrink-0 border border-slate-200 bg-white p-1 aria-current:border-blue-700"
+              >
+                <img src={src} alt="" loading="lazy" className="h-full w-full object-contain" />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+};
+
 const SmartphoneGridSkeleton = ({ count = SMARTPHONE_SKELETON_COUNT }) => (
   <div
-    className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3 xl:gap-6"
+    className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-1 lg:gap-4"
     aria-label="Loading smartphones"
     aria-busy="true"
   >
@@ -1715,6 +1854,16 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       productType: "smartphone",
       name: pick(toString(apiDevice.name), toString(apiDevice.model), "") || "",
       model: toString(apiDevice.model) || "",
+      description: pick(
+        toString(apiDevice.description),
+        toString(apiDevice.summary),
+        "",
+      ),
+      summary: pick(
+        toString(apiDevice.summary),
+        toString(apiDevice.description),
+        "",
+      ),
       brand: pick(
         toString(apiDevice.brand_name),
         toString(apiDevice.brand),
@@ -2691,6 +2840,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const [pendingPopularFeature, setPendingPopularFeature] = useState("");
   const [showHeroDescription, setShowHeroDescription] = useState(false);
   const [compareItems, setCompareItems] = useState([]);
+  const [expandedCardDescriptions, setExpandedCardDescriptions] = useState({});
+  const [photoPreview, setPhotoPreview] = useState(null);
 
   useEffect(() => {
     if (
@@ -3048,7 +3199,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             ? `BEST SMARTPHONE ${priceFilter.label.toUpperCase()}`
             : "SMARTPHONE COLLECTION";
   const heroTitleText = isNewFilterPath
-    ? "Latest Smartphones"
+    ? `${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}Latest Phones`
     : isTrendingFilterPath
       ? "Trending Smartphones"
       : isUpcomingFilterPath
@@ -3066,7 +3217,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     pathname === "/smartphones" ||
     pathname === "/mobiles";
   const heroSubtitleText = isNewFilterPath
-    ? "Browse the latest smartphones in India and keep up with new launches as they arrive, all in one place. This page brings together updated prices, fresh variants, and the key specifications people care about most, including camera quality, low-light results, portrait shots, video stability, battery life, charging speed, display brightness, refresh rate, chipset performance, RAM, storage, software experience, and long-term update support. Use it to scan the newest phones from leading brands, spot which models are getting attention, and quickly narrow your shortlist without opening dozens of tabs. If you are looking for a flagship camera phone, a balanced all-rounder, a battery-first option, or a gaming-ready device, the latest collection helps you focus on the right candidates at a glance. The filters and product cards make it easy to sort by brand, price, and feature, while the latest-launch focus keeps the page current as new phones arrive. You can also check live prices, offers, and variants so you can judge value before you buy."
+    ? `Browse the latest ${currentBrandObj?.name ? `${currentBrandObj.name} ` : ""}smartphones${seoPriceFilterLabel ? ` ${seoPriceFilterLabel.toLowerCase()}` : ""} in India. Compare current prices, launch dates, available variants, cameras, displays, processors, RAM, storage, and battery features, then review seller offers to find the right new phone.`
     : isTrendingFilterPath
       ? "Browse trending smartphones in India with updated prices, specifications, and buying signals from models people are actively comparing. Use the filters to narrow popular phones by brand, budget, RAM, storage, processor, network support, battery features, refresh rate, and camera resolution so the trending list stays useful instead of becoming a mixed feed."
       : isUpcomingFilterPath
@@ -3076,6 +3227,19 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           : priceFilter || currentBrandObj
             ? seoDescription
             : "Compare live prices, key specifications, variants and seller options across popular smartphones in India.";
+  const heroGuideTitle = isUpcomingFilterPath
+    ? `Upcoming Smartphones in India (${currentMonthYear})`
+    : isTrendingFilterPath
+      ? `Trending Smartphones in India (${currentMonthYear})`
+      : isNewFilterPath
+        ? `Latest Smartphones in India (${currentMonthYear})`
+        : `${heroTitleText} in India`;
+  const heroGuideDateLine = isUpcomingFilterPath
+    ? `Expected launches for ${currentMonthYear}`
+    : `Prices and availability for ${currentMonthYear}`;
+  const heroGuideIntro = isNewFilterPath
+    ? "Browse recent smartphone launches in India with launch details, product photos, current prices, variants, key specifications, and spec scores where available. Compare camera, display, performance, and battery features, then review seller offers on listed models."
+    : heroSubtitleText;
   const heroSubtitleStyle =
     isExpandedHeroDescriptionPath && !showHeroDescription
       ? {
@@ -3088,7 +3252,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const heroContentWidthClass = "max-w-7xl";
   const heroTitleWidthClass = "max-w-7xl";
   const heroSubtitleWidthClass = "max-w-7xl";
-  const productColumnWidthClass = "w-full";
+  const productColumnWidthClass = "min-w-0 w-full lg:order-2 lg:flex-1";
   useEffect(() => {
     if (isExpandedHeroDescriptionPath) {
       setShowHeroDescription(false);
@@ -3339,9 +3503,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         device.product_id ?? device.productId ?? device.id ?? identifier;
       const pid = Number(rawPid);
       if (Number.isInteger(pid) && pid > 0) {
-        fetch(`https://api.mobilesx.in/api/public/product/${pid}/view`, {
-          method: "POST",
-        }).catch(() => {});
+        trackProductView(pid);
       }
     } catch {}
 
@@ -4631,9 +4793,9 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     onChange,
     placeholder,
     clearLabel,
-    className = "",
+    showInSidebar = false,
   }) => (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${showInSidebar || value ? "" : "catalog-option-search"}`}>
       <FaSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
       <input
         type="text"
@@ -4689,7 +4851,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                     : "border-slate-300 bg-white text-transparent group-hover:border-blue-300"
                 }`}
               >
-                ✓
+                {selected && <FaCheck className="h-2 w-2" aria-hidden="true" />}
               </span>
               <input
                 type="checkbox"
@@ -5026,6 +5188,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           <div className="space-y-4">
             <div>
               {renderFilterSearchInput({
+                showInSidebar: true,
                 value: searchQuery,
                 onChange: setSearchQuery,
                 placeholder: "Model, name, or brand",
@@ -5042,6 +5205,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                 </span>
               </div>
               {renderFilterSearchInput({
+                showInSidebar: true,
                 value: brandFilterQuery,
                 onChange: setBrandFilterQuery,
                 placeholder: "Search brands",
@@ -5366,7 +5530,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     </>
   );
 
-  const buildMobileFilterSections = () => {
+  const buildCatalogFilterSections = () => {
     const collected = [];
     renderFilterSections(
       ({ title, badge = 0, icon: Icon = FaFilter, children }) => {
@@ -5380,7 +5544,35 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         return null;
       },
     );
-    return collected;
+    const sectionOrder = [
+      "Price Range",
+      "Additional Features",
+      "Search & Brands",
+      "Memory (RAM)",
+      "Storage Capacity",
+      "Battery Features",
+      "Processor",
+      "Network",
+      "Refresh Rate",
+      "Display",
+      "Camera",
+    ];
+    const displayTitle = (title) =>
+      title === "Price Range"
+        ? "Price"
+        : title === "Additional Features"
+          ? "Featured Searches"
+          : title;
+
+    return collected
+      .sort(
+        (left, right) =>
+          sectionOrder.indexOf(left.title) - sectionOrder.indexOf(right.title),
+      )
+      .map((section) => ({
+        ...section,
+        title: displayTitle(section.title),
+      }));
   };
 
   const filterSectionDefinitions = [
@@ -5472,103 +5664,131 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       0,
       Math.min(100, ((priceMax - priceMin) / (MAX_PRICE || 1)) * 100),
     );
+    const priceBands = [
+      { label: "₹10,000 & below", min: 0, max: 10000 },
+      { label: "₹10,000 - ₹20,000", min: 10000, max: 20000 },
+      { label: "₹20,000 - ₹30,000", min: 20000, max: 30000 },
+      { label: "₹30,000 - ₹40,000", min: 30000, max: 40000 },
+      { label: "₹40,000 - ₹60,000", min: 40000, max: 60000 },
+      { label: "₹60,000 - ₹1,00,000", min: 60000, max: 100000 },
+      { label: "₹1,00,000 & above", min: 100000, max: MAX_PRICE },
+    ];
+    const countInPriceBand = (min, max) =>
+      devices.filter((device) => {
+        const price = extractNumericPrice(
+          device.numericPrice || device.price || device.bestPriceValue,
+        );
+        return price > 0 && price >= min && price <= max;
+      }).length;
 
     return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
-              Budget range
-            </p>
-            <p className="mt-1 text-lg font-black text-slate-950">
-              ₹{priceMin.toLocaleString()} – ₹{priceMax.toLocaleString()}
-            </p>
-          </div>
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
+          <span aria-hidden="true">₹</span>
+          <PriceInput
+            min={MIN_PRICE}
+            max={priceMax}
+            value={priceMin}
+            onChange={(min) => updatePriceRange(min, priceMax)}
+            aria-label="Minimum price"
+            className="h-8 w-20 rounded-md border border-slate-200 bg-white px-2 text-center text-xs text-slate-700 outline-none focus:border-blue-500"
+          />
+          <span>-</span>
+          <span aria-hidden="true">₹</span>
+          <PriceInput
+            min={priceMin}
+            max={MAX_PRICE}
+            value={priceMax}
+            onChange={(max) => updatePriceRange(priceMin, max)}
+            aria-label="Maximum price"
+            className="h-8 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 text-center text-xs text-slate-700 outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div className="relative h-8 px-1">
+          <div className="absolute left-1 right-1 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200" />
+          <div
+            className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-blue-600"
+            style={{ left: `${minPercent}%`, width: `${rangePercent}%` }}
+          />
+          <input
+            type="range"
+            min={MIN_PRICE}
+            max={MAX_PRICE}
+            value={priceMin}
+            onChange={(event) =>
+              updatePriceRange(Math.min(event.target.valueAsNumber, priceMax), priceMax)
+            }
+            aria-label="Minimum price slider"
+            className="pointer-events-none absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:cursor-pointer [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:cursor-pointer"
+          />
+          <input
+            type="range"
+            min={MIN_PRICE}
+            max={MAX_PRICE}
+            value={priceMax}
+            onChange={(event) =>
+              updatePriceRange(priceMin, Math.max(event.target.valueAsNumber, priceMin))
+            }
+            aria-label="Maximum price slider"
+            className="pointer-events-none absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:cursor-pointer [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:cursor-pointer"
+          />
+        </div>
+
+        {/* Separate radio groups for the sidebar and the filter sheet. */}
+        <form className="space-y-1.5 pt-1" onSubmit={(event) => event.preventDefault()}>
+          {priceBands.map((band) => {
+            const isSelected =
+              priceMin === band.min && priceMax === band.max;
+            const count = countInPriceBand(band.min, band.max);
+            return (
+              <label
+                key={band.label}
+                className={`flex min-h-7 cursor-pointer items-center gap-2 text-[13px] ${
+                  count === 0 ? "text-slate-400" : "text-slate-800"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="smartphone-price-band"
+                  checked={isSelected}
+                  onChange={() => updatePriceRange(band.min, band.max)}
+                  className="sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${
+                    isSelected ? "border-blue-600" : "border-slate-400"
+                  }`}
+                >
+                  {isSelected ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                  ) : null}
+                </span>
+                <span className="min-w-0 flex-1">{band.label}</span>
+                <span className="shrink-0 text-xs text-slate-400">({count})</span>
+              </label>
+            );
+          })}
+        </form>
+        {priceMin !== MIN_PRICE || priceMax !== MAX_PRICE ? (
           <button
             type="button"
             onClick={() => updatePriceRange(MIN_PRICE, MAX_PRICE)}
-            className="rounded-full bg-blue-50 px-3 py-1.5 text-[10px] font-extrabold text-blue-700 transition hover:bg-blue-100"
+            className="text-xs font-bold text-blue-700 hover:underline"
           >
             Reset range
           </button>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-5">
-          <div className="mb-4 flex items-center justify-between text-[11px] font-semibold text-slate-400">
-            <span>₹0</span>
-            <span>₹1.5L</span>
-            <span>₹3L+</span>
-          </div>
-
-          <div className="relative h-8">
-            <div className="absolute left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-200" />
-            <div
-              className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-blue-600"
-              style={{ left: `${minPercent}%`, width: `${rangePercent}%` }}
-            />
-            <input
-              type="range"
-              min={MIN_PRICE}
-              max={MAX_PRICE}
-              value={priceMin}
-              onChange={(event) =>
-                updatePriceRange(Number(event.target.value), priceMax)
-              }
-              className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
-            />
-            <input
-              type="range"
-              min={MIN_PRICE}
-              max={MAX_PRICE}
-              value={priceMax}
-              onChange={(event) =>
-                updatePriceRange(priceMin, Number(event.target.value))
-              }
-              className="absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 appearance-none bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-blue-500 [&::-webkit-slider-thumb]:bg-white"
-            />
-          </div>
-        </div>
+        ) : null}
       </div>
     );
   };
 
   // Expand/collapse removed: details are always shown by default.
 
-  const trackFeatureClick = (featureId) => {
-    try {
-      const url = "https://api.mobilesx.in/api/public/feature-click";
-      const body = new URLSearchParams({
-        device_type: "smartphone",
-        feature_id: featureId,
-      });
-      if (navigator && typeof navigator.sendBeacon === "function") {
-        navigator.sendBeacon(url, body);
-        return;
-      }
-    } catch {
-      // fall back to fetch
-    }
-
-    try {
-      fetch("https://api.mobilesx.in/api/public/feature-click", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-        },
-        body: new URLSearchParams({
-          device_type: "smartphone",
-          feature_id: featureId,
-        }),
-        keepalive: true,
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
-  };
-
   const setFeatureParam = (featureId) => {
     const sp = stripSmartphoneSeoQueryParams(location.search || "");
-    if (featureId) trackFeatureClick(featureId);
+    if (featureId) trackFeatureClick("smartphone", featureId);
     // Feature selection should win over "trending/new" list filters
     sp.delete("filter");
     navigate(
@@ -5719,11 +5939,49 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     listSchemaItems,
   ]);
 
+  const catalogFilterSections = buildCatalogFilterSections();
+
   return (
-    <div
-      className="hooks-smartphones-page min-h-screen bg-[#f3f6fb] text-[#0f172a]  "
+    <main
+      className="hooks-smartphones-page min-h-screen bg-white! text-[#0f172a]"
       data-page-label={headerLabel}
     >
+      <style>{`
+        .hooks-breadcrumb-wrap:has(+ .hooks-smartphones-page) {
+          display: none;
+        }
+        .hooks-smartphones-page {
+          font-family: "Space Grotesk", system-ui, sans-serif;
+        }
+        .hooks-smartphones-page p {
+          font-weight: 500;
+        }
+        .hooks-smartphones-page aside .catalog-option-search {
+          display: none;
+        }
+        .hooks-smartphones-page .smartphone-sidebar-filter-content .mt-3.grid {
+          display: block;
+          margin-top: 0.5rem;
+        }
+        .hooks-smartphones-page .smartphone-sidebar-filter-content label:has(input:focus-visible) {
+          outline: 2px solid #145ff5;
+          outline-offset: -2px;
+        }
+        .hooks-smartphones-page .smartphone-filter-sheet > footer > button:last-child {
+          background-color: #145ff5;
+        }
+        .hooks-smartphones-page .smartphone-filter-sheet > footer > button:last-child:hover {
+          background-color: #1447e6;
+        }
+        .hooks-smartphones-page .smartphone-sidebar-filter-content label.group {
+          box-shadow: none !important;
+        }
+        @media (max-width: 340px) {
+          .hooks-smartphones-page .smartphone-card-spec-panel [aria-label^="Spec score"] > span:last-child {
+            display: none;
+          }
+        }
+      `}</style>
       <SEO
         title={seoTitle}
         description={seoDescription}
@@ -5734,14 +5992,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         schema={listSchema}
       />
       {/* Main Content */}
-      <div className="relative mx-auto max-w-[1440px] px-3 pb-10 sm:px-6 sm:pb-14 lg:px-8 lg:pb-20">
+      <div className="relative mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
         <div className="relative">
-          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-gradient-to-b from-white via-blue-50/70 to-[#f3f6fb]   ">
+          <section className="smartphones-hero relative left-1/2 isolate w-screen -translate-x-1/2 overflow-hidden bg-white   ">
             {normalizedRoutePathname === "/smartphones" ? (
               <Breadcrumbs variant="plain" />
             ) : null}
 
-            <div className="px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+            <div className="px-4 pb-5 sm:px-6 sm:pb-7 lg:px-8 lg:pb-8">
               <div className="relative mx-auto max-w-7xl">
                 <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
                   <div className={`${heroContentWidthClass} min-w-0`}>
@@ -5750,7 +6008,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       Live smartphone catalogue
                     </div>
                     <h1
-                      className={`${heroTitleWidthClass} max-w-4xl font-[Space_Grotesk] text-4xl font-bold leading-[0.98] tracking-[-0.055em] text-[#0f172a] sm:text-5xl lg:text-7xl `}
+                      className={`${heroTitleWidthClass} max-w-4xl font-[Space_Grotesk] text-2xl font-bold leading-[0.98] tracking-[-0.055em] text-[#0f172a] sm:text-3xl lg:text-5xl `}
                     >
                       {heroTitleText}
                     </h1>
@@ -5762,14 +6020,19 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       {heroSubtitleText}
                     </p>
 
+                    {isExpandedHeroDescriptionPath && showHeroDescription ? (
+                      <section className="mt-5 max-w-3xl text-sm leading-6 text-slate-600">
+                        <h2 className="text-base font-bold leading-6 text-slate-900">
+                          {heroGuideTitle}
+                        </h2>
+                        <p className="mt-1 text-xs font-semibold text-slate-500">
+                          {heroGuideDateLine}
+                        </p>
+                        <p className="mt-2">{heroGuideIntro}</p>
+                      </section>
+                    ) : null}
+
                     <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setShowFilters(true)}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
-                      >
-                        <FaFilter /> Refine phones
-                      </button>
                       <button
                         type="button"
                         onClick={() => setShowSort(true)}
@@ -5787,8 +6050,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           aria-expanded={showHeroDescription}
                         >
                           {showHeroDescription
-                            ? "Show less"
-                            : "Read buying context"}
+                            ? "Read less"
+                            : "Read more"}
                           <FaChevronRight />
                         </button>
                       ) : null}
@@ -5796,7 +6059,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                   </div>
 
                   <div
-                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px]"
+                    className="relative mx-auto hidden h-[190px] w-full max-w-[350px] sm:h-[220px] lg:block lg:h-[230px] lg:scale-[0.6]"
                     aria-label="Smartphone technology illustration"
                     role="img"
                   >
@@ -5874,38 +6137,37 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       onClick={() => setShowPopularFeaturePicker(false)}
                     />
 
-                    <div className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[30px] bg-white sm:max-h-[84vh] sm:max-w-5xl sm:rounded-[30px]">
-                      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
-                        <div className="flex min-w-0 items-start gap-3">
-                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600">
-                            <FaStar className="text-sm" />
-                          </span>
+                    <div className="relative flex h-[92dvh] max-h-[92dvh] min-h-0 w-full flex-col overflow-hidden border-t border-slate-200 bg-white sm:h-[min(84vh,760px)] sm:max-w-2xl sm:border sm:border-slate-200">
+                      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-4 py-3.5 sm:px-6">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <FaStar className="shrink-0 text-blue-600" />
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <h3
                                 id="popular-feature-filter-title"
-                                className="text-lg font-black tracking-tight text-slate-950 sm:text-2xl"
+                                className="text-base font-black tracking-tight text-slate-950"
                               >
                                 {isUpcomingFilterPath
                                   ? "Launch Signal Filter"
                                   : "Popular Feature Filter"}
                               </h3>
-                              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-blue-700">
+                              <span className="border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
                                 {pendingPopularFeature
                                   ? "1 selected"
                                   : "None selected"}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-                              Select one feature, review the selection, and
-                              apply it to the smartphone catalogue.
+                            <p className="mt-0.5 text-xs text-slate-500">
+                              {isUpcomingFilterPath
+                                ? "Choose one launch signal for upcoming phones."
+                                : "Choose one feature to narrow the phone list."}
                             </p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowPopularFeaturePicker(false)}
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-950"
+                          className="grid h-9 w-9 shrink-0 place-items-center border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-slate-950"
                           aria-label="Close popular feature filter"
                         >
                           <FaTimes />
@@ -5913,57 +6175,49 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                       </div>
 
                       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
-                        <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
-                          <aside className="rounded-3xl bg-slate-50 p-4 lg:sticky lg:top-0 lg:self-start">
-                            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-700">
-                              Feature filter
-                            </span>
-                            <h4 className="mt-2 text-lg font-black tracking-tight text-slate-950">
-                              Choose one priority
-                            </h4>
-                            <p className="mt-2 text-xs leading-5 text-slate-500">
-                              The catalogue supports one popular-feature route
-                              at a time. Your choice is applied only after
-                              pressing the Apply button.
-                            </p>
-
-                            <div className="mt-4 rounded-2xl bg-white p-3">
-                              <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
-                                Pending selection
-                              </span>
-                              <span className="mt-1 block text-sm font-bold text-slate-800">
-                                {popularFeatures.find(
-                                  (item) => item.id === pendingPopularFeature,
-                                )?.name || "All popular features"}
-                              </span>
-                            </div>
-                          </aside>
-
+                        <div className="mb-4 flex items-center justify-between gap-3 border border-slate-200 px-3 py-2.5">
                           <div className="min-w-0">
-                            <div className="mb-3 flex items-center justify-between gap-3">
+                            <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                              Current selection
+                            </span>
+                            <span className="mt-0.5 block truncate text-sm font-bold text-slate-900">
+                              {popularFeatures.find(
+                                (item) => item.id === pendingPopularFeature,
+                              )?.name || "No feature selected"}
+                            </span>
+                          </div>
+                          {pendingPopularFeature ? (
+                            <button
+                              type="button"
+                              onClick={() => setPendingPopularFeature("")}
+                              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 px-2 text-xs font-bold text-blue-700 hover:bg-blue-50"
+                            >
+                              <FaTimes className="text-[10px]" />
+                              Clear
+                            </button>
+                          ) : null}
+                        </div>
+
+                        <div className="block">
+                          <div className="min-w-0">
+                            <div className="mb-2">
                               <div>
-                                <h4 className="text-sm font-black text-slate-950 sm:text-base">
-                                  Available features
+                                <h4 className="text-sm font-black text-slate-950">
+                                  {isUpcomingFilterPath
+                                    ? "Available launch signals"
+                                    : "Available features"}
                                 </h4>
-                                <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
-                                  Tap an option to stage it for filtering.
+                                <p className="mt-0.5 text-[11px] text-slate-500">
+                                  Tap one option, then apply your choice.
                                 </p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => setPendingPopularFeature("")}
-                                className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-slate-100 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-200"
-                              >
-                                <FaSyncAlt className="text-[10px]" />
-                                Clear
-                              </button>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="divide-y divide-slate-200 border-y border-slate-200">
                               {popularFeatures.map((pf) => {
                                 const isSelected =
                                   pendingPopularFeature === pf.id;
-                                const Icon = pf.icon;
+                                const Icon = pf.icon || FaStar;
                                 return (
                                   <button
                                     key={pf.id}
@@ -5974,45 +6228,36 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                         isSelected ? "" : pf.id,
                                       )
                                     }
-                                    className={`group flex min-h-[72px] min-w-0 items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors ${
+                                    className={`group flex min-h-16 min-w-0 w-full items-center gap-3 border-l-2 px-2.5 py-3 text-left transition-colors ${
                                       isSelected
-                                        ? "bg-blue-600 text-white"
-                                        : "bg-slate-50 text-slate-700 hover:bg-blue-50 hover:text-blue-800"
+                                        ? "border-l-blue-600 bg-[#eef5ff] text-blue-800"
+                                        : "border-l-transparent bg-white text-slate-800 hover:bg-slate-50"
                                     }`}
                                   >
-                                    <span
-                                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm transition-colors ${
+                                    <Icon
+                                      className={`shrink-0 text-sm ${
                                         isSelected
-                                          ? "bg-white/15 text-white"
-                                          : "bg-white text-blue-600 group-hover:bg-blue-100"
+                                          ? "text-blue-700"
+                                          : "text-blue-600"
                                       }`}
-                                    >
-                                      {Icon ? <Icon /> : <FaStar />}
-                                    </span>
+                                      aria-hidden="true"
+                                    />
                                     <span className="min-w-0 flex-1">
-                                      <span className="block text-sm font-bold leading-5">
+                                      <span className="block text-[13px] font-bold leading-5">
                                         {pf.name}
                                       </span>
-                                      <span
-                                        className={`mt-0.5 block text-[10px] font-medium ${
-                                          isSelected
-                                            ? "text-blue-100"
-                                            : "text-slate-400"
-                                        }`}
-                                      >
-                                        {isSelected
-                                          ? "Ready to apply"
-                                          : "Select feature"}
+                                      <span className="mt-0.5 line-clamp-2 block text-[11px] leading-4 text-slate-500">
+                                        {pf.description || "Filter by this feature"}
                                       </span>
                                     </span>
                                     <span
-                                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] ${
+                                      className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[9px] ${
                                         isSelected
-                                          ? "bg-white text-blue-600"
-                                          : "bg-slate-100 text-slate-400 group-hover:bg-blue-100 group-hover:text-blue-600"
+                                          ? "border-blue-600 bg-blue-600 text-white"
+                                          : "border-slate-300 bg-white text-transparent"
                                       }`}
                                     >
-                                      {isSelected ? "✓" : <FaPlus />}
+                                      {isSelected ? <FaCheck /> : null}
                                     </span>
                                   </button>
                                 );
@@ -6022,14 +6267,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-100 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:justify-end sm:px-6 sm:py-4">
+                      <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:justify-end sm:px-6 sm:py-4">
                         <button
                           type="button"
                           onClick={() => {
                             setPendingPopularFeature(normalizedFeature || "");
                             setShowPopularFeaturePicker(false);
                           }}
-                          className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-slate-100 px-5 text-sm font-extrabold text-slate-700 transition hover:bg-slate-200"
+                          className="inline-flex min-h-10 items-center justify-center border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                         >
                           Cancel
                         </button>
@@ -6039,12 +6284,12 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                             setFeatureParam(pendingPopularFeature || null);
                             setShowPopularFeaturePicker(false);
                           }}
-                          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-sm font-extrabold text-white transition hover:bg-blue-700"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 bg-blue-600 px-6 text-sm font-extrabold text-white transition hover:bg-blue-700"
                         >
                           <FaFilter className="text-xs" />
                           {pendingPopularFeature
                             ? "Apply feature filter"
-                            : "Show all features"}
+                            : "Show all phones"}
                         </button>
                       </div>
                     </div>
@@ -6053,83 +6298,14 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
               </>
             ) : null}
             <section className="smartphones-toolbar space-y-4">
-              <div className="hidden items-center gap-3 py-2 lg:flex">
-                <button
-                  type="button"
-                  onClick={() => setShowFilters(true)}
-                  className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#e2e8f0] bg-transparent text-blue-600 transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2      "
-                  aria-label="Open smartphone search"
-                >
-                  <FaSearch className="text-sm" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPendingPopularFeature(normalizedFeature || "");
-                    setShowPopularFeaturePicker(true);
-                  }}
-                  className="group flex min-h-12 min-w-[13.5rem] items-center gap-3 rounded-2xl border border-[#e2e8f0] bg-transparent px-4 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2     "
-                >
-                  <FaStar className="shrink-0 text-sm text-blue-600" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#0f172a] ">
-                    {currentFeatureMeta?.name || "Popular Features"}
-                  </span>
-                  {normalizedFeature ? (
-                    <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-blue-600 px-1 text-[10px] font-black text-white">
-                      1
-                    </span>
-                  ) : null}
-                  <FaChevronDown className="shrink-0 text-[10px] text-slate-500 transition-transform group-hover:text-blue-600" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowFilters(true)}
-                  className="group flex min-h-12 min-w-[11.5rem] items-center gap-3 rounded-2xl border border-[#e2e8f0] bg-transparent px-4 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2     "
-                >
-                  <FaFilter className="shrink-0 text-sm text-blue-600" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#0f172a] ">
-                    All Filters
-                  </span>
-                  {getActiveFiltersCount() > 0 ? (
-                    <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-blue-600 px-1 text-[10px] font-black text-white">
-                      {getActiveFiltersCount()}
-                    </span>
-                  ) : null}
-                  <FaChevronDown className="shrink-0 text-[10px] text-slate-500 transition-transform group-hover:text-blue-600" />
-                </button>
-
-                <label className="ml-auto flex min-h-12 min-w-[15.5rem] items-center gap-3 rounded-2xl border border-[#e2e8f0] bg-transparent px-4 transition-colors hover:border-blue-300 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/20    ">
-                  <FaSyncAlt className="shrink-0 text-sm text-blue-600" />
-                  <span className="min-w-0 flex-1">
-                    <span className="mr-2 text-sm font-medium text-[#64748b] ">
-                      Sort by:
-                    </span>
-                    <select
-                      value={sortBy}
-                      onChange={(event) => setSortBy(event.target.value)}
-                      aria-label="Sort smartphones"
-                      className="max-w-[10rem] cursor-pointer appearance-none bg-transparent pr-6 text-sm font-bold text-[#0f172a] outline-none  "
-                    >
-                      {SMARTPHONE_MOBILE_SORT_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                  <FaChevronDown className="pointer-events-none shrink-0 text-[10px] text-slate-500" />
-                </label>
-              </div>
-              <div className="mt-4 flex flex-col gap-5 md:gap-6 lg:flex-row">
+              <div className="mx-auto mt-4 flex w-full max-w-5xl flex-col gap-5 md:gap-6 lg:flex-row">
                 {/* Products List */}
                 <div className={productColumnWidthClass}>
                   {/* Products Grid */}
                   {loading && !smartphonesForList.length ? (
                     <SmartphoneGridSkeleton />
                   ) : (
-                    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:items-stretch md:gap-5 md:auto-rows-fr xl:grid-cols-3 xl:gap-6">
+                    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:items-stretch md:gap-5 md:auto-rows-fr lg:grid-cols-1 lg:items-start lg:auto-rows-auto lg:gap-4">
                       {visibleVariants.map((device, _idx) => {
                         const devicePolicy = resolveDevicePolicy(device);
                         const availabilityState = getAvailabilityState(
@@ -6411,6 +6587,122 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                             Icon: FaRobot,
                           },
                         ];
+                        const cardTitleText = String(
+                          device.name || device.model || "Phone",
+                        ).trim();
+                        const cardPhotos = Array.isArray(device.images)
+                          ? [...new Set(device.images.filter(Boolean))]
+                          : [];
+                        const sourceCardDescription = String(
+                          device.description || device.summary || "",
+                        ).trim();
+                        const displaySizeMatch = String(displaySummary).match(
+                          /(\d+(?:\.\d+)?)\s*(?:inch(?:es)?|in|")/i,
+                        );
+                        const descriptionDisplayLabel = displaySizeMatch
+                          ? `a ${displaySizeMatch[1]}" display`
+                          : displaySummary !== "Display Info"
+                            ? `a ${displaySummary} display`
+                            : "a clear display";
+                        const generatedCardDescription = `${cardTitleText} is powered by ${processorSummary} and brings ${descriptionDisplayLabel}, the ${ramValue.replace(/\s+/g, "")} / ${storageValue.replace(/\s+/g, "")} configuration, ${cameraMp} MP main camera, and ${batteryCapacity ? `${batteryCapacity}mAh` : "reliable"} battery together in one balanced package. It is designed for smooth everyday performance, clear media viewing, dependable photography, and all-day battery life.`;
+                        const cardDescription = String(
+                          sourceCardDescription || generatedCardDescription,
+                        )
+                          .replace(/<[^>]*>/g, "")
+                          .replace(/\s+/g, " ")
+                          .trim();
+                        const cardDescriptionKey = `${device.id ?? device.model ?? "phone"}-${_idx}`;
+                        const isCardDescriptionExpanded = Boolean(
+                          expandedCardDescriptions[cardDescriptionKey],
+                        );
+                        const cardBrandName = String(device.brand || "").trim();
+                        const cardTitlePrefix =
+                          cardBrandName &&
+                          cardTitleText
+                            .toLowerCase()
+                            .startsWith(`${cardBrandName.toLowerCase()} `)
+                            ? cardBrandName
+                            : cardTitleText.split(/\s+/)[0];
+                        const cardTitleModel = cardTitleText
+                          .slice(cardTitlePrefix.length)
+                          .trim();
+                        const [rearLabel, frontLabel] = String(device.specs?.camera || "")
+                          .split(/\s*\|\s*Front:\s*/i);
+                        const rearLenses = Object.values(device.camera?.rear_camera || {})
+                          .map((lens) => lens?.resolution || lens?.megapixels)
+                          .filter(Boolean);
+                        const rearCameraText = rearLenses.length
+                          ? rearLenses.join(" + ")
+                          : rearLabel.replace(/\s*\|\s*/g, " + ");
+                        const frontCameraText =
+                          device.specs?.frontCameraResolution ||
+                          device.camera?.front_camera?.resolution ||
+                          device.camera?.front_camera?.megapixels ||
+                          device.camera?.front_camera_megapixels ||
+                          frontLabel;
+                        const detailedSpecItems = [
+                          {
+                            label: "Processor",
+                            value: processorSummary,
+                            Icon: FaMicrochip,
+                          },
+                          {
+                            label: "Memory",
+                            value: `${ramValue} RAM | ${storageValue} Storage`,
+                            Icon: FaMemory,
+                          },
+                          {
+                            label: "Rear Camera",
+                            value: rearCameraText
+                              ? /rear camera/i.test(rearCameraText)
+                                ? rearCameraText
+                                : `${rearCameraText} Rear Camera`
+                              : cameraSummary,
+                            Icon: FaCamera,
+                          },
+                          {
+                            label: "Front Camera",
+                            value: frontCameraText
+                              ? /front camera/i.test(frontCameraText)
+                                ? frontCameraText
+                                : `${frontCameraText} Front Camera`
+                              : "",
+                            Icon: FaCamera,
+                          },
+                          {
+                            label: "Battery",
+                            value: batteryCapacity ? `${batteryCapacity} mAh` : batterySummary,
+                            Icon: FaBatteryFull,
+                          },
+                          {
+                            label: "Display",
+                            value: displaySummary,
+                            Icon: FaMobileAlt,
+                          },
+                        ].filter(
+                          ({ value }) =>
+                            value &&
+                            !["Processor Info", "Display Info"].includes(
+                              String(value).trim(),
+                            ),
+                        );
+                        const originalPriceNumeric = extractNumericPrice(
+                          device.original_price || device.originalPrice,
+                        );
+                        const basePriceNumeric =
+                          originalPriceNumeric ||
+                          extractNumericPrice(
+                            device.starting_price ||
+                              device.startingPrice ||
+                              device.numericPrice ||
+                              device.price,
+                          );
+                        const basePriceLabel =
+                          basePriceNumeric > 0
+                            ? `₹ ${basePriceNumeric.toLocaleString("en-IN")}`
+                            : "";
+                        const basePriceCaption =
+                          originalPriceNumeric > 0 ? "Original price" : "Base price";
                         const formatStorePrice = (price) => {
                           if (
                             price == null ||
@@ -6442,7 +6734,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           const isCompact = mode === "compact";
                           const isMobile = mode === "mobile";
                           const wrapperSpacing = isCompact
-                            ? "mt-2"
+                            ? "mt-0"
                             : isMobile
                               ? "mt-3"
                               : "mt-5";
@@ -6452,7 +6744,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                               : "mb-2 block text-xs font-extrabold uppercase tracking-[0.14em] text-slate-500";
                           const gridClass =
                             isCompact || isMobile
-                              ? "grid grid-cols-2 gap-1.5"
+                              ? "grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap"
                               : "grid gap-2 sm:grid-cols-2";
 
                           return (
@@ -6460,7 +6752,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                               className={`${wrapperSpacing} ${className}`}
                               onClick={(event) => event.stopPropagation()}
                             >
-                              <span className={labelClass}>Select variant</span>
+                              <span className={isCompact ? "sr-only" : labelClass}>Select variant</span>
                               <div className={gridClass}>
                                 {variantOptions.map((option) => {
                                   const isSelected =
@@ -6469,7 +6761,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                     option.variantIndex ===
                                       device.selectedVariantIndex;
                                   const baseClass = isCompact
-                                    ? "flex min-h-11 min-w-0 items-center justify-between gap-1 rounded-lg px-3 text-left text-xs font-extrabold transition"
+                                    ? "flex min-h-9 min-w-0 items-center justify-between gap-1 rounded-lg px-3 text-left text-xs font-extrabold transition"
                                     : isMobile
                                       ? "flex min-h-11 min-w-0 items-center justify-between gap-1 rounded-lg px-3 text-left text-[11px] font-bold transition sm:text-xs"
                                       : "flex min-h-11 items-center justify-between rounded-xl px-4 text-left text-sm font-bold transition";
@@ -6499,7 +6791,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                         isSelected ? selectedClass : idleClass
                                       }`}
                                     >
-                                      <span className="min-w-0 truncate">
+                                      <span className="min-w-0 truncate" title={option.label}>
                                         {option.label}
                                       </span>
                                       {isSelected ? (
@@ -6570,17 +6862,17 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                   key={`${
                                     device.id ?? device.model ?? ""
                                   }-${compact ? "mobile-" : ""}price-${i}`}
-                                  className={`flex items-center justify-between gap-2 bg-white ${
+                                  className={`smartphone-store-row flex items-center justify-between gap-2 bg-white ${
                                     compact
-                                      ? "min-h-12 rounded-lg px-2.5 py-2"
-                                      : "min-h-14 rounded-lg px-3 py-2"
+                                      ? "min-h-10 rounded-lg px-2 py-1.5"
+                                      : "min-h-11 rounded-lg px-2.5 py-1.5"
                                   }`}
                                 >
-                                  <div className="flex min-w-0 items-center gap-2">
+                                  <div className="flex min-w-0 items-center gap-1.5">
                                     {logoSrc ? (
                                       <div
                                         className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white ${
-                                          compact ? "h-8 w-8" : "h-9 w-9"
+                                          compact ? "h-7 w-7" : "h-8 w-8"
                                         }`}
                                       >
                                         <img
@@ -6594,23 +6886,23 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                     ) : (
                                       <div
                                         className={`flex shrink-0 items-center justify-center rounded-lg bg-blue-50 ${
-                                          compact ? "h-8 w-8" : "h-9 w-9"
+                                          compact ? "h-7 w-7" : "h-8 w-8"
                                         }`}
                                       >
                                         <FaStore className="text-[9px] text-slate-400" />
                                       </div>
                                     )}
                                     <span
-                                      className={`truncate font-semibold text-slate-700 ${
+                                      className={`min-w-0 truncate font-semibold text-slate-700 ${
                                         compact
-                                          ? "max-w-28 text-[11px] sm:text-xs"
+                                          ? "text-[11px] sm:text-xs"
                                           : "text-xs sm:text-sm"
                                       }`}
                                     >
                                       {storeNameCandidate || "Online Store"}
                                     </span>
                                   </div>
-                                  <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+                                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                                     <span
                                       className={`whitespace-nowrap font-extrabold text-emerald-600 ${
                                         compact
@@ -6658,8 +6950,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                           <div
                             key={`${device.id ?? device.model ?? ""}-${_idx}`}
                             onClick={(e) => handleView(device, e)}
-                            className={` mx-auto h-auto w-full cursor-pointer overflow-hidden rounded-2xl bg-transparent transition duration-200 md:h-full                 ${
-                              isCompareSelected(device) ? "bg-blue-50/50" : ""
+                            className={`smartphone-catalog-card mx-auto h-auto w-full cursor-pointer overflow-hidden rounded-2xl bg-transparent transition duration-200 md:h-full                 ${
+                              isCompareSelected(device) ? "is-compare-selected" : ""
                             }`}
                           >
                             <div className="flex h-auto flex-col p-0 md:h-full">
@@ -6813,7 +7105,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                   ) : null}
 
                                   {priceRowsForDisplay.length > 0 ? (
-                                    <div className="mt-5 rounded-xl bg-slate-50 p-3">
+                                    <div className="smartphone-price-panel mt-5 rounded-xl bg-slate-50 p-3">
                                       <div className="mb-2 flex items-center justify-between gap-3 px-1">
                                         <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 [&_svg]:text-emerald-500">
                                           <FaStore />
@@ -6829,11 +7121,107 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                 </div>
                               </div>
 
-                              <div className="flex-1">
-                                <div className="grid grid-cols-[116px_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[136px_minmax(0,1fr)] sm:gap-4 sm:p-4 xl:grid-cols-[148px_minmax(0,1fr)]">
-                                  <div className="smartphone-card-media relative flex min-h-[190px] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[210px] xl:min-h-[226px]    ">
+                              <div className="mb-3 px-1">
+                                <div className="flex items-start justify-between gap-4">
+                                  <h3 className="flex min-w-0 items-start gap-2 text-base font-black leading-6 text-slate-950">
+                                    <span
+                                      className="mt-1 inline-flex h-4 shrink-0 items-center gap-1"
+                                      aria-hidden="true"
+                                    >
+                                      <span className="h-2.5 w-1 rounded-full bg-slate-950" />
+                                      <span className="h-4 w-1.5 rounded-full bg-blue-600" />
+                                    </span>
+                                    <span className="min-w-0">
+                                      {cardTitleModel ? (
+                                        <>
+                                          {cardTitlePrefix}{" "}
+                                          <span className="text-blue-600">
+                                            {cardTitleModel}
+                                          </span>
+                                        </>
+                                      ) : (
+                                        cardTitleText
+                                      )}
+                                    </span>
+                                  </h3>
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      compareDisabled ||
+                                      (!compareSelected &&
+                                        compareItems.length >=
+                                          effectiveCompareLimit)
+                                    }
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      handleCompareToggle(device, event);
+                                    }}
+                                    className="shrink-0 text-xs font-bold text-blue-700 transition hover:text-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    {compareSelected ? (
+                                      <>
+                                        <FaCheck
+                                          className="mr-1 inline-block text-[10px]"
+                                          aria-hidden="true"
+                                        />
+                                        Comparing
+                                      </>
+                                    ) : "+ Compare"}
+                                  </button>
+                                </div>
+                                {hasLaunchDate ? (
+                                  <p className="mt-1 pl-3 text-xs text-slate-500">
+                                    {launchDateLabel}: {launchDateText}
+                                  </p>
+                                ) : null}
+                                {cardDescription ? (
+                                  <div className="mt-2 pl-3 text-xs leading-5 text-slate-600">
+                                    <p
+                                      className={
+                                        isCardDescriptionExpanded
+                                          ? ""
+                                          : "line-clamp-2"
+                                      }
+                                    >
+                                      {cardDescription}
+                                    </p>
+                                    {cardDescription.length > 120 ? (
+                                      <button
+                                        type="button"
+                                        aria-expanded={isCardDescriptionExpanded}
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          setExpandedCardDescriptions(
+                                            (previous) => ({
+                                              ...previous,
+                                              [cardDescriptionKey]:
+                                                !previous[cardDescriptionKey],
+                                            }),
+                                          );
+                                        }}
+                                        className="mt-0.5 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900"
+                                      >
+                                        {isCardDescriptionExpanded
+                                          ? "Read less"
+                                          : "Read more"}
+                                        <FaChevronDown
+                                          className={`text-[9px] transition-transform ${
+                                            isCardDescriptionExpanded
+                                              ? "rotate-180"
+                                              : ""
+                                          }`}
+                                        />
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                ) : null}
+                              </div>
+
+                              <div className="smartphone-card-spec-panel grid grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)] gap-2 border border-slate-200 bg-white p-2 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)] sm:gap-3 sm:p-3 md:max-lg:grid-cols-[minmax(88px,0.36fr)_minmax(0,0.64fr)]">
+                                <div className="flex min-w-0 flex-col">
+                                  <div className="smartphone-card-media relative flex min-h-[132px] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-blue-50 via-white to-slate-50 p-2 sm:min-h-[220px]">
                                     {cardBadgeLabel ? (
-                                      <span className="smartphone-card-ai-badge absolute left-2 top-2 z-10 inline-flex max-w-[110px] items-center gap-1 truncate rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold text-white sm:max-w-[124px] sm:text-[9px]">
+                                      <span className="smartphone-card-ai-badge absolute right-2 top-2 z-10 inline-flex max-w-[110px] items-center gap-1 truncate rounded-full bg-blue-600 px-2.5 py-1 text-[8px] font-bold text-white">
                                         <FaRobot aria-hidden="true" />
                                         {cardBadgeLabel}
                                       </span>
@@ -6846,135 +7234,87 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                                       compact
                                       priority={_idx < 4}
                                       altText={
-                                        device.name ||
-                                        device.model ||
-                                        "Smartphone"
+                                        device.name || device.model || "Smartphone"
                                       }
                                     />
                                   </div>
+                                  {cardPhotos.length > 0 ? (
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        setPhotoPreview({
+                                          name: cardTitleText,
+                                          images: cardPhotos,
+                                        });
+                                      }}
+                                      className="mt-2 flex min-h-8 w-full items-center justify-center text-xs font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800"
+                                      aria-haspopup="dialog"
+                                    >
+                                      View Photos ({cardPhotos.length})
+                                    </button>
+                                  ) : null}
+                                </div>
 
-                                  <div className="min-w-0 pt-0.5">
-                                    {device.brand ? (
-                                      <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700 sm:text-[11px]">
-                                        {device.brand}
-                                      </p>
-                                    ) : null}
-                                    <h3 className="mt-1 line-clamp-2 text-base font-black leading-5 tracking-tight text-slate-950 sm:text-lg sm:leading-6 xl:text-xl xl:leading-7">
-                                      {device.name || device.model}
-                                    </h3>
-
-                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                      {renderSpecScore(true)}
-                                    </div>
-
-                                    <div className="mt-2 space-y-1 text-[11px] font-semibold text-slate-500 sm:text-xs">
-                                      <div>
-                                        Market status:{" "}
-                                        <span className="font-bold text-slate-700">
-                                          {marketStatusLabel}
+                                <div className="min-w-0">
+                                  <h4 className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-500">
+                                    Key Specifications
+                                  </h4>
+                                  <div className="space-y-2">
+                                    {detailedSpecItems.map((item) => (
+                                      <div
+                                        key={`detail-${item.label}`}
+                                        aria-label={`${item.label}: ${item.value}`}
+                                        className="flex min-w-0 items-start gap-2 text-xs leading-4 text-slate-800"
+                                      >
+                                        {React.createElement(item.Icon, {
+                                          className:
+                                            "mt-0.5 w-3.5 shrink-0 text-slate-400",
+                                          "aria-hidden": true,
+                                        })}
+                                        <span
+                                          className="line-clamp-2 min-w-0 font-medium"
+                                          title={String(item.value)}
+                                        >
+                                          {String(item.value)}
                                         </span>
                                       </div>
-                                      {hasLaunchDate ? (
-                                        <div className="flex items-center gap-1.5">
-                                          <FaCalendarAlt className="text-slate-400" />
-                                          <span>
-                                            {launchDateLabel}:{" "}
-                                            <span className="font-bold text-slate-700">
-                                              {launchDateText}
-                                            </span>
-                                          </span>
-                                        </div>
-                                      ) : null}
+                                    ))}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={(event) =>
+                                      handleView(device, event)
+                                    }
+                                    className="ml-auto mt-2 block text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                                  >
+                                    View All Specs
+                                  </button>
+                                  {availableOnText ? (
+                                    <p className="mt-3 text-xs font-medium text-slate-600">
+                                      Available on: {availableOnText}
+                                    </p>
+                                  ) : null}
+                                  {basePriceLabel ? (
+                                    <div className="mb-2 flex items-baseline gap-1.5 text-xs">
+                                      <span className="font-medium text-slate-500">
+                                        {basePriceCaption}
+                                      </span>
+                                      <strong className="font-bold text-slate-900">
+                                        {basePriceLabel}
+                                      </strong>
                                     </div>
-
-                                    {cardPriceLabel ? (
-                                      <div className="mt-3 text-xl font-black leading-none tracking-tight text-slate-950 sm:text-2xl">
-                                        {cardPriceLabel}
-                                      </div>
-                                    ) : null}
+                                  ) : null}
+                                  <div className="mt-3 mb-2 flex flex-wrap items-center gap-2">
+                                    {renderSpecScore(true)}
                                   </div>
                                 </div>
-
-                                <div className="mx-2.5 grid grid-cols-4 divide-x divide-slate-200/70 overflow-hidden rounded-xl bg-slate-50 sm:mx-3">
-                                  {specHighlights.map(
-                                    ({ label, value, Icon }) => (
-                                      <div
-                                        className="flex min-w-0 flex-col items-center px-1 py-2 text-center sm:px-2 sm:py-2.5"
-                                        key={`mobile-${label}`}
-                                      >
-                                        <span className="mb-1 grid h-7 w-7 place-items-center rounded-lg bg-blue-50 text-[9px] text-blue-600 sm:h-8 sm:w-8 sm:text-[10px]">
-                                          <Icon />
-                                        </span>
-                                        <small className="text-[8px] font-bold uppercase tracking-[0.04em] text-slate-500 sm:text-[9px]">
-                                          {label}
-                                        </small>
-                                        <strong className="mt-1 line-clamp-3 w-full break-words text-[9px] font-bold leading-[11px] text-slate-800 sm:text-[10px] sm:leading-[12px]">
-                                          {value}
-                                        </strong>
-                                      </div>
-                                    ),
-                                  )}
-                                </div>
-
-                                <div className="px-2.5 pb-2.5 sm:px-3 sm:pb-3">
-                                  {renderVariantSelector("mobile")}
-
-                                  {availableOnText ? (
-                                    <div className="mt-3 flex items-center gap-1.5 text-[10px] text-slate-600">
-                                      <FaCalendarAlt className="text-slate-400" />
-                                      <span>
-                                        Available on:{" "}
-                                        <span className="font-semibold text-slate-900">
-                                          {availableOnText}
-                                        </span>
-                                      </span>
-                                    </div>
-                                  ) : null}
-
-                                  {priceRowsForDisplay.length > 0 ? (
-                                    <div className="mt-3 rounded-xl bg-slate-50 p-2">
-                                      <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
-                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-800 sm:text-xs [&_svg]:text-emerald-500">
-                                          <FaStore />
-                                          {pricePanelTitle}
-                                        </span>
-                                        <span className="text-[9px] font-semibold text-slate-400 sm:text-[10px]">
-                                          Best prices
-                                        </span>
-                                      </div>
-                                      {renderStoreRows(true)}
-                                    </div>
-                                  ) : null}
-                                </div>
-                              </div>
-
-                              <div className="smartphone-card-footer mt-1 flex min-h-10 items-center justify-between gap-2 px-3 py-2 md:mt-auto xl:min-h-12 xl:px-4 xl:py-3">
-                                <label
-                                  className={`flex cursor-pointer items-center gap-2 ${compareDisabled ? "cursor-not-allowed opacity-50" : ""}`}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={compareSelected}
-                                    disabled={
-                                      compareDisabled ||
-                                      (!compareSelected &&
-                                        compareItems.length >=
-                                          effectiveCompareLimit)
-                                    }
-                                    onClick={(e) => e.stopPropagation()}
-                                    onChange={(e) =>
-                                      handleCompareToggle(device, e)
-                                    }
-                                    className="h-4 w-4 appearance-none rounded border border-slate-300 bg-white transition-all duration-200 checked:border-emerald-600 checked:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-1 disabled:cursor-not-allowed"
-                                  />
-                                  <span className="text-sm font-semibold text-slate-700">
-                                    Compare
-                                  </span>
-                                </label>
-                                <span className="inline-flex items-center gap-1 text-sm font-bold text-blue-700">
-                                  View full details <FaChevronRight />
-                                </span>
+                                {renderVariantSelector("compact", "col-span-2 sm:col-span-1 sm:col-start-2 md:max-lg:col-span-2")}
+                                {priceRowsForDisplay.length > 0 ? (
+                                  <div className="smartphone-price-panel col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 md:max-lg:col-span-2 sm:px-2">
+                                    {renderStoreRows(true)}
+                                  </div>
+                                ) : null}
                               </div>
                             </div>
                             <div className="hidden" />
@@ -6982,6 +7322,13 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                         );
                       })}
                     </div>
+                  )}
+
+                  {photoPreview && (
+                    <ProductPhotos
+                      {...photoPreview}
+                      onClose={() => setPhotoPreview(null)}
+                    />
                   )}
 
                   {/* Floating Compare Bar - Appears when 2+ items selected */}
@@ -7114,6 +7461,71 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                     </div>
                   )}
                 </div>
+                {!shouldHideInteractiveFilters && (
+                  <aside
+                    aria-label="Smartphone filters"
+                    className="hidden w-[300px] shrink-0 lg:order-1 lg:block"
+                  >
+                    <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                      <h2 className="text-lg font-black tracking-tight text-slate-950">
+                        Filter By
+                      </h2>
+                      <div className="flex items-center gap-1 text-blue-700">
+                        <button
+                          type="button"
+                          className="grid h-7 w-8 place-items-center text-xs hover:bg-blue-50"
+                          aria-label="Open smartphone search and all filters"
+                          title="Search and all filters"
+                          onClick={() => setShowFilters(true)}
+                        >
+                          <FaSearch />
+                        </button>
+                        <button
+                          type="button"
+                          className={`grid h-7 w-8 place-items-center text-xs hover:bg-blue-50 ${normalizedFeature ? "bg-blue-100" : ""}`}
+                          aria-label={currentFeatureMeta?.name || "Popular Features"}
+                          title={currentFeatureMeta?.name || "Popular Features"}
+                          onClick={() => {
+                            setPendingPopularFeature(normalizedFeature || "");
+                            setShowPopularFeaturePicker(true);
+                          }}
+                        >
+                          <FaStar />
+                        </button>
+                        <label className="relative grid h-7 w-8 place-items-center text-sm hover:bg-blue-50 focus-within:ring-2">
+                          <FaSortAmountDown aria-hidden="true" />
+                          <select
+                            value={sortBy}
+                            onChange={(event) => setSortBy(event.target.value)}
+                            aria-label="Sort smartphones"
+                            title="Sort smartphones"
+                            className="absolute inset-0 w-full cursor-pointer opacity-0"
+                          >
+                            {SMARTPHONE_MOBILE_SORT_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={clearFilters}
+                          className="rounded-lg px-2.5 py-1.5 text-xs font-bold hover:bg-blue-50"
+                        >
+                          Reset All
+                        </button>
+                      </div>
+                    </div>
+                    <div className="product-filter-ui smartphone-sidebar-filter-content">
+                      <div className="flex flex-col gap-3">
+                        {catalogFilterSections.map((section) => (
+                          <SidebarFilter key={section.id} section={section} />
+                        ))}
+                      </div>
+                    </div>
+                  </aside>
+                )}
               </div>
 
               {!isUpcomingFilterPath && sortedVariants.length > 1 ? (
@@ -7164,12 +7576,15 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                 activeSection={openDesktopFilterSection}
                 onSectionChange={setOpenDesktopFilterSection}
                 desktopContent={
-                  <div className="min-h-full">
+                  <div className="product-filter-ui smartphone-sidebar-filter-content min-h-full">
                     {renderFilterSections(renderDesktopFilterPanel)}
                   </div>
                 }
-                selectedSummary={renderSelectedFiltersSummary()}
-                mobileSections={buildMobileFilterSections()}
+                selectedSummary={
+                  getActiveFiltersCount() > 0 ? renderSelectedFiltersSummary() : null
+                }
+                mobileSections={catalogFilterSections}
+                mobileFilterStyle="smartphone"
               />
             </section>
           </div>
@@ -7188,7 +7603,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           />
         </section>
       ) : null}
-    </div>
+    </main>
   );
 };
 

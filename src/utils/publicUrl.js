@@ -62,11 +62,27 @@ export const toCanonicalPageUrl = (
   siteOrigin = DEFAULT_SITE_ORIGIN,
 ) => {
   const parsed = parseUrlLike(value, siteOrigin);
-  const origin = String(parsed.origin || siteOrigin).replace(/\/+$/g, "");
+  const hostname = new URL(parsed.origin || siteOrigin).hostname;
+  const origin = /^(?:www\.)?mobilesx\.in$/i.test(hostname)
+    ? DEFAULT_SITE_ORIGIN
+    : String(parsed.origin || siteOrigin).replace(/\/+$/g, "");
   // Canonical URLs identify the preferred document URL, so tracking/filter
   // parameters and fragments are intentionally removed.
   const path = toCanonicalPagePath(parsed.pathname || "/");
   return `${origin}${path}`;
+};
+
+// The shared catalog also serves a site mounted under /tech.
+export const siteComparisonPath = (value) =>
+  toCanonicalPagePath(value).replace(/^\/tech\/compare(?=\/|$)/, "/compare");
+
+// Older TV links include a size that is now stored on the variant.
+export const tvSizeVariant = (slug, baseSlug, variants) => {
+  const size = slug?.match(/-(\d{2,3})-inch-/);
+  if (!size || slug.replace(size[0], "-") !== baseSlug || !Array.isArray(variants)) return -1;
+  return variants.findIndex((v) => Number.parseInt(
+    v.screen_size_value ?? v.screen_size ?? v.attributes?.screen_size, 10,
+  ) === Number(size[1]));
 };
 
 export default {

@@ -20,22 +20,27 @@ const MobilesXScoreLogo = ({ className = "h-8 w-8" }) => (
   </svg>
 );
 
-const normalizeScore = (value) => {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return null;
-  if (number <= 1) return Math.max(0, Math.min(100, number * 100));
-  if (number <= 10) return Math.max(0, Math.min(100, number * 10));
-  return Math.max(0, Math.min(100, number));
-};
-
-const MobilesXSpecScore = ({ score, compact = false, className = "" }) => {
+const MobilesXSpecScore = ({ score, compact = false, dense = false, className = "", label = "Spec score" }) => {
   const rounded = roundSpecScoreDisplay(score);
   if (rounded == null) return null;
+
+  if (dense) {
+    return (
+      <div
+        className={`inline-flex h-6 items-center gap-1 rounded-md bg-blue-50 px-2 text-blue-700 ${className}`}
+        aria-label={`${label} ${rounded} out of 100`}
+      >
+        <MobilesXScoreLogo className="h-5 w-5" />
+        <strong className="text-sm leading-none">{rounded}</strong>
+        <small className="text-[9px] font-bold text-slate-500">/100</small>
+      </div>
+    );
+  }
 
   return (
     <div
       className={`inline-flex max-w-full items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-2 text-blue-700 ${compact ? "h-9 rounded-lg px-2.5" : ""} ${className}`}
-      aria-label={`Spec score ${rounded} out of 100`}
+      aria-label={`${label} ${rounded} out of 100`}
     >
       <MobilesXScoreLogo className={compact ? "h-7 w-7" : "h-8 w-8"} />
       <span className="flex min-w-0 items-baseline">
@@ -49,7 +54,7 @@ const MobilesXSpecScore = ({ score, compact = false, className = "" }) => {
         </small>
       </span>
       <span className="border-l border-blue-200 pl-2 text-[9px] font-extrabold uppercase tracking-[0.12em] text-blue-700">
-        Spec score
+        {label}
       </span>
     </div>
   );

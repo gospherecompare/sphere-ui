@@ -2,5 +2,7 @@
 /smartphones/upcoming/ /smartphones/upcoming 301!
 /smartphones/filter/new/ /smartphones/filter/new 301!
 /compare/ /compare 301!
-/*/ /:splat 301!
-/compare/* /index.html 200
+/news/ /news 301!
+/tvs/ /tvs 301!
+/phonefinder /tech/phonefinder 301!
+/compare/* /app.html 200

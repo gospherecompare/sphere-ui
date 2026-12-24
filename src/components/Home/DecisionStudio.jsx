@@ -10,12 +10,13 @@ import {
 import { useHomeData } from "./HomeDataContext";
 import { formatCompact } from "./homeData";
 import SmartDeviceArt from "./SmartDeviceArt";
+import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
 
 const researchPaths = [
   {
     title: "Smartphone finder",
-    copy: "Filter the live catalogue by budget, brand, camera, battery and the features you actually need.",
-    to: "/smartphones",
+    copy: "Set a budget and choose what matters most to see ranked phone recommendations.",
+    to: PHONE_FINDER_PATH,
     icon: FaMobileAlt,
     statKey: "smartphones",
     statLabel: "phones to explore",

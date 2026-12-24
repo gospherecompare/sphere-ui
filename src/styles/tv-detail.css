@@ -1,0 +1,40 @@
+.hooks-tv-detail {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+.hooks-tv-detail button:enabled {
+  cursor: pointer;
+}
+
+.hooks-app-shell:has(> .hooks-tv-detail) > aside:empty {
+  pointer-events: none;
+}
+
+.hooks-tv-detail [id^="tv-"] {
+  scroll-margin-top: calc(var(--site-sticky-header-offset, 70px) + var(--detail-page-nav-height, 48px) + 12px);
+}
+
+.hooks-tv-detail .tv-spec-card {
+  border: 1px solid #e2eaf5;
+  background-color: white;
+  box-shadow: 0 4px 20px rgb(15 35 75 / 4%);
+  overflow-wrap: anywhere;
+}
+
+.hooks-tv-detail .tv-spec-card > h3 {
+  background: #f5f9fe;
+}
+
+/* Keep every thumbnail reachable when a size has a long gallery. */
+.hooks-tv-detail .tv-gallery-thumbnails {
+  justify-content: safe center;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 639px) {
+  .hooks-tv-detail .tv-gallery-image {
+    max-width: 78vw;
+    max-height: 240px;
+  }
+}

@@ -273,11 +273,37 @@
   cursor: pointer;
 }
 
-.home-v2-search__suggestions button:hover {
+.home-v2-search__suggestions button:hover,
+.home-v2-search__suggestions button[aria-selected="true"] {
   background: var(--home-v2-soft);
 }
 
-.home-v2-search__suggestions span {
+.home-v2-search__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.85rem 0.95rem;
+  color: var(--home-v2-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.home-v2-search__status button {
+  display: inline-flex;
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--home-v2-line);
+  border-radius: 0.55rem;
+  background: var(--home-v2-surface);
+  color: var(--home-v2-brand);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.home-v2-search__suggestions button > span {
   font-weight: 800;
 }
 

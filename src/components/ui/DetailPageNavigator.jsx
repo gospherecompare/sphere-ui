@@ -15,6 +15,7 @@ const DetailPageNavigator = ({
   activeId = "",
   onNavigate,
   className = "",
+  ariaLabel = "Smartphone detail page sections",
 }) => {
   const slotRef = useRef(null);
   const navigatorRef = useRef(null);
@@ -240,7 +241,7 @@ const DetailPageNavigator = ({
         <div className="mx-auto w-full max-w-[1440px] px-2 py-1 sm:px-5 sm:py-1.5 lg:px-8 ">
           <nav
             ref={scrollRef}
-            aria-label="Smartphone detail page sections"
+            aria-label={ariaLabel}
             className="no-scrollbar mx-auto flex w-full max-w-7xl touch-auto snap-x snap-mandatory items-center gap-1.5 overflow-x-auto overscroll-x-contain scroll-smooth sm:gap-2"
           >
             {visibleSections.map((section) => {
