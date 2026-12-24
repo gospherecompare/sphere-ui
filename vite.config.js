@@ -5,6 +5,9 @@ import fs from "node:fs";
 import process from "node:process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  buildSitemaps, escapeSitemapXml, readSitemaps, sitemapSection, writeSitemaps,
+} from "./scripts/sitemaps.js";
 import { createEncryptedFetch } from "./src/utils/apiResponseEncryption.js";
 import {
   createAboutPageSchema,
@@ -654,42 +657,20 @@ const products = new Map();
 const productsById = new Map();
 const catalogRows = new Map();
 const catalogLinks = new Map();
-const routesFromSitemap = () => {
-  try {
-    const sitemapPath = path.join(__dirname, "public", "sitemap.xml");
-    const xml = fs.readFileSync(sitemapPath, "utf8");
-    const locMatches = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)];
-    const parsed = locMatches
-      .map((m) => m?.[1]?.trim())
-      .filter(Boolean)
-      .map((loc) => {
-        if (loc.startsWith("/")) return normalizePath(loc);
-        try {
-          const parsedUrl = new URL(loc);
-          return normalizePath(parsedUrl.pathname || "/");
-        } catch {
-          return null;
-        }
-      })
-      .filter(Boolean)
-      .filter((routePath) => {
-        if (!routePath.startsWith("/smartphones/")) return true;
-        return (
-          routePath === "/smartphones/upcoming" ||
-          routePath.startsWith("/smartphones/filter/") ||
-          routePath.startsWith("/smartphones/brand/") ||
-          routePath.startsWith("/smartphones/feature/")
-        );
-      })
-      .map((routePath) => toCanonicalPath(routePath));
-
-    return parsed;
-  } catch {
-    console.warn(
-      "[prerender] Failed to read sitemap routes, using static route list only.",
-    );
-    return [];
-  }
+const routesFromSitemap = (sitemaps) => {
+  return sitemaps
+    .flatMap(({ urls }) => urls)
+    .map(normalizePath)
+    .filter((routePath) => {
+      if (!routePath.startsWith("/smartphones/")) return true;
+      return (
+        routePath === "/smartphones/upcoming" ||
+        routePath.startsWith("/smartphones/filter/") ||
+        routePath.startsWith("/smartphones/brand/") ||
+        routePath.startsWith("/smartphones/feature/")
+      );
+    })
+    .map(toCanonicalPath);
 };
 
 const parseApiRows = (body, preferredKeys = []) => {
@@ -1549,8 +1530,8 @@ const filterValidPrerenderRoutes = async (routes = []) => {
   return filteredRoutes.filter(Boolean);
 };
 
-const getPrerenderRoutes = async () => {
-  const sitemapRoutes = routesFromSitemap();
+const getPrerenderRoutes = async (sitemaps) => {
+  const sitemapRoutes = routesFromSitemap(sitemaps);
   const detailRoutes = await fetchDetailRoutesFromApi();
   for (const route of sitemapRoutes) {
     if (!getTvDetailName(route) || products.has(route)) continue;
@@ -1591,14 +1572,7 @@ const shouldIncludeInSitemap = (routePath = "/") => {
   return !NOINDEX_SITEMAP_PATHS.has(normalized);
 };
 
-const escapeSitemapXml = (value = "") =>
-  String(value || "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-
-const buildSitemapXml = (routes = []) => {
+const syncPublicSitemap = (routes, previous) => {
   const canonicalRoutes = [
     ...new Set(
       routes
@@ -1614,16 +1588,14 @@ const buildSitemapXml = (routes = []) => {
     return a.localeCompare(b);
   });
 
-  const urls = canonicalRoutes
-    .map((routePath) => {
-      const loc = toCanonicalPageUrl(routePath, SITE_ORIGIN);
-      const lastmod = getRouteSitemapLastmod(routePath);
-      const modified = lastmod ? "\n    <lastmod>" + lastmod + "</lastmod>" : "";
-      return "  <url>\n    <loc>" + escapeSitemapXml(loc) + "</loc>" + modified + "\n  </url>";
-    })
-    .join("\n");
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  const files = buildSitemaps(canonicalRoutes.map((routePath) => ({
+    loc: toCanonicalPageUrl(routePath, SITE_ORIGIN),
+    lastmod: getRouteSitemapLastmod(routePath),
+    section: sitemapSection(routePath, products.has(routePath)),
+  })), SITE_ORIGIN);
+  // Vite copies the entire public directory to the build output.
+  writeSitemaps(path.join(__dirname, "public"), files, previous);
+  console.log(`[sitemap] Generated ${files.size - 1} child sitemaps for ${canonicalRoutes.length} URLs.`);
 };
 
 const buildNewsSitemapXml = () => {
@@ -1659,16 +1631,6 @@ const buildNewsSitemapXml = () => {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls}\n</urlset>\n`;
 };
 
-const writeSitemapFile = (outputPath, routes = []) => {
-  const xml = buildSitemapXml(routes);
-  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, xml, "utf8");
-  return outputPath;
-};
-
-const syncPublicSitemap = (routes = []) =>
-  writeSitemapFile(path.join(__dirname, "public", "sitemap.xml"), routes);
-
 const writeNewsSitemapFile = (outputPath) => {
   const xml = buildNewsSitemapXml();
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
@@ -1678,17 +1640,6 @@ const writeNewsSitemapFile = (outputPath) => {
 
 const syncPublicNewsSitemap = () =>
   writeNewsSitemapFile(path.join(__dirname, "public", "news-sitemap.xml"));
-
-const createSitemapPlugin = (routes = []) => ({
-  name: "hook-generate-sitemap",
-  apply: "build",
-  closeBundle() {
-    const outputDir = path.join(__dirname, "dist");
-    const outputPath = path.join(outputDir, "sitemap.xml");
-    writeSitemapFile(outputPath, routes);
-    console.log(`[sitemap] Generated ${outputPath}`);
-  },
-});
 
 const createNewsSitemapPlugin = () => ({
   name: "hook-generate-news-sitemap",
@@ -3435,11 +3386,16 @@ const usesSharedPreloadedPayload = (canonicalPath = "/") =>
   canonicalPath === "/compare";
 
 export default defineConfig(async ({ command }) => {
-  const prerenderRoutes = await getPrerenderRoutes();
+  const directory = path.join(__dirname, "public");
+  // Fail on a missing child rather than silently dropping published routes.
+  const previous = fs.existsSync(path.join(directory, "sitemap.xml"))
+    ? readSitemaps(directory, SITE_ORIGIN, { allowLegacy: true })
+    : [];
+  const prerenderRoutes = await getPrerenderRoutes(previous);
   const sharedPreloadedApiPayload = await fetchPreloadedApiPayload();
   prepareCatalogLinks(prerenderRoutes, sharedPreloadedApiPayload);
   if (command === "build") {
-    syncPublicSitemap(prerenderRoutes);
+    syncPublicSitemap(prerenderRoutes, previous);
     syncPublicNewsSitemap();
   }
 
@@ -3501,7 +3457,6 @@ export default defineConfig(async ({ command }) => {
         getPreloadedPayloadForRoute,
         processHtml,
       }),
-      createSitemapPlugin(prerenderRoutes),
       createNewsSitemapPlugin(),
     ],
     server: {

@@ -2,21 +2,27 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { readSitemaps, sitemapSection } from "./sitemaps.js";
 
 const origin = "https://mobilesx.in";
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const read = (file) => readFileSync(path.join(dist, file), "utf8");
-const sitemap = read("sitemap.xml");
+const sitemaps = readSitemaps(dist, origin);
 const robots = read("robots.txt");
 assert.match(robots, /User-agent:\s*\*\s*Allow:\s*\//i);
 assert.deepEqual([...robots.matchAll(/^Sitemap:\s*(\S+)/gmi)].map((m) => m[1]), [
   origin + "/sitemap.xml", origin + "/news-sitemap.xml",
 ]);
-const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const urls = sitemaps.flatMap((map) => map.urls);
 const indexed = new Set(urls);
 assert(indexed.has(origin + "/") && indexed.size === urls.length);
-for (const [, date] of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
-  assert(Date.parse(date) <= Date.now(), "Invalid sitemap date " + date);
+const sections = new Map();
+for (const { name, xml, section, urls: members } of sitemaps) {
+  for (const [, date] of xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) {
+    assert(Date.parse(date) <= Date.now(), "Invalid sitemap date " + date);
+  }
+  for (const url of members) sections.set(url, section);
+  console.log(`[sitemap] ${name}: ${members.length} URLs`);
 }
 for (const [, url] of read("news-sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)) {
   assert(indexed.has(url) && url.startsWith(origin + "/news/"), "Invalid news URL " + url);
@@ -32,6 +38,7 @@ for (const url of urls) {
   const html = read(path.join(pathname, "index.html"));
   const body = html.split('<div id="root">')[1]?.split("</body>")[0];
   assert(body && !html.includes("__HOOKS_PRERENDER_DATA__"), url);
+  assert.equal(sections.get(url), sitemapSection(pathname, body.includes('data-product-prerendered="true"')), url);
   const single = (regex) => {
     const results = [...html.matchAll(regex)];
     assert.equal(results.length, 1, url + " expected one " + regex);

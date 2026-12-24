@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSitemaps } from "./sitemaps.js";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -111,7 +112,9 @@ const findDuplicates = (rows, field) => {
 
 const run = async () => {
   const listingHtml = await fs.readFile(path.join(newsDir, "index.html"), "utf8");
-  const sitemapXml = await fs.readFile(path.join(distDir, "sitemap.xml"), "utf8");
+  const articles = new Set(readSitemaps(distDir, SITE_ORIGIN)
+    .filter((map) => map.section === "articles")
+    .flatMap((map) => map.urls));
   const listingHead = inspectHead(listingHtml, "/news/");
 
   assert(
@@ -182,8 +185,8 @@ const run = async () => {
     );
     assertTrailingNewsLinks(html, routeLabel);
     assert(
-      sitemapXml.includes(`<loc>${expectedCanonical}</loc>`),
-      `${routeLabel} canonical is absent from dist/sitemap.xml`,
+      articles.has(expectedCanonical),
+      `${routeLabel} canonical is absent from the article sitemaps`,
     );
     assert(
       !head.title.includes("MobileX - Compare tech with clarity"),

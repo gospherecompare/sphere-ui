@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSitemaps } from "./sitemaps.js";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -124,10 +125,7 @@ const verifyControlRoute = async (urls, pathnamePattern, label) => {
 };
 
 const run = async () => {
-  const sitemapXml = await fs.readFile(path.join(distDir, "sitemap.xml"), "utf8");
-  const urls = [...sitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map(
-    (match) => decodeHtml(match[1].trim()),
-  );
+  const urls = readSitemaps(distDir, SITE_ORIGIN).flatMap((map) => map.urls);
 
   assert(urls.length > 0, "dist/sitemap.xml contains no URLs");
   assert(new Set(urls).size === urls.length, "dist/sitemap.xml contains duplicate URLs");
