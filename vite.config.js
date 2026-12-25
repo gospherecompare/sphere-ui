@@ -2214,6 +2214,10 @@ function renderDiscovery(path, renderedHtml) {
     sections.push(section(path.includes("smartphones") ? "Smartphones and prices" : "TVs and prices", links(path)));
   }
   if (path === "/smartphones" || path === PHONE_FINDER_PATH) {
+    if (path === "/smartphones") {
+      sections.push(section("Trending phones", links("/trending/smartphones").slice(0, 5)),
+        section("Latest phones", links("/smartphones/filter/new").slice(0, 5)));
+    }
     sections.push(section("Browse phones", [
       { path: "/trending/smartphones", name: "Trending smartphones" },
       { path: "/smartphones/upcoming", name: "Upcoming phones" },
@@ -3432,6 +3436,22 @@ export default defineConfig(async ({ command }) => {
     processRouteHtml(html, routePath, payload, guides);
 
   return {
+    // Share only public collection counts with the browsing panels.
+    define: {
+      "import.meta.env.MX_PHONE_COUNTS": JSON.stringify(Object.fromEntries(
+        [...catalogLinks].filter(([route]) => route.startsWith("/smartphones") || route === "/trending/smartphones")
+          .flatMap(([route, items]) => {
+            const entries = [[route, items.length]];
+            if (/^\/smartphones\/brand\/[^/]+$/.test(route)) {
+              const budget = items.filter(({price}) => price > 0 && price <= 20000);
+              if (budget.length && budget.length < items.length) {
+                entries.push([route + "?maxPrice=20000", budget.length]);
+              }
+            }
+            return entries;
+          }),
+      )),
+    },
     plugins: [
       react(),
       guidePlugin(guides),

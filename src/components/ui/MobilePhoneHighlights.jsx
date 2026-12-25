@@ -11,8 +11,8 @@ import {
   FaMobileAlt,
   FaRocket,
   FaStar,
-  FaTag,
-  FaTrophy,
+  FaMemory,
+  FaSignal,
 } from "react-icons/fa";
 import { createProductPath } from "../../utils/slugGenerator";
 import {
@@ -280,8 +280,8 @@ const HIGHLIGHT_ROWS = {
     viewAllPath: buildSmartphoneFilterPath("new"),
   },
   popular: {
-    title: "Popular Picks",
-    subtitle: "Useful ways to discover",
+    title: "Shop by feature",
+    subtitle: "Choose what matters to you",
     Icon: FaMobileAlt,
     accentClass: "bg-violet-500",
     surfaceClass: "bg-violet-50/80 ",
@@ -294,40 +294,40 @@ const HIGHLIGHT_ROWS = {
 
 const POPULAR_PICKS = [
   {
-    label: "Top Rated",
-    copy: "Highly scored phones",
-    Icon: FaTrophy,
-    path: "/smartphones",
+    label: "5G phones",
+    copy: "5G network support",
+    Icon: FaSignal,
+    path: buildSmartphoneFeaturePath("5g"),
     iconClass:
       "bg-violet-100 text-violet-600  ",
   },
   {
-    label: "Best Value",
-    copy: "Strong features for less",
-    Icon: FaTag,
+    label: "Multitasking",
+    copy: "12 GB RAM or more",
+    Icon: FaMemory,
     path: buildSmartphoneFeaturePath("high-ram"),
     iconClass:
       "bg-rose-100 text-rose-600  ",
   },
   {
-    label: "Best Camera",
-    copy: "Camera-focused models",
+    label: "Rear camera",
+    copy: "50 MP or more",
     Icon: FaCamera,
     path: buildSmartphoneFeaturePath("high-camera"),
     iconClass:
       "bg-blue-100 text-blue-600  ",
   },
   {
-    label: "Best Battery",
-    copy: "Long-lasting performance",
+    label: "Large battery",
+    copy: "6,000 mAh or more",
     Icon: FaBatteryFull,
     path: buildSmartphoneFeaturePath("long-battery"),
     iconClass:
       "bg-emerald-100 text-emerald-600  ",
   },
   {
-    label: "Best for Gaming",
-    copy: "Performance for gamers",
+    label: "Gaming",
+    copy: "Gaming phones",
     Icon: FaGamepad,
     path: buildSmartphoneFeaturePath("gaming"),
     iconClass:
@@ -823,7 +823,7 @@ const MobilePhoneHighlights = ({
       ? "Track expected launches and phones gaining attention before release."
       : context === "latest"
         ? "Quick snapshot across trending and latest phones."
-        : "Explore notable phones across launch, popularity and catalogue signals.";
+        : "Compare recent launches with trending phones, or choose a feature to narrow your shortlist.";
 
   if (!allPhones.length) return null;
 

@@ -614,30 +614,6 @@ const uniqueStoriesBySlug = (items = []) => {
   });
 };
 
-const normalizeBrandKey = (brand = {}) =>
-  String(brand?.slug || brand?.name || brand?.id || "")
-    .trim()
-    .toLowerCase();
-
-const buildNewsBrands = (brands = []) => {
-  const seen = new Set();
-
-  return brands
-    .filter((brand) => {
-      const key = normalizeBrandKey(brand);
-      if (!key || seen.has(key)) return false;
-      seen.add(key);
-      return Boolean(brand?.name);
-    })
-    .sort((left, right) => {
-      const leftProducts = Number(left?.published_products || 0);
-      const rightProducts = Number(right?.published_products || 0);
-      if (rightProducts !== leftProducts) return rightProducts - leftProducts;
-      return String(left?.name || "").localeCompare(String(right?.name || ""));
-    })
-    .slice(0, 8);
-};
-
 const useIsNewsMobileLayout = () => {
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -1505,10 +1481,7 @@ const NewsArticlesPage = () => {
   const deviceContext = useDevice({ resources: ["brands"] });
   const storySchemaItems = useStoryListSchemaItems(routedStories);
   const layout = useMemo(() => buildNewsLayout(routedStories), [routedStories]);
-  const featuredBrands = useMemo(
-    () => buildNewsBrands(deviceContext?.brands || []),
-    [deviceContext?.brands],
-  );
+  const featuredBrands = deviceContext?.brands || [];
   const isMobileLayout = useIsNewsMobileLayout();
   const display = useMemo(
     () => ({

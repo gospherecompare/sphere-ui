@@ -7157,7 +7157,7 @@ const MobileCompare = () => {
       {showPhoneLinks && (
         <div className="mx-compare-discovery">
           {!cards.length && <CompareMatchups pairs={popularPairs} />}
-          <NewsPhoneBrowse brands={brands.filter((brand) => brand.name).slice(0, 9)} className="mt-8 pb-8" />
+          <NewsPhoneBrowse brands={brands} className="mt-8 pb-8" />
         </div>
       )}
 

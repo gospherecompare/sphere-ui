@@ -3135,7 +3135,9 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           ? `${currentFeatureMeta.name} Smartphones`
           : priceFilter
             ? `${priceFilter.label} Smartphones in India`
-            : "Popular Mobile Phone";
+            : currentBrandObj?.name
+              ? `${currentBrandObj.name} Smartphones`
+              : "Popular Smartphones";
   const isExpandedHeroDescriptionPath =
     isNewFilterPath ||
     isListFilter ||
@@ -7504,9 +7506,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         <section className="mx-auto mt-8 w-full max-w-[1440px] px-3 pb-8 sm:mt-10 sm:px-6 sm:pb-12 md:pb-16 lg:px-8 lg:pb-20">
           <ProductDiscoverySections
             productId={featuredDiscoveryProduct.productId}
-            currentBrand={
-              currentBrandObj?.name || featuredDiscoveryProduct.brand || ""
-            }
+            currentBrand={currentBrandObj?.name || ""}
+            brandCatalog={deviceContext?.brands}
             entityType="smartphones"
             layout="latestPhones"
           />

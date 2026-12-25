@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 import { buildSmartphoneFilterPath } from "../../utils/smartphoneListingRoutes";
+import { phoneBrands, priceBucketLabel } from "../../utils/phoneBrowse";
 import "./news-phone-browse.css";
 
 const getBrandShortLabel = (name = "") =>
@@ -37,7 +38,6 @@ const PHONE_PRICE_TILES = [
   {
     label: "Under ₹15,000",
     filter: "under-15000",
-    subtitle: "Budget picks",
     theme:
       "border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-emerald-100/80",
     colors: ["#a7f3d0", "#dbeafe"],
@@ -45,7 +45,6 @@ const PHONE_PRICE_TILES = [
   {
     label: "Under ₹25,000",
     filter: "under-25000",
-    subtitle: "Daily value",
     theme:
       "border-blue-100 bg-gradient-to-br from-blue-50 via-white to-blue-100/80",
     colors: ["#fdba74", "#d9f99d"],
@@ -53,7 +52,6 @@ const PHONE_PRICE_TILES = [
   {
     label: "Under ₹50,000",
     filter: "under-50000",
-    subtitle: "Best value",
     theme:
       "border-amber-100 bg-gradient-to-br from-amber-50 via-white to-amber-100/80",
     colors: ["#93c5fd", "#c4b5fd"],
@@ -61,7 +59,6 @@ const PHONE_PRICE_TILES = [
   {
     label: "Above ₹50,000",
     filter: "above-50000",
-    subtitle: "Popular picks",
     theme:
       "border-rose-100 bg-gradient-to-br from-rose-50 via-white to-rose-100/80",
     colors: ["#fed7aa", "#cbd5e1"],
@@ -69,7 +66,6 @@ const PHONE_PRICE_TILES = [
   {
     label: "Any Price Range",
     filter: "",
-    subtitle: "All phones",
     theme:
       "border-violet-100 bg-gradient-to-br from-violet-50 via-white to-violet-100/80",
     colors: ["#334155", "#f5d0a9"],
@@ -154,20 +150,20 @@ const BrowseByPrice = () => (
       Find smartphones that fit your budget.
     </BrowseHeading>
     <div className="hooks-news-price-grid grid grid-cols-2 gap-3 px-1 py-3 sm:grid-cols-3 sm:p-5 lg:grid-cols-6 lg:gap-4">
-      {PHONE_PRICE_TILES.map(({ label, filter, subtitle, theme, colors }) => (
+      {PHONE_PRICE_TILES.map(({ label, filter, theme, colors }) => (
         <Link
           key={label}
           to={buildSmartphoneFilterPath(filter)}
           aria-label={`Explore smartphones: ${label}`}
-          className={`group relative isolate grid min-h-[150px] min-w-0 grid-cols-[minmax(3.85rem,1.2fr)_minmax(0,0.85fr)] gap-x-1.5 items-start overflow-hidden rounded-[18px] border p-3.5 text-slate-900 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:min-h-[176px] sm:p-4 ${theme}`}
+          className={`group relative isolate grid min-h-[150px] min-w-0 grid-cols-[minmax(3.85rem,1.2fr)_minmax(0,0.85fr)] gap-x-1.5 items-start overflow-hidden rounded-[18px] border p-3.5 text-slate-900 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:min-h-[176px] sm:p-4 ${theme}`}
         >
           <span className="relative z-10 block min-w-0 text-sm font-black leading-snug tracking-tight sm:text-base">
             {label}
           </span>
           <span className="relative z-10 mt-1 block min-w-0 break-words text-[10px] leading-3 text-slate-500 sm:text-xs sm:leading-4">
-            {subtitle}
+            {priceBucketLabel(filter)}
           </span>
-          <span className="absolute bottom-3 left-3.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-slate-800 shadow-sm transition-transform group-hover:translate-x-0.5 sm:bottom-4 sm:left-4 sm:h-9 sm:w-9">
+          <span className="absolute bottom-3 left-3.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-slate-800 transition-transform group-hover:translate-x-0.5 sm:bottom-4 sm:left-4 sm:h-9 sm:w-9">
             <FaArrowRight className="text-xs" />
           </span>
           <PricePhones colors={colors} />
@@ -184,7 +180,7 @@ const BrandRailCard = ({ brand }) => {
 
   return (
     <Link
-      to={`/brand/${encodeURIComponent(brand?.slug || brand?.name || "")}`}
+      to={brand.path}
       className="hooks-news-brand-card"
       title={brand?.name || "Brand"}
     >
@@ -303,7 +299,7 @@ const NewsPhoneBrowse = ({ brands, className = "" }) => (
   <div className={`w-full bg-white ${className}`}>
     <div className="hooks-news-phone-browse mx-auto max-w-5xl space-y-4 px-3 pt-5 sm:space-y-5 sm:px-5 sm:pt-7 xl:px-0">
       <BrowseByPrice />
-      <BrandRailSection brands={brands} />
+      <BrandRailSection brands={phoneBrands(brands || [], 9)} />
     </div>
   </div>
 );

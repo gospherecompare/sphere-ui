@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   FaArrowRight,
   FaBalanceScale,
@@ -12,6 +12,8 @@ import {
 } from "react-icons/fa";
 import { createProductPath } from "../../utils/slugGenerator";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
+import { phoneBrands, phoneBrowsePath, phoneShortcuts } from "../../utils/phoneBrowse";
+import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
 import {
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
   buildPublicSmartphoneListingPath as buildSmartphoneListingPath,
@@ -94,10 +96,6 @@ const getEntityConfig = (entityType) => {
     singularTitle: "Phone",
     itemNounLower: "smartphone",
     brandSuffix: "Mobiles",
-    defaultPriceLabel: "Under \u20B920,000",
-    secondaryPopularLabel: "{brand} 5G Phones",
-    secondaryPopularPath: (brand) =>
-      buildSmartphoneBrandPath(brand, { network: "5G" }),
   };
 };
 
@@ -178,7 +176,7 @@ const normalizeDiscoveryPath = (rawPath, entityType = "smartphones") => {
     }
     const normalizedPathname =
       config.type === "smartphones"
-        ? normalizeSmartphoneDetailPath(url.pathname)
+        ? normalizeSmartphoneDetailPath(phoneBrowsePath(url.pathname))
         : url.pathname.replace(/\/+$/g, "") || config.basePath;
     return `${normalizedPathname}${url.search}${url.hash}`;
   } catch {
@@ -848,67 +846,66 @@ const SmartphoneDiscoveryPricePanel = ({ items = [], entityType }) => (
   </article>
 );
 
-const SmartphoneDiscoveryBrandPanel = ({ items = [], entityType }) => (
-  <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-slate-50/80 to-blue-50/80    ">
-    <SmartphoneDiscoveryPanelHeader
-      icon={FaStar}
-      title="Discover by Brand"
-      subtitle="Explore phones by top brands"
-      tone="green"
-    />
+const SmartphoneDiscoveryBrandPanel = ({ items = [], entityType }) => {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-slate-50/80 to-blue-50/80    ">
+      <SmartphoneDiscoveryPanelHeader
+        icon={FaStar}
+        title="Discover by Brand"
+        subtitle="Explore phones by top brands"
+        tone="green"
+      />
 
-    <div className="grid flex-1 grid-cols-3 gap-px bg-slate-200 p-px  sm:grid-cols-5 lg:grid-cols-3">
-      {items.slice(0, 5).map((item, index) => {
-        const rawBrandName = normalizeText(item?.name || item?.label);
-        const brandName = rawBrandName.replace(/\s+Mobiles$/i, "");
-        return (
-          <Link
-            key={`${item.path || brandName || "brand"}-${index}`}
-            to={normalizeDiscoveryPath(item.path || "", entityType)}
-            className="group flex min-h-[106px] min-w-0 flex-col items-center justify-center bg-white px-2 py-3 text-center no-underline transition-colors hover:bg-emerald-50/70 hover:no-underline   sm:min-h-[112px] lg:min-h-[142px]"
-          >
-            <BrandLogo
-              src={item.logo_url || item.image_url || ""}
-              label={brandName || "Brand"}
-              flat
-            />
-            <span className="mt-2 w-full truncate text-[10px] font-bold text-slate-700 group-hover:text-emerald-700   sm:text-[11px] lg:text-xs">
-              {brandName || "Brand"}
-            </span>
+      <div className="grid flex-1 grid-cols-3 gap-px bg-slate-200 p-px  sm:grid-cols-6 lg:grid-cols-3">
+        {items.slice(0, 6).map((item, index) => {
+          const rawBrandName = normalizeText(item?.name || item?.label);
+          const brandName = rawBrandName.replace(/\s+Mobiles$/i, "");
+          return (
+            <Link
+              key={`${item.path || brandName || "brand"}-${index}`}
+              to={normalizeDiscoveryPath(item.path || "", entityType)}
+              className="group flex min-h-[106px] min-w-0 flex-col items-center justify-center bg-white px-2 py-3 text-center no-underline transition-colors hover:bg-emerald-50/70 hover:no-underline   sm:min-h-[112px] lg:min-h-[142px]"
+            >
+              <BrandLogo
+                src={item.logo || item.logo_url || item.image_url || ""}
+                label={brandName || "Brand"}
+                flat
+              />
+              <span className="mt-2 w-full truncate text-[10px] font-bold text-slate-700 group-hover:text-emerald-700   sm:text-[11px] lg:text-xs">
+                {brandName || "Brand"}
+              </span>
+            </Link>
+          );
+        })}
+        {expanded && items.slice(6).map((item) => (
+          <Link key={item.path} to={item.path}
+            className="grid min-h-11 place-items-center bg-white px-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+            {item.name}
           </Link>
-        );
-      })}
-
-      <Link
-        to="/smartphones"
-        className="group flex min-h-[106px] min-w-0 flex-col items-center justify-center bg-white px-2 py-3 text-center no-underline transition-colors hover:bg-emerald-50/70 hover:no-underline   sm:min-h-[112px] lg:min-h-[142px]"
-      >
-        <span className="grid h-11 w-11 place-items-center rounded-md bg-emerald-50 text-emerald-600  ">
+        ))}
+      </div>
+      {items.length > 6 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(value => !value)}
+          className="flex min-h-12 items-center justify-center gap-2 border-t border-emerald-100 bg-emerald-50/70 px-4 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 sm:text-sm"
+        >
           <FaThLarge />
-        </span>
-        <span className="mt-2 text-[10px] font-bold text-slate-700 group-hover:text-emerald-700   sm:text-[11px] lg:text-xs">
-          More Brands
-        </span>
-      </Link>
-    </div>
-
-    <Link
-      to="/smartphones"
-      className="group flex min-h-12 items-center justify-center gap-2 border-t border-emerald-100 bg-emerald-50/70 px-4 text-xs font-extrabold text-emerald-700 no-underline transition-colors hover:bg-emerald-100 hover:no-underline     sm:text-sm"
-    >
-      <FaThLarge />
-      View all brands
-      <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />
-    </Link>
-  </article>
-);
+          {expanded ? "Show fewer brands" : "View all " + items.length + " brands"}
+        </button>
+      )}
+    </article>
+  );
+};
 
 const SmartphoneDiscoverySearchPanel = ({ items = [], entityType }) => (
   <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-slate-50/80 to-blue-50/80    ">
     <SmartphoneDiscoveryPanelHeader
       icon={FaSearch}
-      title="Popular Searches"
-      subtitle="What people are searching for"
+      title="Explore phones"
+      subtitle="Browse by launch or feature"
       tone="violet"
     />
 
@@ -931,11 +928,11 @@ const SmartphoneDiscoverySearchPanel = ({ items = [], entityType }) => (
     </div>
 
     <Link
-      to="/smartphones"
+      to={PHONE_FINDER_PATH}
       className="group flex min-h-12 items-center justify-center gap-2 border-t border-violet-100 bg-violet-50/70 px-4 text-xs font-extrabold text-violet-700 no-underline transition-colors hover:bg-violet-100 hover:no-underline     sm:text-sm"
     >
       <FaFire />
-      Explore all searches
+      Open Phone Finder
       <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />
     </Link>
   </article>
@@ -951,7 +948,7 @@ const SmartphoneDiscoveryHero = () => (
         Find your next smartphone
       </h2>
       <p className="mt-2 max-w-xl text-xs leading-5 text-slate-500  sm:text-sm lg:text-base">
-        Browse by price, brand, or see what everyone is searching for.
+        Start with your budget, then narrow the list by brand or feature.
       </p>
     </div>
 
@@ -1376,17 +1373,19 @@ const ProductDiscoverySections = ({
     }, [catalogSections, payload]);
 
   const brandName = normalizeText(payload?.brand_name || currentBrand);
+  const { pathname, search } = useLocation();
 
   const popularLinks = useMemo(() => {
+    if (entityConfig.type === "smartphones") {
+      return phoneShortcuts(isLatestPhonesLayout ? currentBrand : brandName, undefined, pathname + search);
+    }
     const links = [];
 
     if (brandName) {
       const brandBrowsePath =
-        entityConfig.type === "smartphones"
-          ? buildSmartphoneBrandPath(brandName)
-          : entityConfig.type === "laptops"
-            ? buildLaptopListingPath({ brand: brandName })
-            : `${entityConfig.basePath}?brand=${encodeURIComponent(brandName)}`;
+        entityConfig.type === "laptops"
+          ? buildLaptopListingPath({ brand: brandName })
+          : `${entityConfig.basePath}?brand=${encodeURIComponent(brandName)}`;
       links.push({
         label: `All ${brandName} ${entityConfig.pluralTitle}`,
         path: normalizeDiscoveryPath(brandBrowsePath, entityConfig.type),
@@ -1429,7 +1428,7 @@ const ProductDiscoverySections = ({
     }
 
     return links.slice(0, 5);
-  }, [brandName, smartDiscoveries, entityConfig]);
+  }, [brandName, currentBrand, isLatestPhonesLayout, smartDiscoveries, entityConfig, pathname, search]);
 
   const byPriceLinks = useMemo(() => {
     const links = budgetSegments.slice(0, 5).map((segment) => ({
@@ -1637,7 +1636,7 @@ const ProductDiscoverySections = ({
           entityConfig.type === "smartphones" && !isSidebarVariant ? (
             <AdvancedSmartphoneDiscovery
               priceItems={byPriceLinks}
-              brandItems={topBrandLinks}
+              brandItems={brandCatalog?.length ? phoneBrands(brandCatalog) : topBrandLinks}
               popularItems={popularLinks}
               latestItems={latestLaunchLinks}
               entityType={entityConfig.type}
