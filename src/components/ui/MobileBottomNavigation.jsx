@@ -1,12 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  FaCompass,
-  FaExchangeAlt,
-  FaHome,
-  FaRegNewspaper,
-  FaSearch,
-} from "react-icons/fa";
+import { FiCompass, FiHome, FiSearch } from "react-icons/fi";
+import { HiOutlineNewspaper } from "react-icons/hi2";
+import { TbColumns2 } from "react-icons/tb";
+import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
 import {
   MOBILE_OPEN_EXPLORE_EVENT,
   MOBILE_OPEN_SEARCH_EVENT,
@@ -101,37 +98,39 @@ const MobileBottomNavigation = () => {
     "/tvs",
     "/networking",
     "/devices",
+    "/trending",
+    PHONE_FINDER_PATH,
   ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
   const items = [
     {
       label: "Home",
-      icon: FaHome,
+      icon: FiHome,
       href: "/",
       active: pathname === "/",
     },
     {
       label: "Search",
-      icon: FaSearch,
+      icon: FiSearch,
       onClick: () => handleMobileAction(MOBILE_OPEN_SEARCH_EVENT),
     },
     {
       label: "Explore",
-      icon: FaCompass,
+      icon: FiCompass,
       onClick: () => handleMobileAction(MOBILE_OPEN_EXPLORE_EVENT),
       active: isExplorePath,
     },
     {
       label: "Compare",
-      icon: FaExchangeAlt,
+      icon: TbColumns2,
       href: "/compare",
-      active: pathname === "/compare" || pathname.startsWith("/compare/"),
+      active: pathname === "/compare" || pathname.startsWith("/compare/") || pathname === "/popular-comparisons",
     },
     {
       label: "News",
-      icon: FaRegNewspaper,
+      icon: HiOutlineNewspaper,
       href: "/news",
-      active: pathname === "/news",
+      active: pathname === "/news" || pathname.startsWith("/news/"),
     },
   ];
 
@@ -145,10 +144,8 @@ const MobileBottomNavigation = () => {
       <div className="hooks-mobile-dock__surface">
         {items.map((item) => {
           const Icon = item.icon;
-          const isPrimary = item.label === "Explore";
-          const className = `hooks-mobile-dock__item ${
-            item.active ? "is-active" : ""
-          } ${isPrimary ? "is-primary" : ""}`;
+          const className = "hooks-mobile-dock__item";
+          const current = item.active ? (item.href === pathname ? "page" : "location") : undefined;
           const content = (
             <>
               <span className="hooks-mobile-dock__icon">
@@ -160,7 +157,7 @@ const MobileBottomNavigation = () => {
 
           if (item.href) {
             return (
-              <Link key={item.label} to={item.href} className={className}>
+              <Link key={item.label} to={item.href} className={className} aria-current={current}>
                 {content}
               </Link>
             );
@@ -172,7 +169,8 @@ const MobileBottomNavigation = () => {
               type="button"
               onClick={item.onClick}
               className={className}
-              aria-pressed={Boolean(item.active)}
+              aria-current={current}
+              aria-haspopup="dialog"
             >
               {content}
             </button>

@@ -347,18 +347,18 @@ const AiChat = () => {
 
   return (
     <>
-      <div className="fixed bottom-[calc(64px+env(safe-area-inset-bottom)+0.75rem)] right-4 z-[50] sm:right-6 lg:bottom-3 lg:right-3">
+      <div className="fixed bottom-[calc(var(--mx-dock-height,64px)+env(safe-area-inset-bottom)+12px)] right-3 z-[50] sm:right-6 lg:bottom-3 lg:right-3">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open MobilesX chat"
           title="Chat with MobilesX"
-          className="flex h-12 items-center justify-center gap-2.5 rounded-full border-0 bg-white px-4 text-slate-900 shadow-[0_6px_20px_rgba(37,99,235,0.12)] transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(37,99,235,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="flex h-11 w-11 items-center justify-center gap-2.5 rounded-full border-2 border-white bg-blue-600 p-0 text-slate-900 transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 lg:h-12 lg:w-auto lg:border-0 lg:bg-white lg:px-4 lg:shadow-[0_6px_20px_rgba(37,99,235,0.12)] lg:hover:shadow-[0_10px_26px_rgba(37,99,235,0.18)]"
         >
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blue-600 text-white">
-            <IoChatbubbleEllipsesOutline className="h-5 w-5" aria-hidden="true" />
+            <IoChatbubbleEllipsesOutline className="h-6 w-6 lg:h-5 lg:w-5" aria-hidden="true" />
           </span>
-          <span className="text-sm font-bold tracking-tight">Chat</span>
+          <span className="hidden text-sm font-bold tracking-tight lg:inline">Chat</span>
         </button>
       </div>
       {isOpen && (

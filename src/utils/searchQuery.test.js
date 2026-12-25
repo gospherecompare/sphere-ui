@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { parseSearchIntent } from "./searchQuery";
+import { formatSearchDetails, parseSearchIntent } from "./searchQuery";
+
+describe("formatSearchDetails", () => {
+  it("keeps useful specs when the API includes an invalid value", () => {
+    expect(formatSearchDetails({
+      variant_types: ["256GB", "512GB"],
+      key_features: ["6.3 inches", "[object Object]", "120 Hz"],
+    })).toBe("256GB · 6.3 inches · 120 Hz");
+  });
+
+  it("handles missing, duplicate and non-text details", () => {
+    expect(formatSearchDetails({ variant_types: "128GB", key_features: [{}] })).toBe("");
+    expect(formatSearchDetails({ variant_types: ["128GB"], key_features: ["128GB"] })).toBe("128GB");
+  });
+});
 
 describe("parseSearchIntent", () => {
   it("extracts product type and a price ceiling", () => {

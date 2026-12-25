@@ -39,21 +39,26 @@ const shortcuts = [
   ["Phone Finder", PHONE_FINDER_PATH, TbDeviceMobileSearch],
 ];
 const primary = [
+  ["Smartphones", "/smartphones"],
+  ["Latest Phones", "/smartphones/filter/new"],
+  ["Upcoming Phones", "/smartphones/upcoming"],
+  ["Trending Phones", "/trending/smartphones"],
   ...shortcuts.map(([label, path]) => [label, path]),
-  ["TVs", "/tvs"], ["News", "/news"],
+  ["Smart TVs", "/tvs"], ["Tech News", "/news"],
 ];
 
-function Logo({ close }) {
+function Logo({ close, wordmark = false }) {
   return (
     <Link className="mx-nav-logo" to="/" aria-label="MobilesX home" onClick={close}>
       <MobilesXLogo title="" darkBackground={false} />
+      {wordmark && <span aria-hidden="true">Mobiles<b>X</b></span>}
     </Link>
   );
 }
 
 function Links({ items, close }) {
   return items.map(([label, path, Icon]) => (
-    <NavLink key={path} end={path === "/smartphones" || path === "/tvs"} to={path} onClick={close}>
+    <NavLink key={path} end={path === "/smartphones" || (path === "/tvs" && items !== primary)} to={path} onClick={close}>
       {Icon && <Icon aria-hidden="true" />}{label}
     </NavLink>
   ));
@@ -183,23 +188,29 @@ export default function HeaderNavigation({ brands, mobileRef, mega, drawer, onMe
   return (
     <>
       <div className="mx-nav-desktop">
-        <div className="mx-nav-row">
-          <Logo close={close} />
-          <div className="mx-nav-explore" ref={menu}>
-            <button ref={trigger} aria-expanded={mega} aria-controls={mega ? "mx-nav-products" : undefined}
-              onClick={() => onMenu(mega ? "" : "explore")}>
-              Explore <FiChevronDown aria-hidden="true" />
-            </button>
-            {mega && <MegaMenu brands={brands} close={close} />}
-          </div>
+        <div className="mx-nav-row mx-nav-masthead">
+          <Logo close={close} wordmark />
           <button type="button" className="mx-nav-trigger" onClick={search} aria-label="Search MobilesX" aria-haspopup="dialog" aria-keyshortcuts="/">
             <FiSearch aria-hidden="true" />
-            <span>Search phones, TVs and more</span>
+            <span>Search phones, brands, TVs and more</span>
+            <kbd aria-hidden="true">/</kbd>
           </button>
-          <nav aria-label="Main navigation"><Links items={primary} close={close} /></nav>
           <button type="button" onClick={ask} className="mx-nav-ask" aria-label="Ask MobilesX">
             <HiOutlineChatBubbleOvalLeftEllipsis aria-hidden="true" /><span>Ask MX</span>
           </button>
+        </div>
+        <div className="mx-nav-band">
+          <div className="mx-nav-sections">
+            <div className="mx-nav-explore" ref={menu}>
+              <button type="button" ref={trigger} aria-expanded={mega}
+                aria-controls={mega ? "mx-nav-products" : undefined}
+                onClick={() => onMenu(mega ? "" : "explore")}>
+                <FiGrid aria-hidden="true" /> Explore <FiChevronDown aria-hidden="true" />
+              </button>
+              {mega && <MegaMenu brands={brands} close={close} />}
+            </div>
+            <nav aria-label="Main navigation"><Links items={primary} close={close} /></nav>
+          </div>
         </div>
       </div>
       <div ref={mobileRef} className="mx-nav-mobile">

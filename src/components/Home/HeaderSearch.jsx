@@ -5,6 +5,7 @@ import {
 } from "react-icons/fi";
 import { HiOutlineChatBubbleOvalLeftEllipsis } from "react-icons/hi2";
 import HeaderDialog from "./HeaderDialog";
+import { formatSearchDetails } from "../../utils/searchQuery";
 
 const shortcuts = [
   ["iPhone 17 Pro Max", "iphone-17-pro-max.webp", "apple"],
@@ -66,7 +67,7 @@ export default function HeaderSearch({
               <div id="mx-nav-results" role="listbox" aria-label="Search results" aria-busy={loading}>
                 {results.map((item, index) => {
                   const name = item.name || item.model;
-                  const info = [...(item.variant_types || []).slice(0, 1), ...(item.key_features || []).slice(0, 2)].join(" · ");
+                  const info = formatSearchDetails(item);
                   return (
                     <button key={[item.type, item.product_type, item.id || name].join("-")} type="button" role="option"
                       aria-selected={selected === index} id={"mx-result-" + index}

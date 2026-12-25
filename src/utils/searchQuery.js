@@ -1,3 +1,13 @@
+// Some catalogue responses contain a stringified object in place of a spec.
+export function formatSearchDetails({ variant_types, key_features }) {
+  const values = (items, limit) => (Array.isArray(items) ? items : [])
+    .filter((item) => typeof item === "string" || Number.isFinite(item))
+    .map((item) => String(item).trim())
+    .filter((item) => item && !item.includes("[object Object]"))
+    .slice(0, limit);
+  return [...new Set([...values(variant_types, 1), ...values(key_features, 2)])].join(" · ");
+}
+
 const PRODUCT_TYPE_PATTERNS = [
   {
     productType: "smartphone",
