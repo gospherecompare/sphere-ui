@@ -29,6 +29,9 @@ for (const [, url] of read("news-sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g))
 }
 
 const graph = new Map();
+const productLinks = new Set();
+const comparisonUrls = new Set();
+let guideCount = 0;
 const brandTitles = new Set();
 const comparedModels = new Set();
 let offers = 0;
@@ -59,6 +62,7 @@ for (const url of urls) {
     }
   }
   if (pathname.startsWith("/compare/")) {
+    comparisonUrls.add(url);
     const models = pathname.slice("/compare/".length, -"-comparison".length).split("-and-");
     assert([2, 3].includes(models.length) && new Set(models).size === models.length, url);
     const key = models.sort().join("|");
@@ -79,6 +83,17 @@ for (const url of urls) {
     links.add(target.href);
   }
   graph.set(url, links);
+  const hasGuide = body.includes('data-buying-guide="true"');
+  if (hasGuide) guideCount++;
+  if (body.includes('data-product-prerendered="true"') || comparisonUrls.has(url)) {
+    assert(hasGuide && body.includes('class="mx-guide-facts"'), "Missing buying advice " + url);
+    const guide = body.split('data-buying-guide="true"')[1].split("</section>")[0];
+    assert(!/\b(?:undefined|NaN|null|Infinity)\b|\[object Object\]/.test(guide), "Invalid guide value " + url);
+    assert(!links.has(url), "Product or comparison links to itself " + url);
+    if (!comparisonUrls.has(url)) for (const link of links) {
+      if (link.startsWith(origin + "/compare/")) productLinks.add(link);
+    }
+  }
   const schemas = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)]
     .flatMap(([, json]) => JSON.parse(json));
   const byType = (type) => schemas.filter((entry) => entry["@type"] === type);
@@ -107,6 +122,11 @@ const reachable = new Set([origin + "/"]);
 for (const url of reachable) for (const link of graph.get(url)) reachable.add(link);
 const missing = urls.filter((url) => !reachable.has(url));
 assert.deepEqual(missing, [], "Unreachable URLs " + missing.join(", "));
+for (const url of comparisonUrls) {
+  assert(productLinks.has(url), "Comparison missing a product link " + url);
+  assert(graph.get(origin + "/popular-comparisons")?.has(url), "Missing comparison directory link " + url);
+}
+console.log("[guides] " + guideCount + " guides. Every comparison linked from a product and the directory.");
 for (const file of ["app.html", "404.html"]) {
   const html = read(file);
   assert.match(html, /name="robots" content="noindex/);

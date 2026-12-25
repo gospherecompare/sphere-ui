@@ -18,6 +18,42 @@ const safeImage = (image) => {
   try { return new URL(src).href; } catch { return ""; }
 };
 
+function measurement(value, unit) {
+  const text = label(value);
+  if (!text || /^(0|none|no|false|not available|not applicable|unsupported)$/i.test(text)) return "";
+  return /^\d+(?:\.\d+)?$/.test(text) ? text + " " + unit : text;
+}
+
+// Some records use separate fields with explicit units. Never treat rated
+// capacity as typical capacity, or wireless charging as wired charging.
+export function phoneSpecs(row, storage) {
+  const display = row.display || {};
+  const perf = row.performance || {};
+  const battery = row.battery || {};
+  const rear = row.camera?.rear_camera || row.camera?.rear;
+  const main = rear?.main || rear?.main_camera;
+  const selfie = row.camera?.front_camera || row.camera?.front;
+  const capacity = label(battery.capacity?.typical) || label(battery.capacity)
+    || battery.capacity_typical_mah || battery.capacity_mah;
+  const wired = label(battery.wired_charging) || label(battery.charging_power?.wired)
+    || label(battery.charging_power) || label(battery.fast_charging);
+  return [
+    ["Processor", label(perf.chipset) || label(perf.processor) || perf.processor?.name],
+    ["Screen size", label(display.size) || label(display.screen_size) || measurement(display.size_inches, "inches")],
+    ["Display", label(display.type) || label(display.display_type) || label(display.panel) || display.panel_type || display.display_technology],
+    ["Resolution", display.resolution],
+    ["Refresh rate", label(display.refresh_rate) || measurement(display.refresh_rate_hz, "Hz")],
+    ["Main camera", label(main?.name) || measurement(main?.resolution, "MP")],
+    ["Front camera", measurement(selfie?.resolution, "MP")],
+    ["Storage options", storage],
+    ["Battery", measurement(capacity, "mAh")],
+    ["Charging", measurement(wired, "W")],
+    ["Network", row.network?.network_support || row.network?.network_type],
+    ["Graphics", perf.gpu],
+    ["Operating system", perf.operating_system],
+  ].map(([key, value]) => [key, label(value)]).filter(([, value]) => value);
+}
+
 // A retained comparison must map in full to distinct published smartphones.
 // Never infer a different model from a partial match or truncate a long slug.
 export function comparisonPhones(path, products) {
@@ -62,19 +98,7 @@ export function describeProduct(row, path) {
   const image = [...(row.images || []), ...(row.images_json || []),
     ...variants.flatMap((variant) => variant.images || [])].map(safeImage).find(Boolean);
   const storage = [...new Set(variants.map((v) => label(v.storage)).filter(Boolean))].join(", ");
-  const display = row.display || {};
-  const specs = (phone ? [
-    ["Processor", row.performance?.chipset],
-    ["Screen size", display.size || display.screen_size],
-    ["Display", display.type || display.display_type || display.panel],
-    ["Resolution", display.resolution],
-    ["Refresh rate", display.refresh_rate],
-    ["Main camera", row.camera?.rear?.main?.name || row.camera?.rear_camera?.main?.name],
-    ["Storage options", storage],
-    ["Battery", row.battery?.capacity],
-    ["Charging", row.battery?.wired_charging || row.battery?.fast_charging],
-    ["Network", row.network?.network_support],
-  ] : [
+  const specs = phone ? phoneSpecs(row, storage) : [
     ["Screen size", screen],
     ["Panel", tv.panel_type || row.display_json?.panel_type],
     ["Resolution", tv.resolution || row.display_json?.resolution],
@@ -83,7 +107,7 @@ export function describeProduct(row, path) {
     ["Audio output", tv.audio_output || row.audio_json?.output_power],
     ["Processor", row.video_engine_json?.processor],
     ["Model", row.basic_info_json?.model_number || row.model],
-  ]).map(([key, value]) => [key, label(value)]).filter(([, value]) => value);
+  ].map(([key, value]) => [key, label(value)]).filter(([, value]) => value);
   const prices = variants.map((variant) => {
     const option = phone
       ? [label(variant.ram), label(variant.storage)].filter(Boolean).join(" / ")

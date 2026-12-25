@@ -18,6 +18,7 @@ import AiChat from "./components/AiChat";
 import AppPushOptInPrompt from "./components/ui/AppPushOptInPrompt";
 import RouteExperience from "./components/ui/RouteExperience";
 import ProductFallback from "./components/ProductFallback";
+import RouteBuyingGuide from "./components/RouteBuyingGuide";
 import { useDevice } from "./hooks/useDevice";
 import {
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
@@ -383,6 +384,7 @@ function App() {
             {/* 404 Fallback */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <RouteBuyingGuide />
         </React.Suspense>
 
         {/* BannerSlot disabled (incomplete). */}

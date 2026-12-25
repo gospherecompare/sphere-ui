@@ -1,4 +1,10 @@
 import { defineConfig } from "vite";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import BuyingGuide from "./src/components/BuyingGuide.jsx";
+import { buildCatalogGuides } from "./scripts/catalogGuides.js";
+import { guidePlugin } from "./scripts/guidePlugin.js";
+import { assertPublishedRoutes } from "./scripts/sitemaps.js";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
@@ -1565,6 +1571,7 @@ const syncPublicSitemap = (routes, previous) => {
     ),
   ];
 
+  assertPublishedRoutes(previous, canonicalRoutes, SITE_ORIGIN);
   canonicalRoutes.sort((a, b) => {
     if (a === "/") return -1;
     if (b === "/") return 1;
@@ -2233,17 +2240,6 @@ function renderDiscovery(path, renderedHtml) {
     sections.push(section("Explore more devices", mainNavigation.filter((item) => item.path !== path).slice(0, 6)));
   }
   if (path === "/news") sections.push(section("More news", articles.filter((article) => !renderedHtml.includes('href="' + escapeHtml(article.path) + '"'))));
-  const product = products.get(path);
-  if (product) {
-    if (product.phone) {
-      const relevant = comparisons.filter((link) =>
-        comparisonPhones(link.path, products).includes(product));
-      sections.push(section("Compare " + product.name, relevant.slice(0, 6)));
-    }
-    const related = links(product.category).filter((item) => item.id !== product.id && item.price && product.price)
-      .sort((a, b) => Math.abs(a.price - product.price) - Math.abs(b.price - product.price));
-    sections.push(section("Similar prices", related.slice(0, 4)));
-  }
   return sections.join("");
 }
 
@@ -2502,11 +2498,7 @@ const buildStructuredDataForRoute = (routePath, preloadedApiPayload) => {
         description: seo.description,
         url: canonicalUrl,
       }),
-      createItemListSchema({
-        name: seo.title,
-        url: canonicalUrl,
-        items,
-      }),
+      ...(items.length ? [createItemListSchema({ name: seo.title, url: canonicalUrl, items })] : []),
     ];
   }
 
@@ -2547,11 +2539,7 @@ const buildStructuredDataForRoute = (routePath, preloadedApiPayload) => {
         description: seo.description,
         url: canonicalUrl,
       }),
-      createItemListSchema({
-        name: seo.title,
-        url: canonicalUrl,
-        items,
-      }),
+      ...(items.length ? [createItemListSchema({ name: seo.title, url: canonicalUrl, items })] : []),
     ];
   }
 
@@ -3323,7 +3311,7 @@ const applyNewsArticleSeoToHtml = (html, routePath, preloadedApiPayload) => {
   return next;
 };
 
-const processRouteHtml = (html, routePath, preloadedApiPayload) => {
+const processRouteHtml = (html, routePath, preloadedApiPayload, guides) => {
   const normalizedRoute = normalizePath(routePath || "/");
   let nextHtml = applySeoToHtml(html, normalizedRoute);
   nextHtml = applyNewsArticleSeoToHtml(
@@ -3362,6 +3350,11 @@ const processRouteHtml = (html, routePath, preloadedApiPayload) => {
   nextHtml = injectPublicStaticRouteContent(nextHtml, normalizedRoute);
   const discovery = renderDiscovery(normalizedRoute, nextHtml);
   if (discovery) nextHtml = nextHtml.replace("</main>", () => discovery + "</main>");
+  const guide = guides.get(normalizedRoute);
+  if (guide) {
+    const markup = renderToStaticMarkup(createElement(BuyingGuide, { guide }));
+    nextHtml = nextHtml.replace("</main>", () => "</main>" + markup);
+  }
   const image = products.get(normalizedRoute)?.image;
   if (image) {
     for (const [attribute, key] of [["property", "og:image"], ["name", "twitter:image"]]) {
@@ -3394,6 +3387,11 @@ export default defineConfig(async ({ command }) => {
   const prerenderRoutes = await getPrerenderRoutes(previous);
   const sharedPreloadedApiPayload = await fetchPreloadedApiPayload();
   prepareCatalogLinks(prerenderRoutes, sharedPreloadedApiPayload);
+  const guides = buildCatalogGuides({
+    paths: prerenderRoutes.filter(shouldIncludeInSitemap),
+    products, comparisons: publishedCompareRouteMeta, collections: catalogLinks,
+    brandPath: buildSmartphoneBrandPath, articles: publishedNewsRouteMeta,
+  });
   if (command === "build") {
     syncPublicSitemap(prerenderRoutes, previous);
     syncPublicNewsSitemap();
@@ -3431,11 +3429,12 @@ export default defineConfig(async ({ command }) => {
     return mergedPayload;
   };
   const processHtml = (html, routePath, payload) =>
-    processRouteHtml(html, routePath, payload);
+    processRouteHtml(html, routePath, payload, guides);
 
   return {
     plugins: [
       react(),
+      guidePlugin(guides),
       tailwindcss(),
       {
         name: "hooks-route-seo-dev",

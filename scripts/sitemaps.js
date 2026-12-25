@@ -74,6 +74,14 @@ export function buildSitemaps(entries, origin) {
   return files;
 }
 
+// Compare exact URLs rather than counts. A new item cannot mask an accidental
+// removal caused by an incomplete feed or a failed API call.
+export function assertPublishedRoutes(previous, routes, origin) {
+  const current = new Set(routes.map((path) => origin + path));
+  const lost = previous.flatMap((sitemap) => sitemap.urls).filter((url) => !current.has(url));
+  if (lost.length) throw new Error("Build would remove published URLs: " + lost.join(", "));
+}
+
 export function writeSitemaps(directory, files, previous = []) {
   fs.mkdirSync(directory, { recursive: true });
   for (const [name, content] of files) {
