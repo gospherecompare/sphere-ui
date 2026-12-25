@@ -33,6 +33,7 @@ import {
   parseLaptopListingPath,
 } from "./src/utils/laptopListingRoutes.js";
 import { siteComparisonPath, toCanonicalPageUrl } from "./src/utils/publicUrl.js";
+import { buildCompareSeoTitle, buildCompareSeoDescription } from "./src/utils/seoTitle.js";
 import { PHONE_FINDER_PATH, PHONE_FINDER_SEO } from "./src/utils/phoneFinderSeo.js";
 import { has5g, SMARTPHONE_FEATURE_CATALOG } from "./src/utils/smartphonePopularFeatures.js";
 import { brand5gDestination, legacyHtml, legacyRoutes } from "./scripts/legacyRoutes.js";
@@ -450,33 +451,6 @@ const extractCompareRouteNames = (path) => {
     .filter(Boolean);
 };
 
-const joinCompareNamesWithoutCommas = (names = []) => {
-  const clean = (Array.isArray(names) ? names : [])
-    .map((name) => String(name || "").trim())
-    .filter(Boolean);
-  if (!clean.length) return "";
-  if (clean.length === 1) return clean[0];
-  return clean.join(" and ");
-};
-const limitSeoText = (value, maxLength) => {
-  const text = String(value || "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (text.length <= maxLength) return text;
-  return `${text.slice(0, Math.max(1, maxLength - 3)).trim()}...`;
-};
-
-const buildCompareSeoTitle = (names = []) =>
-  names.length ? names.join(" vs ") + ": Specs & Price | MobilesX" : "Compare Smartphones, TVs and Devices | MobileX";
-
-const buildCompareSeoDescription = (names = []) => {
-  const label = joinCompareNamesWithoutCommas(names) || "these devices";
-  return limitSeoText(
-    `Compare ${label} on price, specifications, features, and performance in India with current product details on MobileX.`,
-    160,
-  );
-};
-
 const toSlug = (value = "") =>
   String(value || "")
     .toLowerCase()
@@ -537,24 +511,27 @@ const resolveCompareRouteFromApi = async (
   if (!slug) return "";
 
   const endpoint = buildCompareResolveEndpoint(slug);
-  let page = published ? (await fetchApiBody(endpoint))?.page : null;
-  // Only retained public URLs are eligible for catalog recovery. Do not turn
-  // a failed API call into an invented page or expand arbitrary combinations.
-  if (!published) {
-    const matches = comparisonPhones(routePath, products);
-    if (matches.length) {
-      const names = matches.map((item) => item.name);
-      page = {
-        route_path: routePath,
-        title: buildCompareSeoTitle(names),
-        meta_description: buildCompareSeoDescription(names),
-        items: matches.map((device) => ({
-          product_id: device.id, product_name: device.name, product_type: "smartphone",
-          brand_name: device.brand, image_url: device.image, best_price: device.price,
-        })),
-      };
-      apiBodyCache.set(endpoint, Promise.resolve({ page }));
-    }
+  // The ranked feed omits valid pairs that the detail API still resolves.
+  // Use that page's existing metadata just as the browser does.
+  const matches = published ? [] : comparisonPhones(routePath, products);
+  const resolveDetail = published || matches.length === 2;
+  const body = resolveDetail ? await fetchApiBody(endpoint) : null;
+  if (resolveDetail && !body) {
+    throw new Error("[prerender] Comparison API unavailable for " + routePath);
+  }
+  let page = body?.page;
+  if (!page && matches.length) {
+    const names = matches.map((item) => item.name);
+    page = {
+      route_path: routePath,
+      title: buildCompareSeoTitle(names),
+      meta_description: buildCompareSeoDescription(names),
+      items: matches.map((device) => ({
+        product_id: device.id, product_name: device.name, product_type: "smartphone",
+        brand_name: device.brand, image_url: device.image, best_price: device.price,
+      })),
+    };
+    apiBodyCache.set(endpoint, Promise.resolve({ page }));
   }
   const items = Array.isArray(page?.items) ? page.items : [];
   if (!page || items.length < 2 || items.length > 3) return "";

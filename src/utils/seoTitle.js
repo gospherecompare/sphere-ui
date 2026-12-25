@@ -1,4 +1,17 @@
 const SITE_NAME = "MobilesX";
+
+// Shared by the prerenderer and the comparison page when the catalog has
+// the devices but the comparison API has no editorial metadata.
+export const buildCompareSeoTitle = (names = []) =>
+  names.length ? names.join(" vs ") + ": Specs & Price | MobilesX" : "Compare Smartphones, TVs and Devices | MobileX";
+
+export const buildCompareSeoDescription = (names = []) => {
+  const label = names.filter(Boolean).join(" and ") || "these devices";
+  const text = `Compare ${label} on price, specifications, features, and performance in India with current product details on MobilesX.`
+    .replace(/\s+/g, " ").trim();
+  return text.length <= 160 ? text : text.slice(0, 157).trim() + "...";
+};
+
 export const SMARTPHONE_FEATURE_TITLE_MAP = {
   "high mp camera": "Camera Phones",
   "long battery": "Battery Phones",

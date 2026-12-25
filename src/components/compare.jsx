@@ -57,7 +57,7 @@ import {
   createItemListSchema,
 } from "../utils/schemaGenerators";
 import { buildListSeoKeywords } from "../utils/seoKeywordBuilder";
-import { normalizeSeoTitle } from "../utils/seoTitle";
+import { buildCompareSeoTitle, buildCompareSeoDescription, normalizeSeoTitle } from "../utils/seoTitle";
 import { toCanonicalPageUrl } from "../utils/publicUrl";
 import { readPreloadedApiResponse } from "../utils/preloadedApi";
 import { buildCanonicalComparePathFromDevices } from "../utils/compareRoutes";
@@ -4425,8 +4425,10 @@ const MobileCompare = () => {
           activeDevices.length > 0 ? activeDevices : [],
         )
       : "");
-  const metaTitle =
-    seoSelectedNames.length > 0
+  const useCatalogMetadata = isSeoCompareRoute && !publishedComparePage && seoSelectedNames.length >= 2;
+  const metaTitle = useCatalogMetadata
+    ? buildCompareSeoTitle(seoSelectedNames)
+    : seoSelectedNames.length > 0
       ? buildCompareTitleText({
           names: seoSelectedNames.slice(0, maxDevices),
           segmentLabel: seoSegmentLabel,
@@ -4437,8 +4439,9 @@ const MobileCompare = () => {
         : `Compare Technology Products Side by Side | MobilesX`;
   const normalizedMetaTitle = normalizeSeoTitle(metaTitle);
 
-  const metaDescription =
-    seoSelectedNames.length > 0
+  const metaDescription = useCatalogMetadata
+    ? buildCompareSeoDescription(seoSelectedNames)
+    : seoSelectedNames.length > 0
       ? buildCompareDescriptionText({
           names: seoSelectedNames.slice(0, maxDevices),
           segmentLabel: seoSegmentLabel,

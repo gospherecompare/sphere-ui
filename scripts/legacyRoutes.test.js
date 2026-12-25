@@ -3,6 +3,7 @@ import { brand5gDestination, legacyHtml, legacyRoutes } from "./legacyRoutes.js"
 import { comparisonPhones, comparisonPriceSummary } from "./prerenderCatalog.js";
 import { comparisonAliases, siteComparisonPath } from "../src/utils/publicUrl.js";
 import { has5g } from "../src/utils/smartphonePopularFeatures.js";
+import { buildCompareSeoDescription, buildCompareSeoTitle } from "../src/utils/seoTitle.js";
 
 const models = ["alpha", "beta", "gamma"].map((name, i) => ({
   name, phone: true, id: i + 1, path: "/smartphones/" + name + "-price-in-india",
@@ -10,6 +11,14 @@ const models = ["alpha", "beta", "gamma"].map((name, i) => ({
 const products = new Map(models.map((item) => [item.path, item]));
 
 describe("retaining public comparisons", () => {
+  it("keeps the fallback comparison title and includes each device in the description", () => {
+    const names = ["First", "Second", "Third"];
+    expect(buildCompareSeoTitle(names)).toBe("First vs Second vs Third: Specs & Price | MobilesX");
+    const description = buildCompareSeoDescription(names);
+    expect(description).toContain("First and Second and Third");
+    expect(buildCompareSeoDescription(names.map((name) => name.repeat(15))).length).toBeLessThanOrEqual(160);
+  });
+
   it("accepts only complete, distinct matches and preserves model order", () => {
     const read = (parts) => comparisonPhones("/compare/" + parts + "-comparison", products);
     expect(read("alpha-and-beta")).toEqual(models.slice(0, 2));
