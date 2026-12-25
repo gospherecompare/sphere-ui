@@ -4492,15 +4492,10 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         return 0;
     }
   });
-  const totalPages = shouldUseServerPagination
-    ? Math.max(
-        1,
-        Math.ceil(
-          Number(smartphonePagination?.total || sortedVariants.length) /
-            SMARTPHONES_PER_PAGE,
-        ),
-      )
-    : Math.max(1, Math.ceil(sortedVariants.length / SMARTPHONES_PER_PAGE));
+  const totalResults = shouldUseServerPagination
+    ? Number(smartphonePagination?.total) || sortedVariants.length
+    : sortedVariants.length;
+  const totalPages = Math.max(1, Math.ceil(totalResults / SMARTPHONES_PER_PAGE));
   const currentPageSafe = Math.min(currentPage, totalPages);
   const paginatedVariants = useMemo(() => {
     const startIndex = (currentPageSafe - 1) * SMARTPHONES_PER_PAGE;
@@ -4515,15 +4510,9 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
       ? 1
       : (currentPageSafe - 1) * SMARTPHONES_PER_PAGE + 1
     : 0;
-  const visibleResultsEnd = sortedVariants.length
-    ? shouldShowAllMatches
-      ? shouldUseServerPagination
-        ? Math.min(
-            currentPageSafe * SMARTPHONES_PER_PAGE,
-            Number(smartphonePagination?.total || sortedVariants.length),
-          )
-        : sortedVariants.length
-      : visibleResultsStart + paginatedVariants.length - 1
+  // Server pages are already sliced. Slicing them again empties page two onward.
+  const visibleResultsEnd = visibleVariants.length
+    ? Math.min(totalResults, visibleResultsStart + visibleVariants.length - 1)
     : 0;
   const featuredDiscoveryProduct = useMemo(
     () =>
@@ -7306,7 +7295,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                         <div className="text-sm text-slate-500">
                           {shouldShowAllMatches
                             ? `Showing all ${sortedVariants.length} options`
-                            : `Showing ${visibleResultsStart}-${visibleResultsEnd} of ${sortedVariants.length} options`}
+                            : `Showing ${visibleResultsStart}-${visibleResultsEnd} of ${totalResults} options`}
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
                           {!shouldShowAllMatches && totalPages > 1 ? (
