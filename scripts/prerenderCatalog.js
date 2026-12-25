@@ -18,6 +18,35 @@ const safeImage = (image) => {
   try { return new URL(src).href; } catch { return ""; }
 };
 
+// A retained comparison must map in full to distinct published smartphones.
+// Never infer a different model from a partial match or truncate a long slug.
+export function comparisonPhones(path, products) {
+  const slug = path.match(/^\/compare\/([a-z0-9-]+)-comparison$/)?.[1];
+  if (!slug) return [];
+  const parts = slug.split("-and-");
+  if (parts.length < 2 || parts.length > 3 || parts.some((part) => !part)) return [];
+  const devices = parts.map((part) => products.get("/smartphones/" + part + "-price-in-india"));
+  if (!devices.every((device) => device?.phone && device.id && device.name)) return [];
+  return new Set(devices.map((device) => String(device.id))).size === parts.length ? devices : [];
+}
+
+export function comparisonPriceSummary(items) {
+  const sorted = items.map((item) => ({
+    name: label(item.product_name || item.name), price: Number(item.best_price),
+  })).sort((a, b) => a.price - b.price);
+  if (sorted.length < 2 || sorted.some(({ name, price }) =>
+    !name || !Number.isFinite(price) || price <= 0)) return "";
+  const first = sorted[0];
+  const last = sorted.at(-1);
+  if (first.price === last.price) {
+    return sorted.map((item) => item.name).join(" and ") + " are each listed at " + money.format(first.price) + ".";
+  }
+  return sorted.slice(1).map(({ name, price }) => price === first.price
+    ? name + " and " + first.name + " are both listed at " + money.format(price) + "."
+    : name + " is listed at " + money.format(price) + ", " +
+      money.format(price - first.price) + " more than " + first.name + ".").join(" ");
+}
+
 // Extract only the facts that are also presented in the public catalog.
 export function describeProduct(row, path) {
   const phone = path.startsWith("/smartphones/");

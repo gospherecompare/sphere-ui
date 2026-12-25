@@ -1,5 +1,5 @@
 import { generateSlug } from "./slugGenerator";
-import { toCanonicalPagePath } from "./publicUrl";
+import { siteComparisonPath, toCanonicalPagePath } from "./publicUrl";
 
 const normalizeCompareName = (value = "") =>
   generateSlug(String(value || "").trim()).replace(/-price-in-india$/i, "");
@@ -20,7 +20,7 @@ const buildSlugPathFromNames = (names = []) => {
     .filter(Boolean);
 
   if (parts.length < 2 || parts.length > 3) return "";
-  return toCanonicalPagePath(`/compare/${parts.join("-and-")}-comparison`);
+  return siteComparisonPath(`/compare/${parts.join("-and-")}-comparison`);
 };
 
 export const buildCanonicalComparePath = ({

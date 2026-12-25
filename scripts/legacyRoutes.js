@@ -1,0 +1,89 @@
+import { comparisonAliases } from "../src/utils/publicUrl.js";
+
+const oldFeatures = {
+  "ai/ai-smartphones": "ai-features",
+  "battery/long-battery-phones": "long-battery",
+  "camera/camera-phones": "high-camera",
+  "camera/ois-phones": "ois",
+  "camera/periscope-phones": "periscope",
+  "charging/fast-charging-phones": "fast-charging",
+  "charging/wireless-charging-phones": "wireless-charging",
+  "connectivity/esim-phones": "esim",
+  "connectivity/nfc-phones": "nfc",
+  "display/amoled-phones": "amoled",
+  "display/high-refresh-rate-phones": "high-refresh-rate",
+  "durability/ip-rated-phones": "ip-rating",
+  "gaming/gaming-phones": "gaming",
+  "memory/lpddr5x-phones": "lpddr5x",
+  "network/5g-phones": "5g",
+  "network/wifi-7-phones": "wifi-7",
+  "performance/high-ram-phones": "high-ram",
+  "security/fingerprint-phones": "fingerprint",
+  "storage/ufs-4-phones": "ufs-4",
+};
+
+export function brand5gDestination(path, phones, eligible) {
+  if (!phones.length || !eligible.length) return "";
+  return eligible.length === phones.length ? path : path + "/feature/5g";
+}
+
+// Generate only direct replacements backed by the current, indexable catalog.
+// Retired categories, unresolved models and empty filters have no substitute.
+export function legacyRoutes(paths, catalogLinks) {
+  const indexed = new Set(paths);
+  const redirects = new Map();
+  const add = (from, to) => {
+    if (!indexed.has(to) || indexed.has(from)) return;
+    if (![from, to].every((p) => /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(p))) {
+      throw new Error("Invalid public alias " + from);
+    }
+    if (redirects.has(from) && redirects.get(from) !== to) {
+      throw new Error("Ambiguous legacy destination " + from);
+    }
+    redirects.set(from, to);
+  };
+  add("/smartphones/directory/all-models/list", "/smartphones");
+  add("/smartphones/discover/latest/launches", "/smartphones/filter/new");
+  add("/smartphones/discover/upcoming/launches", "/smartphones/upcoming");
+  for (const [feature, slug] of Object.entries(oldFeatures)) {
+    add("/smartphones/features/" + feature, "/smartphones/feature/" + slug);
+  }
+  for (const [alias, target] of comparisonAliases) {
+    add(alias, target);
+    add("/tech" + alias, target);
+  }
+  const fiveG = new Set(catalogLinks.get("/smartphones/feature/5g") || []);
+  for (const path of indexed) {
+    if (["/compare", "/tvs", "/trending/smartphones"].includes(path) || path.startsWith("/compare/")) {
+      add("/tech" + path, path);
+    }
+    const range = path.match(/^\/smartphones\/filter\/((?:under|above)-\d+)$/);
+    if (range) add("/smartphones/price-range/" + range[1] + "/phones", path);
+    const brand = path.match(/^\/smartphones\/brand\/([a-z0-9-]+)$/)?.[1];
+    if (!brand) continue;
+    const base = "/smartphones/brands/" + brand + "/";
+    const phones = catalogLinks.get(path) || [];
+    if (!phones.length) continue;
+    add(base + "models", path);
+    add(base + "features/network/5g-phones",
+      brand5gDestination(path, phones, phones.filter((phone) => fiveG.has(phone))));
+    for (const phone of phones) {
+      const slug = phone.path.match(/^\/smartphones\/([a-z0-9-]+)-price-in-india$/)?.[1];
+      if (!slug) continue;
+      const model = slug.startsWith(brand + "-") ? slug.slice(brand.length + 1) : slug;
+      if (model && model !== "models") add(base + model, phone.path);
+    }
+  }
+  return redirects;
+}
+
+// Static hosting cannot forward query parameters in route replacements.
+// Keep the target fixed and carry only the visitor's search and fragment.
+export function legacyHtml(target, origin) {
+  const url = origin + target;
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<title>Page moved | MobilesX</title><link rel="canonical" href="' + url + '">' +
+    '<script>location.replace(' + JSON.stringify(target) + '+location.search+location.hash)</script>' +
+    '<meta http-equiv="refresh" content="0;url=' + url + '"></head>' +
+    '<body><a href="' + target + '">Continue to MobilesX</a></body></html>';
+}

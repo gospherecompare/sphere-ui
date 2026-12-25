@@ -1523,7 +1523,7 @@ const MobileCompare = () => {
       normalizedCompareSlug &&
       location.pathname.startsWith("/compare/")
     ) {
-      return location.pathname;
+      return siteComparisonPath(location.pathname);
     }
     if (canonicalCompareSlugPath) return canonicalCompareSlugPath;
     return "/compare";

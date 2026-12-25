@@ -72,9 +72,27 @@ export const toCanonicalPageUrl = (
   return `${origin}${path}`;
 };
 
+// Keep the original public order where multiple URLs compare the same models.
+export const comparisonAliases = new Map([
+  [
+    "/compare/redmi-15c-5g-and-redmi-15-5g-comparison",
+    "/compare/redmi-15-5g-and-redmi-15c-5g-comparison",
+  ],
+  [
+    "/compare/vivo-y19s-5g-and-moto-g57-power-5g-comparison",
+    "/compare/moto-g57-power-5g-and-vivo-y19s-5g-comparison",
+  ],
+  [
+    "/compare/realme-p4-5g-and-realme-narzo-90x-and-oneplus-13-comparison",
+    "/compare/realme-p4-5g-and-oneplus-13-and-realme-narzo-90x-comparison",
+  ],
+]);
+
 // The shared catalog also serves a site mounted under /tech.
-export const siteComparisonPath = (value) =>
-  toCanonicalPagePath(value).replace(/^\/tech\/compare(?=\/|$)/, "/compare");
+export const siteComparisonPath = (value) => {
+  const path = toCanonicalPagePath(value).replace(/^\/tech\/compare(?=\/|$)/, "/compare");
+  return comparisonAliases.get(path) || path;
+};
 
 // Older TV links include a size that is now stored on the variant.
 export const tvSizeVariant = (slug, baseSlug, variants) => {

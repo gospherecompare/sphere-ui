@@ -34,9 +34,10 @@ import {
 } from "./src/utils/laptopListingRoutes.js";
 import { siteComparisonPath, toCanonicalPageUrl } from "./src/utils/publicUrl.js";
 import { PHONE_FINDER_PATH, PHONE_FINDER_SEO } from "./src/utils/phoneFinderSeo.js";
-import { SMARTPHONE_FEATURE_CATALOG } from "./src/utils/smartphonePopularFeatures.js";
+import { has5g, SMARTPHONE_FEATURE_CATALOG } from "./src/utils/smartphonePopularFeatures.js";
+import { brand5gDestination, legacyHtml, legacyRoutes } from "./scripts/legacyRoutes.js";
 import {
-  describeProduct, deviceSchemas, renderLinks, renderProductDetails, sizeSpecificTv,
+  comparisonPhones, comparisonPriceSummary, describeProduct, deviceSchemas, renderLinks, renderProductDetails, sizeSpecificTv,
 } from "./scripts/prerenderCatalog.js";
 import {
   NEWS_LISTING_SEO,
@@ -485,16 +486,6 @@ const toSlug = (value = "") =>
     .replace(/-+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-const extractCompareRouteSlugParts = (routePath = "") => {
-  const match = String(routePath || "").match(/^\/compare\/(.+)-comparison$/i);
-  if (!match) return [];
-  return String(match[1] || "")
-    .split("-and-")
-    .map((part) => toSlug(part))
-    .filter(Boolean)
-    .slice(0, 3);
-};
-
 const buildCompareResolveEndpoint = (slug = "") =>
   `${API_BASE_URL}/public/compare-pages/resolve?slug=${encodeURIComponent(
     String(slug || "").trim(),
@@ -540,19 +531,18 @@ const addCompareRouteMeta = (routePath, meta = {}) => {
 const resolveCompareRouteFromApi = async (
   routePath = "",
   fallbackMeta = {},
+  published = true,
 ) => {
   const slug = getSingleSegmentRouteTail(routePath, "/compare");
   if (!slug) return "";
 
   const endpoint = buildCompareResolveEndpoint(slug);
-  const body = await fetchApiBody(endpoint);
-  let page = body?.page || null;
-  // Some previously discovered three-way comparisons are absent from the
-  // two-device feed. Keep them only when every model still resolves exactly.
-  if (body && !page && KNOWN_DISCOVERED_COMPARE_ROUTES.includes(routePath)) {
-    const parts = extractCompareRouteSlugParts(routePath);
-    const matches = parts.map((part) => products.get("/smartphones/" + toSmartphoneSeoSlug(part)));
-    if (parts.length === 3 && new Set(parts).size === 3 && matches.every(Boolean)) {
+  let page = published ? (await fetchApiBody(endpoint))?.page : null;
+  // Only retained public URLs are eligible for catalog recovery. Do not turn
+  // a failed API call into an invented page or expand arbitrary combinations.
+  if (!published) {
+    const matches = comparisonPhones(routePath, products);
+    if (matches.length) {
       const names = matches.map((item) => item.name);
       page = {
         route_path: routePath,
@@ -563,7 +553,7 @@ const resolveCompareRouteFromApi = async (
           brand_name: device.brand, image_url: device.image, best_price: device.price,
         })),
       };
-      apiBodyCache.set(endpoint, Promise.resolve({page}));
+      apiBodyCache.set(endpoint, Promise.resolve({ page }));
     }
   }
   const items = Array.isArray(page?.items) ? page.items : [];
@@ -578,6 +568,7 @@ const resolveCompareRouteFromApi = async (
 
 const toCanonicalPath = (rawPath) => {
   const pathName = normalizePath(rawPath);
+  if (pathName.startsWith("/compare/") && !pathName.includes("-vs-")) return siteComparisonPath(pathName);
   const legacyCompareNames = extractCompareRouteNames(pathName);
   if (
     /^\/compare\/[^/]+-vs-[^/]+$/i.test(pathName) &&
@@ -1131,6 +1122,9 @@ const fetchCompareRoutesFromApi = async (existingRoutes = []) => {
   if (!Array.isArray(body?.routes)) throw new Error("[prerender] Published comparison feed unavailable");
   const rows = body.routes;
   const routes = [];
+  const publishedPaths = new Set(rows.map((row) => siteComparisonPath(
+    row.route_path || (row.slug ? "/compare/" + row.slug : ""),
+  )));
 
   // Published comparison URLs are intentionally sticky. Popularity rankings
   // can change between builds, but a valid URL already exposed in the sitemap
@@ -1143,7 +1137,7 @@ const fetchCompareRoutesFromApi = async (existingRoutes = []) => {
   ];
   for (const existingRoute of retainedRoutes) {
     if (routes.length >= MAX_COMPARE_ROUTES) break;
-    const routePath = normalizePath(existingRoute);
+    const routePath = toCanonicalPath(existingRoute);
     if (
       !routePath ||
       routePath === "/compare" ||
@@ -1153,7 +1147,7 @@ const fetchCompareRoutesFromApi = async (existingRoutes = []) => {
       continue;
     }
 
-    const resolvedRoute = await resolveCompareRouteFromApi(routePath);
+    const resolvedRoute = await resolveCompareRouteFromApi(routePath, {}, publishedPaths.has(routePath));
     if (resolvedRoute && !routes.includes(resolvedRoute)) {
       routes.push(resolvedRoute);
     }
@@ -1311,6 +1305,7 @@ const fetchNewsRoutesFromApi = async () => {
   return [...new Set(routes)];
 };
 
+const brand5gRoutes = new Map();
 const fetchSmartphoneListingRoutesFromApi = async () => {
   const routes = Object.keys(SMARTPHONE_FEATURE_ROUTE_META).map((featureId) =>
     buildSmartphoneFeaturePath(featureId),
@@ -1335,6 +1330,14 @@ const fetchSmartphoneListingRoutesFromApi = async () => {
 
     seen.add(routePath);
     routes.push(routePath);
+    const phones = [...products.values()].filter((item) =>
+      item.phone && buildSmartphoneBrandPath(item.brand) === routePath);
+    const eligible = phones.filter((item) => has5g(catalogRows.get(item.path)));
+    const featurePath = brand5gDestination(routePath, phones, eligible);
+    if (featurePath && featurePath !== routePath) {
+      routes.push(featurePath);
+      brand5gRoutes.set(featurePath, eligible);
+    }
     addedBrandCount += 1;
 
     if (addedBrandCount >= 160) break;
@@ -1519,6 +1522,9 @@ const filterValidPrerenderRoutes = async (routes = []) => {
   ];
   const filteredRoutes = await Promise.all(
     uniqueRoutes.map(async (routePath) => {
+      if (/^\/smartphones\/brand\/[^/]+\/feature\/5g$/.test(routePath)) {
+        return brand5gRoutes.has(routePath) ? routePath : null;
+      }
       if (routePath.startsWith("/compare/")) {
         return publishedCompareRouteMeta.has(routePath) ? routePath : null;
       }
@@ -1706,7 +1712,13 @@ const createStaticRouteHtmlPlugin = ({
       generatedCount += 1;
     }
 
-    console.log(`[route-html] Generated ${generatedCount} route HTML files.`);
+    const redirects = legacyRoutes(uniqueRoutes.filter(shouldIncludeInSitemap), catalogLinks);
+    for (const [from, to] of redirects) {
+      const directory = path.join(outputDir, from);
+      fs.mkdirSync(directory, { recursive: true });
+      fs.writeFileSync(path.join(directory, "index.html"), legacyHtml(to, SITE_ORIGIN), "utf8");
+    }
+    console.log(`[route-html] Generated ${generatedCount} route HTML files and ${redirects.size} legacy redirects.`);
   },
 });
 
@@ -1815,7 +1827,7 @@ const resolveSeo = (routePath) => {
     {
       test: () =>
         Boolean(smartphoneBrandLabel) && Boolean(smartphoneFeatureMeta?.name),
-      title: `${getSmartphoneFeatureTitle(smartphoneListingRoute?.featureSlug, smartphoneFeatureMeta?.name || "")} in India (${CURRENT_MONTH_LONG_YEAR}) | MobileX`,
+      title: `Best ${brand5gRoutes.get(canonicalPath)?.[0]?.brand || smartphoneBrandLabel} ${smartphoneFeatureMeta?.name || ""} Smartphones in India (${CURRENT_MONTH_LONG_YEAR}) | MobileX`,
       description: `Explore ${smartphoneBrandLabel.toLowerCase()} ${String(
         smartphoneFeatureMeta?.name || "",
       ).toLowerCase()} smartphones in India with updated prices and detailed specifications covering battery camera display and performance comparisons on MobileX. Discover phones focused on ${String(
@@ -2162,6 +2174,8 @@ function prepareCatalogLinks(routes, shared) {
       items = mappedFeed("/public/new/" + group, ["new", group]);
     } else if (route === "/smartphones/upcoming") {
       items = mappedFeed("/public/upcoming/smartphones", ["upcoming", group]);
+    } else if (brand5gRoutes.has(route)) {
+      items = brand5gRoutes.get(route);
     } else if (route.startsWith("/smartphones/brand/")) {
       items = items.filter(({brand}) => buildSmartphoneBrandPath(brand) === route);
     } else if (route.startsWith("/smartphones/feature/")) {
@@ -2220,8 +2234,13 @@ function renderDiscovery(path, renderedHtml) {
       { path: "/trending/smartphones", name: "Trending smartphones" },
       { path: "/smartphones/upcoming", name: "Upcoming phones" },
       ...directory("/smartphones/filter/"),
-    ]), section("Browse by brand", directory("/smartphones/brand/")),
+    ]), section("Browse by brand", directory("/smartphones/brand/").filter((link) => !brand5gRoutes.has(link.path))),
     section("Browse by feature", directory("/smartphones/feature/")));
+  }
+  if (brand5gRoutes.has(path + "/feature/5g")) {
+    sections.push(section("Browse by network", [
+      { path: path + "/feature/5g", name: collectionLabel(path) + " with 5G" },
+    ]));
   }
   if (path === "/tvs") sections.push(section("Browse TVs", [
     { path: "/trending/tvs", name: "Trending TVs" }, { path: "/tvs/latest", name: "Latest TVs" },
@@ -2239,6 +2258,11 @@ function renderDiscovery(path, renderedHtml) {
   if (path === "/news") sections.push(section("More news", articles.filter((article) => !renderedHtml.includes('href="' + escapeHtml(article.path) + '"'))));
   const product = products.get(path);
   if (product) {
+    if (product.phone) {
+      const relevant = comparisons.filter((link) =>
+        comparisonPhones(link.path, products).includes(product));
+      sections.push(section("Compare " + product.name, relevant.slice(0, 6)));
+    }
     const related = links(product.category).filter((item) => item.id !== product.id && item.price && product.price)
       .sort((a, b) => Math.abs(a.price - product.price) - Math.abs(b.price - product.price));
     sections.push(section("Similar prices", related.slice(0, 4)));
@@ -2631,6 +2655,7 @@ const buildCompareDetailPrerenderMarkup = (
     page.meta_description || seo.description,
   );
   const devices = page.items.map((item) => productsById.get(String(item.product_id)));
+  const priceSummary = comparisonPriceSummary(page.items);
   const attributes = [...new Set(devices.flatMap((device) => (device?.specs || []).map(([key]) => key)))];
   const rows = attributes.map((key) => {
     const cells = devices.map((device) => device?.specs.find(([name]) => name === key)?.[1]);
@@ -2688,13 +2713,11 @@ const buildCompareDetailPrerenderMarkup = (
     <section aria-label="Products in this comparison" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       ${productCards}
     </section>
+    ${priceSummary ? `<section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+      <h2 class="text-2xl font-bold">Price comparison</h2>
+      <p class="mt-3 leading-7 text-slate-700">${escapeHtml(priceSummary)}</p>
+    </section>` : ""}
     ${specTable}
-    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
-      <h2 class="text-2xl font-bold">${escapeHtml(names.join(" vs "))}</h2>
-      <p class="mt-3 leading-7 text-slate-700">Compare current prices and product details for ${escapeHtml(
-        names.join(", "),
-      )}. The interactive comparison below adds the complete side-by-side specifications, differences, and available buying information.</p>
-    </section>
   </section>
 </main>`;
 };

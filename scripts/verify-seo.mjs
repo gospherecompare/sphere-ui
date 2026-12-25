@@ -29,6 +29,8 @@ for (const [, url] of read("news-sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g))
 }
 
 const graph = new Map();
+const brandTitles = new Set();
+const comparedModels = new Set();
 let offers = 0;
 let images = 0;
 for (const url of urls) {
@@ -47,7 +49,26 @@ for (const url of urls) {
   assert.equal(single(/<link rel="canonical" href="([^"]+)"/gi), url);
   assert.equal(single(/<meta property="og:url" content="([^"]+)"/gi), url);
   assert.match(single(/<meta name="robots" content="([^"]+)"/gi), /\bindex\b/i);
-  single(/<title>([^<]+)<\/title>/gi);
+  const title = single(/<title>([^<]+)<\/title>/gi);
+  if (pathname.startsWith("/smartphones/brand/")) {
+    assert(!brandTitles.has(title), "Duplicate brand title " + title);
+    brandTitles.add(title);
+    if (pathname.endsWith("/feature/5g")) {
+      const brand = pathname.split("/")[3];
+      assert(title.toLowerCase().includes(brand) && /5G/.test(title), url);
+    }
+  }
+  if (pathname.startsWith("/compare/")) {
+    const models = pathname.slice("/compare/".length, -"-comparison".length).split("-and-");
+    assert([2, 3].includes(models.length) && new Set(models).size === models.length, url);
+    const key = models.sort().join("|");
+    assert(!comparedModels.has(key), "Duplicate ordering " + url);
+    comparedModels.add(key);
+    assert(body.includes('<th scope="row">'), "Missing comparison specs " + url);
+    for (const model of models) {
+      assert(body.includes('/smartphones/' + model + '-price-in-india"'), "Missing model link " + url);
+    }
+  }
   single(/<meta name="description" content="([^"]+)"/gi);
   single(/<h1\b[^>]*>([\s\S]+?)<\/h1>/gi);
   const links = new Set();

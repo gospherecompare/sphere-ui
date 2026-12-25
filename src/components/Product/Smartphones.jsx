@@ -65,6 +65,7 @@ import {
 } from "../../utils/seoTitle";
 import {
   computePopularSmartphoneFeatures,
+  has5g,
   SMARTPHONE_FEATURE_CATALOG,
 } from "../../utils/smartphonePopularFeatures";
 import {
@@ -1550,81 +1551,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     const usb = connectivity.usb || "";
 
     // Network support (5G / 4G) â€” keep this human-readable for filters/UI
-    const supports5g = () => {
-      const sources = [
-        apiDevice.connectivity_network,
-        apiDevice.connectivity,
-        apiDevice.network,
-      ].filter(Boolean);
-
-      const parseSupportFlag = (obj) => {
-        if (!obj || typeof obj !== "object") return null;
-        const raw =
-          obj._5g_support ?? obj["5g_support"] ?? obj["5G_support"] ?? null;
-        if (raw === null || raw === undefined) return null;
-        if (typeof raw === "boolean") return raw;
-        const s = String(raw).trim().toLowerCase();
-        if (!s) return null;
-        if (s.startsWith("y") || s === "true" || s.includes("supported"))
-          return true;
-        if (s.startsWith("n") || s === "false" || s.includes("not"))
-          return false;
-        return null;
-      };
-
-      const get5gBands = (obj) => {
-        if (!obj || typeof obj !== "object") return null;
-        return (
-          obj["5g_bands"] ||
-          obj["5G_bands"] ||
-          obj.five_g_bands ||
-          obj.fiveGBands ||
-          obj.five_g ||
-          obj.fiveG ||
-          obj["5g"] ||
-          obj.bands?.["5g"] ||
-          obj.bands?.five_g ||
-          obj.bands?.fiveG ||
-          null
-        );
-      };
-
-      // Prefer any "true" flag; keep "false" only as a fallback
-      let flagged = null;
-      for (const src of sources) {
-        const flag = parseSupportFlag(src);
-        if (flag === true) return true;
-        if (flag === false) flagged = false;
-      }
-
-      for (const src of sources) {
-        const bands = get5gBands(src);
-        if (Array.isArray(bands)) {
-          if (bands.length > 0) return true;
-          continue;
-        }
-        if (typeof bands === "string") {
-          if (bands.trim()) return true;
-          continue;
-        }
-      }
-
-      const techCandidates = [
-        apiDevice.connectivity_network?.network_technology,
-        apiDevice.connectivity?.network_technology,
-        apiDevice.connectivity_network?.network,
-        apiDevice.connectivity?.network,
-        apiDevice.performance?.network,
-      ];
-      for (const t of techCandidates) {
-        if (!t) continue;
-        if (/5g/i.test(String(t))) return true;
-      }
-
-      return flagged === true ? true : false;
-    };
-
-    const networkSupport = supports5g() ? "5G" : "4G";
+    const networkSupport = has5g(apiDevice) ? "5G" : "4G";
 
     // Camera count and details - prefer structured `camera.rear_camera` if present
     const cam = apiDevice.camera || apiDevice.cameras || {};
@@ -4056,24 +3983,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           return /fingerprint/i.test(String(s));
         };
 
-        const has5g = () => {
-          const n =
-            device.network ||
-            device.connectivity ||
-            device.specs?.network ||
-            device.networks ||
-            {};
-          if (!n) return false;
-          if (Array.isArray(n["5g_bands"] || n.five_g_bands || n.fiveGBands))
-            return (n["5g_bands"] || n.five_g_bands || n.fiveGBands).length > 0;
-          if (Array.isArray(n.five_g || n.fiveG || n["5g"]))
-            return (n.five_g || n.fiveG || n["5g"]).length > 0;
-          if (Array.isArray(device.five_g || device.fiveG || device["5g"]))
-            return (device.five_g || device.fiveG || device["5g"]).length > 0;
-          return (
-            /5g/i.test(String(n)) || Boolean(n.five_g || n.fiveG || n["5g"])
-          );
-        };
 
         const hasHighRefreshRate = () => {
           const disp = device.display || device.display_json || {};
@@ -4271,7 +4180,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
             case "5g":
             case "5g-ready":
             case "5gready":
-              return has5g();
+              return has5g(device);
             default:
               return true;
           }

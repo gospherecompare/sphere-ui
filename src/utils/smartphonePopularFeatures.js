@@ -165,18 +165,29 @@ export const hasWifi7 = (d) => {
   return /wi-?fi\s*7|802\.11be/i.test(String(w || ""));
 };
 
-export const has5g = (d) => {
-  const n = d?.network || d?.connectivity || d?.connectivity_network || {};
-  if (!n) return false;
-  const bands =
-    n["5g_bands"] ||
-    n.five_g_bands ||
-    n.fiveGBands ||
-    n.five_g ||
-    n.fiveG ||
-    n["5g"];
-  if (Array.isArray(bands)) return bands.length > 0;
-  return /5g/i.test(String(n));
+const lists5g = (value) => /\b5g\b/i.test(String(value || ""));
+const hasBands = (value) => Array.isArray(value)
+  ? value.some(hasBands)
+  : value === true || (typeof value === "string" && /^(?:yes|true|supported|sa|nsa|n?\d+|5g)\b/i.test(value.trim()));
+
+export const has5g = (device) => {
+  if (!device) return false;
+  const sources = [device.network, device.connectivity, device.connectivity_network,
+    device.networks, device.specs?.network, device.performance?.network].filter(Boolean);
+  const flags = sources.map((n) => n["5g_support"] ?? n["5G_support"] ?? n._5g_support);
+  if (flags.some((flag) => /^(false|no|not supported|0)$/i.test(String(flag)))) return false;
+  if (flags.some(hasBands)) return true;
+  return [...sources, device].some((n) => {
+    if (typeof n === "string" || Array.isArray(n)) return lists5g(n);
+    return [n.network_type, n.network_technology, n.technology, n.supported_networks,
+      n.network_support, n.network, n["5g_type"]].some(lists5g) ||
+      [n["5g_bands"], n["5G_bands"], n.five_g_bands, n.fiveGBands, n.five_g,
+        n.fiveG, n["5g"], n["5G NSA"], n["5G SA"], n.bands?.["5g"],
+        n.bands?.five_g, n.bands?.fiveG, n.network_bands?.["5g"],
+        n.supported_5g_bands, n["5g_fdd_bands"], n["5g_tdd_bands"],
+        n["5g_fdd_sub6"], n["5g_tdd_sub6"], n.dual_5g, n.dual_sim_5g].some(hasBands) ||
+      Number(n["5g_band_count"]) > 0;
+  });
 };
 
 export const hasIpRating = (d) => {
