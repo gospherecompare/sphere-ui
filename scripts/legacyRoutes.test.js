@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { brand5gDestination, legacyHtml, legacyRoutes } from "./legacyRoutes.js";
-import { comparisonPhones, comparisonPriceSummary } from "./prerenderCatalog.js";
+import { comparisonPhones, comparisonPriceSummary, planComparisonRoutes } from "./prerenderCatalog.js";
 import { comparisonAliases, siteComparisonPath } from "../src/utils/publicUrl.js";
 import { has5g } from "../src/utils/smartphonePopularFeatures.js";
 import { buildCompareSeoDescription, buildCompareSeoTitle } from "../src/utils/seoTitle.js";
@@ -11,11 +11,23 @@ const models = ["alpha", "beta", "gamma"].map((name, i) => ({
 const products = new Map(models.map((item) => [item.path, item]));
 
 describe("retaining public comparisons", () => {
+  it("keeps the indexed order when the feed reverses a pair and ignores invalid rows", () => {
+    const original = "/compare/alpha-and-beta-comparison";
+    const reversed = "/compare/beta-and-alpha-comparison";
+    const next = "/compare/alpha-and-gamma-comparison";
+    const plan = planComparisonRoutes([original, reversed, original, next,
+      "/compare/alpha-and-alpha-comparison", "/compare/alpha-and-missing-comparison"], products);
+    expect(plan.paths).toEqual([original, next]);
+    const redirects = legacyRoutes(plan.paths, new Map(), plan.aliases);
+    expect(redirects.get(reversed)).toBe(original);
+    expect(redirects.get("/tech" + reversed)).toBe(original);
+    expect(redirects.get("/tech" + next)).toBe(next);
+  });
   it("keeps the fallback comparison title and includes each device in the description", () => {
     const names = ["First", "Second", "Third"];
     expect(buildCompareSeoTitle(names)).toBe("First vs Second vs Third: Specs & Price | MobilesX");
     const description = buildCompareSeoDescription(names);
-    expect(description).toContain("First and Second and Third");
+    expect(description).toContain("First, Second and Third");
     expect(buildCompareSeoDescription(names.map((name) => name.repeat(15))).length).toBeLessThanOrEqual(160);
   });
 

@@ -1,4 +1,4 @@
-import { toCanonicalPagePath } from "./publicUrl";
+import { toCanonicalPagePath } from "./publicUrl.js";
 
 const SMARTPHONE_LISTING_BASE_PATH = "/smartphones";
 
@@ -27,7 +27,7 @@ export const SMARTPHONE_FEATURE_ROUTE_META = {
     description: "65W+ charging",
   },
   "wireless-charging": {
-    name: "Wireless",
+    name: "Wireless Charging",
     description: "Wireless charging",
   },
   amoled: {
@@ -48,7 +48,7 @@ export const SMARTPHONE_FEATURE_ROUTE_META = {
   },
   "ip-rating": {
     name: "IP Rated",
-    description: "IP68/IP69",
+    description: "Listed IP rating",
   },
   "high-ram": {
     name: "High RAM",

@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSitemaps } from "./sitemaps.js";
+import { comparisonKey } from "../src/utils/publicUrl.js";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -47,14 +48,22 @@ const readRouteHtml = async (url) => {
   }
 };
 
+const inspectDescriptions = (html, url) => {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  const values = ['name="description"', 'property="og:description"', 'name="twitter:description"'].map((key) => {
+    const matches = tags.filter((tag) => tag.includes(key));
+    assert(matches.length === 1, `${url} has ${matches.length} tags for ${key}`);
+    assert(matches[0].includes('data-rh="true"'), `${url} has an unmanaged ${key}`);
+    return extract(matches[0], /\bcontent="([^"]+)"/i, `${url} ${key}`);
+  });
+  assert(new Set(values).size === 1, `${url} has inconsistent social descriptions`);
+  return values[0];
+};
+
 const inspectIndexableHead = (html, url) => {
   assert(!/hook-prerender-data|__HOOKS_PRERENDER_DATA__/.test(html), `${url} embeds raw API data`);
   const title = extract(html, /<title>([\s\S]*?)<\/title>/i, `${url} title`);
-  const description = extract(
-    html,
-    /<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/i,
-    `${url} meta description`,
-  );
+  const description = inspectDescriptions(html, url);
   const robots = extract(
     html,
     /<meta\s+name=["']robots["'][^>]*content=["']([^"']+)["']/i,
@@ -141,20 +150,30 @@ const run = async () => {
 
   const compareUrls = urls.filter((url) => /^\/compare\/[^/]+$/.test(new URL(url).pathname));
   assert(compareUrls.length > 0, "Sitemap contains no comparison detail URLs");
+  const keys = compareUrls.map((url) => comparisonKey(new URL(url).pathname));
+  assert(keys.every(Boolean) && new Set(keys).size === keys.length,
+    "Comparison sitemap contains an invalid or repeated set of devices");
 
+  inspectDescriptions(await fs.readFile(path.join(distDir, "app.html"), "utf8"), "app.html");
   const rows = [];
   for (const url of compareUrls) {
     const html = await readRouteHtml(url);
     const head = inspectIndexableHead(html, url);
+    const oldPath = SITE_ORIGIN + "/tech" + new URL(url).pathname;
+    assert(await readRouteHtml(oldPath) === html, `${oldPath} must serve the same comparison without redirecting`);
 
     assert(
       /<main\b[^>]*data-compare-prerendered=["']detail["']/i.test(html),
       `${url} is missing semantic initial comparison HTML`,
     );
-    assert(/<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(html), `${url} is missing an initial h1`);
+    const heading = extract(html, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i, `${url} heading`);
+    const names = heading.split(" vs ");
+    const words = (value) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    assert(names.every((name) => words(name) && [head.title, head.description].every(
+      (field) => words(field).includes(words(name)))), `${url} metadata omits a model`);
     const productArticles = html.match(/<article\b/gi) || [];
     assert(
-      productArticles.length >= 2 && productArticles.length <= 3,
+      productArticles.length === names.length && names.length >= 2 && names.length <= 3,
       `${url} has ${productArticles.length} initial product cards`,
     );
     const schemas = readSchemas(html);

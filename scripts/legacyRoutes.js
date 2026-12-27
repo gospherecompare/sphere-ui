@@ -1,4 +1,5 @@
 import { comparisonAliases } from "../src/utils/publicUrl.js";
+import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH } from "../src/utils/phoneFinderSeo.js";
 
 const oldFeatures = {
   "ai/ai-smartphones": "ai-features",
@@ -29,7 +30,7 @@ export function brand5gDestination(path, phones, eligible) {
 
 // Generate only direct replacements backed by the current, indexable catalog.
 // Retired categories, unresolved models and empty filters have no substitute.
-export function legacyRoutes(paths, catalogLinks) {
+export function legacyRoutes(paths, catalogLinks, feedAliases = new Map()) {
   const indexed = new Set(paths);
   const redirects = new Map();
   const add = (from, to) => {
@@ -42,13 +43,14 @@ export function legacyRoutes(paths, catalogLinks) {
     }
     redirects.set(from, to);
   };
+  add(LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH);
   add("/smartphones/directory/all-models/list", "/smartphones");
   add("/smartphones/discover/latest/launches", "/smartphones/filter/new");
   add("/smartphones/discover/upcoming/launches", "/smartphones/upcoming");
   for (const [feature, slug] of Object.entries(oldFeatures)) {
     add("/smartphones/features/" + feature, "/smartphones/feature/" + slug);
   }
-  for (const [alias, target] of comparisonAliases) {
+  for (const [alias, target] of [...comparisonAliases, ...feedAliases]) {
     add(alias, target);
     add("/tech" + alias, target);
   }

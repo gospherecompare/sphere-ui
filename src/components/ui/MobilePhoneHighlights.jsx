@@ -17,7 +17,7 @@ import {
 import { createProductPath } from "../../utils/slugGenerator";
 import {
   buildSmartphoneFeaturePath,
-  buildSmartphoneFilterPath,
+  SMARTPHONE_CANONICAL_LISTING_PATHS,
 } from "../../utils/smartphoneListingRoutes";
 import { API_ORIGIN_URL, buildApiUrl } from "../../utils/apiUrl";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
@@ -95,20 +95,6 @@ const getPhoneKey = (device) => {
     null;
   if (id != null && String(id).trim()) return `id:${id}`;
   return `name:${getPhoneName(device).toLowerCase()}`;
-};
-
-const getPhoneImage = (device) => {
-  const rawImages = Array.isArray(device?.images) ? device.images : [];
-  const firstImage = rawImages.find(Boolean);
-  return normalizeAssetUrl(
-    firstImage ||
-      device?.image ||
-      device?.image_url ||
-      device?.imageUrl ||
-      device?.product_image ||
-      device?.productImage ||
-      device?.thumbnail,
-  );
 };
 
 const getLaunchDateValue = (device) =>
@@ -255,7 +241,7 @@ const HIGHLIGHT_ROWS = {
     iconClass:
       "bg-blue-100 text-blue-600  ",
     textClass: "text-blue-700 ",
-    viewAllPath: buildSmartphoneFilterPath("upcoming"),
+    viewAllPath: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
   },
   trending: {
     title: "Trending Phones",
@@ -266,7 +252,7 @@ const HIGHLIGHT_ROWS = {
     iconClass:
       "bg-emerald-100 text-emerald-600  ",
     textClass: "text-emerald-700 ",
-    viewAllPath: buildSmartphoneFilterPath("trending"),
+    viewAllPath: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
   },
   latest: {
     title: "Latest Phones",
@@ -277,7 +263,7 @@ const HIGHLIGHT_ROWS = {
     iconClass:
       "bg-amber-100 text-amber-600  ",
     textClass: "text-amber-700 ",
-    viewAllPath: buildSmartphoneFilterPath("new"),
+    viewAllPath: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
   },
   popular: {
     title: "Shop by feature",
@@ -394,7 +380,7 @@ const PhoneImage = ({ phone, className = "", imageClassName = "" }) => {
 
   return (
     <span
-      className={`grid shrink-0 place-items-center overflow-hidden bg-slate-50  ${className}`}
+      className={`grid grid-cols-1 grid-rows-1 shrink-0 place-items-center overflow-hidden bg-slate-50 ${className}`}
     >
       {image && !imageFailed ? (
         <img
@@ -563,9 +549,7 @@ const MobileTextPhoneTile = ({ phone, mode = "latest" }) => {
       to={path}
       className="group flex min-w-[190px] flex-1 items-center gap-3 px-2.5 py-2.5"
     >
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500  ">
-        <FaMobileAlt className="text-xs" />
-      </span>
+      <PhoneImage phone={phone} className="h-11 w-10 rounded-lg" imageClassName="!p-1" />
       <span className="min-w-0 flex-1">
         <strong
           className="block truncate text-xs font-extrabold text-slate-900 group-hover:text-blue-700  "
@@ -681,8 +665,9 @@ const MobilePhoneHighlights = ({
   devices = [],
   className = "",
   context = "default",
+  initialHighlights,
 }) => {
-  const [serverRows, setServerRows] = useState([]);
+  const [serverRows, setServerRows] = useState(() => normalizeServerHighlightRows(initialHighlights));
   const [catalogPhones, setCatalogPhones] = useState([]);
 
   useEffect(() => {
@@ -828,7 +813,7 @@ const MobilePhoneHighlights = ({
   if (!allPhones.length) return null;
 
   return (
-    <div className={` mx-auto w-full max-w-7xl`}>
+    <div className={`mx-auto w-full max-w-7xl ${className}`}>
       <section className="overflow-hidden bg-transparent px-1 py-5 sm:px-6 sm:py-7">
         <header className="max-w-3xl">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-blue-600 sm:text-[11px]">

@@ -122,7 +122,7 @@
   padding-block: 48px 40px;
 }
 .mxf-brand > a { display: inline-flex; vertical-align: top; }
-.mxf-brand > a svg { width: 76px; height: auto; }
+.mxf-brand > a img { width: 76px; height: auto; }
 .mxf-brand p { max-width: 255px; margin: 16px 0 10px; color: var(--mxf-muted); line-height: 1.65; }
 .mxf-brand button { font-size: 14px; color: var(--mxf-blue); }
 .mxf-brand button svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: #edf3ff; }
@@ -185,7 +185,7 @@
   .mxf-main { padding: 24px 0 0; }
   .mxf-brand { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin-bottom: 20px; }
   .mxf-brand > a { justify-self: start; }
-  .mxf-brand > a svg { width: 61px; }
+  .mxf-brand > a img { width: 61px; }
   .mxf-brand p { grid-row: 2; grid-column: 1 / -1; max-width: 390px; }
   .mxf-brand button { font-size: 13px; gap: 6px; }
   .mxf-links { display: block; }

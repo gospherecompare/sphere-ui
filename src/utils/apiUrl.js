@@ -1,3 +1,4 @@
+/* global process */
 export const DEFAULT_REMOTE_API_BASE_URL = "https://api.mobilesx.in/api";
 export const DEFAULT_LOCAL_API_BASE_URL = "http://localhost:5000/api";
 
@@ -84,6 +85,18 @@ export const resolveApiBaseUrl = (options = {}) => {
 };
 
 export const API_BASE_URL = resolveApiBaseUrl();
+
+// Only public news and its linked product photos use the preview source.
+export const NEWS_API_BASE_URL =
+  import.meta.env?.DEV && import.meta.env.VITE_USE_PUBLIC_NEWS === "true"
+    ? DEFAULT_REMOTE_API_BASE_URL
+    : API_BASE_URL;
+
+// Optional read-only catalogue for local previews without a running API.
+export const CATALOG_API_BASE_URL =
+  import.meta.env?.DEV && import.meta.env.VITE_USE_PUBLIC_CATALOG === "true"
+    ? DEFAULT_REMOTE_API_BASE_URL
+    : API_BASE_URL;
 
 export const API_ORIGIN_URL = API_BASE_URL.replace(/\/api$/i, "");
 

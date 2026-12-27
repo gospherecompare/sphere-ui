@@ -1,23 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import {
-  FaArrowRight,
-  FaBolt,
-  FaBookOpen,
-  FaBookmark,
-  FaChartLine,
-  FaChevronRight,
-  FaClock,
-  FaFire,
-  FaInstagram,
-  FaNewspaper,
-  FaRocket,
-  FaRss,
-  FaSignal,
-  FaTwitter,
-  FaUser,
-  FaYoutube,
-} from "react-icons/fa";
+  FiBookOpen, FiCalendar, FiChevronDown, FiClock,
+  FiGrid, FiList, FiSearch, FiStar, FiX, FiZap,
+} from "react-icons/fi";
+import { prepareNews, selectNews } from "../News/newsFeed";
 import SEO from "../SEO";
 import NewsStoryArticlePage from "./NewsStoryArticlePage";
 import {
@@ -35,28 +22,10 @@ import {
 import GooglePreferredSourceButton from "../News/GooglePreferredSourceButton";
 import { NEWS_LISTING_SEO } from "../../utils/newsSeo";
 import NewsPhoneBrowse from "../News/NewsPhoneBrowse";
-import { hasStoryPhoto } from "../News/hasStoryPhoto";
+import StoryImage from "../News/StoryImage";
 import "./news-listing.css";
 
 const NEWS_GRID_LIMIT = 50;
-const NEWS_MOBILE_QUERY = "(max-width: 639px)";
-const NEWS_HERO_ROTATE_MS = 5200;
-const NEWS_HERO_STORY_LIMIT = 5;
-const NEWS_HERO_LATEST_RATIO = 0.6;
-
-const NEWS_TOPICS = [
-  { label: "Mobiles", matcher: (story) => isMobileStory(story) },
-  {
-    label: "Launches",
-    matcher: (story) => getStoryBucket(story) === "launches",
-  },
-  { label: "Reviews", matcher: (story) => getStoryBucket(story) === "reviews" },
-  { label: "Guides", matcher: (story) => getStoryBucket(story) === "guides" },
-  {
-    label: "Deals",
-    matcher: (story) => /deal|sale|offer|discount/i.test(readStoryText(story)),
-  },
-];
 
 const NEWS_TAXONOMY = [
   {
@@ -388,50 +357,6 @@ const NEWS_TAXONOMY = [
   },
 ];
 
-const parseStoryTime = (story) => {
-  const date = new Date(
-    story?.publishedIso || story?.updatedIso || story?.publishedAt,
-  );
-  const time = date.getTime();
-  return Number.isNaN(time) ? 0 : time;
-};
-
-const formatStoryDate = (story) => story?.publishedAt || "Latest";
-
-const formatStoryLabel = (story) => {
-  if (!story) return "News";
-  return story.label || "News";
-};
-
-const readStoryText = (story) =>
-  `${story?.title || ""} ${story?.summary || ""} ${story?.category || ""} ${
-    story?.label || ""
-  } ${story?.productType || ""} ${story?.brandName || ""}`.toLowerCase();
-
-const isMobileStory = (story) => {
-  const text = readStoryText(story);
-  return (
-    story?.productType === "smartphone" ||
-    story?.category === "mobiles" ||
-    /mobile|phone|smartphone|iphone|android|galaxy|nord|redmi|realme|vivo|oppo|oneplus|pixel/.test(
-      text,
-    )
-  );
-};
-
-const getStoryBucket = (story) => {
-  const text = readStoryText(story);
-
-  if (/review|impression|hands-on|first look/.test(text)) return "reviews";
-  if (/guide|how to|tips|trick|best|under|vs|compare|comparison/.test(text)) {
-    return "guides";
-  }
-  if (/launch|launched|debut|announced|price|sale date|available/.test(text)) {
-    return "launches";
-  }
-  return "features";
-};
-
 const normalizeNewsRouteSlug = (value = "") =>
   String(value || "")
     .trim()
@@ -496,950 +421,227 @@ const getNewsPageTitle = (route = null) =>
 const getNewsPageDescription = (route = null) =>
   route ? route.description : NEWS_LISTING_SEO.description;
 
-const scoreStory = (story, index) => {
-  const ageHours = Math.max(0, (Date.now() - parseStoryTime(story)) / 36e5);
-  const recencyScore = Math.max(0, 90 - ageHours / 8);
-  const priorityScore =
-    (story?.pinned ? 150 : 0) +
-    (story?.trending ? 90 : 0) +
-    (story?.featured ? 65 : 0);
-  const mediaScore = story?.image ? 8 : 0;
+const PAGE_SIZE = 12;
+const SECONDARY_COUNT = 3;
+const EDITION_COUNT = SECONDARY_COUNT + 4;
 
-  return priorityScore + recencyScore + mediaScore - index * 0.2;
-};
-
-const buildWeightedHeroStories = ({
-  latest = [],
-  pinned = [],
-  fallback = [],
-  limit = NEWS_HERO_STORY_LIMIT,
-} = {}) => {
-  const latestCount = Math.ceil(limit * NEWS_HERO_LATEST_RATIO);
-  const pinnedCount = Math.max(0, limit - latestCount);
-  const picked = [];
-  const used = new Set();
-
-  const pushStories = (source = [], count = limit) => {
-    for (const story of source) {
-      if (picked.length >= limit || count <= 0) break;
-      if (!story?.slug || used.has(story.slug)) continue;
-      used.add(story.slug);
-      picked.push(story);
-      count -= 1;
-    }
-  };
-
-  pushStories(latest, latestCount);
-  pushStories(pinned, pinnedCount);
-  pushStories(latest, limit - picked.length);
-  pushStories(pinned, limit - picked.length);
-  pushStories(fallback, limit - picked.length);
-
-  return picked;
-};
-
-const buildNewsLayout = (stories = []) => {
-  const validStories = [...stories].filter(
-    (story) => story?.slug && story?.title,
-  );
-  const ranked = [...validStories].sort(
-    (left, right) => scoreStory(right, 0) - scoreStory(left, 0),
-  );
-  const recent = [...validStories].sort(
-    (left, right) => parseStoryTime(right) - parseStoryTime(left),
-  );
-  const used = new Set();
-
-  const take = (source, count, matcher = () => true) => {
-    const picked = [];
-
-    for (const story of source) {
-      if (picked.length >= count) break;
-      if (used.has(story.slug) || !matcher(story)) continue;
-      used.add(story.slug);
-      picked.push(story);
-    }
-
-    return picked;
-  };
-
-  const hero = take(ranked, 1)[0] || recent[0] || null;
-  const spotlight = take(ranked, 4);
-  const trending = ranked
-    .filter((story) => story.trending || story.featured || story.pinned)
-    .concat(ranked)
-    .filter(
-      (story, index, list) =>
-        story?.slug &&
-        list.findIndex((item) => item.slug === story.slug) === index,
-    )
-    .slice(0, 8);
-  const pinned = recent.filter((story) => story.pinned).slice(0, 12);
-  const launches = recent
-    .filter((story) => getStoryBucket(story) === "launches")
-    .slice(0, 12);
-  const reviews = take(
-    ranked,
-    4,
-    (story) => getStoryBucket(story) === "reviews",
-  );
-  const guides = take(ranked, 6, (story) => getStoryBucket(story) === "guides");
-  const latest = recent.slice(0, 12);
-  const topNews = take(ranked, 9);
-
-  return {
-    hero,
-    pinned,
-    spotlight,
-    topNews: topNews.length ? topNews : latest.slice(0, 9),
-    reviews,
-    guides,
-    launches,
-    latest,
-    trending,
-    topics: NEWS_TOPICS.map((topic) => ({
-      ...topic,
-      count: validStories.filter(topic.matcher).length,
-    })).filter((topic) => topic.count > 0),
-  };
-};
-
-const uniqueStoriesBySlug = (items = []) => {
-  const seen = new Set();
-
-  return items.filter((story) => {
-    if (!story?.slug || seen.has(story.slug)) return false;
-    seen.add(story.slug);
-    return true;
-  });
-};
-
-const useIsNewsMobileLayout = () => {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia(NEWS_MOBILE_QUERY).matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-
-    const mediaQuery = window.matchMedia(NEWS_MOBILE_QUERY);
-    const syncLayout = () => setIsMobile(mediaQuery.matches);
-
-    syncLayout();
-    mediaQuery.addEventListener("change", syncLayout);
-
-    return () => {
-      mediaQuery.removeEventListener("change", syncLayout);
-    };
-  }, []);
-
-  return isMobile;
-};
-
-const StoryImage = ({ story, className = "" }) => (
-  <div className={`hooks-news-image overflow-hidden bg-[#eaf0f8] ${className}`}>
-    <img
-      src={story?.image}
-      alt={story?.heroImageAlt || story?.title || "Story image"}
-      loading="lazy"
-      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-    />
-  </div>
-);
-
-const StoryMeta = ({ story, light = false }) => (
-  <div
-    className={`hooks-news-meta mt-3 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.12em] ${
-      light ? "is-light text-white/72" : "text-[#7d8898]"
-    }`}
-  >
-    <span>{formatStoryLabel(story)}</span>
-    <span className={light ? "text-white/35" : "text-[#c7d0dd]"}>|</span>
-    <span>{formatStoryDate(story)}</span>
-  </div>
-);
-
-const StoryAuthorLine = ({ story, light = false, compact = false }) => (
-  <div
-    className={`hooks-news-author ${light ? "is-light" : ""} ${
-      compact ? "is-compact" : ""
-    }`}
-  >
-    <span className="hooks-news-author__avatar relative" aria-hidden="true">
-      <FaUser className="absolute text-[#1263f6]" />
-      {story?.authorImage ? (
-        <img
-          src={story.authorImage}
-          alt=""
-          loading="lazy"
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.style.display = "none";
-          }}
-        />
-      ) : null}
-    </span>
-    <span className="hooks-news-author__copy">
-      <strong>{story?.author || "MobilesX News"}</strong>
-      <i aria-hidden="true" />
-      <span>
-        {compact
-          ? formatStoryDate(story)
-          : story?.readTime || formatStoryDate(story)}
-      </span>
-    </span>
-  </div>
-);
-
-const NewsHero = ({ title, description, leadStory }) => (
-  <section className="hooks-news-hero">
-    <div className="hooks-news-hero__mesh" aria-hidden="true" />
-    <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
-      <div className="hooks-news-hero__grid">
-        <div className="hooks-news-hero__copy">
-          <p className="hooks-eyebrow">MobilesX News</p>
-          <h1>{title}</h1>
-          <p>{description}</p>
-
-          <div className="hooks-news-hero__actions" aria-label="News shortcuts">
-            <a href="#latest" className="hooks-news-hero__primary-action">
-              <FaNewspaper className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Read latest news</span>
-            </a>
-            <a href="#guides" className="hooks-news-hero__secondary-action">
-              <FaBookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Explore guides</span>
-            </a>
-          </div>
-
-          <div
-            className="hooks-news-hero__signals"
-            aria-label="News service highlights"
-          >
-            <span>
-              <FaSignal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{" "}
-              Live updates
-            </span>
-            <span>
-              <FaClock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{" "}
-              Updated continuously
-            </span>
-            <span>
-              <FaChartLine
-                className="h-3.5 w-3.5 shrink-0"
-                aria-hidden="true"
-              />{" "}
-              Buying context
-            </span>
-          </div>
-        </div>
-
-        <div className="hooks-news-hero__visual" aria-hidden="true">
-          <div className="hooks-news-hero__news-card">
-            <span className="hooks-news-hero__card-kicker">
-              MobilesX News
-            </span>
-            <strong>NEWS</strong>
-            <p>
-              Smarter insights.
-              <br />
-              Better decisions.
-            </p>
-            <span className="hooks-news-hero__card-badge">
-              <FaBolt className="h-3 w-3" /> Daily brief
-            </span>
-          </div>
-
-          {leadStory?.image ? (
-            <div className="hooks-news-hero__device-card">
-              <img src={leadStory.image} alt="" loading="eager" />
-              <span>Product intelligence</span>
-            </div>
-          ) : null}
-
-          <div className="hooks-news-hero__brief-card">
-            <span>Today</span>
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-);
-
-const QuickBriefsPanel = ({ stories = [] }) => {
-  if (!stories.length) return null;
-
+function StoryMeta({ story }) {
   return (
-    <section className="hooks-news-utility hooks-news-quick-briefs">
-      <div className="hooks-news-utility__heading">
-        <span>
-          <FaBolt /> Quick briefs
-        </span>
-        <small>60-sec reads</small>
-      </div>
-      <div>
-        {stories.slice(0, 1).map((story) => (
-          <Link key={story.slug} to={createNewsStoryPath(story.slug)}>
-            <span>{formatStoryDate(story)}</span>
-            <h3>{story.title}</h3>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-};
-
-const HeroStoryCarousel = ({ stories = [] }) => {
-  const carouselStories = useMemo(
-    () => uniqueStoriesBySlug(stories).slice(0, 5),
-    [stories],
-  );
-  const carouselKey = carouselStories.map((story) => story.slug).join("|");
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [carouselKey]);
-
-  useEffect(() => {
-    if (carouselStories.length <= 1 || isPaused) return undefined;
-
-    const timerId = window.setInterval(() => {
-      setActiveIndex(
-        (currentIndex) => (currentIndex + 1) % carouselStories.length,
-      );
-    }, NEWS_HERO_ROTATE_MS);
-
-    return () => window.clearInterval(timerId);
-  }, [carouselStories.length, isPaused]);
-
-  const activeStory = carouselStories[activeIndex] || carouselStories[0];
-
-  if (!activeStory) return null;
-
-  return (
-    <div
-      className="hooks-news-lead group relative isolate min-h-[20rem] w-full max-w-full overflow-hidden rounded-[22px] bg-[#111827] text-white shadow-[0_24px_70px_rgba(15,23,42,0.16)] sm:min-h-[30rem] sm:rounded-[24px] lg:min-h-[34rem]"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={() => setIsPaused(false)}
-    >
-      <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
-        <StoryImage
-          key={activeStory.slug}
-          story={activeStory}
-          className="h-full w-full opacity-70"
-        />
-        <div className="absolute inset-0 rounded-[inherit] bg-gradient-to-t from-[#0b1020] via-[#1e3a8a]/60 to-transparent" />
-      </div>
-      <Link
-        to={createNewsStoryPath(activeStory.slug)}
-        aria-label={`Read top story: ${activeStory.title}`}
-        className="absolute inset-0 z-10"
-      />
-
-      <div className="hooks-news-lead__content pointer-events-none relative z-20 flex h-full min-h-[20rem] flex-col justify-end p-4 sm:min-h-[30rem] sm:p-7 lg:min-h-[34rem] lg:p-8">
-        <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.14em] text-[#2563eb]">
-          <FaFire className="h-3 w-3 text-[#7c3aed]" />
-          Top Story
-        </div>
-        <h1 className="line-clamp-3 max-w-4xl break-words text-[23px] font-black leading-[1.08] tracking-[-0.04em] sm:text-[42px] lg:text-[52px]">
-          {activeStory.title}
-        </h1>
-        <p className="mt-3 line-clamp-2 max-w-2xl break-words text-[14px] leading-6 text-white/82 sm:mt-4 sm:text-[15px] sm:leading-7">
-          {activeStory.summary}
-        </p>
-        <div className="hooks-news-lead__footer">
-          <StoryAuthorLine story={activeStory} light />
-          <span className="hooks-news-lead__cta" aria-hidden="true">
-            <FaArrowRight />
-          </span>
-        </div>
-      </div>
-
-      {carouselStories.length > 1 ? (
-        <div className="hooks-news-lead__dots absolute bottom-4 right-4 z-30 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-2.5 py-2 backdrop-blur-md sm:bottom-6 sm:right-6">
-          {carouselStories.map((story, index) => (
-            <button
-              key={story.slug}
-              type="button"
-              aria-label={`Show top story ${index + 1}`}
-              aria-current={index === activeIndex ? "true" : undefined}
-              onClick={() => setActiveIndex(index)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                index === activeIndex
-                  ? "w-7 bg-white"
-                  : "w-2 bg-white/45 hover:bg-white/75"
-              }`}
-            />
-          ))}
-        </div>
-      ) : null}
+    <div className="mxn-meta">
+      <span>{story.label || "News"}</span>
+      <time dateTime={story.publishedIso}>{story.publishedAt}</time>
     </div>
   );
-};
+}
 
-const NewsGridCard = ({
-  story,
-  compact = false,
-  rowCard = false,
-  desktopRow = false,
-}) => (
-  <Link
-    to={createNewsStoryPath(story.slug)}
-    className={`hooks-news-card group block overflow-hidden rounded-2xl bg-white transition-all hover:border-[#bfdbfe] ${
-      rowCard && compact
-        ? desktopRow
-          ? "min-w-[76%] snap-start border border-white/15 bg-[#1f2631] sm:min-w-[15.5rem] sm:border-[#e5e7eb] sm:bg-white lg:min-w-[17rem] xl:min-w-[18rem]"
-          : "min-w-[76%] snap-start border border-white/15 bg-[#1f2631] sm:min-w-0 sm:border-[#e5e7eb] sm:bg-white"
-        : rowCard
-          ? desktopRow
-            ? "min-w-[84%] snap-start sm:min-w-[15.5rem] lg:min-w-[17rem] xl:min-w-[18rem]"
-            : "min-w-[84%] snap-start sm:min-w-0"
-          : ""
-    }`}
-  >
-    <div className="p-3 sm:p-4">
-      <StoryImage
-        story={story}
-        className={
-          rowCard
-            ? "aspect-[16/9] w-full rounded-2xl sm:aspect-[4/3]"
-            : compact
-              ? "aspect-[16/10] w-full rounded-2xl"
-              : "aspect-[4/3] w-full rounded-2xl"
-        }
-      />
-      <div className="pt-3 sm:pt-4">
+function Byline({ story }) {
+  return (
+    <div className="mxn-byline">
+      {story.author && <span className="mxn-author">{story.author}</span>}
+      {story.readTime && <span className="mxn-duration"><FiClock aria-hidden="true" />{story.readTime}</span>}
+    </div>
+  );
+}
+
+function LayoutSwitch({ grid, setGrid }) {
+  return (
+    <div className="mxn-switch" role="group" aria-label="Story layout">
+      <button type="button" aria-label="Grid view" title="Grid view" aria-pressed={grid} onClick={() => setGrid(true)}>
+        <FiGrid aria-hidden="true" /><span>Grid</span>
+      </button>
+      <button type="button" aria-label="List view" title="List view" aria-pressed={!grid} onClick={() => setGrid(false)}>
+        <FiList aria-hidden="true" /><span>List</span>
+      </button>
+    </div>
+  );
+}
+
+function LeadStory({ story }) {
+  return (
+    <Link className="mxn-lead" id="top-news" to={createNewsStoryPath(story.slug)}>
+      <StoryImage story={story} lead />
+      <div className="mxn-lead-copy">
+        <div className="mxn-kicker"><FiZap aria-hidden="true" />Top story</div>
         <StoryMeta story={story} />
-        <h3
-          className={`mt-2 font-semibold leading-[1.35] text-[#20242b] transition-colors group-hover:text-[#2563eb] ${
-            compact
-              ? rowCard
-                ? "line-clamp-3 text-[14px] text-white sm:line-clamp-2 sm:text-[#20242b]"
-                : "line-clamp-2 text-[14px]"
-              : rowCard
-                ? "line-clamp-2 text-[16px]"
-                : "line-clamp-3 text-[16px]"
-          }`}
-        >
-          {story.title}
-        </h3>
-        {!compact ? (
-          <p className="mt-2 line-clamp-2 text-[13px] leading-6 text-[#667689]">
-            {story.summary}
-          </p>
-        ) : null}
+        <h2>{story.title}</h2>
+        <Byline story={story} />
       </div>
-    </div>
-  </Link>
-);
+    </Link>
+  );
+}
 
-const TopNewsSection = ({ stories = [] }) => {
-  const topStories = uniqueStoriesBySlug(stories).slice(0, 5);
-  const [leadStory, ...supportingStories] = topStories;
-
-  if (!leadStory) return null;
-
+function StoryCard({ story, grid, featured, number }) {
+  const Heading = number ? "h3" : "h2";
   return (
-    <section
-      id="top-news"
-      className="hooks-news-top"
-      aria-labelledby="hooks-top-news-title"
-    >
-      <SectionHeader
-        title="Top News"
-        eyebrow="Editor selection"
-        actionLabel="View all news"
-      />
-
-      <div className="hooks-news-top__layout">
-        <Link
-          to={createNewsStoryPath(leadStory.slug)}
-          className="hooks-news-top__lead group"
-        >
-          <StoryImage
-            story={leadStory}
-            className="hooks-news-top__lead-image"
-          />
-          <div className="hooks-news-top__lead-overlay" aria-hidden="true" />
-
-          <div className="hooks-news-top__lead-content">
-            <div className="hooks-news-top__lead-meta">
-              <span className="hooks-news-top__badge">
-                <FaBolt className="h-3.5 w-3.5" aria-hidden="true" />
-                Lead story
-              </span>
-              <time>{formatStoryDate(leadStory)}</time>
-            </div>
-
-            <h3>{leadStory.title}</h3>
-
-            {leadStory.summary ? <p>{leadStory.summary}</p> : null}
-
-            <div className="hooks-news-top__lead-footer">
-              <StoryAuthorLine story={leadStory} light />
-
-              <span className="hooks-news-top__read" aria-hidden="true">
-                <span>Read full story</span>
-                <span className="hooks-news-top__arrow">
-                  <FaArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </span>
-            </div>
-          </div>
-        </Link>
-
-        <div className="hooks-news-top__supporting">
-          {supportingStories.map((story, index) => (
-            <Link
-              key={story.slug}
-              to={createNewsStoryPath(story.slug)}
-              className="hooks-news-top__support-card group"
-            >
-              <StoryImage
-                story={story}
-                className="hooks-news-top__support-image"
-              />
-
-              <div className="hooks-news-top__support-copy">
-                <div className="hooks-news-top__support-meta">
-                  <span>{formatStoryLabel(story)}</span>
-                  <time>{formatStoryDate(story)}</time>
-                </div>
-
-                <h3>{story.title}</h3>
-
-                <div className="hooks-news-top__support-footer">
-                  <StoryAuthorLine story={story} compact />
-                  <span
-                    className="hooks-news-top__support-arrow"
-                    aria-hidden="true"
-                  >
-                    <FaArrowRight className="h-3 w-3" />
-                  </span>
-                </div>
-              </div>
-
-              <span className="hooks-news-top__index" aria-hidden="true">
-                {String(index + 2).padStart(2, "0")}
-              </span>
-            </Link>
-          ))}
-        </div>
+    <Link className="mxn-story" id={featured ? "top-news" : undefined} to={createNewsStoryPath(story.slug)}>
+      {number ? (
+        <span className="mxn-number" aria-hidden="true">{String(number).padStart(2, "0")}</span>
+      ) : (
+        <StoryImage story={story} lead={featured} />
+      )}
+      <div className="mxn-story-body">
+        {!number && <StoryMeta story={story} />}
+        <Heading title={story.title}>{story.title}</Heading>
+        {!grid && story.summary && <p>{story.summary}</p>}
+        {!grid && <Byline story={story} />}
       </div>
+    </Link>
+  );
+}
+
+function StoryFeed({ lead, stories, topic, query, reset, grid }) {
+  // Keep reading order and the number of loaded articles stable across layouts.
+  const edition = lead && stories.length >= EDITION_COUNT;
+  const [count, setCount] = useState(edition ? EDITION_COUNT + PAGE_SIZE / 2 : PAGE_SIZE);
+  const showEdition = grid && edition;
+  return (
+    <section className="mxn-feed" id="latest" aria-label={topic || "Latest stories"}>
+      {query && (
+        <p className="mxn-results" role="status">
+          {stories.length} {stories.length === 1 ? "result" : "results"} for “{query}”{topic && ` in ${topic}`}
+        </p>
+      )}
+      {stories.length || lead ? (
+        <>
+          {showEdition && (
+            <div className="mxn-edition">
+              <LeadStory story={lead} />
+              <div className="mxn-secondary">
+                {stories.slice(0, SECONDARY_COUNT).map((story) => (
+                  <StoryCard key={story.slug} story={story} grid />
+                ))}
+              </div>
+              <section className="mxn-brief" aria-label="In brief">
+                <h2>In brief</h2>
+                {stories.slice(SECONDARY_COUNT, EDITION_COUNT).map((story, index) => (
+                  <StoryCard key={story.slug} story={story} grid number={index + 1} />
+                ))}
+              </section>
+            </div>
+          )}
+          {showEdition && stories.length > EDITION_COUNT && <h2 className="mxn-section-title">More stories</h2>}
+          <div className={`mxn-stories ${grid ? "is-grid" : "is-list"}`}>
+            {lead && !showEdition && <StoryCard story={lead} grid={grid} featured />}
+            {stories.slice(showEdition ? EDITION_COUNT : 0, count).map((story) => (
+              <StoryCard key={story.slug} story={story} grid={grid} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="mxn-empty">
+          <p>Try another keyword or browse all news.</p>
+          <button type="button" onClick={reset}>Show all news</button>
+        </div>
+      )}
+      {stories.length > count && (
+        <button type="button" className="mxn-more" onClick={() => setCount((value) => value + PAGE_SIZE)}>
+          Load more stories <FiChevronDown aria-hidden="true" />
+        </button>
+      )}
     </section>
   );
-};
+}
 
-const RecentStoryCard = ({ story, desktopRow = false }) => (
-  <Link
-    to={createNewsStoryPath(story.slug)}
-    className={`hooks-news-recent-card group grid grid-cols-[92px_minmax(0,1fr)] gap-3 bg-white py-3 first:pt-0 last:pb-0 sm:block sm:overflow-hidden sm:rounded-xl sm:p-3 sm:transition-colors sm:hover:bg-[#f8fbff] ${
-      desktopRow ? "sm:min-w-[15.5rem] lg:min-w-[17rem] xl:min-w-[18rem]" : ""
-    }`}
-  >
-    <StoryImage
-      story={story}
-      className="aspect-square w-full rounded-md sm:aspect-[4/3] sm:rounded-xl"
-    />
-    <div className="min-w-0 sm:px-1 sm:pb-1 sm:pt-4">
-      <StoryMeta story={story} />
-      <h3 className="mt-1 line-clamp-3 text-[14px] font-semibold leading-5 text-[#20242b] transition-colors group-hover:text-[#2563eb] sm:mt-2 sm:text-[16px] sm:leading-[1.35]">
-        {story.title}
-      </h3>
-      <p className="mt-2 hidden text-[13px] leading-6 text-[#667689] sm:line-clamp-2">
-        {story.summary}
-      </p>
-    </div>
-  </Link>
-);
-
-const SpotlightList = ({ stories = [] }) => (
-  <section className="hooks-news-spotlight" aria-label="Editor picks">
-    <div className="hooks-news-spotlight__list">
-      {stories.slice(0, 1).map((story) => (
-        <Link
-          key={story.slug}
-          to={createNewsStoryPath(story.slug)}
-          className="hooks-news-spotlight__item group"
-        >
-          <StoryImage story={story} className="hooks-news-spotlight__image" />
-          <div className="hooks-news-spotlight__content">
-            <p className="hooks-news-spotlight__label">
-              {story.brandName || story.label || "Launch"}
-            </p>
-            <h3>{story.title}</h3>
-            <StoryAuthorLine story={story} compact />
-          </div>
-          <FaBookmark
-            className="hooks-news-spotlight__bookmark"
-            aria-hidden="true"
-          />
+function StoryIndex({ id, title, stories, icon }) {
+  if (!stories.length) return null;
+  return (
+    <section id={id} className="mxn-index">
+      <h2>{icon}{title}</h2>
+      {stories.map((story) => (
+        <Link key={story.slug} to={createNewsStoryPath(story.slug)}>
+          <time dateTime={story.publishedIso}>{story.publishedAt}</time>
+          <h3>{story.title}</h3>
         </Link>
       ))}
-    </div>
-  </section>
-);
-
-const getLatestStoryPill = (story) =>
-  story?.brandName || story?.productName || story?.label || "News";
-
-const LatestNewsTimeline = ({ stories = [] }) => {
-  if (!stories.length) return null;
-
-  return (
-    <section
-      id="latest"
-      className="hooks-news-latest hooks-news-latest--stream min-w-0"
-    >
-      <SectionHeader
-        title="Latest News"
-        eyebrow="Just published"
-        actionLabel="Browse news"
-      />
-
-      <div className="hooks-news-latest__list">
-        {stories.map((story, index) => {
-          const hasImage = hasStoryPhoto(story);
-
-          return (
-            <Link
-              key={story.slug}
-              to={createNewsStoryPath(story.slug)}
-              className={`hooks-news-latest__item group ${
-                hasImage ? "" : "is-without-image"
-              }`}
-            >
-              <span className="hooks-news-latest__number" aria-hidden="true">
-                <b>{String(index + 1).padStart(2, "0")}</b>
-              </span>
-
-              <div className="hooks-news-latest__copy">
-                <div className="hooks-news-latest__meta">
-                  <span>{getLatestStoryPill(story)}</span>
-                  <time>
-                    <FaClock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    {formatStoryDate(story)}
-                  </time>
-                </div>
-
-                <h3>{story.title}</h3>
-
-                {story.summary ? <p>{story.summary}</p> : null}
-              </div>
-
-              {hasImage ? (
-                <StoryImage
-                  story={story}
-                  className="hooks-news-latest__image"
-                />
-              ) : null}
-
-              <span className="hooks-news-latest__arrow" aria-hidden="true">
-                <span>Read</span>
-                <FaArrowRight className="h-3 w-3" />
-              </span>
-            </Link>
-          );
-        })}
-      </div>
     </section>
   );
-};
+}
 
-const SectionHeader = ({
-  title,
-  eyebrow,
-  actionLabel = "More News",
-  showAction = true,
-  dark = false,
-  singleRow = false,
-}) => (
-  <div className={`hooks-news-section-head ${dark ? "is-dark" : ""}`}>
-    <div className="hooks-news-section-head__copy">
-      {eyebrow ? <p>{eyebrow}</p> : null}
-      <h2 id={title === "Top News" ? "hooks-top-news-title" : undefined}>
-        {title}
-      </h2>
-    </div>
-
-    <div className="hooks-news-section-head__actions">
-      {singleRow ? (
-        <span className="hooks-news-section-head__swipe">Swipe</span>
-      ) : null}
-      {showAction ? (
-        <Link to="/news" className="hooks-news-section-head__link">
-          {actionLabel}
-          <FaArrowRight aria-hidden="true" />
-        </Link>
-      ) : null}
-    </div>
-  </div>
-);
-
-const StorySection = ({
-  sectionId,
-  title,
-  eyebrow,
-  stories = [],
-  dark = false,
-  singleRow = false,
-  desktopSingleRow = false,
-  hideOnMobile = false,
-  compactMobile = false,
-}) => {
-  const hasStories = stories.length > 0;
-  const railRef = useRef(null);
-  const [isRailDragging, setIsRailDragging] = useState(false);
-  const dragStateRef = useRef({
-    active: false,
-    moved: false,
-    startX: 0,
-    scrollLeft: 0,
-  });
-
-  const isMouseDraggableRow = singleRow && desktopSingleRow;
-
-  const stopRailDrag = () => {
-    dragStateRef.current.active = false;
-    setIsRailDragging(false);
+function NewsFront({ stories, loading, error, route }) {
+  const { state } = useLocation();
+  const [topic, setTopic] = useState(null);
+  const [search, setSearch] = useState(() =>
+    typeof state?.newsSearch === "string" ? state.newsSearch : "",
+  );
+  const [grid, setGrid] = useState(true);
+  const query = search.trim();
+  const { recent, topics } = useMemo(() => prepareNews(stories), [stories]);
+  const { lead, feed, launches, guides, reviews } = useMemo(
+    () => selectNews(recent, topic, query),
+    [recent, topic, query],
+  );
+  const hasIndex = launches.length || guides.length || reviews.length;
+  const reset = () => {
+    setTopic(null);
+    setSearch("");
   };
-
-  const handleRailMouseDown = (event) => {
-    if (!isMouseDraggableRow) return;
-
-    const rail = railRef.current;
-    if (!rail) return;
-
-    event.preventDefault();
-    dragStateRef.current = {
-      active: true,
-      moved: false,
-      startX: event.pageX,
-      scrollLeft: rail.scrollLeft,
-    };
-    setIsRailDragging(true);
-  };
-
-  const handleRailMouseMove = (event) => {
-    if (!isMouseDraggableRow || !dragStateRef.current.active) return;
-
-    const rail = railRef.current;
-    if (!rail) return;
-
-    const deltaX = event.pageX - dragStateRef.current.startX;
-    if (Math.abs(deltaX) > 6) {
-      dragStateRef.current.moved = true;
-      event.preventDefault();
-    }
-
-    rail.scrollLeft = dragStateRef.current.scrollLeft - deltaX;
-  };
-
-  const handleRailClickCapture = (event) => {
-    if (!dragStateRef.current.moved) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    dragStateRef.current.moved = false;
-  };
-
-  if (!hasStories) return null;
 
   return (
-    <section
-      id={sectionId}
-      className={`hooks-news-story-section ${hideOnMobile ? "hidden sm:block" : ""} ${
-        dark ? "rounded-[24px] bg-[#2b3038] p-3 sm:p-5" : ""
-      }`}
-    >
-      <SectionHeader
-        title={title}
-        eyebrow={eyebrow}
-        dark={dark}
-        singleRow={singleRow && !compactMobile}
-      />
-      <div className={singleRow ? "relative" : ""}>
-        <div
-          ref={isMouseDraggableRow ? railRef : null}
-          onMouseDown={handleRailMouseDown}
-          onMouseMove={handleRailMouseMove}
-          onMouseUp={stopRailDrag}
-          onMouseLeave={stopRailDrag}
-          onClickCapture={handleRailClickCapture}
-          onDragStart={(event) => {
-            if (isMouseDraggableRow) event.preventDefault();
-          }}
-          className={
-            singleRow
-              ? desktopSingleRow
-                ? compactMobile
-                  ? `grid grid-cols-1 gap-0 sm:flex sm:gap-4 sm:overflow-x-auto sm:pb-2 sm:[scrollbar-width:none] sm:[&::-webkit-scrollbar]:hidden sm:select-none ${
-                      isRailDragging ? "sm:cursor-grabbing" : "sm:cursor-grab"
-                    }`
-                  : `-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:snap-none sm:gap-4 sm:px-0 sm:pb-2 sm:select-none ${
-                      isRailDragging ? "sm:cursor-grabbing" : "sm:cursor-grab"
-                    }`
-                : "-mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
-              : compactMobile
-                ? "grid grid-cols-1 gap-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-                : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          }
-        >
-          {stories.map((story) =>
-            compactMobile ? (
-              <RecentStoryCard
-                key={story.slug}
-                story={story}
-                desktopRow={desktopSingleRow}
-              />
-            ) : (
-              <NewsGridCard
-                key={story.slug}
-                story={story}
-                compact={dark}
-                rowCard={singleRow}
-                desktopRow={desktopSingleRow}
-              />
-            ),
-          )}
+    <div className="mxn-shell">
+      <div className="mxn-masthead">
+        <h1>{route?.title || "Tech News"}</h1>
+        <GooglePreferredSourceButton variant="news" className="mxn-google" />
+        <LayoutSwitch grid={grid} setGrid={setGrid} />
+        <div className="mxn-tools">
+          <div className="mxn-topics" role="group" aria-label="Filter news by topic">
+            <button type="button" aria-pressed={!topic && !query} onClick={reset}>All news</button>
+            {topics.map((item) => (
+              <button key={item.label} type="button" aria-pressed={topic === item} onClick={() => setTopic(item)}>
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="mxn-search">
+            <FiSearch aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search news"
+              placeholder={topic ? `Search ${topic.label}` : "Search news"}
+              value={search}
+              maxLength={100}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {search && (
+              <button type="button" aria-label="Clear news search" onClick={() => setSearch("")}>
+                <FiX aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
-        {singleRow && !compactMobile ? (
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute bottom-4 right-0 top-0 w-10 bg-gradient-to-l ${
-              dark ? "from-[#2b3038]" : "from-[#f7f8fb]"
-            } to-transparent sm:hidden`}
+      </div>
+      {route && <p className="mxn-description">{route.description}</p>}
+      {loading && !recent.length ? (
+        <div className="mxn-loading" role="status" aria-label="Loading news"><div /><div /></div>
+      ) : !recent.length ? (
+        <div className="mxn-empty" role="status">
+          <p>{error ? "We couldn’t load the news. Please try again." : "No stories have been published here yet."}</p>
+          {error ? (
+            <button type="button" onClick={() => window.location.reload()}>Try again</button>
+          ) : route && <Link to="/news">Browse all news</Link>}
+        </div>
+      ) : (
+        <>
+          <StoryFeed
+            key={`${topic?.label || ""}:${query}`}
+            lead={lead}
+            stories={feed}
+            topic={topic?.label}
+            query={query}
+            reset={reset}
+            grid={grid}
           />
-        ) : null}
-      </div>
-    </section>
+          {hasIndex ? (
+            <aside className="mxn-aside" aria-label="More news">
+              <StoryIndex id="launches" title="Launch tracker" icon={<FiCalendar aria-hidden="true" />} stories={launches} />
+              <StoryIndex id="reviews" title="Reviews" icon={<FiStar aria-hidden="true" />} stories={reviews} />
+              <StoryIndex id="guides" title="Guides" icon={<FiBookOpen aria-hidden="true" />} stories={guides} />
+            </aside>
+          ) : null}
+        </>
+      )}
+    </div>
   );
-};
-
-const SideList = ({ title, stories = [] }) => {
-  if (!stories.length) return null;
-
-  return (
-    <section className="hooks-news-side-panel--recent">
-      <div className="hooks-news-side-panel__head">
-        <div>
-          <span className="hooks-news-side-panel__eyebrow">News desk</span>
-          <h2>{title}</h2>
-        </div>
-        <FaChartLine aria-hidden="true" />
-      </div>
-
-      <div className="hooks-news-side-panel__list">
-        {stories.slice(0, 6).map((story, index) => {
-          const hasImage = hasStoryPhoto(story);
-
-          return (
-            <Link
-              key={story.slug}
-              to={createNewsStoryPath(story.slug)}
-              className={`hooks-news-side-story group ${
-                hasImage ? "" : "is-without-image"
-              }`}
-            >
-              <span className="hooks-news-side-story__number">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="hooks-news-side-story__copy">
-                <h3>{story.title}</h3>
-                <p>
-                  <span>{story.brandName || formatStoryLabel(story)}</span>
-                  <time>{formatStoryDate(story)}</time>
-                </p>
-              </div>
-              {hasImage ? (
-                <StoryImage
-                  story={story}
-                  className="hooks-news-side-story__image"
-                />
-              ) : null}
-            </Link>
-          );
-        })}
-      </div>
-
-      <Link to="/news" className="hooks-news-side-panel__footer">
-        View all stories
-        <FaArrowRight aria-hidden="true" />
-      </Link>
-    </section>
-  );
-};
-
-const LatestLaunches = ({ stories = [] }) => {
-  if (!stories.length) return null;
-
-  return (
-    <section className=" hooks-news-side-panel--launches">
-      <div className="hooks-news-side-panel__head">
-        <div>
-          <span className="hooks-news-side-panel__eyebrow">Product radar</span>
-          <h2>Latest Launches</h2>
-        </div>
-        <FaRocket aria-hidden="true" />
-      </div>
-
-      <div className="hooks-news-launch-list">
-        {stories.slice(0, 6).map((story) => {
-          const hasImage = hasStoryPhoto(story);
-
-          return (
-            <Link
-              key={story.slug}
-              to={createNewsStoryPath(story.slug)}
-              className={`hooks-news-launch-item group ${
-                hasImage ? "" : "is-without-image"
-              }`}
-            >
-              {hasImage ? (
-                <StoryImage
-                  story={story}
-                  className="hooks-news-launch-item__image"
-                />
-              ) : null}
-              <div className="hooks-news-launch-item__copy">
-                <span>{story.brandName || story.label || "Launch"}</span>
-                <h3>{story.productName || story.title}</h3>
-                <time>{formatStoryDate(story)}</time>
-              </div>
-              <FaChevronRight aria-hidden="true" />
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
-};
-
-const LoadingGrid = () => (
-  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {Array.from({ length: 9 }).map((_, index) => (
-      <div
-        key={index}
-        className="animate-pulse overflow-hidden border border-[#e5e7eb] bg-white"
-      >
-        <div className="aspect-[4/3] rounded-2xl bg-[#e9eef5]" />
-        <div className="space-y-3 p-4">
-          <div className="h-3 w-20 bg-[#e9eef5]" />
-          <div className="h-4 w-full bg-[#e9eef5]" />
-          <div className="h-4 w-3/4 bg-[#e9eef5]" />
-        </div>
-      </div>
-    ))}
-  </div>
-);
+}
 
 const NewsArticlesPage = () => {
   const { slug = "", "*": newsRouteTail = "" } = useParams();
@@ -1480,32 +682,7 @@ const NewsArticlesPage = () => {
   );
   const deviceContext = useDevice({ resources: ["brands"] });
   const storySchemaItems = useStoryListSchemaItems(routedStories);
-  const layout = useMemo(() => buildNewsLayout(routedStories), [routedStories]);
   const featuredBrands = deviceContext?.brands || [];
-  const isMobileLayout = useIsNewsMobileLayout();
-  const display = useMemo(
-    () => ({
-      spotlight: layout.spotlight.slice(0, 2),
-      topNews: layout.topNews.slice(0, isMobileLayout ? 5 : 9),
-      reviews: layout.reviews.slice(0, isMobileLayout ? 2 : 4),
-      guides: layout.guides.slice(0, isMobileLayout ? 2 : 6),
-      launches: layout.launches.slice(0, isMobileLayout ? 2 : 6),
-      latest: layout.latest.slice(0, isMobileLayout ? 5 : 12),
-      trendingSide: layout.trending.slice(0, isMobileLayout ? 3 : 5),
-      recentSide: layout.latest.slice(0, isMobileLayout ? 3 : 6),
-      launchSide: layout.launches.slice(0, isMobileLayout ? 3 : 6),
-    }),
-    [isMobileLayout, layout],
-  );
-  const heroCarouselStories = useMemo(
-    () =>
-      buildWeightedHeroStories({
-        latest: layout.latest,
-        pinned: layout.pinned,
-        fallback: [layout.hero, ...layout.topNews],
-      }),
-    [layout],
-  );
   const pageTitle = getNewsPageTitle(taxonomyRoute);
   const pageDescription = getNewsPageDescription(taxonomyRoute);
 
@@ -1555,83 +732,15 @@ const NewsArticlesPage = () => {
         schema={pageSchema}
       />
 
-      <main className="hooks-news-page overflow-x-hidden bg-[linear-gradient(180deg,#ffffff_0%,#f7f9fd_40%,#f3f6fa_100%)] text-[#111827]">
-        <NewsHero
-          title={taxonomyRoute?.title || "Technology news with buying context"}
-          description={
-            taxonomyRoute?.description ||
-            "Expert analysis on product launches, industry moves, and innovations that help you buy smarter."
-          }
-          leadStory={
-            heroCarouselStories.find(hasStoryPhoto) ||
-            layout.latest.find(hasStoryPhoto)
-          }
+      <main className="mxn-page">
+        <NewsFront
+          key={taxonomyRoute?.slug || "all"}
+          stories={routedStories}
+          loading={loading}
+          error={error}
+          route={taxonomyRoute}
         />
-
-        <div className="hooks-news-shell mx-auto max-w-[1280px] px-4 pb-5 sm:px-6 sm:pb-10 lg:px-8">
-          {error ? (
-            <div className="mb-6 rounded-2xl border border-[#bfdbfe] bg-[#eff6ff] p-4 text-sm text-[#1d4ed8]">
-              {error}
-            </div>
-          ) : null}
-
-          {loading && !stories.length ? (
-            <LoadingGrid />
-          ) : taxonomyRoute && !routedStories.length ? (
-            <div className="rounded-[28px] border border-[#dbe5f2] bg-white p-8 text-center shadow-[0_18px_55px_rgba(15,23,42,0.06)]">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#7c3aed]">
-                Route is ready
-              </p>
-              <h2 className="mt-2 text-2xl font-black tracking-[-0.04em] text-[#111827]">
-                No published stories in {taxonomyRoute.title} yet
-              </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#64748b]">
-                Publish a story with this category or matching tags, and it will
-                automatically appear on this route.
-              </p>
-              <Link
-                to="/news"
-                className="mt-5 inline-flex rounded-full bg-[#111827] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#2563eb]"
-              >
-                Browse all news
-              </Link>
-            </div>
-          ) : (
-            <div className="min-w-0 space-y-8 sm:space-y-10">
-              <div className="hooks-news-content-layout grid min-w-0 gap-7 xl:grid-cols-[minmax(0,1fr)_310px] xl:items-start">
-                <div className="min-w-0 space-y-7 sm:space-y-9">
-                  <TopNewsSection stories={display.topNews} />
-
-                  <StorySection
-                    sectionId="reviews"
-                    title="Reviews"
-                    eyebrow="Hands-on"
-                    stories={display.reviews}
-                  />
-
-                  <StorySection
-                    sectionId="guides"
-                    title="Guides & Features"
-                    eyebrow="Guides & Context"
-                    stories={display.guides}
-                  />
-
-                  <LatestNewsTimeline stories={display.latest} />
-                </div>
-
-                <aside className=" min-w-0 space-y-5 xl:sticky xl:top-6">
-                  <div className="hooks-news-preferred-source">
-                    <GooglePreferredSourceButton panel compact />
-                  </div>
-                  <SideList title="Recent" stories={display.recentSide} />
-                  <LatestLaunches stories={display.launchSide} />
-                </aside>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <NewsPhoneBrowse brands={featuredBrands} className="pb-8" />
+        <NewsPhoneBrowse compact brands={featuredBrands} className="pb-8" />
       </main>
     </>
   );

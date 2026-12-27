@@ -3,6 +3,7 @@ import { buildApiUrl } from "../../utils/apiUrl";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
 import { parseSearchIntent } from "../../utils/searchQuery";
+import { buildCanonicalComparePathFromDevices, compareRoutes } from "../../utils/compareRoutes";
 import { buildPublicSmartphoneBrandPath, buildPublicSmartphoneFilterPath } from "../../utils/smartphoneListingRoutes";
 import { resolveSmartphoneBadgeScore } from "../../utils/smartphoneBadgeScore";
 import { selectPhoneBrands } from "../../utils/smartphoneDiscovery";
@@ -10,7 +11,7 @@ import {
   formatPrice, normalizeHomeProduct, normalizeComparison, productRowsFromPayload, safeText, uniqueProducts,
 } from "./homeData";
 
-function useCatalogFeed(path) {
+export function useCatalogFeed(path) {
   const url = buildApiUrl(path);
   const [data, setData] = useState(() => readPreloadedApiResponse(url));
   const [loading, setLoading] = useState(!data);
@@ -124,7 +125,7 @@ export function priceDifference(left, right) {
   return difference === 0 ? "Same price" : formatPrice(difference) + " apart";
 }
 
-export function phonePairs(comparisons, phones) {
+export function phonePairs(comparisons, phones, isPublished = compareRoutes.isPublished) {
   const byId = new Map(phones.filter((phone) => phone.canCompare).map((phone) => [phone.id, phone]));
   const pairs = [];
   const used = new Set();
@@ -135,7 +136,7 @@ export function phonePairs(comparisons, phones) {
     const right = byId.get(pair.rightId);
     if (!left || !right || left.id === right.id) continue;
     const key = [left.id, right.id].sort().join("-");
-    if (used.has(key)) continue;
+    if (used.has(key) || !isPublished(buildCanonicalComparePathFromDevices({ devices: [left, right] }))) continue;
     used.add(key);
     pairs.push([left, right]);
   }

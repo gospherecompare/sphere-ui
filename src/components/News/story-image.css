@@ -1,0 +1,32 @@
+.mxn-image {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  isolation: isolate;
+  background: #edf3ff;
+}
+.mxn-image img, .mxn-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mxn-image.has-photo img { transition: transform .28s; }
+.mxn-art {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 92% 0%, #539aff, transparent 70%), #12389d;
+  color: white;
+}
+.mxn-art-network { background: radial-gradient(ellipse at 90% 10%, #23cfbf, transparent 80%), #014c70; }
+.mxn-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle at 50% 55%, transparent 0 10%, #ffffff22 10.5%, transparent 11%);
+}
+.mxn-art svg { width: 29%; height: 42%; }
+.mxn-art .mxn-sim { width: 100%; height: 100%; }

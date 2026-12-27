@@ -79,33 +79,13 @@ import { buildDeviceSeoKeywords } from "../../utils/seoKeywordBuilder";
 import { toCanonicalPageUrl } from "../../utils/publicUrl";
 import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
 import { RelatedSmartphones, SmartphoneBrowsing } from "../ui/SmartphoneDiscovery";
-import { indexPhones } from "../../utils/smartphoneDiscovery";
+import { indexPhones, RECENT_STORAGE_KEY } from "../../utils/smartphoneDiscovery";
+import { MobilesXIcon } from "../ui/MobileX";
 import DetailPageNavigator from "../ui/DetailPageNavigator";
 import { SMARTPHONE_FEATURE_CATALOG } from "../../utils/smartphonePopularFeatures";
 
-const MobilesXScoreLogo = ({ className }) => (
-  <svg
-    viewBox="0 0 874 420"
-    className={className}
-    preserveAspectRatio="xMidYMid meet"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    role="img"
-    aria-label="MobilesX"
-  >
-    <path
-      fill="#111318"
-      d="M0 419H99L101 142L288 327L471 145L400 75L288 185L101 0H0V419Z"
-    />
-    <path fill="#111318" d="M365 0L568 202L357 419H476L689 202L488 0H365Z" />
-    <path fill="#2563EB" d="M868 0H746L639 117L700 179L868 0Z" />
-    <path fill="#2563EB" d="M631 298L746 420H874L694 235L631 298Z" />
-  </svg>
-);
-
 const SMARTPHONE_SEO_SUFFIX = "-price-in-india";
 const SMARTPHONE_SEO_SUFFIX_ALIAS = "-price-in-indi";
-const RECENT_STORAGE_KEY = "hooks_recent_smartphones_v1";
 const MAX_RECENT_ITEMS = 12;
 const SITE_ORIGIN = "https://mobilesx.in";
 const LINKED_NEWS_LIMIT = 3;
@@ -1772,7 +1752,7 @@ const MobileDetailCard = () => {
       className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-xl bg-blue-50 px-3 text-blue-700"
       aria-label={`Spec score ${headerSpecScoreValue} out of 100`}
     >
-      <MobilesXScoreLogo className="h-7 w-7" />
+      <MobilesXIcon className="h-6 w-6" />
       <span className="flex items-baseline">
         <strong className="text-xl font-bold leading-none">{headerSpecScoreValue}</strong>
         <small className="ml-0.5 text-[11px] font-semibold text-slate-500">/100</small>
@@ -2310,9 +2290,6 @@ const MobileDetailCard = () => {
           rightId: otherId,
           type: "smartphone",
         }),
-        {
-          state: { initialProduct: mobileData },
-        },
       );
     },
     [navigate, currentProductId, mobileData, compareDisabled],

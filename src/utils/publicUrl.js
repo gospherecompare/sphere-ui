@@ -75,6 +75,22 @@ export const toCanonicalPageUrl = (
 // Keep the original public order where multiple URLs compare the same models.
 export const comparisonAliases = new Map([
   [
+    "/compare/vivo-v70-fe-and-realme-16-5g-comparison",
+    "/compare/realme-16-5g-and-vivo-v70-fe-comparison",
+  ],
+  [
+    "/compare/moto-g57-power-5g-and-realme-narzo-90x-comparison",
+    "/compare/realme-narzo-90x-and-moto-g57-power-5g-comparison",
+  ],
+  [
+    "/compare/vivo-y19s-5g-and-realme-narzo-90x-comparison",
+    "/compare/realme-narzo-90x-and-vivo-y19s-5g-comparison",
+  ],
+  [
+    "/compare/redmi-note-15-5g-and-redmi-note-15-pro-5g-comparison",
+    "/compare/redmi-note-15-pro-5g-and-redmi-note-15-5g-comparison",
+  ],
+  [
     "/compare/redmi-15c-5g-and-redmi-15-5g-comparison",
     "/compare/redmi-15-5g-and-redmi-15c-5g-comparison",
   ],
@@ -90,9 +106,19 @@ export const comparisonAliases = new Map([
 
 // The shared catalog also serves a site mounted under /tech.
 export const siteComparisonPath = (value) => {
-  const path = toCanonicalPagePath(value).replace(/^\/tech\/compare(?=\/|$)/, "/compare");
+  const path = toCanonicalPagePath(value)
+    .replace(/^\/tech\/compare(?=\/|$)/, "/compare")
+    .replace(/^\/compare\/([a-z0-9-]+)-vs-([a-z0-9-]+)$/, "/compare/$1-and-$2-comparison");
   return comparisonAliases.get(path) || path;
 };
+
+// Device order is a display preference, not a different comparison.
+export function comparisonKey(path) {
+  const slug = path.match(/^\/compare\/([a-z0-9-]+)-comparison$/)?.[1];
+  const parts = slug?.split("-and-") || [];
+  return parts.length >= 2 && parts.length <= 4 && parts.every(Boolean) &&
+    new Set(parts).size === parts.length ? parts.sort().join("/") : "";
+}
 
 // Older TV links include a size that is now stored on the variant.
 export const tvSizeVariant = (slug, baseSlug, variants) => {

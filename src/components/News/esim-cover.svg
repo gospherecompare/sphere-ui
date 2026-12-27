@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 414" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="960" y2="414" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#051c56"/><stop offset=".48" stop-color="#094acc"/><stop offset="1" stop-color="#04d7da"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".75" y2="1">
+      <stop stop-color="#80ffff"/><stop offset=".5" stop-color="#00acff"/><stop offset="1" stop-color="#0638bd"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2=".6">
+      <stop stop-color="#183978"/><stop offset=".2" stop-color="#e0f5ff"/><stop offset=".6" stop-color="#4674b1"/><stop offset=".86" stop-color="#dbf4ff"/><stop offset="1" stop-color="#284781"/>
+    </linearGradient>
+    <linearGradient id="chip" x2="1" y2="1">
+      <stop stop-color="#ffb026"/><stop offset=".45" stop-color="#fff19f"/><stop offset="1" stop-color="#ff9914"/>
+    </linearGradient>
+    <linearGradient id="card" x2=".5" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#c5e9ff"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#a1f2ff" opacity=".3"/></pattern>
+    <path id="sim" d="M28 0h101q7 0 12 5l54 54q5 5 5 12v157q0 28-28 28H28q-28 0-28-28V28Q0 0 28 0Z"/>
+    <clipPath id="screen"><rect x="11" y="11" width="235" height="478" rx="33"/></clipPath>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H960V414H0z"/>
+  <path fill="url(#grid)" d="M0 0H960V414H0z"/>
+  <g stroke="#9ffaff" opacity=".26">
+    <circle cx="483" cy="210" r="240"/><circle cx="483" cy="210" r="307"/>
+    <circle cx="483" cy="210" r="382"/><circle cx="483" cy="210" r="450"/>
+    <path d="M0 238h74l58-58h96m-228 90h94l59-59h90M960 160H838l-68 68h-88m278-36H854l-68 68h-80" stroke-width="2"/>
+  </g>
+  <g fill="#9efbff">
+    <circle cx="101" cy="210" r="5"/><circle cx="838" cy="160" r="5"/><circle cx="165" cy="422" r="7"/><circle cx="898" cy="192" r="4"/><circle cx="223" cy="47" r="4"/>
+  </g>
+  <g transform="translate(543 34) rotate(13 128 250)">
+    <rect x="-7" y="1" width="260" height="500" rx="46" fill="url(#edge)"/>
+    <rect width="257" height="500" rx="44" fill="#04142e" stroke="#bbdcff" stroke-width="2"/>
+    <g clip-path="url(#screen)">
+      <path fill="url(#glass)" d="M0 0h257v500H0z"/>
+      <circle cx="-19" cy="295" r="193" fill="#0233bd"/>
+      <circle cx="227" cy="301" r="170" fill="url(#glass)"/>
+      <circle cx="254" cy="369" r="154" fill="#002b95"/>
+      <path d="M0 0H257L0 340z" fill="#fff" opacity=".12"/>
+    </g>
+    <rect x="86" y="21" width="85" height="23" rx="11.5" fill="#04142e"/>
+    <circle cx="156" cy="32" r="5" fill="#1b3262"/>
+    <g fill="#041d57"><rect x="188" y="32" width="4" height="6" rx="1"/><rect x="194" y="29" width="4" height="9" rx="1"/><rect x="200" y="26" width="4" height="12" rx="1"/><rect x="210" y="28" width="18" height="10" rx="3"/></g>
+    <g stroke="white" stroke-width="11" stroke-linecap="round">
+      <path d="M64 183q64-64 128 0m-105 23q41-41 82 0m-60 22q19-18 38 0"/>
+      <circle cx="128" cy="248" r="2"/>
+    </g>
+  </g>
+  <path d="M379 258c79 98 112 80 194 25" stroke="#c0ffff" stroke-width="3" stroke-dasharray="6 10" stroke-linecap="round"/>
+  <circle cx="573" cy="283" r="6" fill="white"/>
+  <g transform="translate(222 80) rotate(-14 100 130)">
+    <use href="#sim" x="-9" y="8" fill="#69bdff"/>
+    <use href="#sim" fill="url(#card)" stroke="#fff" stroke-width="3"/>
+    <text x="94" y="94" font-family="Arial,sans-serif" font-size="52" font-weight="700" text-anchor="middle" letter-spacing="-2" fill="#082d78">eSIM</text>
+    <g stroke="#bb7217" stroke-width="2.5">
+      <rect x="36" y="121" width="128" height="101" rx="18" fill="url(#chip)"/>
+      <path d="M36 154h34l12-12v-21m82 33h-34l-12-12v-21M36 189h34l12 12v21m82-33h-34l-12 12v21m-48-68v35m60-35v35"/>
+    </g>
+  </g>
+  <path d="M413 98q25 5 32 31m-27-61q46 9 57 55m-52-85q67 12 82 78" stroke="#95ffff" stroke-linecap="round" stroke-width="10"/>
+</svg>

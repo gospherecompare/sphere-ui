@@ -1,4 +1,4 @@
-import { toCanonicalPageUrl, tvSizeVariant } from "../src/utils/publicUrl.js";
+import { comparisonKey, toCanonicalPageUrl, tvSizeVariant } from "../src/utils/publicUrl.js";
 import { createBreadcrumbSchema, createProductSchema, createWebPageSchema } from "../src/utils/schemaGenerators.js";
 
 const money = new Intl.NumberFormat("en-IN", {
@@ -55,6 +55,19 @@ export function phoneSpecs(row, storage) {
 }
 
 // A retained comparison must map in full to distinct published smartphones.
+// Earlier paths win so a ranking change never reverses an existing canonical.
+export function planComparisonRoutes(paths, products) {
+  const preferred = new Map();
+  const aliases = new Map();
+  for (const path of paths) {
+    const key = comparisonKey(path);
+    if (!key || !comparisonPhones(path, products).length) continue;
+    if (!preferred.has(key)) preferred.set(key, path);
+    else if (preferred.get(key) !== path) aliases.set(path, preferred.get(key));
+  }
+  return { paths: [...preferred.values()], aliases };
+}
+
 // Never infer a different model from a partial match or truncate a long slug.
 export function comparisonPhones(path, products) {
   const slug = path.match(/^\/compare\/([a-z0-9-]+)-comparison$/)?.[1];

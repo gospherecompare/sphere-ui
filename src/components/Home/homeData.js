@@ -79,7 +79,7 @@ const variantsFor = (item = {}) => {
   return parseArray(item.variants || item.variants_json);
 };
 
-const lowestPriceFor = (item = {}) => {
+export const lowestPriceFor = (item = {}) => {
   const prices = [
     toNumber(item.lowestPrice),
     toNumber(item.lowest_price),

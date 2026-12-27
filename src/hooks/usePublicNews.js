@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { readPreloadedApiResponse } from "../utils/preloadedApi";
 import { toCanonicalPagePath } from "../utils/publicUrl";
-import { buildApiUrl } from "../utils/apiUrl";
+import { buildApiUrl, NEWS_API_BASE_URL } from "../utils/apiUrl";
 import { fetchPublicJson } from "../utils/publicJsonRequest";
 
 const DEFAULT_STORY_IMAGE = "/mobilex-favicon.svg";
@@ -1094,11 +1094,11 @@ const buildNewsFeedEndpoint = ({
     params.set("productId", String(productId));
   }
   if (safeText(productType)) params.set("productType", safeText(productType));
-  return buildApiUrl(`/public/blogs?${params.toString()}`);
+  return buildApiUrl(`/public/blogs?${params.toString()}`, NEWS_API_BASE_URL);
 };
 
 const buildNewsStoryEndpoint = (slug = "") =>
-  buildApiUrl(`/public/blogs/${encodeURIComponent(safeText(slug))}`);
+  buildApiUrl(`/public/blogs/${encodeURIComponent(safeText(slug))}`, NEWS_API_BASE_URL);
 
 const normalizeStoriesFromPayload = (payload) =>
   Array.isArray(payload?.blogs)

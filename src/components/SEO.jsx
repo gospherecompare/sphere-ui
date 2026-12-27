@@ -98,6 +98,7 @@ const SEO = ({
   twitterCreator = "",
   schema = null,
   schemaType = null,
+  replacePrerenderSchema = false,
   children = null,
 }) => {
   const { pathname } = useLocation();
@@ -112,8 +113,8 @@ const SEO = ({
     [title],
   );
   const hasStaticSchema = React.useMemo(
-    () => hasMatchingPrerenderSchema(canonicalUrl),
-    [canonicalUrl],
+    () => !replacePrerenderSchema && hasMatchingPrerenderSchema(canonicalUrl),
+    [canonicalUrl, replacePrerenderSchema],
   );
 
   React.useEffect(() => {
@@ -121,13 +122,13 @@ const SEO = ({
 
     document.querySelectorAll(PRERENDER_SCHEMA_SELECTOR).forEach((node) => {
       const schemaUrl = node.getAttribute("data-hooks-prerender-canonical");
-      if (schemaUrl && schemaUrl !== canonicalUrl) {
+      if (replacePrerenderSchema || (schemaUrl && schemaUrl !== canonicalUrl)) {
         node.remove();
       }
     });
 
     return undefined;
-  }, [canonicalUrl]);
+  }, [canonicalUrl, replacePrerenderSchema]);
 
   const imageInput = React.useMemo(() => {
     if (!image || typeof image !== "object" || Array.isArray(image))

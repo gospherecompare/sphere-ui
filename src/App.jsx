@@ -202,6 +202,11 @@ function App() {
     );
   };
 
+  const SmartphoneFeedRedirect = ({ pathname }) => {
+    const { search, hash } = useLocation();
+    return <Navigate to={{ pathname, search, hash }} replace />;
+  };
+
   const SmartphoneListingOrderRedirect = () => {
     const { brandSlug = "", featureSlug = "" } = useParams();
     const location = useLocation();
@@ -243,9 +248,6 @@ function App() {
         <Header />
 
         <ScrollToTop />
-        <aside className="hidden xl:block absolute right-45 top-20 h-40 z-30 w-[170px]">
-          {/* BannerSlot disabled (incomplete). */}
-        </aside>
         <React.Suspense fallback={<ProductFallback routePending />}>
           <RouteBreadcrumbs />
           <Routes>
@@ -258,7 +260,6 @@ function App() {
             <Route path="/brand/:slug" element={<BrandLandingRedirect />} />
             <Route path="/smartphones" element={<Smartphones />} />
             <Route path={PHONE_FINDER_PATH} element={<PhoneFinderPage />} />
-            <Route path="/phonefinder" element={<Navigate to={PHONE_FINDER_PATH} replace />} />
             <Route
               path="/smartphones/feature/:featureSlug/brand/:brandSlug"
               element={<SmartphoneListingOrderRedirect />}
@@ -281,11 +282,11 @@ function App() {
             />
             <Route
               path="/smartphones/latest"
-              element={<Navigate to="/smartphones/filter/new" replace />}
+              element={<SmartphoneFeedRedirect pathname="/smartphones/filter/new" />}
             />
             <Route
               path="/smartphones/top"
-              element={<Navigate to="/trending/smartphones" replace />}
+              element={<SmartphoneFeedRedirect pathname="/trending/smartphones" />}
             />
             <Route
               path="/smartphones/upcoming"
@@ -301,7 +302,7 @@ function App() {
             {/* Unified Trending Product Explorer */}
             <Route
               path="/trending"
-              element={<Navigate to="/trending/smartphones" replace />}
+              element={<SmartphoneFeedRedirect pathname="/trending/smartphones" />}
             />
             <Route path="/trending/smartphones" element={<Smartphones />} />
             <Route
@@ -363,6 +364,7 @@ function App() {
             />
 
             {/* Comparison */}
+            <Route path="/tech/compare/:compareSlug" element={<DeviceComparison />} />
             <Route
               path="/compare/:compareSlug"
               element={<DeviceComparison />}

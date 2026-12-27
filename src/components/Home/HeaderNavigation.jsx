@@ -47,11 +47,10 @@ const primary = [
   ["Smart TVs", "/tvs"], ["Tech News", "/news"],
 ];
 
-function Logo({ close, wordmark = false }) {
+function Logo({ close }) {
   return (
     <Link className="mx-nav-logo" to="/" aria-label="MobilesX home" onClick={close}>
-      <MobilesXLogo title="" darkBackground={false} />
-      {wordmark && <span aria-hidden="true">Mobiles<b>X</b></span>}
+      <MobilesXLogo />
     </Link>
   );
 }
@@ -189,7 +188,7 @@ export default function HeaderNavigation({ brands, mobileRef, mega, drawer, onMe
     <>
       <div className="mx-nav-desktop">
         <div className="mx-nav-row mx-nav-masthead">
-          <Logo close={close} wordmark />
+          <Logo close={close} />
           <button type="button" className="mx-nav-trigger" onClick={search} aria-label="Search MobilesX" aria-haspopup="dialog" aria-keyshortcuts="/">
             <FiSearch aria-hidden="true" />
             <span>Search phones, brands, TVs and more</span>

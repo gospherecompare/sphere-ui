@@ -1,13 +1,11 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import {
-  DEFAULT_LOCAL_API_BASE_URL,
+  CATALOG_API_BASE_URL as API_BASE_URL,
   DEFAULT_REMOTE_API_BASE_URL,
-  resolveApiBaseUrl,
 } from "../utils/apiUrl";
 
 const WINDOW_PAYLOAD_KEY = "__HOOKS_PRERENDER_DATA__";
 
-const API_BASE_URL = resolveApiBaseUrl();
 const API_BASE_URL_ALIASES = Array.from(
   new Set([API_BASE_URL, DEFAULT_REMOTE_API_BASE_URL]),
 );
@@ -224,7 +222,7 @@ const pickArrayFromBody = (body, preferredKeys = []) => {
   return [];
 };
 
-const normalizeSmartphoneCollection = (body, preferredKeys = []) => {
+export const normalizeSmartphoneCollection = (body, preferredKeys = []) => {
   const arr = pickArrayFromBody(body, preferredKeys);
   const publishArr = Array.isArray(body?.publish) ? body.publish : [];
   const publishMap = {};

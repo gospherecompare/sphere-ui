@@ -110,6 +110,7 @@ describe("homepage catalog", () => {
       product_id: left, product_name: "Left", compared_product_id: right, compared_product_name: "Right",
     });
     const pairs = [pair(1, 2), pair(2, 1), pair(1, 1), pair(1, 3), pair(1, 4)];
-    expect(phonePairs(pairs, [a, b, c])).toEqual([[a, b]]);
+    expect(phonePairs(pairs, [a, b, c], () => true)).toEqual([[a, b]]);
+    expect(phonePairs(pairs, [a, b, c], () => false)).toEqual([]);
   });
 });

@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { readSitemaps, sitemapSection } from "./sitemaps.js";
+import { readListing, listingSeo } from "../src/utils/smartphoneListingState.js";
+import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH, PHONE_FINDER_SEO } from "../src/utils/phoneFinderSeo.js";
 
 const origin = "https://mobilesx.in";
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -15,6 +17,11 @@ assert.deepEqual([...robots.matchAll(/^Sitemap:\s*(\S+)/gmi)].map((m) => m[1]), 
 ]);
 const urls = sitemaps.flatMap((map) => map.urls);
 const indexed = new Set(urls);
+assert(indexed.has(origin + "/phonefinder") && !indexed.has(origin + LEGACY_PHONE_FINDER_PATH), "Unexpected Phone Finder sitemap URL");
+assert(
+  read(LEGACY_PHONE_FINDER_PATH.slice(1) + "/index.html") === read(PHONE_FINDER_PATH.slice(1) + "/index.html"),
+  "Phone Finder bookmarks must serve the canonical page directly",
+);
 assert(indexed.has(origin + "/") && indexed.size === urls.length);
 const sections = new Map();
 for (const { name, xml, section, urls: members } of sitemaps) {
@@ -29,10 +36,15 @@ for (const [, url] of read("news-sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g))
 }
 
 const graph = new Map();
-const productLinks = new Set();
+const redirectSources = new Set(
+  [...read("_redirects").matchAll(/^(\/\S*)\s+\S+\s+3\d\d!?\s*$/gm)].map(match => match[1]),
+);
+let directLinks = 0;
 const comparisonUrls = new Set();
 let guideCount = 0;
 const brandTitles = new Set();
+const listingTitles = new Set();
+const listingDescriptions = new Set();
 const comparedModels = new Set();
 let offers = 0;
 let images = 0;
@@ -41,6 +53,8 @@ for (const url of urls) {
   assert.equal(url, origin + pathname, "Unexpected host, query or fragment");
   assert(pathname === "/" || !pathname.endsWith("/"), url);
   const html = read(path.join(pathname, "index.html"));
+  assert(!redirectSources.has(pathname), "Sitemap route has a hosting redirect " + url);
+  assert(!/<meta\b[^>]*http-equiv=["']?refresh\b/i.test(html), "Meta redirect on " + url);
   const body = html.split('<div id="root">')[1]?.split("</body>")[0];
   assert(body && !html.includes("__HOOKS_PRERENDER_DATA__"), url);
   assert.equal(sections.get(url), sitemapSection(pathname, body.includes('data-product-prerendered="true"')), url);
@@ -78,9 +92,17 @@ for (const url of urls) {
   const links = new Set();
   for (const [, href] of body.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)) {
     const target = new URL(href, url);
-    if (target.origin !== origin || target.search || target.hash) continue;
-    assert(indexed.has(target.href), url + " links to " + href + " outside the sitemap");
-    links.add(target.href);
+    if (!["mobilesx.in", "www.mobilesx.in"].includes(target.hostname)) continue;
+    const destination = origin + target.pathname;
+    assert(target.origin === origin && indexed.has(destination),
+      url + " links to a noncanonical destination " + href);
+    if (pathname === PHONE_FINDER_PATH || target.pathname === PHONE_FINDER_PATH ||
+        /^\/compare(?:\/|$)/.test(target.pathname)) {
+      assert(!target.search, url + " uses an indirect link " + href);
+    }
+    if (target.search) continue;
+    directLinks++;
+    if (!target.hash) links.add(destination);
   }
   graph.set(url, links);
   const hasGuide = body.includes('data-buying-guide="true"');
@@ -90,14 +112,56 @@ for (const url of urls) {
     const guide = body.split('data-buying-guide="true"')[1].split("</section>")[0];
     assert(!/\b(?:undefined|NaN|null|Infinity)\b|\[object Object\]/.test(guide), "Invalid guide value " + url);
     assert(!links.has(url), "Product or comparison links to itself " + url);
-    if (!comparisonUrls.has(url)) for (const link of links) {
-      if (link.startsWith(origin + "/compare/")) productLinks.add(link);
-    }
   }
   const schemas = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)]
     .flatMap(([, json]) => JSON.parse(json));
   const byType = (type) => schemas.filter((entry) => entry["@type"] === type);
+  const phoneListing = readListing(pathname);
+  if (phoneListing) {
+    const description = single(/<meta name="description" content="([^"]+)"/gi);
+    assert(!listingTitles.has(title), "Duplicate smartphone listing title " + url);
+    assert(!listingDescriptions.has(description), "Duplicate smartphone listing description " + url);
+    listingTitles.add(title);
+    listingDescriptions.add(description);
+    assert.equal(single(/<h1\b[^>]*>([^<]+)<\/h1>/gi), listingSeo(phoneListing).heading, url);
+    assert.equal(single(/<meta property="og:title" content="([^"]+)"/gi), title, url);
+    assert.equal(single(/<meta property="og:description" content="([^"]+)"/gi), description, url);
+    assert.equal(byType("CollectionPage").length, 1, "Missing smartphone collection " + url);
+    assert.equal(byType("CollectionPage")[0].url, url);
+  }
   assert(byType("BreadcrumbList").length <= 1, "Duplicate breadcrumbs " + url);
+  if (pathname === PHONE_FINDER_PATH) {
+    assert.equal(title, PHONE_FINDER_SEO.title);
+    assert.equal(single(/<meta name="description" content="([^"]+)"/gi), PHONE_FINDER_SEO.description);
+    assert.equal(single(/<meta property="og:image" content="([^"]+)"/gi), PHONE_FINDER_SEO.image.url);
+    assert.equal(single(/<meta name="twitter:image" content="([^"]+)"/gi), PHONE_FINDER_SEO.image.url);
+    assert(readFileSync(path.join(dist, new URL(PHONE_FINDER_SEO.image.url).pathname)).length > 0);
+    assert.match(single(/<meta name="robots" content="([^"]+)"/gi), /\bfollow\b/i);
+    const apps = byType("WebApplication");
+    assert.equal(apps.length, 1);
+    assert.equal(apps[0].url, url);
+    assert.equal(apps[0].applicationCategory, PHONE_FINDER_SEO.applicationCategory);
+    assert(!body.includes('aria-label="Breadcrumb"') && !body.includes('hooks-breadcrumb-wrap'),
+      "Phone Finder should only include the structured breadcrumb");
+    assert.deepEqual(byType("BreadcrumbList")[0]?.itemListElement.map(item => [item.name, item.item]),
+      [["Home", origin + "/"], ["Phone Finder", url]]);
+    assert(!links.has(url), "Phone Finder links to itself");
+    const lists = byType("ItemList");
+    assert.equal(lists.length, 1);
+    assert.equal(lists[0].url, url);
+    const items = lists[0].itemListElement;
+    const results = body.split(">Phone results</h2>")[1]?.split("</section>")[0] || "";
+    const modelLinks = [...results.matchAll(/<a\b[^>]*href="([^"]+)"/gi)].map(m => origin + m[1]);
+    assert(modelLinks.length > 0 && new Set(modelLinks).size === modelLinks.length);
+    assert.deepEqual(items.map(item => item.url), modelLinks);
+    assert(items.every((item, i) => item.position === i + 1 && item.name && links.has(item.url)));
+    assert(!body.includes("Explore smartphones in India"), "Unexpected Phone Finder directory");
+    const text = body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+    for (const heading of ["Trending smartphones", "Mobile Phone Highlights in India", "Most searched smartphones", "Recently viewed smartphones"]) {
+      assert(text.includes(heading), "Missing Phone Finder section " + heading);
+    }
+    assert([...links].some(href => href.endsWith("-price-in-india")), "Missing Phone Finder model links");
+  }
   if (body.includes('data-product-prerendered="true"')) {
     assert.equal(byType("Product").length, 1, url);
     const product = byType("Product")[0];
@@ -118,12 +182,27 @@ for (const url of urls) {
     }
   }
 }
+const finder = origin + PHONE_FINDER_PATH;
+console.log(`[links] ${directLinks} internal links point to canonical sitemap destinations.`);
+for (const url of indexed) {
+  const path = new URL(url).pathname;
+  const listing = /^\/smartphones\/(filter|feature|brand)\/[^/]+$/.test(path);
+  const shared = listing || ["/smartphones", "/trending/smartphones", "/smartphones/upcoming", "/compare"].includes(path);
+  if (["/smartphones", "/compare", "/trending/smartphones", "/smartphones/filter/new"].includes(path)) {
+    assert(graph.get(finder).has(url), "Phone Finder missing " + path);
+  }
+  if (shared || path === "/") assert(graph.get(url).has(finder), path + " missing Phone Finder link");
+}
 const reachable = new Set([origin + "/"]);
 for (const url of reachable) for (const link of graph.get(url)) reachable.add(link);
 const missing = urls.filter((url) => !reachable.has(url));
 assert.deepEqual(missing, [], "Unreachable URLs " + missing.join(", "));
 for (const url of comparisonUrls) {
-  assert(productLinks.has(url), "Comparison missing a product link " + url);
+  for (const model of url.slice((origin + "/compare/").length, -"-comparison".length).split("-and-")) {
+    const product = origin + "/smartphones/" + model + "-price-in-india";
+    assert(graph.get(product)?.has(url), product + " missing link to " + url);
+    assert(graph.get(url).has(product), url + " missing link to " + product);
+  }
   assert(graph.get(origin + "/popular-comparisons")?.has(url), "Missing comparison directory link " + url);
 }
 console.log("[guides] " + guideCount + " guides. Every comparison linked from a product and the directory.");

@@ -122,18 +122,24 @@ function ProductSearch({ phones, tvs, loading }) {
   );
 }
 
+export function HandsetArt() {
+  return (
+    <div className="mxh-art" aria-hidden="true">
+      <div className="mxh-orbit" />
+      <div className="mxh-handsets">
+        <div className="mxh-galaxy"><img src="/home/galaxy-s26-ultra.webp" alt="" /></div>
+        <div className="mxh-pixel"><img src="/home/pixel-10.png" alt="" /></div>
+        <div className="mxh-apple"><img src="/home/iphone-17-pro-max.webp" alt="" fetchpriority="high" /></div>
+      </div>
+    </div>
+  );
+}
+
 export default function HomeSearch({ catalog }) {
   const { mostSearched } = catalog;
   return (
     <section className="mxh-hero" aria-labelledby="mxh-title">
-      <div className="mxh-art" aria-hidden="true">
-        <div className="mxh-orbit" />
-        <div className="mxh-handsets">
-          <div className="mxh-galaxy"><img src="/home/galaxy-s26-ultra.webp" alt="" /></div>
-          <div className="mxh-pixel"><img src="/home/pixel-10.png" alt="" /></div>
-          <div className="mxh-apple"><img src="/home/iphone-17-pro-max.webp" alt="" fetchpriority="high" /></div>
-        </div>
-      </div>
+      <HandsetArt />
       <div className="mxh-hero-copy">
         <h1 id="mxh-title">Find your next phone<span>.</span></h1>
         <p>Explore prices, compare specs and find the right fit for your budget.</p>

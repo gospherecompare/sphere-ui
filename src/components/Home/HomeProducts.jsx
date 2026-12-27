@@ -10,10 +10,10 @@ import { priceDifference } from "./homeCatalog";
 
 export function ProductImage({ item, size = 440, eager = false }) {
   const [failed, setFailed] = useState("");
-  const source = item.image;
+  const source = typeof item.image === "string" ? item.image : "";
   const small = source.replace("/image/upload/", "/image/upload/e_trim/c_limit,w_" + size + ",h_" + size + ",q_auto,f_auto/");
   if (!source || failed === source) {
-    return item.type === "tvs" ? <FiTv aria-hidden="true" /> : <FiSmartphone aria-hidden="true" />;
+    return item.type === "tvs" || item.type === "tv" ? <FiTv aria-hidden="true" /> : <FiSmartphone aria-hidden="true" />;
   }
   const src = small === failed ? source : small;
   return <img alt="" loading={eager ? "eager" : "lazy"} decoding="async" src={src} onError={() => setFailed(src)} />;
@@ -29,7 +29,7 @@ export function SectionHeading({ title, link, label = "View all", children }) {
   );
 }
 
-function ScoreRing({ score }) {
+export function ScoreRing({ score }) {
   const label = "MobilesX score " + score + " out of 100";
   return (
     <span className="mxh-score" role="img" aria-label={label} title={label}>
@@ -70,7 +70,7 @@ function ProductSpecs({ item, latest }) {
   );
 }
 
-function ProductCard({ item, comparison, eager, latest }) {
+export function ProductCard({ item, comparison, eager, latest, children }) {
   const selected = comparison?.items.some((entry) => entry.id === item.id);
   const full = comparison?.items.length >= 3 && !selected;
   return (
@@ -93,7 +93,7 @@ function ProductCard({ item, comparison, eager, latest }) {
         </div>
         <h3>{item.name}</h3>
         <strong>{formatPrice(item.price)}</strong>
-        <ProductSpecs item={item} latest={latest} />
+        {children ?? <ProductSpecs item={item} latest={latest} />}
       </Link>
     </article>
   );

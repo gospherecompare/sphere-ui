@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 
 export default function ScrollToTop() {
-  const { pathname, search, hash, key } = useLocation();
+  const { pathname, search, hash, key, state } = useLocation();
   const navigationType = useNavigationType();
   const previousRouteRef = useRef(`${pathname}${search}`);
   const scrollPositionsRef = useRef(new Map());
@@ -34,7 +34,7 @@ export default function ScrollToTop() {
     const routeChanged = route !== previousRouteRef.current;
     previousRouteRef.current = route;
 
-    if (hash) {
+    if (hash && !(pathname.startsWith("/compare/") && /^#(?:variants|order)=/.test(hash))) {
       let id = hash.slice(1);
       try {
         id = decodeURIComponent(id);
@@ -92,9 +92,11 @@ export default function ScrollToTop() {
       return undefined;
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (!state?.smartphoneFilterChange) {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
     return undefined;
-  }, [pathname, search, hash, key, navigationType]);
+  }, [pathname, search, hash, key, navigationType, state]);
 
   return null;
 }

@@ -58,6 +58,7 @@ import ProductFallback from "../ProductFallback";
 import { tvMeta } from "../../constants/meta";
 import useStoreLogos from "../../hooks/useStoreLogos";
 import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
+import { MobilesXIcon } from "../ui/MobileX";
 import ProductDiscoverySections from "../ui/ProductDiscoverySections";
 import useDeviceFieldProfiles from "../../hooks/useDeviceFieldProfiles";
 import { resolveDeviceFieldProfile } from "../../utils/deviceFieldProfiles";
@@ -69,26 +70,6 @@ import { toCanonicalPageUrl } from "../../utils/publicUrl";
 // Data comes from API via `useDevice()`; embedded mock removed.
 const mockAppliances = [];
 const SITE_ORIGIN = "https://mobilesx.in";
-
-const TvXScoreLogo = ({ className }) => (
-  <svg
-    viewBox="0 0 874 420"
-    className={className}
-    preserveAspectRatio="xMidYMid meet"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    role="img"
-    aria-label="MobilesX"
-  >
-    <path
-      fill="#111318"
-      d="M0 419H99L101 142L288 327L471 145L400 75L288 185L101 0H0V419Z"
-    />
-    <path fill="#111318" d="M365 0L568 202L357 419H476L689 202L488 0H365Z" />
-    <path fill="#2563EB" d="M868 0H746L639 117L700 179L868 0Z" />
-    <path fill="#2563EB" d="M631 298L746 420H874L694 235L631 298Z" />
-  </svg>
-);
 
 const toNumericPrice = (value) => {
   if (value === null || value === undefined || value === "") return null;
@@ -2802,7 +2783,7 @@ const TVDetailCard = () => {
                         " out of 100"
                       }
                     >
-                      <TvXScoreLogo className="h-4 w-8 object-contain" />
+                      <MobilesXIcon className="h-5 w-5" alt="MobilesX" />
                       <span className="text-sm font-bold text-blue-600">
                         {Math.round(headerSpecScoreValue)}
                       </span>

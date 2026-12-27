@@ -69,12 +69,11 @@ describe("catalog evidence", () => {
 });
 
 describe("discovery and deployment", () => {
-  it("preserves the first six comparisons and connects every remaining comparison", () => {
+  it("links every comparison from each participating phone in the original order", () => {
     const phones = [device("Alpha",1), device("Beta",2), device("Gamma",3)];
     const entries = Array.from({length:21}, (_,i) => ({path:"/compare/"+i,devices:phones}));
     const groups = assignComparisons(entries);
-    for (const list of groups.values()) expect(list.slice(0,6)).toEqual(entries.slice(0,6));
-    expect(new Set([...groups.values()].flat()).size).toBe(entries.length);
+    for (const phone of phones) expect(groups.get(phone.path)).toEqual(entries);
   });
 
   it("matches named models without incorrectly linking parent or variant products", () => {

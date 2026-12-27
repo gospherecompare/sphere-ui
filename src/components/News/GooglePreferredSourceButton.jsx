@@ -52,6 +52,21 @@ const GooglePreferredSourceButton = ({
 }) => {
   const isArticle = variant === "article";
 
+  if (variant === "news") {
+    return (
+      <a
+        className={className}
+        href={PREFERRED_SOURCE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Add MobilesX as a preferred source on Google"
+      >
+        <GoogleGLogo className="h-4 w-4" />
+        <span>Follow<span className="mxn-google-label"> on Google</span></span>
+      </a>
+    );
+  }
+
   const button = (
     <a
       href={PREFERRED_SOURCE_URL}

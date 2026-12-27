@@ -1,4 +1,5 @@
 import { comparisonPhones } from "./prerenderCatalog.js";
+import { PHONE_FINDER_PATH } from "../src/utils/phoneFinderSeo.js";
 import { comparisonInsights, productInsights } from "./buyerInsights.js";
 
 const link = ({ path, name }) => ({ path, name });
@@ -12,25 +13,15 @@ function alternatives(device, products) {
     .slice(0, 4);
 }
 
-// Preserve the original six links on each device, then distribute uncovered
-// comparisons to their least crowded participating phone. Never invent a slug.
+// Each participating phone links back to the same published comparison.
+// BuyingGuide keeps the first six visible and expands the rest on demand.
 export function assignComparisons(comparisons) {
   const byPhone = new Map();
-  const covered = new Set();
   for (const entry of comparisons) {
     for (const device of entry.devices) {
       if (!byPhone.has(device.path)) byPhone.set(device.path, []);
-      const group = byPhone.get(device.path);
-      if (group.length < 6) {
-        group.push(entry);
-        covered.add(entry.path);
-      }
+      byPhone.get(device.path).push(entry);
     }
-  }
-  for (const entry of comparisons.filter((entry) => !covered.has(entry.path))) {
-    const choices = entry.devices.map(({path}) => byPhone.get(path));
-    choices.sort((a,b) => a.length - b.length);
-    choices[0].push(entry);
   }
   return byPhone;
 }
@@ -56,7 +47,7 @@ const standalone = new Map([
     groups: [links("Phones you can compare now", [
       { name: "Recent launches", path: "/smartphones/filter/new" },
       { name: "Trending phones", path: "/trending/smartphones" },
-      { name: "Phone Finder", path: "/tech/phonefinder" },
+      { name: "Phone Finder", path: PHONE_FINDER_PATH },
     ])],
   }],
   ["/networking", {

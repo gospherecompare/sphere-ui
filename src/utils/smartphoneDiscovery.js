@@ -1,5 +1,9 @@
 import { resolveSmartphoneBadgeScore } from "./smartphoneBadgeScore";
 
+export const RECENT_STORAGE_KEY = "hooks_recent_smartphones_v1";
+export const TRENDING_PHONES_ENDPOINT = "/public/trending/smartphones/views?limit=12";
+export const MOST_SEARCHED_PHONES_ENDPOINT = "/public/most-searched/smartphones?limit=12&days=30";
+
 const PRICE_SEGMENTS = [
   { max: 10_000, label: "Under ₹10,000" },
   { max: 20_000, label: "₹10,000–₹20,000" },

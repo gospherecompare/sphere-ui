@@ -25,51 +25,72 @@ const asLower = (v) => String(v || "").toLowerCase();
 const truthySupport = (raw) => {
   if (raw === null || raw === undefined) return false;
   if (typeof raw === "boolean") return raw;
-  const s = asLower(raw);
+  if (typeof raw === "object") return truthySupport(raw.supported);
+  const s = asLower(raw).trim();
   if (!s) return false;
   if (s === "no" || s === "false" || s === "0") return false;
   if (s.includes("not supported")) return false;
-  if (s.includes("not")) return false;
+  if (/\b(?:not|no|without)\b/.test(s)) return false;
   if (s.includes("unsupported")) return false;
   return s.includes("supported") || s.includes("yes") || s.includes("true");
 };
 
-export const getBatteryMah = (d) => {
-  const b = d?.battery;
-  if (!b) return null;
-  if (typeof b === "number") return Number.isFinite(b) ? b : null;
-  if (typeof b === "string") return parseFirstInt(b);
-  return (
-    parseFirstInt(b.battery_capacity_mah) ??
-    parseFirstInt(b.capacity_mAh) ??
-    parseFirstInt(b.capacity_mah) ??
-    parseFirstInt(b.battery_capacity) ??
-    parseFirstInt(b.capacity) ??
-    null
-  );
-};
-
-export const getFastChargeWatt = (d) => {
-  const b = d?.battery;
-  if (!b) return null;
-  if (typeof b === "object") {
-    const raw =
-      b.fast_charging ??
-      b.fastCharging ??
-      b.fast_charge ??
-      b.fastCharge ??
-      null;
-    return raw ? parseFirstInt(raw) : null;
+export const getBatteryMah = (device) => {
+  const b = device?.battery;
+  const candidates = [
+    b?.capacity_typical_mah, b?.capacity_typical, b?.typical_capacity, b?.capacity?.typical,
+    b?.battery_capacity_mah, b?.capacity_mAh, b?.capacity_mah, b?.battery_capacity,
+    b?.capacity, b?.battery, device?.battery_capacity_mah, device?.battery_capacity,
+    device?.capacity_mAh, device?.capacity_mah, b?.capacity_rated_mah, b?.capacity_rated,
+    b?.capacity?.rated, b?.capacity?.rated_minimum, device?.specs?.battery, b,
+  ];
+  for (const value of candidates) {
+    const text = String(value ?? "").replace(/,/g, "");
+    const match = text.match(/(\d{3,6})\s*mAh\b/i) || text.match(/^\s*(\d{3,6})\s*$/);
+    if (match) return Number(match[1]);
   }
-  const s = String(b);
-  if (!/w/i.test(s)) return null;
-  return parseFirstInt(s);
+  return null;
 };
 
-export const getWirelessChargeWatt = (d) => {
-  const raw =
-    d?.battery?.wireless_charging ?? d?.battery?.wirelessCharging ?? null;
-  return raw ? parseFirstInt(raw) : null;
+function watts(value) {
+  if (typeof value === "object" && value !== null) {
+    if (value.supported === false) return null;
+    return watts(value.power_w ?? value.wattage ?? value.max_power_w ?? value.power);
+  }
+  const text = String(value ?? "").trim();
+  if (/^(no\b|false|not\b|unsupported|without\b)/i.test(text)) return null;
+  const match = text.match(/(\d+(?:\.\d+)?)\s*w(?:atts?)?\b/i) || text.match(/^(\d+(?:\.\d+)?)$/);
+  return match ? Number(match[1]) || null : null;
+}
+
+export const getFastChargeWatt = (device) => {
+  const b = device?.battery;
+  // Capacity, reverse charging and adapter requirements are not wired input power.
+  if (!b || typeof b !== "object") return null;
+  for (const field of [b.wired_charging, b.wiredCharging, b.fast_charging, b.fastCharging,
+    b.fast_charge, b.fastCharge, b.charging_speed, b.chargingSpeed, b.charging?.wired,
+    b.charging?.charging_speed, b.charging_power?.wired, b.charging_power, b.charging]) {
+    if (typeof field === "string" && /\b(?:reverse|wireless|adapter|charger required)\b/i.test(field)) continue;
+    const power = watts(field);
+    if (power) return power;
+  }
+  return null;
+};
+
+const wireless = b => b?.wireless_charging ?? b?.wirelessCharging ??
+  b?.wireless_charge ?? b?.wirelessCharge ?? b?.charging?.wireless ?? b?.charging_power?.wireless;
+export const getWirelessChargeWatt = device => {
+  const value = wireless(device?.battery);
+  if (value === false || value?.supported === false) return null;
+  return watts(value) ?? watts(device?.battery?.wireless_charging_speed) ?? watts(device?.battery?.charging?.wireless_charging_speed);
+};
+
+export const hasWirelessCharging = device => {
+  const value = wireless(device?.battery);
+  if (value === false || value?.supported === false) return false;
+  if (/^(no\b|false|not\b|unsupported|without\b)/i.test(String(value ?? "").trim())) return false;
+  return truthySupport(value?.supported ?? value) || getWirelessChargeWatt(device) > 0 ||
+    /\b(?:magsafe|qi2?)\b/i.test(String(value ?? ""));
 };
 
 export const getRefreshRateHz = (d) => {
@@ -81,7 +102,9 @@ export const getRefreshRateHz = (d) => {
     d?.refresh_rate ||
     d?.specs?.refreshRate ||
     "";
-  return parseFirstInt(raw);
+  const text = String(raw?.maximum_hz ?? raw).split(/touch|sampling/i)[0];
+  const rates = text.match(/\d+(?:\.\d+)?/g);
+  return rates ? Math.max(...rates.map(Number)) : null;
 };
 
 export const getMaxRamGb = (d) => {
@@ -106,56 +129,43 @@ export const getMaxRamGb = (d) => {
   );
 };
 
-export const getMaxRearCameraMp = (d) => {
-  const candidates = [];
-  const add = (val) => {
-    const n = parseFirstInt(val);
-    if (n && Number.isFinite(n)) candidates.push(n);
-  };
-
-  // Common flattened fields
-  add(d?.camera?.main_camera_megapixels);
-  add(d?.camera?.telephoto_camera_megapixels);
-  add(d?.camera?.ultrawide_camera_megapixels);
-
-  const cam = d?.camera || {};
-  const addFromLens = (lens) => {
-    if (!lens) return;
-    if (typeof lens === "number" || typeof lens === "string") {
-      const s = String(lens);
-      if (/mp/i.test(s)) add(s);
-      return;
-    }
-    if (typeof lens !== "object") return;
-    add(lens.resolution);
-    add(lens.resolution_mp);
-    add(lens.megapixels);
-    add(lens.mp);
-    add(lens.res);
-    for (const v of Object.values(lens)) {
-      if (v && typeof v === "object" && !Array.isArray(v)) {
-        add(v.resolution);
-        add(v.resolution_mp);
-        add(v.megapixels);
-        add(v.mp);
-        add(v.res);
+// Older API records use named lens objects. Newer records use arrays.
+function rearLenses(camera = {}) {
+  const lenses = [];
+  const collect = value => {
+    if (!value) return;
+    if (Array.isArray(value)) return value.forEach(collect);
+    lenses.push(value);
+    if (typeof value === "object") {
+      for (const [key, child] of Object.entries(value)) {
+        if (typeof child === "object" || /^(main|wide|telephoto|ultra_wide|macro|depth)$/.test(key)) {
+          collect(child);
+        }
       }
     }
   };
-
-  const rear = cam.rear_camera;
-  if (rear && typeof rear === "object") {
-    for (const lens of Object.values(rear)) addFromLens(lens);
+  for (const key of ["rear_camera", "rear_cameras", "rearCamera", "rear", "main", "primary", "primary_camera", "wide", "telephoto",
+    "ultra_wide", "periscope_telephoto", "main_camera", "ultra_wide_camera", "telephoto_camera"]) {
+    collect(camera?.[key]);
   }
+  return lenses;
+}
 
-  // Fallbacks
-  addFromLens(cam.main);
-  addFromLens(cam.wide);
-  addFromLens(cam.telephoto);
-  addFromLens(cam.ultra_wide);
-  addFromLens(cam.periscope_telephoto);
-
-  return candidates.length ? Math.max(...candidates) : null;
+export const getMaxRearCameraMp = d => {
+  const camera = d?.camera;
+  const candidates = [camera?.main_camera_megapixels, camera?.rear_camera_megapixels, camera?.telephoto_camera_megapixels,
+    camera?.ultrawide_camera_megapixels];
+  for (const lens of rearLenses(camera)) {
+    if (typeof lens === "string" && /mp\b/i.test(lens)) candidates.push(lens);
+    else candidates.push(lens.resolution, lens.resolution_mp, lens.megapixels, lens.mp, lens.res);
+  }
+  let max = 0;
+  for (const value of candidates) {
+    const text = String(value ?? "");
+    const n = Number(text.match(/(\d+(?:\.\d+)?)\s*mp\b/i)?.[1] ?? text);
+    if (Number.isFinite(n) && n > max) max = n;
+  }
+  return max || null;
 };
 
 export const hasWifi7 = (d) => {
@@ -165,7 +175,8 @@ export const hasWifi7 = (d) => {
   return /wi-?fi\s*7|802\.11be/i.test(String(w || ""));
 };
 
-const lists5g = (value) => /\b5g\b/i.test(String(value || ""));
+const lists5g = value => /\b5g\b/i.test(String(value || "")) &&
+  !/(?:no|without)\s+5g|5g\s+(?:not supported|unsupported)/i.test(String(value));
 const hasBands = (value) => Array.isArray(value)
   ? value.some(hasBands)
   : value === true || (typeof value === "string" && /^(?:yes|true|supported|sa|nsa|n?\d+|5g)\b/i.test(value.trim()));
@@ -174,7 +185,7 @@ export const has5g = (device) => {
   if (!device) return false;
   const sources = [device.network, device.connectivity, device.connectivity_network,
     device.networks, device.specs?.network, device.performance?.network].filter(Boolean);
-  const flags = sources.map((n) => n["5g_support"] ?? n["5G_support"] ?? n._5g_support);
+  const flags = sources.map((n) => n["5g_support"] ?? n["5G_support"] ?? n._5g_support ?? n["5g"]);
   if (flags.some((flag) => /^(false|no|not supported|0)$/i.test(String(flag)))) return false;
   if (flags.some(hasBands)) return true;
   return [...sources, device].some((n) => {
@@ -188,6 +199,18 @@ export const has5g = (device) => {
         n["5g_fdd_sub6"], n["5g_tdd_sub6"], n.dual_5g, n.dual_sim_5g].some(hasBands) ||
       Number(n["5g_band_count"]) > 0;
   });
+};
+
+// A missing network specification is not evidence that a phone is 4G-only.
+export const getNetworkGeneration = device => {
+  if (has5g(device)) return "5G";
+  for (const n of [device?.network, device?.connectivity, device?.specs?.network]) {
+    if (!n) continue;
+    if ([n, n.network_type, n.network_technology, n.technology, n.supported_networks,
+      n.network_support, n.network].some(value => /\b(?:4g|lte)\b/i.test(String(value || ""))) ||
+      [n["4g_bands"], n["4g_support"], n["4g_lte"], n.dual_sim_4g, n["4g_volte"]].some(hasBands)) return "4G";
+  }
+  return "";
 };
 
 export const hasIpRating = (d) => {
@@ -204,9 +227,10 @@ export const hasIpRating = (d) => {
 export const hasAiFeatures = (d) => {
   const buckets = [
     d?.ai_features,
-    d?.features,
     d?.performance?.ai_features,
     d?.camera?.ai_features,
+    d?.camera?.ai_camera_features,
+    d?.battery?.ai_features,
     d?.connectivity?.ai_features,
     d?.multimedia?.ai_features,
   ];
@@ -219,56 +243,34 @@ export const hasAiFeatures = (d) => {
 };
 
 export const hasEsim = (d) => {
-  const raw =
-    d?.connectivity?.esim ??
-    d?.connectivity?.eSIM ??
-    d?.network?.sim ??
-    d?.network?.sim_type ??
-    d?.network?.simType ??
-    d?.connectivity?.sim ??
-    null;
-  if (raw === null || raw === undefined) return false;
-  if (typeof raw === "boolean") return raw;
-  if (Array.isArray(raw)) return raw.some((x) => /esim/i.test(String(x)));
-  return /esim/i.test(String(raw));
+  const explicit = d?.connectivity?.esim ?? d?.connectivity?.eSIM ?? d?.network?.esim ?? d?.network?.esim_supported ?? d?.network?.dual_esim;
+  if (explicit != null) return truthySupport(explicit) || /^(?:dual )?e-?sim$/i.test(String(explicit));
+  return [d?.network?.sim, d?.network?.sim_type, d?.network?.simType, d?.connectivity?.sim, d?.connectivity?.sim_type, d?.connectivity?.sim_card]
+    .some(value => /\be-?sim\b/i.test(String(value)) &&
+      !/(?:without|no)\s+e-?sim|e-?sim\s*(?::\s*)?(?:not supported|unsupported|no\b)/i.test(String(value)));
 };
 
 export const hasNfc = (d) => {
   const raw = d?.connectivity?.nfc ?? d?.nfc ?? null;
-  return truthySupport(raw);
+  if (/\b(?:excluding India|except India|not (?:available|supported) in India)\b/i.test(String(raw))) return false;
+  return truthySupport(raw) || /^reader\/writer mode/i.test(String(raw));
 };
 
 export const hasOis = (d) => {
-  const cam = d?.camera || {};
-  const rear = cam?.rear_camera;
-  const lenses = [];
-  if (rear && typeof rear === "object") lenses.push(...Object.values(rear));
-  lenses.push(
-    cam.main,
-    cam.wide,
-    cam.telephoto,
-    cam.ultra_wide,
-    cam.periscope_telephoto,
-  );
-  for (const lens of lenses) {
-    if (!lens) continue;
-    const raw = lens?.ois ?? lens?.OIS ?? null;
-    if (raw == null) continue;
-    if (typeof raw === "boolean") return raw;
-    if (typeof raw === "string") {
-      if (/not/i.test(raw)) continue;
-      if (/supported|yes|true/i.test(raw)) return true;
-    }
-  }
-  return false;
+  return rearLenses(d?.camera).some(lens => {
+    const value = lens.ois ?? lens.OIS ?? lens.optical_image_stabilization;
+    if (truthySupport(value)) return true;
+    const text = String(value ?? lens.stabilization ?? lens.branding ?? "");
+    return /\bois\b|optical image stabili[sz]ation/i.test(text) &&
+      !/\b(?:no|without|not|unsupported)\b/i.test(text);
+  });
 };
 
-export const hasPeriscope = (d) => {
-  return Boolean(
-    d?.camera?.rear_camera?.periscope_telephoto ||
-    d?.camera?.periscope_telephoto,
-  );
-};
+export const hasPeriscope = d => rearLenses(d?.camera).some(lens => {
+  const type = lens.type ?? lens.name ?? lens.lens;
+  return (typeof lens.periscope_telephoto === "object" && lens.periscope_telephoto != null) ||
+    truthySupport(lens.periscope_telephoto) || /\bperiscope\b/i.test(String(type || ""));
+});
 
 export const hasUfs4 = (d) => {
   const raw = d?.performance?.storage_type ?? d?.performance?.storageType ?? "";
@@ -283,18 +285,22 @@ export const hasLpddr5x = (d) => {
 export const hasFingerprint = (d) => {
   const s = d?.sensors ?? d?.specs?.sensors ?? null;
   if (!s) return false;
-  if (Array.isArray(s)) return s.some((x) => /fingerprint/i.test(String(x)));
-  return /fingerprint/i.test(String(s));
+  const supported = value => !!value && !/^(no\b|false|0|not\b|unsupported|without\b|none|n\/a)/i.test(String(value).trim());
+  if (Array.isArray(s)) return s.some(value => hasFingerprint({sensors: value}));
+  if (typeof s === "object") {
+    return Object.entries(s).some(([key, value]) => /fingerprint/i.test(key) &&
+      supported(value?.supported ?? value));
+  }
+  return supported(s) && /fingerprint/i.test(s) && !/fingerprint.*(?:unsupported|not supported)/i.test(s);
 };
 
 export const isGamingPhone = (d) => {
-  const proc = asLower(d?.performance?.processor || d?.processor || "");
-  const cat = asLower(d?.category || "");
-  return (
-    /snapdragon\s*8|dimensity|exynos|apple\s*a|mediatek/i.test(proc) ||
-    cat.includes("flagship") ||
-    cat.includes("gaming")
-  );
+  const processor = String(d?.performance?.processor || d?.performance?.chipset ||
+    d?.performance?.cpu?.name || d?.processor || "");
+  // A chipset family alone (e.g. MediaTek) is not a gaming specification.
+  return /\bgaming\b/i.test([d?.category, d?.name].join(" ")) ||
+    (getRefreshRateHz(d) >= 120 &&
+      /\b(?:snapdragon\s*8|dimensity\s*[89]\d{3}|exynos\s*2[2-9]\d{2}|(?:apple\s+)?a(?:1[6-9]|2\d)\b)/i.test(processor));
 };
 
 export const SMARTPHONE_FEATURE_CATALOG = [
@@ -332,18 +338,11 @@ export const SMARTPHONE_FEATURE_CATALOG = [
   },
   {
     id: "wireless-charging",
-    name: "Wireless",
+    name: "Wireless Charging",
     description: "Wireless charging",
     icon: FaSignal,
     priority: 90,
-    match: (d) => {
-      const raw =
-        d?.battery?.wireless_charging ?? d?.battery?.wirelessCharging ?? null;
-      if (raw === null || raw === undefined) return false;
-      if (typeof raw === "number") return Number.isFinite(raw) && raw > 0;
-      if (typeof raw === "string") return raw.trim() !== "";
-      return true;
-    },
+    match: hasWirelessCharging,
   },
   {
     id: "amoled",
@@ -353,7 +352,7 @@ export const SMARTPHONE_FEATURE_CATALOG = [
     priority: 92,
     match: (d) =>
       asLower(
-        d?.display?.panel || d?.display?.type || d?.display || "",
+        d?.display?.panel || d?.display?.panel_type || d?.display?.type || d?.display || "",
       ).includes("amoled"),
   },
   {
@@ -383,7 +382,7 @@ export const SMARTPHONE_FEATURE_CATALOG = [
   {
     id: "ip-rating",
     name: "IP Rated",
-    description: "IP68/IP69",
+    description: "Listed IP rating",
     icon: FaShieldAlt,
     priority: 87,
     match: hasIpRating,
@@ -399,7 +398,7 @@ export const SMARTPHONE_FEATURE_CATALOG = [
   {
     id: "gaming",
     name: "Gaming",
-    description: "Gaming phones",
+    description: "Gaming models or selected chipsets with 120Hz+ displays",
     icon: FaGamepad,
     priority: 85,
     match: isGamingPhone,

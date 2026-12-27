@@ -193,7 +193,7 @@ export default function Footer() {
         <div className="mxf-main">
           <div className="mxf-brand">
             <Link to="/" aria-label="MobilesX home">
-              <MobilesXLogo title="" darkBackground={false} />
+              <MobilesXLogo />
             </Link>
             <p>Compare specs, check prices and find your next phone or smart TV in India.</p>
             <button type="button" onClick={backToTop}>

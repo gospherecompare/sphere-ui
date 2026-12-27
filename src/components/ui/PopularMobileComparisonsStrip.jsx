@@ -8,6 +8,7 @@ import {
 } from "react-icons/fa";
 import {
   buildCanonicalComparePath,
+  compareRoutes,
   toCanonicalCompareSlug,
 } from "../../utils/compareRoutes";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
@@ -174,7 +175,7 @@ const PhoneVisual = ({ src = "", label = "" }) => {
   );
 };
 
-const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
+const PopularMobileComparisonsStrip = ({ devices = [], className = "", directory = false }) => {
   const scrollerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [remoteComparisons, setRemoteComparisons] = useState(() =>
@@ -225,8 +226,8 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
     const seen = new Set();
     return [...remoteComparisons, ...localComparisons]
       .filter((item) => {
-        const key = makeComparisonKey(item);
-        if (!key || seen.has(key)) return false;
+        const key = buildComparePath(item);
+        if (!compareRoutes.isPublished(key) || seen.has(key)) return false;
         seen.add(key);
         return true;
       })
@@ -298,28 +299,28 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
     >
       <div className="mb-5 flex items-end justify-between gap-3 px-1 sm:mb-6">
         <div className="min-w-0">
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-600 sm:text-xs ">
+          {!directory && <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-600 sm:text-xs ">
             Popular matchups
-          </span>
+          </span>}
           <h2
             id="popular-phone-comparisons-title"
             className="mt-1.5 max-w-3xl text-2xl font-black tracking-[-0.035em] text-slate-950 sm:text-3xl "
           >
-            Compare popular mobile phones
+            {directory ? "Most compared phones" : "Compare popular mobile phones"}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base ">
+          {!directory && <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base ">
             Pick a matchup and compare the details that matter.
-          </p>
+          </p>}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link
+          {!directory && <Link
             to="/popular-comparisons"
             className="hidden min-h-10 items-center gap-2 rounded-lg bg-blue-50 px-4 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-100 sm:inline-flex   "
           >
             View all
             <FaArrowRight className="text-[11px]" />
-          </Link>
+          </Link>}
           <button
             type="button"
             onClick={() => scrollToComparison(activeIndex - 1)}
@@ -419,13 +420,13 @@ const PopularMobileComparisonsStrip = ({ devices = [], className = "" }) => {
         ))}
       </div>
 
-      <Link
+      {!directory && <Link
         to="/popular-comparisons"
         className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-50 px-4 text-sm font-bold text-blue-700 sm:hidden  "
       >
         View all comparisons
         <FaArrowRight className="text-[11px]" />
-      </Link>
+      </Link>}
     </section>
   );
 };

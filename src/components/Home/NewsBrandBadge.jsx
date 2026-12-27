@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import MobilesXLogo from "../ui/MobileX";
+import { MobilesXIcon } from "../ui/MobileX";
 
 export const NewsBrandBadge = ({
   brandName = "MobilesX",
@@ -42,11 +42,7 @@ export const MobilesXSignature = ({ variant = "dark", className = "" }) => {
         isDark ? "text-white/75" : "text-slate-700"
       } ${className}`}
     >
-      <MobilesXLogo
-        className={`h-3.5 w-3.5 shrink-0 object-contain ${
-          isDark ? "" : "opacity-90"
-        }`}
-      />
+      <MobilesXIcon className="h-4 w-4 shrink-0" />
       MobilesX
     </span>
   );

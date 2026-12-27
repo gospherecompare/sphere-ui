@@ -1,8 +1,11 @@
 <svg
   xmlns="http://www.w3.org/2000/svg"
+  width="512"
+  height="512"
   viewBox="0 0 512 512"
   fill="none"
 >
+  <title>MobilesX</title>
   <!-- App icon background -->
   <rect
     x="0"
@@ -10,15 +13,14 @@
     width="512"
     height="512"
     rx="112"
-    fill="#111318"
+    fill="#355aff"
   />
 
-  <!-- MobileX mark -->
-  <g transform="translate(72 126) scale(0.42)">
+  <!-- Center the original 874 x 420 mark on the blue tile. -->
+  <g transform="translate(37.5 151) scale(0.5)" fill="#fff">
 
     <!-- White M -->
     <path
-      fill="#FFFFFF"
       d="
         M0 419
         H99
@@ -35,7 +37,6 @@
 
     <!-- White central chevron -->
     <path
-      fill="#FFFFFF"
       d="
         M365 0
         L568 202
@@ -47,9 +48,8 @@
       "
     />
 
-    <!-- Blue X - top -->
+    <!-- X - top -->
     <path
-      fill="#2563EB"
       d="
         M868 0
         H746
@@ -59,9 +59,8 @@
       "
     />
 
-    <!-- Blue X - bottom -->
+    <!-- X - bottom -->
     <path
-      fill="#2563EB"
       d="
         M631 298
         L746 420

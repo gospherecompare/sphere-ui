@@ -1,21 +1,24 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import {
   FaArrowRight,
-  FaChevronLeft,
-  FaChevronRight,
   FaEnvelope,
   FaFacebookF,
   FaInstagram,
   FaLink,
   FaLinkedinIn,
   FaTelegramPlane,
-  FaUser,
   FaWhatsapp,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
+import { FiArrowRight, FiChevronLeft, FiChevronRight, FiClock, FiList, FiMessageCircle, FiShare2, FiTrendingUp, FiX, FiZap } from "react-icons/fi";
+import { LuNewspaper, LuTags } from "react-icons/lu";
+import { MOBILE_OPEN_ASSISTANT_EVENT } from "../../utils/mobileNavigation";
+import StoryImage from "../News/StoryImage";
+import { articleHeadlines } from "../News/newsFeed";
+import esimCover from "../News/esim-cover.svg";
 import SEO from "../SEO";
 import NotFound from "./NotFound";
 import AiSummary from "../News/AiSummary";
@@ -43,7 +46,7 @@ import { buildNewsArticleSeo } from "../../utils/newsSeo";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 
-const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+const DATE_FORMATTER = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
   month: "short",
   day: "numeric",
@@ -52,84 +55,18 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
 
 const MOBILE_RELATED_STORIES_PER_PAGE = 2;
 const DESKTOP_RELATED_STORIES_PER_PAGE = 4;
-const RELATED_STORIES_MOBILE_QUERY = "(max-width: 639px)";
+const ARTICLE_MOBILE_QUERY = "(max-width: 639px)";
 
-const getRelatedPageItems = (pageCount, currentPage, compact = false) => {
-  const current = currentPage + 1;
-  const leadingCount = compact ? 3 : 5;
-  const edgeWindow = compact ? 1 : 2;
-
-  if (pageCount <= leadingCount + 1) {
-    return Array.from({ length: pageCount }, (_, index) => index + 1);
-  }
-
-  if (current <= leadingCount - 1) {
-    return [
-      ...Array.from({ length: leadingCount }, (_, index) => index + 1),
-      "ellipsis",
-      pageCount,
-    ];
-  }
-
-  if (current >= pageCount - edgeWindow) {
-    return [
-      1,
-      "ellipsis",
-      ...Array.from(
-        { length: leadingCount },
-        (_, index) => pageCount - leadingCount + index + 1,
-      ),
-    ];
-  }
-
-  return [
-    1,
-    "ellipsis",
-    current - 1,
-    current,
-    current + 1,
-    "ellipsis",
-    pageCount,
-  ];
-};
-
-const ArticleAuthorAvatar = ({ story, className = "" }) => {
-  const [authorImageFailed, setAuthorImageFailed] = useState(false);
-
-  useEffect(() => {
-    setAuthorImageFailed(false);
-  }, [story?.authorImage, story?.slug]);
-
-  const useHooksLogo = !story?.authorImage || authorImageFailed;
-
+function ArticleAuthorAvatar({ author, image }) {
+  const [failed, setFailed] = useState(false);
   return (
-    <span
-      className={[
-        "hooks-article-author-avatar",
-        useHooksLogo ? "is-hooks-logo" : "is-author-photo",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      aria-hidden="true"
-    >
-      {useHooksLogo ? (
-        <FaUser
-          className="hooks-article-author-avatar__user"
-          aria-hidden="true"
-        />
-      ) : (
-        <img
-          src={story.authorImage}
-          alt=""
-          loading="lazy"
-          onError={() => setAuthorImageFailed(true)}
-          className="hooks-article-author-avatar__photo"
-        />
-      )}
+    <span className="mxa-avatar" aria-hidden="true">
+      {image && !failed ? (
+        <img src={image} alt="" onError={() => setFailed(true)} />
+      ) : author.charAt(0).toUpperCase()}
     </span>
   );
-};
+}
 
 const parseStoryDate = (story) => {
   const raw = story?.publishedIso || story?.updatedIso || story?.publishedAt;
@@ -155,18 +92,6 @@ const stripMarkup = (value) =>
   )
     .replace(/\s+/g, " ")
     .trim();
-
-const clipDescription = (value, maxWords = 34) => {
-  const text = stripMarkup(value);
-
-  if (!text) return "";
-
-  const words = text.split(/\s+/).filter(Boolean);
-
-  if (words.length <= maxWords) return text;
-
-  return `${words.slice(0, maxWords).join(" ")}...`;
-};
 
 const normalizeTagKey = (value) =>
   stripMarkup(value)
@@ -310,18 +235,6 @@ const sanitizeArticleHtml = (value) => {
 const getStoryCategory = (story) =>
   stripMarkup(story?.label || story?.category || "News");
 
-const getRelatedStoryMetaLabel = (story) => {
-  const brandOrProduct = stripMarkup(story?.brandName || story?.productName);
-
-  if (brandOrProduct) return brandOrProduct;
-
-  const category = stripMarkup(story?.category).toLowerCase();
-
-  if (category === "launches") return "Launches";
-
-  return getStoryCategory(story);
-};
-
 const formatAbsoluteDate = (story) => {
   const date = parseStoryDate(story);
 
@@ -463,125 +376,8 @@ const injectHeadingIds = (html, headings = []) => {
   );
 };
 
-const splitStructuredArticleHtml = (html, paragraphCount = 2) => {
-  if (!html) {
-    return {
-      leadHtml: "",
-      restHtml: "",
-    };
-  }
-
-  if (typeof DOMParser === "undefined") {
-    return {
-      leadHtml: html,
-      restHtml: "",
-    };
-  }
-
-  const parsed = new DOMParser().parseFromString(
-    `<article data-news-article-root>${html}</article>`,
-    "text/html",
-  );
-
-  const root = parsed.querySelector("[data-news-article-root]");
-
-  if (!root) {
-    return {
-      leadHtml: html,
-      restHtml: "",
-    };
-  }
-
-  const nodes = Array.from(root.childNodes).filter(
-    (node) => node.nodeType !== 3 || String(node.textContent || "").trim(),
-  );
-
-  let topLevelParagraphs = 0;
-  let splitAfter = -1;
-
-  nodes.forEach((node, index) => {
-    if (splitAfter >= 0 || node.nodeType !== 1) {
-      return;
-    }
-
-    if (String(node.nodeName || "").toLowerCase() !== "p") {
-      return;
-    }
-
-    topLevelParagraphs += 1;
-
-    if (topLevelParagraphs >= paragraphCount) {
-      splitAfter = index;
-    }
-  });
-
-  if (splitAfter < 0) {
-    return {
-      leadHtml: root.innerHTML,
-      restHtml: "",
-    };
-  }
-
-  const serialize = (items) =>
-    items
-      .map((node) => (node.nodeType === 1 ? node.outerHTML : node.textContent))
-      .join("");
-
-  return {
-    leadHtml: serialize(nodes.slice(0, splitAfter + 1)),
-    restHtml: serialize(nodes.slice(splitAfter + 1)),
-  };
-};
-
-const ARTICLE_PROSE_CLASS = "news-article-prose hooks-article-prose";
-
-const ARTICLE_PROSE_CONTINUATION_CLASS =
-  "news-article-prose hooks-article-prose hooks-article-prose--continuation";
-
-const useStoryImageState = (story) => {
-  const [imageError, setImageError] = useState(false);
-
-  useEffect(() => {
-    setImageError(false);
-  }, [story?.image, story?.slug]);
-
-  return [imageError, setImageError];
-};
-
-const StoryImageFallback = ({ story }) => (
-  <div
-    className="hooks-article-cover"
-    data-category={story?.category}
-    aria-hidden="true"
-  >
-    <span>{getStoryCategory(story)}</span>
-    <strong>{story?.title || "MobilesX editorial"}</strong>
-  </div>
-);
-
-const StoryImage = ({ story, className = "", eager = false }) => {
-  const [imageError, setImageError] = useStoryImageState(story);
-
-  const hasImage = hasStoryPhoto(story) && !imageError;
-
-  return (
-    <div className={`relative overflow-hidden bg-[#eef2f7] ${className}`}>
-      {hasImage ? (
-        <img
-          src={story.image}
-          alt={story?.heroImageAlt || story?.title}
-          className="h-full w-full object-cover object-center"
-          loading={eager ? "eager" : "lazy"}
-          onError={() => setImageError(true)}
-        />
-      ) : (
-        <StoryImageFallback story={story} />
-      )}
-    </div>
-  );
-};
-
 const ArticleShareLinks = ({ title, description, url }) => {
+  const dialog = useRef(null);
   const [copied, setCopied] = useState(false);
 
   const fallbackUrl = typeof window !== "undefined" ? window.location.href : "";
@@ -646,292 +442,181 @@ const ArticleShareLinks = ({ title, description, url }) => {
     {
       name: "Facebook",
       icon: FaFacebookF,
-      className: "is-facebook",
       url: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedQuote}`,
     },
     {
       name: "X",
       icon: FaXTwitter,
-      className: "is-x",
       url: `https://x.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,
     },
     {
       name: "LinkedIn",
       icon: FaLinkedinIn,
-      className: "is-linkedin",
       url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
     },
     {
       name: "WhatsApp",
       icon: FaWhatsapp,
-      className: "is-whatsapp",
       url: `https://wa.me/?text=${encodedText}%0A%0A${encodedUrl}`,
     },
     {
       name: "Telegram",
       icon: FaTelegramPlane,
-      className: "is-telegram",
       url: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
     },
     {
       name: "Email",
       icon: FaEnvelope,
-      className: "is-email",
       url: `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(`${shareText}\n\n${currentUrl}`)}`,
     },
     {
       name: "Instagram",
       icon: FaInstagram,
-      className: "is-instagram",
       onClick: shareOnInstagram,
     },
   ];
 
   return (
-    <div className="hooks-article-share" aria-label="Share this article">
-      {shareLinks.map((item) => {
-        const Icon = item.icon;
-        if (item.onClick) {
-          return (
-            <button
-              key={item.name}
-              type="button"
-              onClick={item.onClick}
-              aria-label={`Share on ${item.name}`}
-              className={`hooks-article-share__button ${item.className}`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-            </button>
-          );
-        }
-
-        return (
-          <a
-            key={item.name}
-            href={item.url}
-            target={item.url.startsWith("mailto:") ? undefined : "_blank"}
-            rel={item.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-            aria-label={`Share on ${item.name}`}
-            className={`hooks-article-share__button ${item.className}`}
-          >
-            <Icon className="h-3.5 w-3.5" />
-          </a>
-        );
-      })}
-
-      <button
-        type="button"
-        onClick={copyLink}
-        aria-label="Copy article link"
-        className="hooks-article-share__button is-copy"
-      >
-        <FaLink className="h-3.5 w-3.5" />
+    <>
+      <button className="mxa-share" type="button" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
+        <FiShare2 aria-hidden="true" />Share
       </button>
-
-      {copied ? (
-        <span className="hooks-article-share__copied">Link copied</span>
-      ) : null}
-    </div>
-  );
-};
-
-const SectionTitle = ({
-  eyebrow,
-  title,
-  subtitle = "",
-  hideSubtitleOnMobile = false,
-}) => (
-  <div className="hooks-article-section-heading">
-    <div>
-      {eyebrow ? <p>{eyebrow}</p> : null}
-      <h2>{title}</h2>
-    </div>
-
-    {subtitle ? (
-      <span className={hideSubtitleOnMobile ? "hide-on-mobile" : ""}>
-        {subtitle}
-      </span>
-    ) : null}
-  </div>
-);
-
-const TrendingStoryCard = ({ story, index }) => (
-  <Link to={createNewsStoryPath(story.slug)} className="hooks-trending-story">
-    <span className="hooks-trending-story__index">
-      {String(index + 1).padStart(2, "0")}
-    </span>
-
-    <div className="hooks-trending-story__copy">
-      <h3>{story.title}</h3>
-
-      <p>
-        {story.brandName || getStoryCategory(story)} ·{" "}
-        {formatAbsoluteDate(story)}
-      </p>
-    </div>
-  </Link>
-);
-
-const SidebarStoryCard = ({ story }) => (
-  <Link to={createNewsStoryPath(story.slug)} className="hooks-sidebar-story">
-    <StoryImage story={story} className="hooks-sidebar-story__image" />
-
-    <div>
-      <p>{story.brandName || getStoryCategory(story)}</p>
-
-      <h3>{story.title}</h3>
-
-      <span>{formatAbsoluteDate(story)}</span>
-    </div>
-  </Link>
-);
-
-const RailPanel = ({ title, items = [], linkable = false }) => {
-  if (!items.length) return null;
-
-  return (
-    <section className="hooks-article-rail-panel">
-      <div className="hooks-article-rail-panel__title">
-        <span />
-        <h2>{title}</h2>
-      </div>
-
-      <div className="hooks-article-rail-panel__items">
-        {items.map((item, index) => {
-          const label = typeof item === "string" ? item : item?.text || "";
-
-          const href =
-            linkable && typeof item === "object" && item?.id
-              ? `#${item.id}`
-              : "";
-
-          if (!label) return null;
-
-          if (!href) {
-            return (
-              <div
-                key={`${title}-${label}-${index}`}
-                className="hooks-article-rail-item"
-              >
-                <span className="hooks-article-rail-item__dot" />
-                <span>{label}</span>
-              </div>
-            );
-          }
-
-          return (
-            <a
-              key={`${title}-${label}-${index}`}
-              href={href}
-              className="hooks-article-rail-link"
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-
-              <strong>{label}</strong>
-            </a>
-          );
-        })}
-      </div>
-    </section>
-  );
-};
-
-const SidebarSection = ({ title, children }) => (
-  <section className="hooks-article-sidebar-section">
-    <div className="hooks-article-sidebar-section__header">
-      <span className="hooks-article-sidebar-section__pulse" />
-      <h2>{title}</h2>
-    </div>
-
-    <div className="hooks-article-sidebar-section__body">{children}</div>
-  </section>
-);
-
-const TrendingNowSection = ({ stories }) => (
-  <SidebarSection title="Trending Now">
-    <div className="hooks-trending-list">
-      {stories.slice(0, 3).map((item, index) => (
-        <TrendingStoryCard key={item.slug} story={item} index={index} />
-      ))}
-    </div>
-  </SidebarSection>
-);
-
-const RelatedStoryTile = ({ story, featured = false }) => (
-  <Link
-    to={createNewsStoryPath(story.slug)}
-    className={`hooks-related-story${featured ? " is-featured" : ""}`}
-  >
-    <div className="hooks-related-story__media">
-      <StoryImage story={story} className="hooks-related-story__image" />
-
-      <span className="hooks-related-story__category">
-        {getRelatedStoryMetaLabel(story)}
-      </span>
-    </div>
-
-    <div className="hooks-related-story__content">
-      <div className="hooks-related-story__meta">
-        <span>{formatAbsoluteDate(story)}</span>
-
-        <i aria-hidden="true" />
-
-        <span>{story.readTime || "3 min read"}</span>
-      </div>
-
-      <h3>{story.title}</h3>
-
-      {featured ? (
-        <p className="hooks-related-story__summary">
-          {clipDescription(
-            story.summary || story.description || story.excerpt,
-            28,
-          )}
-        </p>
-      ) : null}
-
-      <div className="hooks-related-story__footer">
-        <strong>Read article</strong>
-      </div>
-    </div>
-  </Link>
-);
-
-const LoadingState = () => (
-  <main className="min-h-screen bg-[#f3f6fb] text-slate-900">
-    <section className="border-b border-[#e6ebf2] bg-[#f3f6fb]">
-      <div className="mx-auto max-w-[1200px] px-4 pb-10 pt-6 sm:px-6 sm:pb-12 sm:pt-8 lg:px-8">
-        <div className="h-4 w-36 animate-pulse rounded-full bg-slate-200" />
-
-        <div className="mt-5 h-16 max-w-5xl animate-pulse rounded-[22px] bg-slate-200" />
-
-        <div className="mt-4 h-6 max-w-4xl animate-pulse rounded-full bg-slate-100" />
-
-        <div className="mt-6 h-12 w-full max-w-3xl animate-pulse rounded-[18px] bg-slate-100" />
-
-        <div className="mt-8 h-[320px] animate-pulse rounded-[28px] border border-slate-200 bg-slate-200 sm:h-[420px]" />
-      </div>
-    </section>
-
-    <section className="bg-[#f3f6fb]">
-      <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="space-y-6">
-            <div className="h-[420px] animate-pulse rounded-[28px] border border-slate-200 bg-white" />
-
-            <div className="h-[280px] animate-pulse rounded-[28px] border border-slate-200 bg-white" />
-
-            <div className="h-[320px] animate-pulse rounded-[28px] border border-slate-200 bg-white" />
+      <dialog ref={dialog} aria-label="Share this article" className="mxa-dialog"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current.close();
+        }}>
+        <div className="mxa-dialog-inner">
+          <div className="mxa-section-head">
+            <h2>Share this article</h2>
+            <button type="button" aria-label="Close sharing" onClick={() => dialog.current.close()}><FiX /></button>
           </div>
-
-          <div className="space-y-5">
-            <div className="h-[420px] animate-pulse rounded-[24px] border border-slate-200 bg-white" />
-
-            <div className="h-[280px] animate-pulse rounded-[24px] border border-slate-200 bg-white" />
+          <p>{shareTitle}</p>
+          <div className="mxa-networks">
+            {shareLinks.map((item) => {
+              const { name, icon: Icon, onClick, url: href } = item;
+              const content = <><Icon aria-hidden="true" />{name}</>;
+              if (onClick) return <button type="button" key={name} onClick={onClick}>{content}</button>;
+              return (
+                <a key={name} href={href} target={href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel="noopener noreferrer">{content}</a>
+              );
+            })}
+            <button type="button" onClick={copyLink} aria-live="polite">
+              <FaLink aria-hidden="true" />{copied ? "Link copied" : "Copy link"}
+            </button>
           </div>
         </div>
+      </dialog>
+    </>
+  );
+};
+
+function LatestHeadlines({ stories }) {
+  const track = useRef(null);
+  if (!stories.length) return null;
+
+  const nextHeadline = () => {
+    const row = track.current;
+    const last = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+    row.scrollTo({ left: last ? 0 : row.scrollLeft + row.clientWidth });
+  };
+
+  return (
+    <nav className="mxa-latest" aria-label="Latest headlines">
+      <Link to="/news" className="mxa-latest-label"><FiZap aria-hidden="true" />Latest</Link>
+      <div ref={track} className="mxa-headlines">
+        {stories.map(({ slug, title }) => (
+          <Link key={slug} to={createNewsStoryPath(slug)}><span>{title}</span></Link>
+        ))}
+      </div>
+      {stories.length > 1 && (
+        <button type="button" aria-label="Next headline" onClick={nextHeadline}>
+          <FiChevronRight aria-hidden="true" />
+        </button>
+      )}
+    </nav>
+  );
+}
+
+function StorySection({ title, stories, trending = false }) {
+  if (!stories.length) return null;
+  return (
+    <section className={trending ? "mxa-section mxa-ranked" : "mxa-section"}>
+      <div className="mxa-section-head">
+        <h2>{trending && <FiTrendingUp aria-hidden="true" />}{title}</h2>
+        {!trending && <Link to="/news">All news <FiArrowRight aria-hidden="true" /></Link>}
+      </div>
+      <div className="mxa-stories">
+        {stories.map((item, index) => (
+          <Link key={item.slug} to={createNewsStoryPath(item.slug)} className="mxa-story">
+            {trending && <b className="mxa-rank" aria-hidden="true">{String(index + 1).padStart(2, "0")}</b>}
+            <StoryImage story={item} />
+            <div>
+              <span>{getStoryCategory(item)}</span>
+              <h3>{item.title}</h3>
+              <time dateTime={item.publishedIso}>{formatAbsoluteDate(item)}</time>
+            </div>
+          </Link>
+        ))}
       </div>
     </section>
+  );
+}
+
+function RelatedNews({ stories, page, pageCount, onPageChange }) {
+  if (!stories.length) return null;
+
+  return (
+    <section className="mxa-related" aria-labelledby="related-news-title">
+      <div className="mx-browse-heading">
+        <h2 id="related-news-title"><LuNewspaper aria-hidden="true" />Related news</h2>
+        <Link to="/news">All news <FiArrowRight aria-hidden="true" /></Link>
+      </div>
+      <div className="mxa-related-grid" aria-live="polite" aria-atomic="true">
+        {stories.map((item) => (
+          <Link key={item.slug} to={createNewsStoryPath(item.slug)} className="mxa-related-story">
+            <StoryImage story={item} productPreview />
+            <div>
+              <div className="mxa-related-meta">
+                <span>{getStoryCategory(item)}</span>
+                <time dateTime={item.publishedIso}>{formatAbsoluteDate(item)}</time>
+                {item.readTime && <span><FiClock aria-hidden="true" />{item.readTime}</span>}
+              </div>
+              <h3>{item.title}</h3>
+            </div>
+          </Link>
+        ))}
+      </div>
+      {pageCount > 1 && (
+        <nav className="mxa-pages" aria-label="Related news pages">
+          <button type="button" onClick={() => onPageChange(page - 1)}
+            disabled={page === 0} aria-label="Show previous related stories">
+            <FiChevronLeft aria-hidden="true" />
+          </button>
+          {Array.from({ length: pageCount }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              onClick={() => onPageChange(index)}
+              aria-label={`Show related stories page ${index + 1}`}
+              aria-current={index === page ? "page" : undefined}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button type="button" onClick={() => onPageChange(page + 1)}
+            disabled={page === pageCount - 1} aria-label="Show next related stories">
+            <FiChevronRight aria-hidden="true" />
+          </button>
+        </nav>
+      )}
+    </section>
+  );
+}
+
+const LoadingState = () => (
+  <main className="mxa-page mxa-loading" aria-label="Loading article" aria-busy="true">
+    <div /><div /><div /><div />
   </main>
 );
 
@@ -974,12 +659,12 @@ const NewsStoryArticlePage = ({ brands = [] }) => {
 
   const [relatedPage, setRelatedPage] = useState(0);
 
-  const [isRelatedMobileLayout, setIsRelatedMobileLayout] = useState(() => {
+  const [isMobileLayout, setIsMobileLayout] = useState(() => {
     if (typeof window === "undefined") {
       return false;
     }
 
-    return window.matchMedia(RELATED_STORIES_MOBILE_QUERY).matches;
+    return window.matchMedia(ARTICLE_MOBILE_QUERY).matches;
   });
 
   const canonicalUrl = `${SITE_ORIGIN}${createNewsStoryPath(slug)}`;
@@ -1077,65 +762,10 @@ const NewsStoryArticlePage = ({ brands = [] }) => {
     [articleHtml, articleHeadings],
   );
 
-  const { leadHtml: structuredLeadHtml, restHtml: structuredRestHtml } =
-    useMemo(
-      () => splitStructuredArticleHtml(articleHtmlWithAnchors, 1),
-      [articleHtmlWithAnchors],
-    );
-
-  const introParagraphs = articleParagraphs.slice(0, 1);
-
-  const remainingParagraphs = articleParagraphs.slice(1);
-
-  const editorialHighlights = useMemo(() => {
-    const candidates = [
-      ...(Array.isArray(story?.takeaways) ? story.takeaways : []),
-
-      ...(Array.isArray(story?.highlights) ? story.highlights : []),
-
-      articleDescription,
-    ]
-      .map((value) => stripMarkup(value))
-      .filter(Boolean);
-
-    const seen = new Set();
-
-    return candidates
-      .filter((value) => {
-        const key = normalizeTagKey(value);
-
-        if (!key || seen.has(key)) {
-          return false;
-        }
-
-        seen.add(key);
-
-        return true;
-      })
-      .slice(0, 3);
-  }, [articleDescription, story?.highlights, story?.takeaways]);
-
-  const trendingStories = useMemo(() => {
-    const pool = feedStoriesOrdered.filter((item) => item.slug !== story?.slug);
-
-    return [...pool]
-      .sort((left, right) => {
-        const leftScore = left?.highlights?.length || 0;
-
-        const rightScore = right?.highlights?.length || 0;
-
-        if (rightScore !== leftScore) {
-          return rightScore - leftScore;
-        }
-
-        const leftDate = parseStoryDate(left)?.getTime() || 0;
-
-        const rightDate = parseStoryDate(right)?.getTime() || 0;
-
-        return rightDate - leftDate;
-      })
-      .slice(0, 4);
-  }, [feedStoriesOrdered, story?.slug]);
+  const { latest, trendingStories, moreStories } = useMemo(
+    () => articleHeadlines(feedStories, slug),
+    [feedStories, slug],
+  );
 
   const relatedStories = useMemo(
     () =>
@@ -1154,31 +784,21 @@ const NewsStoryArticlePage = ({ brands = [] }) => {
       return undefined;
     }
 
-    const mediaQuery = window.matchMedia(RELATED_STORIES_MOBILE_QUERY);
+    const mediaQuery = window.matchMedia(ARTICLE_MOBILE_QUERY);
 
-    const syncRelatedLayout = () =>
-      setIsRelatedMobileLayout(mediaQuery.matches);
+    const syncMobileLayout = () =>
+      setIsMobileLayout(mediaQuery.matches);
 
-    syncRelatedLayout();
+    syncMobileLayout();
 
-    mediaQuery.addEventListener("change", syncRelatedLayout);
+    mediaQuery.addEventListener("change", syncMobileLayout);
 
     return () => {
-      mediaQuery.removeEventListener("change", syncRelatedLayout);
+      mediaQuery.removeEventListener("change", syncMobileLayout);
     };
   }, []);
 
-  const moreStories = useMemo(() => {
-    const excluded = new Set(trendingStories.map((item) => item.slug));
-
-    excluded.add(story?.slug);
-
-    return feedStoriesOrdered
-      .filter((item) => !excluded.has(item.slug))
-      .slice(0, 4);
-  }, [feedStoriesOrdered, story?.slug, trendingStories]);
-
-  const relatedStoriesPerPage = isRelatedMobileLayout
+  const relatedStoriesPerPage = isMobileLayout
     ? MOBILE_RELATED_STORIES_PER_PAGE
     : DESKTOP_RELATED_STORIES_PER_PAGE;
 
@@ -1264,12 +884,28 @@ const NewsStoryArticlePage = ({ brands = [] }) => {
   }
 
   const hasPhoto = hasStoryPhoto(story);
-  const articleCategory = [
-    stripMarkup(story?.brandName || story?.productName),
-    stripMarkup(story?.category || story?.label),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const isEsim = !hasPhoto && /\besim\b/i.test(story.title);
+  const mainSections = articleHeadings.filter(({ level }) => level === 2);
+  const sectionLinks = mainSections.length > 1 ? mainSections : articleHeadings;
+  const caption = story.heroImageCaption || (story.heroImageAlt !== story.title && story.heroImageAlt);
+
+  const hasDeck = articleDescription && articleDescription !== story.title;
+  const inlineIntro = isMobileLayout && hasDeck;
+  const media = hasPhoto ? (
+    <figure className="mxa-media mxa-cover">
+      <StoryImage story={story} lead alt={story.heroImageAlt || story.title} />
+      {(caption || imageCredit) && (
+        <figcaption>
+          {caption}
+          {imageCredit && imageCredit !== caption && <span>Photo credit: {imageCredit}</span>}
+        </figcaption>
+      )}
+    </figure>
+  ) : isEsim ? (
+    <img className="mxa-media mxa-illustration" src={esimCover} width="960" height="414" alt="An eSIM and a connected smartphone" fetchPriority="high" />
+  ) : story.productId ? (
+    <div className="mxa-media mxa-product"><StoryImage story={story} lead /></div>
+  ) : null;
 
   return (
     <>
@@ -1287,416 +923,104 @@ const NewsStoryArticlePage = ({ brands = [] }) => {
 
       <GoogleSwgBasic />
 
-      <main className="hooks-article-page">
-        <section className="hooks-article-header">
-          <div className="hooks-article-shell hooks-article-header__grid">
-            <div className="hooks-article-lead-grid">
-              <div className="hooks-article-lead-main">
-                <div className="hooks-article-header__headline">
-                  <p className="hooks-article-category">
-                    {articleCategory || "Technology"}
-                  </p>
-                  <h1>{story.title}</h1>
-
-                  <p className="hooks-article-deck">{articleDescription}</p>
+      <main className="mxa-page">
+        <LatestHeadlines key={slug} stories={latest} />
+        <div className="mxa-layout">
+          <article className="mxa-article">
+            <header className="mxa-header">
+              <nav className="mxa-path" aria-label="Breadcrumb">
+                <Link to="/">Home</Link><FiChevronRight aria-hidden="true" />
+                <Link to="/news">Tech News</Link><FiChevronRight aria-hidden="true" />
+                <span>{getStoryCategory(story)}</span>
+              </nav>
+              <h1 className={story.title?.length > 90 ? "mxa-long-title" : undefined}>
+                {story.title}
+              </h1>
+              {hasDeck && (
+                <div className="mxa-intro">
+                  {inlineIntro && media}
+                  <p className="mxa-deck">{articleDescription}</p>
                 </div>
-
-                <div className="hooks-article-header__meta">
-                  <div className="hooks-article-byline-row">
-                    <ArticleAuthorAvatar story={story} />
-
-                    <div className="hooks-article-byline-copy">
-                      <p>
-                        Written by <strong>{storyAuthor}</strong>
-                        {storyEditor ? (
-                          <>
-                            <span className="hooks-article-byline-separator">
-                              •
-                            </span>
-                            Edited by <strong>{storyEditor}</strong>
-                          </>
-                        ) : null}
-                      </p>
-
-                      <span>
-                        Updated: {updatedDateLabel || formatAbsoluteDate(story)}
-                        <span className="hooks-article-byline-separator">
-                          •
-                        </span>
-                        {story.readTime || "3 min read"}
-                      </span>
-                    </div>
-
-                    <div className="hooks-article-header-actions">
-                      <ArticleShareLinks
-                        title={story.title}
-                        description={articleDescription}
-                        url={canonicalUrl}
-                      />
-
-                      {story.aiSummary ? (
-                        <AiSummary summary={story.aiSummary} />
-                      ) : null}
+              )}
+              <div className="mxa-details">
+                <div className="mxa-byline">
+                  <ArticleAuthorAvatar key={story.slug} author={storyAuthor} image={story.authorImage} />
+                  <div>
+                    <p>By <strong>{storyAuthor}</strong>{storyEditor && <> · Edited by <strong>{storyEditor}</strong></>}</p>
+                    <div className="mxa-date">
+                      <time dateTime={updatedDateLabel ? story.updatedIso : story.publishedIso}>
+                        {updatedDateLabel ? `Updated ${updatedDateLabel}` : formatAbsoluteDate(story)}
+                      </time>
+                      {story.readTime && <span><FiClock aria-hidden="true" />{story.readTime}</span>}
                     </div>
                   </div>
                 </div>
-
-                {hasPhoto ? (
-                  <figure className="hooks-article-hero-media">
-                    <StoryImage
-                      story={story}
-                      eager
-
-                      className="hooks-article-hero-media__image"
-                    />
-
-                    <figcaption>
-                      <span>{story.heroImageAlt || story.title}</span>
-
-                      {imageCredit ? <p>Photo Credit: {imageCredit}</p> : null}
-                    </figcaption>
-                  </figure>
-                ) : null}
-              </div>
-
-              {hasPhoto ? (
-                <aside className="hooks-article-lead-rail">
-                  <div className="hooks-article-source-action">
-                    <GooglePreferredSourceButton variant="article" />
-                  </div>
-
-                  <div className="hooks-article-media-side">
-                    <TrendingNowSection stories={trendingStories} />
-                  </div>
-                </aside>
-              ) : null}
-            </div>
-          </div>
-        </section>
-
-        <section className="hooks-article-content-section">
-          <div className="hooks-article-shell hooks-article-body-grid">
-            <aside
-              className="hooks-article-share-rail"
-              aria-label="Article actions"
-            >
-              <div className="hooks-article-share-rail__sticky">
-                <span>Share</span>
-
-                <ArticleShareLinks
-                  title={story.title}
-                  description={articleDescription}
-                  url={canonicalUrl}
-                />
-              </div>
-            </aside>
-
-            <div className="hooks-article-main-column">
-              <article className="hooks-article-content-card">
-                {hasStructuredArticle && articleHtmlWithAnchors ? (
-                  structuredLeadHtml ? (
-                    <div
-                      className={ARTICLE_PROSE_CLASS}
-                      dangerouslySetInnerHTML={{
-                        __html: structuredLeadHtml,
-                      }}
-                    />
-                  ) : null
-                ) : (
-                  <div className={ARTICLE_PROSE_CLASS}>
-                    {introParagraphs.map((paragraph, index) => (
-                      <p key={`${story.slug}-intro-${index + 1}`}>
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-                )}
-
-                {editorialHighlights.length ? (
-                  <section className="hooks-article-highlights">
-                    <div className="hooks-article-highlights__title">
-                      <span>Highlights</span>
-                    </div>
-
-                    <ul>
-                      {editorialHighlights
-                        .slice(0, 3)
-                        .map((highlight, index) => (
-                          <li key={`${story.slug}-highlight-${index + 1}`}>
-                            {highlight}
-                          </li>
-                        ))}
-                    </ul>
-                  </section>
-                ) : null}
-
-                {hasStructuredArticle && articleHtmlWithAnchors ? (
-                  structuredRestHtml ? (
-                    <div
-                      className={ARTICLE_PROSE_CONTINUATION_CLASS}
-                      dangerouslySetInnerHTML={{
-                        __html: structuredRestHtml,
-                      }}
-                    />
-                  ) : null
-                ) : remainingParagraphs.length ? (
-                  <div className={ARTICLE_PROSE_CONTINUATION_CLASS}>
-                    {remainingParagraphs.map((paragraph, index) => (
-                      <p key={`${story.slug}-rest-${index + 1}`}>
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-                ) : null}
-
-                {storyTags.length ? (
-                  <footer className="hooks-article-topic-footer">
-                    <div>
-                      <span>Further reading</span>
-
-                      {storyTags.map((tag) => (
-                        <strong key={tag}>{tag}</strong>
-                      ))}
-                    </div>
-                  </footer>
-                ) : null}
-
-              </article>
-            </div>
-
-            {relatedStories.length ? (
-              <section className="hooks-related-section">
-                <div className="hooks-related-section__topline">
-                  <SectionTitle
-                    eyebrow="Continue reading"
-                    title="Related News"
-                    subtitle="Fresh reporting selected for this story."
-                    hideSubtitleOnMobile
-                  />
-
-                  <Link
-                    to="/news"
-                    className="hooks-related-section__all-link"
-                  >
-                    View all news
-                  </Link>
-                </div>
-
-                <div className="hooks-related-grid">
-                  {paginatedRelatedStories.map((item, index) => (
-                    <RelatedStoryTile
-                      key={item.slug}
-                      story={item}
-                      featured={index === 0}
-                    />
-                  ))}
-                </div>
-
-                {relatedPageCount > 1 ? (
-                  <div className="hooks-related-pagination">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRelatedPage((page) => Math.max(0, page - 1))
-                      }
-                      disabled={currentRelatedPage === 0}
-                      aria-label="Show previous related stories"
-                    >
-                      <FaChevronLeft />
-                    </button>
-
-                    <div
-                      className="hooks-related-pagination__pages"
-                      role="group"
-                      aria-label="Related news pages"
-                    >
-                      {getRelatedPageItems(
-                        relatedPageCount,
-                        currentRelatedPage,
-                        isRelatedMobileLayout,
-                      ).map((item, index) => {
-                        if (item === "ellipsis") {
-                          return (
-                            <span
-                              key={`related-ellipsis-${index}`}
-                              className="hooks-related-pagination__ellipsis"
-                              aria-hidden="true"
-                            >
-                              …
-                            </span>
-                          );
-                        }
-
-                        const pageIndex = item - 1;
-                        const isActive = pageIndex === currentRelatedPage;
-
-                        return (
-                          <button
-                            key={`related-page-${item}`}
-                            type="button"
-                            onClick={() => setRelatedPage(pageIndex)}
-                            aria-label={`Show related stories page ${item}`}
-                            aria-current={isActive ? "page" : undefined}
-                            className={isActive ? "is-active" : ""}
-                          >
-                            {item}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setRelatedPage((page) =>
-                          Math.min(relatedPageCount - 1, page + 1),
-                        )
-                      }
-                      disabled={currentRelatedPage >= relatedPageCount - 1}
-                      aria-label="Show next related stories"
-                    >
-                      <FaChevronRight />
-                    </button>
-                  </div>
-                ) : null}
-              </section>
-            ) : null}
-
-            <aside className="hooks-article-right-rail">
-              <div className="hooks-article-sticky-stack hooks-article-sticky-stack--right">
-                {!hasPhoto ? (
-                  <>
-                    <div className="hooks-article-source-action">
-                      <GooglePreferredSourceButton variant="article" />
-                    </div>
-
-                    <TrendingNowSection stories={trendingStories} />
-                  </>
-                ) : null}
-
-                {/* Latest News */}
-                {moreStories.length ? (
-                  <section className="border-t border-slate-200 pt-6">
-                    <div className="flex items-end justify-between gap-4">
-                      <div>
-                        <p
-                          className="
-                            text-[10px]
-                            font-extrabold
-                            uppercase
-                            tracking-[0.18em]
-                            text-[#2563EB]
-                          "
-                        >
-                          Latest
-                        </p>
-
-                        <h2
-                          className="
-                            mt-1
-                            text-lg
-                            font-black
-                            tracking-[-0.025em]
-                            text-slate-900
-                          "
-                        >
-                          Latest News
-                        </h2>
-                      </div>
-
-                      <Link
-                        to="/news"
-                        className="
-                          inline-flex
-                          items-center
-                          gap-1.5
-                          text-xs
-                          font-bold
-                          text-slate-500
-                          no-underline
-                          transition
-                          hover:text-[#2563EB]
-                        "
+                <div className="mxa-actions">
+                  <GooglePreferredSourceButton variant="news" className="mxa-follow" />
+                  <div className="mxa-mobile-tools">
+                    {story.aiSummary && <AiSummary key={story.slug} summary={story.aiSummary} />}
+                    {isMobileLayout && (
+                      <button
+                        type="button"
+                        className="mxa-ask"
+                        aria-haspopup="dialog"
+                        onClick={() => window.dispatchEvent(new CustomEvent(MOBILE_OPEN_ASSISTANT_EVENT))}
                       >
-                        View all
-                        <FaArrowRight className="h-3 w-3" aria-hidden="true" />
-                      </Link>
-                    </div>
-
-                    <div className="mt-5 space-y-4">
-                      {moreStories.map((item) => (
-                        <Link
-                          key={item.slug}
-                          to={createNewsStoryPath(item.slug)}
-                          className="
-                              group
-                              grid
-                              grid-cols-[84px_minmax(0,1fr)]
-                              gap-3
-                              border-b
-                              border-slate-100
-                              pb-4
-                              no-underline
-                              last:border-b-0
-                            "
-                        >
-                          <StoryImage
-                            story={item}
-                            className="h-[68px] w-[84px] rounded-lg"
-                          />
-
-                          <div className="min-w-0">
-                            <p
-                              className="
-                                  text-[10px]
-                                  font-bold
-                                  uppercase
-                                  tracking-[0.08em]
-                                  text-[#2563EB]
-                                "
-                            >
-                              {item.brandName || getStoryCategory(item)}
-                            </p>
-
-                            <h3
-                              className="
-                                  mt-1
-                                  line-clamp-2
-                                  text-sm
-                                  font-bold
-                                  leading-5
-                                  text-slate-900
-                                  transition
-                                  group-hover:text-[#2563EB]
-                                "
-                            >
-                              {item.title}
-                            </h3>
-
-                            <p
-                              className="
-                                  mt-1
-                                  text-[11px]
-                                  text-slate-400
-                                "
-                            >
-                              {formatAbsoluteDate(item)}
-                            </p>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
+                        <FiMessageCircle aria-hidden="true" />Ask MX
+                      </button>
+                    )}
+                    <ArticleShareLinks key={canonicalUrl} title={story.title} description={articleDescription} url={canonicalUrl} />
+                  </div>
+                </div>
               </div>
-            </aside>
-          </div>
-        </section>
+            </header>
 
-        <NewsPhoneBrowse
-          brands={brands}
-          className="hooks-article-product-discovery pb-6"
+            {hasStructuredArticle && sectionLinks.length > 1 && (
+              <details className="mxa-contents" key={story.slug}>
+                <summary><FiList aria-hidden="true" />In this article<FiChevronRight aria-hidden="true" /></summary>
+                {sectionLinks.map(({ id, text }) => <a key={id} href={`#${id}`}>{text}</a>)}
+              </details>
+            )}
+
+            {!inlineIntro && media}
+            {hasStructuredArticle && articleHtmlWithAnchors ? (
+              <div className="mxa-prose" dangerouslySetInnerHTML={{ __html: articleHtmlWithAnchors }} />
+            ) : (
+              <div className="mxa-prose">
+                {articleParagraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              </div>
+            )}
+            {storyTags.length > 0 && (
+              <nav className="mxa-tags" aria-label="Article topics">
+                <strong><LuTags aria-hidden="true" />Topics</strong>
+                {storyTags.map((tag) => (
+                  <Link
+                    key={tag}
+                    to="/news"
+                    state={{ newsSearch: tag }}
+                    aria-label={`Search news for ${tag}`}
+                  >
+                    {tag}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </article>
+
+          {trendingStories.length > 0 && (
+            <aside className="mxa-aside" aria-label="More technology news">
+              <StorySection title="Trending now" stories={trendingStories} trending />
+              <StorySection title="More headlines" stories={moreStories} />
+            </aside>
+          )}
+        </div>
+        <RelatedNews
+          stories={paginatedRelatedStories}
+          page={currentRelatedPage}
+          pageCount={relatedPageCount}
+          onPageChange={setRelatedPage}
         />
+        <NewsPhoneBrowse compact brands={brands} className="mxa-discovery" />
       </main>
     </>
   );

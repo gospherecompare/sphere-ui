@@ -9,7 +9,7 @@ import {
   IoSparklesOutline,
 } from "react-icons/io5";
 import { FaChartBar, FaChevronRight, FaListUl, FaSearch } from "react-icons/fa";
-import MobilesXLogo from "./ui/MobileX";
+import { MobilesXIcon } from "./ui/MobileX";
 import { MOBILE_OPEN_ASSISTANT_EVENT } from "../utils/mobileNavigation";
 import { useDevice } from "../hooks/useDevice";
 import { buildCanonicalComparePathFromDevices } from "../utils/compareRoutes";
@@ -53,9 +53,7 @@ const MessageTimestamp = ({ createdAt, isUser = false, delivered = false }) => {
 };
 
 const AgentAvatar = () => (
-  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-slate-200 bg-white p-1.5 sm:h-10 sm:w-10">
-    <MobilesXLogo title="" aria-label="MobilesX Assistant" darkBackground={false} className="h-4 w-6 object-contain sm:h-5 sm:w-7" />
-  </span>
+  <MobilesXIcon alt="MobilesX Assistant" className="mt-0.5 h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
 );
 
 const ProductCard = ({ product, onAsk, onViewProduct, isSending }) => {
@@ -347,7 +345,7 @@ const AiChat = () => {
 
   return (
     <>
-      <div className="fixed bottom-[calc(var(--mx-dock-height,64px)+env(safe-area-inset-bottom)+12px)] right-3 z-[50] sm:right-6 lg:bottom-3 lg:right-3">
+      <div className="mx-chat-launcher fixed bottom-[calc(var(--mx-dock-height,64px)+env(safe-area-inset-bottom)+12px)] right-3 z-[50] sm:right-6 lg:bottom-3 lg:right-3">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
@@ -375,9 +373,7 @@ const AiChat = () => {
             className={`mx-assistant-panel relative z-10 flex h-dvh w-full flex-col overflow-hidden overscroll-none border border-slate-200 bg-white shadow-[0_22px_70px_rgba(15,23,42,0.12)] transition-[transform,opacity] duration-200 ease-in-out sm:h-[min(680px,calc(100dvh-110px))] sm:w-[min(410px,calc(100vw-32px))] lg:h-[min(900px,calc(100dvh-24px))] lg:w-[min(594px,calc(100vw-24px))] ${isClosing ? "pointer-events-none translate-x-full opacity-0" : "translate-x-0 opacity-100"}`}
           >
             <header className="flex min-h-[68px] shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3.5 py-3 text-slate-900 sm:min-h-[76px] sm:px-5">
-              <span className="flex h-8 w-[58px] shrink-0 items-center justify-start">
-                <MobilesXLogo title="" aria-hidden="true" darkBackground={false} className="h-7 w-[58px] object-contain" />
-              </span>
+              <MobilesXIcon className="h-8 w-8 shrink-0" />
               <div className="min-w-0 flex-1 leading-tight">
                 <h2 className="truncate text-sm font-semibold">MobilesX Chat</h2>
                 <p className="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-slate-500">
