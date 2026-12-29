@@ -333,7 +333,7 @@ function PhonePhotos({ images, name, detailed, index, href, onVisit, openGallery
         {source ? (
           <picture>
             {thumb !== source && !failed.includes(thumb) && <source media="(max-width: 700px)" srcSet={thumb} />}
-            <img src={source} alt={name} loading={index < 3 ? "eager" : "lazy"}
+            <img src={source} alt={name} width="440" height="440" decoding="async" loading={index < 3 ? "eager" : "lazy"}
               fetchpriority={index === 0 ? "high" : "auto"} onError={event => {
                 const broken = event.currentTarget.currentSrc === thumb ? thumb : source;
                 setFailed(prev => [...prev, broken]);

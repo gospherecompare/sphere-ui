@@ -1,3 +1,4 @@
+import { catalogImages, catalogPhoto } from "../utils/catalogFacts";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import {
   CATALOG_API_BASE_URL as API_BASE_URL,
@@ -262,7 +263,7 @@ export const normalizeSmartphoneCollection = (body, preferredKeys = []) => {
           : Boolean(d.published ?? d.is_published ?? d.publish ?? false),
       sensors: normalizeSensors(d.sensors),
       colors: normalizeColors(d.colors),
-      images: normalizeImages(d.images),
+      images: catalogImages(normalizeImages(d.images), d),
       price,
       store_prices: aggregatedStorePrices,
       launch_date: normalizeDate(d.launch_date),
@@ -417,7 +418,11 @@ const normalizeLaptopsCollection = (body, preferredKeys = []) => {
 };
 
 const normalizeHomeAppliancesCollection = (body, preferredKeys = []) =>
-  pickArrayFromBody(body, preferredKeys);
+  pickArrayFromBody(body, preferredKeys).map(row => {
+    if (row.images_json?.length || row.images?.length || row.variants_json?.some?.(v => v.images?.length)) return row;
+    const photo = catalogPhoto(row);
+    return photo ? { ...row, images_json: [photo] } : row;
+  });
 
 const normalizeBrandStatus = (s) => {
   if (typeof s === "boolean") return s;

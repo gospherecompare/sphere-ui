@@ -14,6 +14,10 @@ import { API_BASE_URL, DEFAULT_REMOTE_API_BASE_URL } from "./utils/apiUrl";
 import { preferredComparisonPath } from "./utils/compareRoutes";
 import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH } from "./utils/phoneFinderSeo";
 
+// Apply the optional body font without blocking initial document rendering.
+const bodyFont = document.getElementById("mx-body-font");
+if (bodyFont) bodyFont.media = "all";
+
 // Old bookmarks can use the same document without a second page request.
 const { pathname, search, hash } = window.location;
 if (pathname.replace(/\/+$/, "") === LEGACY_PHONE_FINDER_PATH) {

@@ -152,7 +152,7 @@ export default function SmartphonePhotos({ images, name, isAiPhone, expanded, on
         <button type="button" disabled={!images.length} className="mx-device-enlarge"
           aria-haspopup="dialog" aria-label={`View all photos of ${name}`} onClick={() => onExpand(true)}>
           <PhoneImage key={images[index]} source={images[index]} alt={name + " product image " + (index + 1)}
-            size={800} loading="eager" fetchpriority="high" />
+            size={800} width="800" height="800" loading="eager" fetchpriority="high" />
           {images.length > 0 && (
             <span><FiMaximize2 aria-hidden="true" />{index + 1} / {images.length}</span>
           )}

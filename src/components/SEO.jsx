@@ -138,7 +138,7 @@ const SEO = ({
 
   const imageSource = imageInput
     ? imageInput.url || imageInput.src || imageInput.image || imageInput["@id"]
-    : image;
+    : image || "/asset/mobilesx-share.png";
 
   // Resolve absolute image URL
   const absoluteImage = React.useMemo(

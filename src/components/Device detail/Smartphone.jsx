@@ -1,3 +1,4 @@
+import { catalogImages, catalogPhotoSize, cheapestVariantIndex } from "../../utils/catalogFacts";
 // src/components/MobileDetailCard.jsx
 import React, {
   useState,
@@ -1082,7 +1083,7 @@ const MobileDetailCard = () => {
     out.brand = d.brand_name ?? d.brand ?? d.manufacturer ?? "";
     out.name = d.name ?? d.model ?? d.title ?? "";
     out.model = d.model ?? d.name ?? out.name;
-    out.images = d.images ?? d.photos ?? d.images_urls ?? [];
+    out.images = catalogImages(d.images ?? d.photos ?? d.images_urls ?? [], d);
     out.launch_date =
       normalizeDateLikeValue(d.launch_date) ||
       normalizeDateLikeValue(d.launchDate) ||
@@ -1680,7 +1681,7 @@ const MobileDetailCard = () => {
             v?.ram ?? "",
             v?.storage ?? "",
             v?.base_price ?? "",
-            Array.isArray(v?.store_prices) ? v.store_prices.length : 0,
+            resolveVariantNumericPrice(v),
           ].join("|"),
         )
         .join("::"),
@@ -1738,7 +1739,8 @@ const MobileDetailCard = () => {
       if (idx >= 0) nextVariantIndex = idx;
     }
 
-    setSelectedVariant(nextVariantIndex >= 0 ? nextVariantIndex : 0);
+    setSelectedVariant(nextVariantIndex >= 0 ? nextVariantIndex :
+      cheapestVariantIndex(variants, resolveVariantNumericPrice));
   }, [
     variants,
     variantsSignature,
@@ -3226,8 +3228,7 @@ Price: ${price}
     ? mobileData.images[0]
     : null;
   const ogImage = toAbsoluteUrl(primaryImage);
-  const ogImageWidth = 1200;
-  const ogImageHeight = 630;
+  const [ogImageWidth, ogImageHeight] = catalogPhotoSize(ogImage);
   const ogImageAlt =
     [metaBrand, metaName].filter(Boolean).join(" ").trim() || metaTitle;
   const pageSchema = useMemo(() => {

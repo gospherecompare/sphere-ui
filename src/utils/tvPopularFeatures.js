@@ -1,3 +1,4 @@
+import { panelHz, tvInches, matchesTvVariant } from "./catalogFacts.js";
 import {
   FaBluetoothB,
   FaDesktop,
@@ -11,12 +12,6 @@ import {
   FaVolumeUp,
   FaWifi,
 } from "react-icons/fa";
-
-const parseFirstInt = (val) => {
-  if (val === null || val === undefined) return null;
-  const m = String(val).match(/(\d{1,6})/);
-  return m ? parseInt(m[1], 10) : null;
-};
 
 const asLower = (v) => String(v || "").toLowerCase();
 
@@ -58,21 +53,10 @@ const getFeatureText = (d) => {
   return raw;
 };
 
-const getScreenSizeInches = (d) => {
-  const numericCapacity = Number(d?.numericCapacity || 0);
-  if (Number.isFinite(numericCapacity) && numericCapacity > 0) {
-    return numericCapacity;
-  }
-  return (
-    parseFirstInt(d?.specs?.screenSize) ??
-    parseFirstInt(d?.specs?.capacity) ??
-    null
-  );
-};
-
-const getRefreshRateHz = (d) => {
-  return parseFirstInt(d?.specs?.refreshRate);
-};
+const getScreenSizeInches = d => tvInches(d?.specs?.screenSize || d?.specs?.capacity || d?.numericCapacity);
+const getRefreshRateHz = d => panelHz(d?.specs?.refreshRate, d?.specs?.screenSize);
+const hasPanel = (device, feature) => (device.variants?.length ? device.variants : [device.variant])
+  .some(variant => matchesTvVariant(device, variant, feature));
 
 const has4k = (d) => {
   const text = asLower(d?.specs?.resolution);
@@ -130,7 +114,7 @@ export const TV_FEATURE_CATALOG = [
     description: "Bigger viewing area",
     icon: FaTv,
     priority: 100,
-    match: (d) => (getScreenSizeInches(d) || 0) >= 55,
+    match: (d) => hasPanel(d, "large-screen"),
     sortValue: getScreenSizeInches,
   },
   {
@@ -148,7 +132,7 @@ export const TV_FEATURE_CATALOG = [
     description: "Smooth motion",
     icon: FaTachometerAlt,
     priority: 98,
-    match: (d) => (getRefreshRateHz(d) || 0) >= 120,
+    match: (d) => hasPanel(d, "high-refresh-rate"),
     sortValue: getRefreshRateHz,
   },
   {

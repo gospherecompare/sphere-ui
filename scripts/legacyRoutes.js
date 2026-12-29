@@ -44,6 +44,20 @@ export function legacyRoutes(paths, catalogLinks, feedAliases = new Map()) {
     redirects.set(from, to);
   };
   add(LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH);
+  // Preserve real entry points without rewriting arbitrary missing URLs to a SPA.
+  for (const from of ["/search", "/brands", "/mobiles", "/devices/smartphones"]) {
+    add(from, "/smartphones");
+  }
+  for (const from of ["/appliances", "/devices/appliances", "/devices/tvs"]) {
+    add(from, "/tvs");
+  }
+  add("/devices/networking", "/networking");
+  add("/smartphones/latest", "/smartphones/filter/new");
+  add("/smartphones/top", "/trending/smartphones");
+  add("/trending", "/trending/smartphones");
+  add("/trending/smartphone", "/trending/smartphones");
+  add("/trending/tv", "/trending/tvs");
+  add("/tvs/filter/new", "/tvs/latest");
   add("/smartphones/directory/all-models/list", "/smartphones");
   add("/smartphones/discover/latest/launches", "/smartphones/filter/new");
   add("/smartphones/discover/upcoming/launches", "/smartphones/upcoming");
@@ -56,6 +70,20 @@ export function legacyRoutes(paths, catalogLinks, feedAliases = new Map()) {
   }
   const fiveG = new Set(catalogLinks.get("/smartphones/feature/5g") || []);
   for (const path of indexed) {
+    const model = path.match(/^\/smartphones\/([a-z0-9-]+-price-in-india)$/)?.[1];
+    if (model) {
+      for (const prefix of ["/smartphone/", "/devices/smartphones/", "/devices/mobiles/"]) {
+        add(prefix + model, path);
+      }
+    }
+    const tv = path.match(/^\/tvs\/(?!latest$)([a-z0-9-]+)$/)?.[1];
+    if (tv) {
+      for (const prefix of ["/appliances/", "/devices/tvs/", "/devices/appliances/"]) {
+        add(prefix + tv, path);
+      }
+    }
+    const pair = path.match(/^\/smartphones\/brand\/([a-z0-9-]+)\/feature\/([a-z0-9-]+)$/);
+    if (pair) add("/smartphones/feature/" + pair[2] + "/brand/" + pair[1], path);
     if (["/compare", "/tvs", "/trending/smartphones"].includes(path) || path.startsWith("/compare/")) {
       add("/tech" + path, path);
     }
@@ -63,6 +91,7 @@ export function legacyRoutes(paths, catalogLinks, feedAliases = new Map()) {
     if (range) add("/smartphones/price-range/" + range[1] + "/phones", path);
     const brand = path.match(/^\/smartphones\/brand\/([a-z0-9-]+)$/)?.[1];
     if (!brand) continue;
+    add("/brand/" + brand, path);
     const base = "/smartphones/brands/" + brand + "/";
     const phones = catalogLinks.get(path) || [];
     if (!phones.length) continue;

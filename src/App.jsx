@@ -15,7 +15,6 @@ import {
 } from "react-router-dom";
 import MobileBottomNavigation from "./components/ui/MobileBottomNavigation";
 import AiChat from "./components/AiChat";
-import AppPushOptInPrompt from "./components/ui/AppPushOptInPrompt";
 import RouteExperience from "./components/ui/RouteExperience";
 import ProductFallback from "./components/ProductFallback";
 import RouteBuyingGuide from "./components/RouteBuyingGuide";
@@ -46,6 +45,21 @@ const RouteBreadcrumbs = () => {
 
   return <Breadcrumbs />;
 };
+
+const AppPushOptInPrompt = React.lazy(() => import("./components/ui/AppPushOptInPrompt"));
+function DeferredPushPrompt() {
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    const load = () => setReady(true);
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(load, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(load, 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+  return ready ? <React.Suspense fallback={null}><AppPushOptInPrompt /></React.Suspense> : null;
+}
 
 const Home = React.lazy(() => import("./components/Home/Home"));
 const Smartphones = React.lazy(
@@ -243,7 +257,7 @@ function App() {
   return (
     <Router>
       <RouteExperience />
-      <AppPushOptInPrompt />
+      <DeferredPushPrompt />
       <div className="hooks-app-shell min-h-screen w-full overflow-x-hidden pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0">
         <Header />
 
@@ -377,6 +391,7 @@ function App() {
 
             {/* Placeholder routes for footer links (can be implemented later) */}
             <Route path="/about" element={<About />} />
+            <Route path="/careers" element={<Careers />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/news" element={<NewsArticlesPage />} />
             <Route path="/news/:slug" element={<NewsArticlesPage />} />

@@ -27,7 +27,7 @@ import { getComparisonMetadata } from "../utils/seoTitle";
 import { toCanonicalPageUrl } from "../utils/publicUrl";
 import { readPreloadedApiResponse } from "../utils/preloadedApi";
 import { buildCanonicalComparePathFromDevices, preferredComparisonPath, toCanonicalCompareSlug } from "../utils/compareRoutes";
-import { compareRoutes, comparisonPreferences, restoreComparisonOptions } from "../utils/compareResultUrl";
+import { compareRoutes, comparisonPreferences, restoreComparisonOptions, selectedComparisonSlug } from "../utils/compareResultUrl";
 import { siteComparisonPath } from "../utils/publicUrl";
 import { createProductPath } from "../utils/slugGenerator";
 import { API_BASE_URL as API_BASE, CATALOG_API_BASE_URL } from "../utils/apiUrl";
@@ -492,10 +492,11 @@ const MobileCompare = () => {
   const params = new URLSearchParams(search);
   const selection = params.get("devices") || params.get("add") ||
     new URLSearchParams(comparisonPreferences(search, hash).slice(1)).get("order") || "";
-  return <ComparePage key={JSON.stringify([compareSlug, selection])} />;
+  const slug = selectedComparisonSlug(compareSlug, search);
+  return <ComparePage key={JSON.stringify([slug, selection])} normalizedCompareSlug={slug} />;
 };
 
-const ComparePage = () => {
+const ComparePage = ({ normalizedCompareSlug }) => {
   const [selectedDevices, setSelectedDevices] = useState([]);
   const [comparedDevices, setComparedDevices] = useState([]);
   const [variantSelection, setVariantSelection] = useState({});
@@ -521,8 +522,6 @@ const ComparePage = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const { compareSlug = "" } = useParams();
-  const normalizedCompareSlug = String(compareSlug || "").trim();
   const publishedRoute = compareRoutes.isPublished(preferredComparisonPath(location.pathname));
   const {
     devices: catalogDevices,
@@ -2828,7 +2827,8 @@ const ComparePage = () => {
       fallbackDesc;
 
     const sharePath = normalizedCompareSlug
-      ? canonicalComparePath + comparisonPreferences(location.search, location.hash)
+      ? (publishedRoute ? canonicalComparePath : "/compare?models=" + encodeURIComponent(normalizedCompareSlug))
+        + comparisonPreferences(location.search, location.hash)
       : activeDevices.length >= MIN_DEVICES ? resultPath : selectionPath(activeCompareEntries);
 
     return {

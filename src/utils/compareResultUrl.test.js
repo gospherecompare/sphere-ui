@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparisonRoutes, comparisonPreferences, restoreComparisonOptions } from "./compareResultUrl";
+import { comparisonRoutes, comparisonPreferences, restoreComparisonOptions, selectedComparisonSlug } from "./compareResultUrl";
 import { buildCanonicalComparePathFromDevices } from "./compareRoutes";
 import { toCanonicalPageUrl } from "./publicUrl";
 
@@ -34,14 +34,25 @@ describe("comparison results", () => {
     expect(path.split("#")[0]).toBe(buildCanonicalComparePathFromDevices({devices}));
     expect(routes.resultPath([...devices].reverse()).split("#")[0]).toBe(path.split("#")[0]);
     expect(path.split("-and-")).toHaveLength(count);
-    expect(path).toMatch(/^\/compare\/.+-comparison(?:#order=[\d,]+)?$/);
+    const url = new URL(path, "https://mobilesx.in");
+    expect(url.pathname).toBe("/compare");
+    expect(selectedComparisonSlug(undefined, url.search)).toBe(
+      devices.map(device => device.name.toLowerCase().replaceAll(" ", "-")).sort().join("-and-") + "-comparison",
+    );
     expect(routes.isPublished(path)).toBe(false);
   });
   it("does not lose a device when product names collapse to one slug", () => {
     const plus = {name: "Test Pro+", id: 9, selectedVariantIndex: 1};
     const pro = {name: "Test Pro", id: 8};
-    expect(routes.resultPath([plus, a], [plus, pro, a])).toBe("/compare/test-pro-id-9-and-vivo-y31-5g-comparison#variants=1,0");
-    expect(routes.resultPath([pro, plus])).toBe("/compare/test-pro-id-8-and-test-pro-id-9-comparison#variants=0,1");
+    expect(routes.resultPath([plus, a], [plus, pro, a])).toBe("/compare?models=test-pro-id-9-and-vivo-y31-5g-comparison#variants=1,0");
+    expect(routes.resultPath([pro, plus])).toBe("/compare?models=test-pro-id-8-and-test-pro-id-9-comparison#variants=0,1");
+  });
+  it("gives real pages and old ID links priority over query selections", () => {
+    const search = "?models=alpha-and-beta-comparison";
+    expect(selectedComparisonSlug("published", search)).toBe("published");
+    expect(selectedComparisonSlug("", search + "&devices=1,2")).toBe("");
+    expect(selectedComparisonSlug("", "?models=a-and-a-comparison")).toBe("");
+    expect(selectedComparisonSlug("", "?models=../foo")).toBe("");
   });
   it("builds direct product links with variants and without transient device IDs", () => {
     const path = buildCanonicalComparePathFromDevices({devices: [{...a, selectedVariantIndex: 1}, b]});

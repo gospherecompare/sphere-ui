@@ -1,3 +1,4 @@
+import { catalogPhoto } from "../src/utils/catalogFacts.js";
 import { comparisonKey, toCanonicalPageUrl, tvSizeVariant } from "../src/utils/publicUrl.js";
 import { createBreadcrumbSchema, createProductSchema, createWebPageSchema } from "../src/utils/schemaGenerators.js";
 
@@ -104,12 +105,10 @@ export function describeProduct(row, path) {
   const brand = label(row.brand_name || row.brand);
   const tv = row.key_specs_json || {};
   const screen = label(variants[0]?.screen_size || tv.screen_size);
-  const price = phone
-    ? lowest([row.best_price ?? row.price])
-    : lowest(variants.map((variant) =>
-        lowest((variant.store_prices || []).map((offer) => offer.price)) ?? variant.base_price));
+  const fallbackPhoto = catalogPhoto(row);
   const image = [...(row.images || []), ...(row.images_json || []),
-    ...variants.flatMap((variant) => variant.images || [])].map(safeImage).find(Boolean);
+    ...variants.flatMap((variant) => variant.images || [])].map(safeImage).find(Boolean) ||
+    (fallbackPhoto ? toCanonicalPageUrl(fallbackPhoto) : "");
   const storage = [...new Set(variants.map((v) => label(v.storage)).filter(Boolean))].join(", ");
   const specs = phone ? phoneSpecs(row, storage) : [
     ["Screen size", screen],
@@ -121,14 +120,16 @@ export function describeProduct(row, path) {
     ["Processor", row.video_engine_json?.processor],
     ["Model", row.basic_info_json?.model_number || row.model],
   ].map(([key, value]) => [key, label(value)]).filter(([, value]) => value);
-  const prices = variants.map((variant) => {
+  const variantPrices = variants.map((variant) => {
     const option = phone
       ? [label(variant.ram), label(variant.storage)].filter(Boolean).join(" / ")
       : label(variant.screen_size);
     const amount = lowest((variant.store_prices || []).map((offer) => offer.price))
       ?? lowest([variant.base_price]);
     return { option, amount };
-  }).filter(({option, amount}) => option && amount);
+  });
+  const prices = variantPrices.filter(({option, amount}) => option && amount);
+  const price = lowest(variantPrices.map(v => v.amount)) ?? lowest([row.best_price, row.price]);
   return { name, path, brand, price, image, specs, prices, phone, id: row.product_id,
     category: phone ? "/smartphones" : "/tvs", label: phone ? "Smartphones" : "TVs" };
 }
@@ -177,7 +178,7 @@ export function renderProductDetails(device, escape) {
     `<li>${escape(option)} <strong>${money.format(amount)}</strong></li>`,
   ))];
   return `<div class="mx-preview-overview${image ? "" : " is-text"}">
-    ${image ? `<div class="mx-preview-image"><img src="${escape(image)}" alt="${escape(name)}" width="300" height="300"></div>` : ""}
+    ${image ? `<div class="mx-preview-image"><img src="${escape(image)}" alt="${escape(name)}" width="300" height="300" fetchpriority="high"></div>` : ""}
     <header>
       <h1>${escape(name)}</h1>
       ${price ? `<p>${options.length > 1 ? "<small>From</small> " : ""}${money.format(price)}</p>` : ""}

@@ -34,7 +34,7 @@ export default function ScrollToTop() {
     const routeChanged = route !== previousRouteRef.current;
     previousRouteRef.current = route;
 
-    if (hash && !(pathname.startsWith("/compare/") && /^#(?:variants|order)=/.test(hash))) {
+    if (hash && !(/^\/compare(?:\/|$)/.test(pathname) && /^#(?:variants|order)=/.test(hash))) {
       let id = hash.slice(1);
       try {
         id = decodeURIComponent(id);

@@ -1,3 +1,4 @@
+import { catalogImages, catalogPhotoSize } from "../../utils/catalogFacts";
 // src/components/TVDetailCard.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
@@ -426,13 +427,13 @@ const TVDetailCard = () => {
       };
     });
 
-    const images = (() => {
+    const images = catalogImages((() => {
       const fromJson = toArrayIfNeeded(a.images_json);
       if (fromJson.length) return fromJson.filter(Boolean);
       if (Array.isArray(a.images)) return a.images.filter(Boolean);
       if (Array.isArray(a.pictures)) return a.pictures.filter(Boolean);
       return [];
-    })();
+    })(), a);
 
     const screenSize = firstNonEmpty(
       keySpecs.screen_size,
@@ -2414,7 +2415,7 @@ const TVDetailCard = () => {
     maxKeywords: 45,
   });
   const canonicalUrl = getCanonicalUrl;
-  const metaImage = applianceData?.images?.[0] || null;
+  const metaImage = galleryImages[0] || null;
   const toAbsoluteUrl = (url) => {
     if (!url) return "";
     if (/^https?:\/\//i.test(url)) return url;
@@ -2424,6 +2425,7 @@ const TVDetailCard = () => {
     return url.startsWith("/") ? `${origin}${url}` : `${origin}/${url}`;
   };
   const ogImage = toAbsoluteUrl(metaImage);
+  const [imageWidth, imageHeight] = catalogPhotoSize(ogImage);
   const productSchema = (() => {
     const productName = metaNameWithBrand || metaName || metaTitle || "";
     if (!productName) return null;
@@ -2437,6 +2439,8 @@ const TVDetailCard = () => {
         name: productName,
         description: metaDescription,
         image: ogImage || undefined,
+        imageWidth,
+        imageHeight,
         url: canonicalUrl,
         brand: metaBrand || undefined,
         price: headlinePrice > 0 ? headlinePrice : undefined,
@@ -2616,6 +2620,8 @@ const TVDetailCard = () => {
         url={canonicalUrl}
         ogType="product"
         image={ogImage || null}
+        imageWidth={imageWidth}
+        imageHeight={imageHeight}
         schema={productSchema}
       />
       {/* Share Menu Modal */}
@@ -2821,6 +2827,9 @@ const TVDetailCard = () => {
                         "/placeholder-appliance.jpg"
                       }
                       alt={headerTitle + " product image"}
+                      width="480"
+                      height="320"
+                      fetchpriority="high"
                       loading="eager"
                       decoding="async"
                       className="tv-gallery-image relative z-[1] h-auto max-h-[280px] w-[min(290px,78vw)] max-w-none shrink-0 object-contain sm:max-h-[390px] sm:w-[320px]"

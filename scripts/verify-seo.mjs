@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { matchRoutes } from "react-router-dom";
 import { readSitemaps, sitemapSection } from "./sitemaps.js";
 import { readListing, listingSeo } from "../src/utils/smartphoneListingState.js";
 import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH, PHONE_FINDER_SEO } from "../src/utils/phoneFinderSeo.js";
 
 const origin = "https://mobilesx.in";
+const app = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
+const routes = [...app.matchAll(/<Route\s+path=(?:"([^"]+)"|\{PHONE_FINDER_PATH\})\s+element=\{\s*<(\w+)/g)]
+  .map(([, pattern, view]) => ({ path: pattern || PHONE_FINDER_PATH, view }));
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const read = (file) => readFileSync(path.join(dist, file), "utf8");
 const sitemaps = readSitemaps(dist, origin);
@@ -50,6 +54,9 @@ let offers = 0;
 let images = 0;
 for (const url of urls) {
   const { pathname } = new URL(url);
+  const target = matchRoutes(routes, pathname)?.at(-1)?.route;
+  assert(target && target.path !== "*" && !target.view.endsWith("Redirect"),
+    "No direct React page for " + url);
   assert.equal(url, origin + pathname, "Unexpected host, query or fragment");
   assert(pathname === "/" || !pathname.endsWith("/"), url);
   const html = read(path.join(pathname, "index.html"));
@@ -65,6 +72,14 @@ for (const url of urls) {
   };
   assert.equal(single(/<link rel="canonical" href="([^"]+)"/gi), url);
   assert.equal(single(/<meta property="og:url" content="([^"]+)"/gi), url);
+  for (const preview of [
+    single(/<meta property="og:image" content="([^"]+)"/gi),
+    single(/<meta name="twitter:image" content="([^"]+)"/gi),
+  ]) {
+    const src = new URL(preview);
+    assert.equal(src.protocol, "https:", url);
+    if (src.origin === origin) assert(readFileSync(path.join(dist, src.pathname)).length, url);
+  }
   assert.match(single(/<meta name="robots" content="([^"]+)"/gi), /\bindex\b/i);
   const title = single(/<title>([^<]+)<\/title>/gi);
   if (pathname.startsWith("/smartphones/brand/")) {
@@ -138,6 +153,13 @@ for (const url of urls) {
     assert.equal(byType("CollectionPage")[0].url, url);
   }
   assert(byType("BreadcrumbList").length <= 1, "Duplicate breadcrumbs " + url);
+  if (["/tvs/features/high-refresh-rate", "/tvs/features/large-screen"].includes(pathname)) {
+    const items = byType("ItemList")[0]?.itemListElement;
+    assert(items?.length, "Missing TV models " + url);
+    for (const item of items) {
+      assert(indexed.has(item.url) && links.has(item.url), "Unlinked TV " + item.url);
+    }
+  }
   if (pathname === PHONE_FINDER_PATH) {
     assert.equal(title, PHONE_FINDER_SEO.title);
     assert.equal(single(/<meta name="description" content="([^"]+)"/gi), PHONE_FINDER_SEO.description);
@@ -181,9 +203,14 @@ for (const url of urls) {
       assert(offer.priceCurrency === "INR" && Number(offer.price) > 0, url);
       assert.equal(offer.url, url);
       assert(body.includes(Number(offer.price).toLocaleString("en-IN")), "Price mismatch " + url);
+      const variants = body.split("Variants and prices")[1]?.split("Key specifications")[0] || "";
+      const prices = [...variants.matchAll(/₹([\d,]+)/g)].map(m => Number(m[1].replaceAll(",", "")));
+      if (prices.length) assert(Number(offer.price) <= Math.min(...prices), "Lower variant price on " + url);
       offers++;
     }
     if (product.image) {
+      assert.equal(single(/<meta property="og:image" content="([^"]+)"/gi),
+        product.image.replaceAll("&", "&amp;"), "Product preview mismatch " + url);
       assert.match(product.image, /^https:\/\//);
       assert(body.includes(product.image.replaceAll("&", "&amp;")), "Image mismatch " + url);
       images++;

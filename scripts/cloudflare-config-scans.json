@@ -1,0 +1,5 @@
+{
+  "description": "Block configuration file scanning",
+  "action": "block",
+  "expression": "(http.host in {\"mobilesx.in\" \"www.mobilesx.in\"} and http.request.uri.path in {\"/.docker/config.json\" \"/config.yml\" \"/test/wp-includes/wlwmanifest.xml\" \"/.vite/manifest.json\"})"
+}

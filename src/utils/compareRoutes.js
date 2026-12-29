@@ -46,7 +46,8 @@ export function comparisonRoutes(paths) {
     if (parts.some((part) => !part) || new Set(parts).size !== parts.length) return "/compare";
     // Published URLs win. New comparisons use a stable order regardless of entry point.
     const requested = siteComparisonPath("/compare/" + parts.join("-and-") + "-comparison");
-    const path = byModels.get(comparisonKey(requested)) ||
+    const publishedPath = byModels.get(comparisonKey(requested));
+    const path = publishedPath ||
       siteComparisonPath("/compare/" + [...parts].sort().join("-and-") + "-comparison");
     const routeParts = path.slice("/compare/".length, -"-comparison".length).split("-and-");
     const order = parts.map((part) => routeParts.indexOf(part));
@@ -56,8 +57,10 @@ export function comparisonRoutes(paths) {
       params.push("order=" + order.join(","));
     }
     if (variants.some(Boolean)) params.push("variants=" + variants.join(","));
-    // Selection preferences never create a second HTTP document.
-    return params.length ? path + "#" + params.join("&") : path;
+    // Only published results have their own HTML. Keep ad hoc selections on
+    // the builder so sharing and reloading them doesn't require a global 200.
+    const address = publishedPath || "/compare?models=" + path.slice("/compare/".length);
+    return params.length ? address + "#" + params.join("&") : address;
   }
 
   return { preferredPath, resultPath, isPublished: (path) => published.has(path) };

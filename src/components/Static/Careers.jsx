@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Helmet } from "react-helmet-async";
+import SEO from "../SEO";
 import { createWebPageSchema } from "../../utils/schemaGenerators";
 import { toCanonicalPageUrl } from "../../utils/publicUrl";
 import { buildApiUrl } from "../../utils/apiUrl";
 
 const SITE_ORIGIN = "https://mobilesx.in";
-const CAREERS_OG_IMAGE = `${SITE_ORIGIN}/mobilex-favicon.svg`;
+const CAREERS_OG_IMAGE = `${SITE_ORIGIN}/asset/mobilesx-share.png`;
 const CAREERS_API_URL = buildApiUrl("/careers");
 
 const ROLE_OPTIONS = [
@@ -455,17 +455,6 @@ const parseMarksValue = (value) => {
   return { ok: false, message: "Enter a valid percentage or CGPA." };
 };
 
-const formatISODateForDisplay = (value) => {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
-
-  const parsedDate = new Date(`${value}T00:00:00`);
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
-
 const DATE_WEEK_DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const DATE_MONTHS = [
   "January",
@@ -494,13 +483,6 @@ const parseISODate = (value) => {
     return null;
   }
   return parsed;
-};
-
-const formatDateToISO = (date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
 };
 
 const isBeforeDay = (left, right) => {
@@ -1394,7 +1376,7 @@ const Careers = () => {
   return (
     <>
       <SEO
-        title="Careers at MobilesX"
+        title="Careers at MobilesX | Join Our Team"
         description="Explore opportunities at MobilesX and help build clearer product discovery, comparison, editorial and shopping experiences for technology buyers."
         url={canonical}
         image={{
@@ -1403,11 +1385,8 @@ const Careers = () => {
           height: 630,
           alt: "Careers at MobilesX preview image",
         }}
-      >
-        {careersSchemaJson && (
-          <script type="application/ld+json">{careersSchemaJson}</script>
-        )}
-      </SEO>
+        schema={careersSchemaJson}
+      />
       <main className="hooks-company-page hooks-careers-page min-h-screen bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
           <div className="overflow-hidden">
@@ -1416,7 +1395,7 @@ const Careers = () => {
                 Hiring Process
               </p>
               <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
-                Build clearer technology experiences with Hooks
+                Careers at MobilesX
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
                 Build your career with us. Complete the 4-step application form
@@ -1884,7 +1863,7 @@ const Careers = () => {
                 {step === 3 ? (
                   <div className="space-y-4">
                     <QuestionTextArea
-                      question="Why do you want to join Hooks?"
+                      question="Why do you want to join MobilesX?"
                       name="coverLetter"
                       value={formData.coverLetter}
                       onChange={handleChange}

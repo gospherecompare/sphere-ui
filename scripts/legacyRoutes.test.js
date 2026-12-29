@@ -65,6 +65,9 @@ describe("old catalog links", () => {
     const result = legacyRoutes(targets, links);
     expect(result.get("/smartphones/brands/example/alpha")).toBe(models[0].path);
     expect(result.get("/tech/tvs")).toBe("/tvs");
+    expect(result.get("/brand/example")).toBe(brand);
+    expect(result.get("/smartphone/" + models[0].path.split("/").at(-1))).toBe(models[0].path);
+    expect(result.has("/smartphone/unknown")).toBe(false);
     expect(result.get("/smartphones/brands/example/features/network/5g-phones")).toBe(brand);
     expect(result.has("/smartphones/brands/example/beta")).toBe(false);
     for (const [from, to] of result) {

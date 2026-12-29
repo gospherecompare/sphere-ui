@@ -66,6 +66,9 @@ export default function StoryImage({ story, lead = false, productPreview = false
       {photo ? (
         <img
           src={story.image}
+          width="1200"
+          height="675"
+          decoding="async"
           alt={alt}
           loading={lead ? "eager" : "lazy"}
           fetchPriority={lead ? "high" : "auto"}

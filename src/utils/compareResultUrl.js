@@ -1,4 +1,13 @@
+import { comparisonKey } from "./publicUrl";
 export { compareRoutes, comparisonRoutes } from "./compareRoutes";
+
+export function selectedComparisonSlug(routeSlug, search) {
+  if (routeSlug) return routeSlug;
+  const params = new URLSearchParams(search);
+  const slug = params.get("models");
+  if (!slug || params.has("devices") || params.has("add")) return "";
+  return comparisonKey("/compare/" + slug) ? slug : "";
+}
 
 // Selection preferences never change the set of products or the canonical.
 export function restoreComparisonOptions(entries, search, hash = "") {

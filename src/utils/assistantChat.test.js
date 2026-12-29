@@ -80,7 +80,7 @@ describe("Shopping assistant", () => {
     expect(first).toMatchObject({ productId: tv.id, name: tv.name, variants });
     expect(second.variants[0].base_price).toBe(tv.price);
     expect(buildCanonicalComparePathFromDevices({ devices: [first, second] }))
-      .toBe("/compare/lumio-vision-9-and-samsung-crystal-uhd-comparison");
+      .toBe("/compare?models=lumio-vision-9-and-samsung-crystal-uhd-comparison");
   });
 
   it("handles rate limits and missing answers as failures", async () => {

@@ -97,8 +97,9 @@ describe("Smartphone detail research", () => {
     );
     const page = render(19999);
     expect(page.match(/class="mx-related-product"/g)).toHaveLength(3);
-    expect(page.match(/href="\/compare\//g)).toHaveLength(2);
-    expect(page).toMatch(/href="\/compare\/[^"]+-comparison#[^"]*variants=1,0"/);
+    const links = page.match(/href="\/compare(?:\/|\?models=)[^"]+-comparison[^"]*"/g);
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link).toMatch(/#[^"]*variants=1,0"/);
     expect(page).not.toContain("Compare OPPO K14 5G with OPPO F33 Pro 5G");
     expect(page).toContain("View specs");
     expect(page).toContain("7,000 mAh");
@@ -140,7 +141,7 @@ describe("Smartphone detail research", () => {
     const unknown = rivals({ currentPrice: null, compareDisabled: true });
     expect(unknown).not.toContain("mx-price-change");
     expect(unknown).not.toContain("Budget");
-    expect(unknown).not.toContain('href="/compare/');
+    expect(unknown).not.toMatch(/href="\/compare(?:\/|\?models=)/);
   });
 
   it("shows both phones and the current configuration in each detailed comparison", () => {

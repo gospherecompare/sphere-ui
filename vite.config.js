@@ -1,3 +1,4 @@
+import { matchesTvVariant } from "./src/utils/catalogFacts.js";
 import { defineConfig, loadEnv } from "vite";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -1394,14 +1395,14 @@ const matchesLaptopListingRoute = (row, routeMeta = {}) => {
 };
 
 const matchesTvFeatureRoute = (row, featureSlug) => {
+  if (featureSlug === "large-screen" || featureSlug === "high-refresh-rate") {
+    const variants = row.variants_json?.length ? row.variants_json : [null];
+    return variants.some(variant => matchesTvVariant(row, variant, featureSlug));
+  }
   const text = JSON.stringify(row || {}).toLowerCase();
   switch (featureSlug) {
-    case "large-screen":
-      return /(?:55|5[6-9]|[6-9]\d|1\d{2})\s*(?:inch|inches|")/.test(text);
     case "ultra-hd-4k":
       return /4k|uhd|2160/.test(text);
-    case "high-refresh-rate":
-      return /(?:120|144|165|240)\s*hz/.test(text);
     case "oled-qled":
       return /oled|qled|mini\s*led|qd-?oled/.test(text);
     case "smart-tv":
@@ -1761,21 +1762,21 @@ const resolveSeo = (routePath) => {
     },
     {
       test: () => Boolean(laptopDetailName),
-      title: `${laptopDetailName} Price in India, Specs & Features (${CURRENT_MONTH_SHORT_YEAR}) | MobileX`,
-      description: `Compare ${laptopDetailName} laptop price in India, full specifications, variants, and best store offers on MobileX.`,
+      title: `${laptopDetailName} Price in India, Specs & Features (${CURRENT_MONTH_SHORT_YEAR}) | MobilesX`,
+      description: `Compare ${laptopDetailName} laptop price in India, full specifications, variants, and best store offers on MobilesX.`,
       keywords: `${laptopDetailName.toLowerCase()}, ${laptopDetailName.toLowerCase()} price in india, ${laptopDetailName.toLowerCase()} specs, compare laptops india, laptop prices list ${CURRENT_YEAR}`,
     },
     {
       test: () => tvListingRoute?.type === "latest",
-      title: `Latest TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobileX`,
+      title: `Latest TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "Browse newly launched smart TVs in India with updated prices, display specifications, screen sizes, and store availability on MobileX.",
+        "Browse newly launched smart TVs in India with updated prices, display specifications, screen sizes, and store availability on MobilesX.",
       keywords: `latest smart tvs in india ${CURRENT_YEAR}, new tv launches india, latest tv prices, compare smart tv specs`,
     },
     {
       test: () => tvListingRoute?.type === "feature",
-      title: `Best ${tvListingRoute?.feature?.id === "ultra-hd-4k" ? "4K" : tvListingRoute?.feature?.id === "smart-tv" ? "Smart" : tvListingRoute?.feature?.seoName || ""} TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobileX`,
-      description: `Browse the best ${tvListingRoute?.feature?.seoName || ""} TVs in India with updated prices, display specifications, screen sizes, smart features, and store availability on MobileX.`,
+      title: `Best ${tvListingRoute?.feature?.id === "ultra-hd-4k" ? "4K" : tvListingRoute?.feature?.id === "smart-tv" ? "Smart" : tvListingRoute?.feature?.seoName || ""} TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
+      description: `Browse the best ${tvListingRoute?.feature?.seoName || ""} TVs in India with updated prices, display specifications, screen sizes, smart features, and store availability on MobilesX.`,
       keywords: `best ${String(
         tvListingRoute?.feature?.seoName || "",
       ).toLowerCase()} tvs in india, ${String(
@@ -1784,8 +1785,8 @@ const resolveSeo = (routePath) => {
     },
     {
       test: () => Boolean(tvDetailName),
-      title: `${tvDetailName} Price in India, Specs & Features (${CURRENT_MONTH_SHORT_YEAR}) | MobileX`,
-      description: `Compare ${tvDetailName} TV price in India, size variants, display specs, smart features, and store offers on MobileX.`,
+      title: `${tvDetailName} Price in India, Specs & Features (${CURRENT_MONTH_SHORT_YEAR}) | MobilesX`,
+      description: `Compare ${tvDetailName} TV price in India, size variants, display specs, smart features, and store offers on MobilesX.`,
       keywords: `${tvDetailName.toLowerCase()}, ${tvDetailName.toLowerCase()} tv price in india, ${tvDetailName.toLowerCase()} specifications, smart tv comparison india, tv prices list ${CURRENT_YEAR}`,
     },
     {
@@ -1796,14 +1797,14 @@ const resolveSeo = (routePath) => {
     },
     {
       test: (p) => p.startsWith("/tvs"),
-      title: `Best TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobileX`,
+      title: `Best TVs in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
-        "Browse the best TVs in India ranked using buyer interest, trend momentum, and freshness signals. Compare screen sizes, specifications, variant pricing, and store availability on MobileX.",
+        "Browse the best TVs in India ranked using buyer interest, trend momentum, and freshness signals. Compare screen sizes, specifications, variant pricing, and store availability on MobilesX.",
       keywords: `best tvs in india ${CURRENT_YEAR}, smart tv prices list ${CURRENT_YEAR}, smart tv comparison india, compare tv prices india, compare tv specs, 43 inch tv, 55 inch tv, 65 inch tv, 75 inch tv, best 4k tv india, best 8k tv india, oled tv india, android tv price india, led tv under 30000`,
     },
     {
       test: (p) => p.startsWith("/networking"),
-      title: `Best Networking Devices in India (${CURRENT_MONTH_LONG_YEAR}) | MobileX`,
+      title: `Best Networking Devices in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description:
         "Compare routers and networking products with speed, band, and connectivity specs to choose the right setup for your needs.",
       keywords:
@@ -1811,7 +1812,7 @@ const resolveSeo = (routePath) => {
     },
     {
       test: (p) => p === "/popular-comparisons",
-      title: "Popular Smartphone Comparisons in India | MobileX",
+      title: "Popular Smartphone Comparisons in India | MobilesX",
       description:
         "Explore popular smartphone comparisons and compare specifications, features, and important differences side by side.",
       keywords:
@@ -1828,7 +1829,7 @@ const resolveSeo = (routePath) => {
     },
     {
       test: (p) => p.startsWith("/trending"),
-      title: `Trending ${trendingLabels[trendingCategory] || trendingLabels.smartphones} in India (${CURRENT_MONTH_LONG_YEAR}) | MobileX`,
+      title: `Trending ${trendingLabels[trendingCategory] || trendingLabels.smartphones} in India (${CURRENT_MONTH_LONG_YEAR}) | MobilesX`,
       description: `Track trending ${String(
         trendingLabels[trendingCategory] || trendingLabels.smartphones,
       ).toLowerCase()} based on momentum and user interest to spot what is popular right now.`,
@@ -1899,10 +1900,10 @@ const resolveSeo = (routePath) => {
   return {
     canonicalPath,
     title:
-      matched?.title || "Compare Smartphones, TVs & More in India | MobileX",
+      matched?.title || "Compare Smartphones, TVs & More in India | MobilesX",
     description:
       matched?.description ||
-      "Compare smartphones, laptops, TVs, and networking devices with specs, variants, pricing insights, and trend signals on MobileX.",
+      "Compare smartphones, laptops, TVs, and networking devices with specs, variants, pricing insights, and trend signals on MobilesX.",
     keywords: matched?.keywords || DEFAULT_SEO_KEYWORDS,
     robots: matched?.robots || DEFAULT_INDEX_ROBOTS,
   };
@@ -2085,7 +2086,14 @@ function prepareCatalogLinks(routes, shared) {
         });
       }
     } else if (route.startsWith("/tvs/features/")) {
-      items = items.filter(({path}) => matchesTvFeatureRoute(catalogRows.get(path), slug));
+      items = items.flatMap(item => {
+        const row = catalogRows.get(item.path);
+        if (!matchesTvFeatureRoute(row, slug)) return [];
+        if (!["large-screen", "high-refresh-rate"].includes(slug) || !row.variants_json?.length) return [item];
+        const variants_json = row.variants_json.filter(v => matchesTvVariant(row, v, slug));
+        const match = describeProduct({ ...row, variants_json, best_price: null, price: null }, item.path);
+        return [{ ...item, price: match.price, prices: match.prices }];
+      });
     } else if (route === "/tvs") {
       items.push(...[...products.values()].filter((item) => !item.phone && !catalogRows.has(item.path)));
     }
@@ -2773,7 +2781,7 @@ const buildNewsArticlePrerenderMarkup = (
     .join("\n");
   const image = blog.hero_image
     ? `<figure class="mt-8">
-        <img src="${escapeNewsHtml(toAbsoluteAssetUrl(blog.hero_image))}" alt="${escapeNewsHtml(blog.hero_image_alt || articleSeo.headline)}" class="aspect-[16/9] w-full rounded-xl object-cover" />
+        <img src="${escapeNewsHtml(toAbsoluteAssetUrl(blog.hero_image))}" alt="${escapeNewsHtml(blog.hero_image_alt || articleSeo.headline)}" fetchpriority="high" width="1200" height="675" class="h-auto aspect-[16/9] w-full rounded-xl object-cover" />
         ${blog.hero_image_caption ? `<figcaption class="mt-2 text-xs text-slate-500">${escapeNewsHtml(blog.hero_image_caption)}</figcaption>` : ""}
       </figure>`
     : "";
@@ -2914,10 +2922,10 @@ const buildListingPrerenderMarkup = (canonicalPath, payload) => {
     <nav aria-label="Breadcrumb" class="mb-5 text-sm text-slate-500">
       <a href="/" class="hover:text-blue-700">Home</a>
       <span aria-hidden="true"> / </span>
-      <span aria-current="page">${escapeHtml(seo.heading || seo.title.replace(/\s*\|\s*MobileX$/, ""))}</span>
+      <span aria-current="page">${escapeHtml(seo.heading || seo.title.replace(/\s*\|\s*MobilesX$/, ""))}</span>
     </nav>
     <header class="max-w-4xl">
-      <h1 class="text-4xl font-black tracking-tight text-slate-950">${escapeHtml(seo.heading || seo.title.replace(/\s*\([^)]*\)\s*\|\s*MobileX$/, ""))}</h1>
+      <h1 class="text-4xl font-black tracking-tight text-slate-950">${escapeHtml(seo.heading || seo.title.replace(/\s*\([^)]*\)\s*\|\s*MobilesX$/, ""))}</h1>
       <p class="mt-4 text-lg leading-8 text-slate-600">${escapeHtml(seo.intro || seo.description)}</p>
     </header>
     ${productLinks ? `<section aria-label="Featured products" class="mt-8"><h2 class="text-2xl font-bold text-slate-950">Explore ${isSmartphoneRoute ? "smartphones" : isNetworkingRoute ? "networking devices" : "TVs"}</h2><ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${productLinks}</ul></section>` : ""}
@@ -3013,32 +3021,32 @@ const PUBLIC_STATIC_PRERENDER_CONTENT = {
   "/": {
     heading: "Compare Smartphones, TVs & More in India",
     description:
-      "Compare smartphones, laptops, TVs, and networking devices in India with specifications, prices, variants, and trend insights on MobileX.",
+      "Compare smartphones, laptops, TVs, and networking devices in India with specifications, prices, variants, and trend insights on MobilesX.",
   },
   "/about": {
-    heading: "About MobileX",
+    heading: "About MobilesX",
     description:
-      "Learn about MobileX and how we help people discover, compare, and understand technology products with structured information.",
+      "Learn about MobilesX and how we help people discover, compare, and understand technology products with structured information.",
   },
   "/careers": {
-    heading: "Careers at MobileX",
+    heading: "Careers at MobilesX",
     description:
-      "Explore frontend, backend, content, and fullstack opportunities at MobileX.",
+      "Explore frontend, backend, content, and fullstack opportunities at MobilesX.",
   },
   "/contact": {
-    heading: "Contact MobileX",
+    heading: "Contact MobilesX",
     description:
-      "Contact MobileX for product support, corrections, partnerships, and press enquiries.",
+      "Contact MobilesX for product support, corrections, partnerships, and press enquiries.",
   },
   "/privacy-policy": {
     heading: "Privacy Policy",
     description:
-      "Read the MobileX privacy policy to understand how information is collected, used, stored, and protected.",
+      "Read the MobilesX privacy policy to understand how information is collected, used, stored, and protected.",
   },
   "/terms": {
     heading: "Terms and Conditions",
     description:
-      "Read the MobileX terms of use covering platform usage, content accuracy, and service limitations.",
+      "Read the MobilesX terms of use covering platform usage, content accuracy, and service limitations.",
   },
   "/compare": {
     heading: buildCompareHeading(),
@@ -3333,10 +3341,12 @@ const processRouteHtml = (html, routePath, preloadedApiPayload, guides, director
   }
   const image = normalizedRoute === PHONE_FINDER_PATH
     ? PHONE_FINDER_SEO.image.url : products.get(normalizedRoute)?.image;
-  if (image) {
+  const preview = image || (/property="og:image"\s+content="[^"]+"/i.test(nextHtml)
+    ? null : SITE_ORIGIN + "/asset/mobilesx-share.png");
+  if (preview) {
     for (const [attribute, key] of [["property", "og:image"], ["name", "twitter:image"]]) {
       nextHtml = replaceMetaTag(nextHtml, new RegExp('<meta ' + attribute + '="' + key + '"[^>]*>', "i"),
-        '<meta ' + attribute + '="' + key + '" content="' + escapeHtml(image) + '">');
+        '<meta ' + attribute + '="' + key + '" content="' + escapeHtml(preview) + '">');
     }
   }
   if (normalizedRoute === PHONE_FINDER_PATH) {

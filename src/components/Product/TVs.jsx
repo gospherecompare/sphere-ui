@@ -1,3 +1,4 @@
+import { matchesTvVariant, cheapestVariantIndex } from "../../utils/catalogFacts";
 // src/components/HomeApplianceList.jsx
 import { trackFeatureClick, trackProductView } from "../../utils/deferredAnalytics";
 import React, { useState, useEffect, useMemo } from "react";
@@ -1371,7 +1372,8 @@ const TVs = () => {
     const fallbackDeviceStores = Array.isArray(device?.storePrices)
       ? device.storePrices
       : [];
-    if (fallbackDeviceStores.length > 0) {
+    // Device-level offers can belong to a different screen size.
+    if (fallbackDeviceStores.length > 0 && !(device.variants?.length > 1)) {
       return fallbackDeviceStores.map((store, storeIndex) => ({
         ...store,
         id:
@@ -1407,7 +1409,7 @@ const TVs = () => {
       ? Math.min(...candidatePrices)
       : variantBasePrice > 0
         ? variantBasePrice
-        : device.numericPrice || 0;
+        : device.variants?.length > 1 ? 0 : device.numericPrice || 0;
 
     const price = formatPriceDisplay(numericPrice);
 
@@ -1997,7 +1999,7 @@ const TVs = () => {
       return;
     }
     if (isLatestPath && search) {
-      navigate("/tvs/filter/new", { replace: true });
+      navigate("/tvs/latest", { replace: true });
       return;
     }
     if (legacyFeatureMeta) {
@@ -2005,7 +2007,7 @@ const TVs = () => {
       return;
     }
     if (legacyFilter === "new" && !isLatestPath) {
-      navigate("/tvs/filter/new", { replace: true });
+      navigate("/tvs/latest", { replace: true });
     }
   }, [
     isLatestPath,
@@ -2338,32 +2340,36 @@ const TVs = () => {
   }, [variantCards]);
 
   const resolvedVariantCards = useMemo(() => {
-    return variantCards.map((device) => {
-      const variants = Array.isArray(device.variants) ? device.variants : [];
-      if (!variants.length) return device;
+    return variantCards.flatMap((device) => {
+      const all = Array.isArray(device.variants) ? device.variants : [];
+      if (!all.length) return [device];
+      const variants = normalizedFeature === "large-screen" || normalizedFeature === "high-refresh-rate"
+        ? all.filter(v => matchesTvVariant(device, v, normalizedFeature)) : all;
+      if (!variants.length) return [];
 
       const productKey = String(
         device.productId ?? device.product_id ?? device.id ?? "",
       );
       const selectedVariantId = selectedVariantByProduct[productKey];
-      if (!selectedVariantId) return device;
+      const narrowed = variants.length !== all.length;
+      if (!selectedVariantId && !narrowed) return [device];
 
-      const selectedVariant = variants.find(
+      const chosen = variants.find(
         (variant, variantIndex) =>
           getTvVariantIdentity(variant, variantIndex) ===
           String(selectedVariantId),
       );
 
-      if (!selectedVariant) return device;
-
-      const resolved = resolveDeviceWithVariant(device, selectedVariant);
-      return {
-        ...resolved,
-        variants: device.variants,
-        availableSizes: device.availableSizes,
-      };
+      if (!chosen && !narrowed) return [device];
+      const selected = chosen ?? variants[cheapestVariantIndex(variants,
+        v => resolveDeviceWithVariant(device, v).numericPrice)];
+      return [{
+        ...resolveDeviceWithVariant(device, selected),
+        variants,
+        availableSizes: variants.map(v => v.screen_size).filter(Boolean),
+      }];
     });
-  }, [variantCards, selectedVariantByProduct]);
+  }, [variantCards, selectedVariantByProduct, normalizedFeature]);
 
   // Filter logic
   const filteredVariants = resolvedVariantCards.filter((device) => {
