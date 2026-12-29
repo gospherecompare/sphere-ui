@@ -53,7 +53,7 @@ import {
 } from "./src/utils/seoTitle.js";
 import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH, PHONE_FINDER_SEO } from "./src/utils/phoneFinderSeo.js";
 import { has5g, SMARTPHONE_FEATURE_CATALOG } from "./src/utils/smartphonePopularFeatures.js";
-import { brand5gDestination, legacyHtml, legacyRoutes } from "./scripts/legacyRoutes.js";
+import { brand5gDestination, cloudflareRedirects, legacyHtml, legacyRoutes } from "./scripts/legacyRoutes.js";
 import {
   comparisonPhones, planComparisonRoutes, comparisonPriceSummary, describeProduct, deviceSchemas, renderLinks, renderProductDetails, sizeSpecificTv,
 } from "./scripts/prerenderCatalog.js";
@@ -1684,6 +1684,7 @@ const createStaticRouteHtmlPlugin = ({
     }
 
     const redirects = legacyRoutes(uniqueRoutes.filter(shouldIncludeInSitemap), catalogLinks, feedComparisonAliases);
+    fs.writeFileSync(path.join(outputDir, "_redirects"), cloudflareRedirects(redirects, uniqueRoutes));
     for (const [from, to] of redirects) {
       const directory = path.join(outputDir, from);
       fs.mkdirSync(directory, { recursive: true });

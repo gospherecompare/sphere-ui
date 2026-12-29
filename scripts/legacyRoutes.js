@@ -108,6 +108,40 @@ export function legacyRoutes(paths, catalogLinks, feedAliases = new Map()) {
   return redirects;
 }
 
+// Worker assets handle exact redirects before serving any matching file.
+// Use segment placeholders for slashes to stay under the 2,000 static rule limit.
+export function cloudflareRedirects(aliases, routes) {
+  const rules = new Map([
+    ["/index.html", "/"], ["/Smartphones", "/smartphones"],
+    ["/Smartphones/", "/smartphones"], ["/News", "/news"], ["/News/", "/news"],
+    ...aliases,
+  ]);
+  if (rules.size > 2000) throw new Error("Cloudflare static redirect limit exceeded");
+  const lines = [];
+  const pages = new Set(routes);
+  for (const [source, target] of rules) {
+    if (!pages.has(target) || pages.has(source) || rules.has(target)) {
+      throw new Error("Invalid redirect " + source + " to " + target);
+    }
+    lines.push(source + " " + target + " 301");
+  }
+  // Anchor the first segment to a known public section. Do not match assets
+  // or turn visitor-supplied strings into external redirect destinations.
+  const patterns = new Set();
+  for (const page of [...pages, ...rules.keys()]) {
+    if (page === "/" || page.endsWith("/") || page.includes(".")) continue;
+    const [first, ...rest] = page.slice(1).split("/");
+    if (!rest.length) {
+      if (pages.has(page)) lines.push(page + "/ " + page + " 301");
+      continue;
+    }
+    patterns.add("/" + first + rest.map((_, i) => "/:part" + i).join(""));
+  }
+  if (lines.length > 2000 || patterns.size > 100) throw new Error("Cloudflare redirect limit exceeded");
+  for (const path of patterns) lines.push(path + "/ " + path + " 301");
+  return lines.join("\n") + "\n";
+}
+
 // Static hosting cannot forward query parameters in route replacements.
 // Keep the target fixed and carry only the visitor's search and fragment.
 export function legacyHtml(target, origin) {
