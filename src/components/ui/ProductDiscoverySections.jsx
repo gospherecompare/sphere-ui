@@ -339,7 +339,7 @@ const buildTvCatalogSections = (catalogItems = [], brandCatalog = []) => {
   const smartDiscoveries = [
     {
       label: "Latest Smart TVs in India",
-      path: "/tvs/filter/new",
+      path: "/tvs/latest",
     },
     ...TV_FEATURE_CATALOG.filter((feature) =>
       uniqueItems.some((item) => matchesTvFeature(item, feature.id)),
