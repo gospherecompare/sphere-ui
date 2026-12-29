@@ -12,6 +12,22 @@ function GuideLinks({ items }) {
 export default function BuyingGuide({ guide }) {
   if (!guide) return null;
   const { heading, points, groups } = guide;
+  if (guide.phoneLinks) {
+    if (!groups.length) return null;
+    return (
+      <details className="mx-phone-links">
+        <summary>{heading}</summary>
+        <nav aria-label={heading}>
+          {groups.map(({ heading: title, items }) => (
+            <div className="mx-guide-links" key={title}>
+              <h3>{title}</h3>
+              <GuideLinks items={items} />
+            </div>
+          ))}
+        </nav>
+      </details>
+    );
+  }
   return (
     <section className="mx-guide" aria-labelledby="mx-guide-title" data-buying-guide="true">
       <h2 id="mx-guide-title">{heading}</h2>

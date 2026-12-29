@@ -160,7 +160,6 @@
   border-top: 1px solid #dce4f2;
 }
 .pf-discovery > div > section { padding-inline: 0; padding-block: 12px; }
-.pf-discovery .mx-phone-row { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
 @media (max-width: 680px) {
   .pf-discovery { width: calc(100% - 32px); padding: 22px 0 96px; }
 }

@@ -114,6 +114,23 @@ const KNOWN_DISCOVERED_COMPARE_ROUTES = [
   "/compare/iqoo-13-and-oneplus-15r-and-oneplus-nord-5-comparison",
   "/compare/oneplus-15r-and-realme-p4-5g-and-realme-gt-7-comparison",
   "/compare/vivo-y31-5g-and-vivo-s2-fe-and-vivo-v50-comparison",
+  // Previously crawled matches that have rotated out of the ranked feed.
+  // planComparisonRoutes still requires every model to be published.
+  "/compare/iqoo-15-and-vivo-y31-pro-5g-and-oppo-find-x9-comparison",
+  "/compare/oneplus-13-and-realme-gt-7-and-vivo-y31-pro-5g-comparison",
+  "/compare/oneplus-15r-and-realme-narzo-90x-and-iqoo-15-comparison",
+  "/compare/oneplus-n6x-and-vivo-x300-ultra-comparison",
+  "/compare/pixel-10-and-oneplus-15-and-vivo-t4-pro-5g-comparison",
+  "/compare/pixel-10-and-vivo-y19s-5g-and-oppo-f33-5g-comparison",
+  "/compare/poco-x7-pro-5g-and-iqoo-15-and-vivo-y31-pro-5g-comparison",
+  "/compare/realme-narzo-90x-and-oneplus-13-and-iqoo-13-comparison",
+  "/compare/realme-narzo-90x-and-oneplus-nord-5-and-iqoo-13-comparison",
+  "/compare/realme-narzo-90x-and-poco-x7-pro-5g-and-iqoo-15-comparison",
+  "/compare/realme-narzo-90x-and-poco-x7-pro-5g-and-realme-gt-7-comparison",
+  "/compare/realme-narzo-90x-and-poco-x7-pro-5g-and-vivo-y31-pro-5g-comparison",
+  "/compare/realme-p4-5g-and-oneplus-nord-5-and-realme-narzo-90x-comparison",
+  "/compare/realme-p4x-5g-and-realme-p4-5g-and-oneplus-nord-5-comparison",
+  "/compare/vivo-y31-pro-5g-and-oppo-find-x9-and-realme-gt-8-pro-comparison",
 ];
 const MAX_NEWS_ROUTES = 1000;
 const POPULAR_COMPARISON_PRELOAD_ROWS = 12;
@@ -2951,23 +2968,21 @@ const buildProductPrerenderMarkup = (canonicalPath) => {
   const categoryPath = isSmartphone ? "/smartphones" : "/tvs";
   const categoryLabel = isSmartphone ? "Smartphones" : "TVs";
 
-  return `<main data-product-prerendered="true" class="min-h-screen bg-white text-slate-950">
-  <article class="mx-auto max-w-[1120px] px-4 py-8 sm:px-6 lg:px-8">
-    <nav aria-label="Breadcrumb" class="text-sm text-slate-500">
-      <a href="/" class="hover:text-blue-700">Home</a>
-      <span aria-hidden="true"> / </span>
-      <a href="${categoryPath}" class="hover:text-blue-700">${categoryLabel}</a>
-      <span aria-hidden="true"> / </span>
+  // A direct visit can request this model without waiting for the full catalogue.
+  const id = Number(product?.id);
+  const productId = isSmartphone && Number.isSafeInteger(id) && id > 0 ? ` data-product-id="${id}"` : "";
+  return `<main data-product-prerendered="true"${productId} class="mx-product-preview">
+  <article>
+    <nav aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span>
+      <a href="${categoryPath}">${categoryLabel}</a><span aria-hidden="true">/</span>
       <span aria-current="page">${escapeHtml(productName)}</span>
     </nav>
-    <header class="mt-6 max-w-4xl">
-      <h1 class="text-4xl font-black leading-tight tracking-tight text-slate-950">${escapeHtml(productName)}</h1>
-      <p class="mt-4 text-lg leading-8 text-slate-600">${escapeHtml(seo.description)}</p>
-    </header>
-    ${product ? renderProductDetails(product, escapeHtml) : ""}
-    <nav aria-label="Related product navigation" class="mt-8 flex flex-wrap gap-4 text-sm font-semibold">
-      <a href="${categoryPath}" class="text-blue-700 hover:text-blue-900">Browse all ${categoryLabel.toLowerCase()}</a>
-      <a href="/popular-comparisons" class="text-blue-700 hover:text-blue-900">Compare popular devices</a>
+    ${product ? renderProductDetails(product, escapeHtml)
+      : `<h1>${escapeHtml(productName)}</h1><p>${escapeHtml(seo.description)}</p>`}
+    <nav aria-label="Related product navigation">
+      <a href="${categoryPath}">Browse all ${categoryLabel.toLowerCase()}</a>
+      <a href="/popular-comparisons">Compare popular devices</a>
     </nav>
   </article>
 </main>`;
@@ -3314,7 +3329,7 @@ const processRouteHtml = (html, routePath, preloadedApiPayload, guides, director
   const guide = guides.get(normalizedRoute);
   if (guide) {
     const markup = renderToStaticMarkup(createElement(BuyingGuide, { guide }));
-    nextHtml = nextHtml.replace("</main>", () => "</main>" + markup);
+    nextHtml = nextHtml.replace("</main>", () => guide.phoneLinks ? markup + "</main>" : "</main>" + markup);
   }
   const image = normalizedRoute === PHONE_FINDER_PATH
     ? PHONE_FINDER_SEO.image.url : products.get(normalizedRoute)?.image;

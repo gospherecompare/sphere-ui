@@ -1,3 +1,20 @@
+.mx-phone-links {
+  width: var(--device-width, min(1200px, 100% - 2rem));
+  margin: 1rem auto;
+  color: var(--device-ink, #0b1936);
+  overflow-wrap: anywhere;
+}
+.mx-phone-links summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 11px;
+  cursor: pointer;
+  color: var(--device-blue, #1555ee);
+  font-size: 14px;
+  font-weight: 600;
+}
+.mx-phone-links .mx-guide-links { margin-top: 0; padding-block: 14px; }
+.mx-phone-links h3 { font-weight: 650; }
 .mx-guide {
   width: min(calc(100% - 2rem), 76rem);
   margin: 2rem auto;

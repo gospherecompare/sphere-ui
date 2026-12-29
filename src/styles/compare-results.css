@@ -61,7 +61,6 @@
   --mini: 58px;
   --offset: var(--site-sticky-header-offset, 112px);
   color: var(--ink);
-  background: #fff;
   font-size: 14px;
   min-width: 0;
 }
@@ -437,6 +436,7 @@
 .mx-compact-models button svg { flex: none; color: var(--blue); }
 
 .mx-spec-block {
+  background: var(--hooks-surface);
   margin-top: 18px;
   scroll-margin-top: calc(var(--offset) + var(--tabs) + var(--mini) + 4px);
   border: 1px solid var(--line);

@@ -1,0 +1,126 @@
+.mx-product-state, .mx-product-preview {
+  --preview-width: min(1200px, 100% - 2 * clamp(16px, 2.3vw, 32px));
+  background: #fff;
+  color: #0b1936;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.mx-product-state { padding-top: 12px; min-height: 65vh; }
+.mx-product-preview { padding-bottom: 36px; }
+.mx-preview-status, .mx-product-preview > article, .mx-preview-browse, .mx-preview-skeleton {
+  width: var(--preview-width);
+  margin-inline: auto;
+}
+.mx-preview-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: #f1f6ff;
+  color: #385172;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.mx-preview-status button, .mx-preview-browse, .mx-product-preview article a {
+  color: #1555ee;
+  font-weight: 600;
+}
+.mx-preview-status button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mx-preview-browse { display: block; padding-block: 20px; }
+.mx-product-state :is(a, button):hover { text-decoration: underline; }
+.mx-product-state :is(a, button):focus-visible { outline: 2px solid #1555ee; outline-offset: 3px; }
+.mx-product-preview article > nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding-block: 16px;
+  font-size: 13px;
+  color: #526583;
+}
+.mx-product-preview article > nav:last-child {
+  margin-top: 22px;
+  gap: 12px 24px;
+  border-top: 1px solid #dae4f3;
+  font-size: 14px;
+}
+.mx-preview-overview, .mx-preview-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 39%) minmax(0, 1fr);
+  gap: 20px clamp(24px, 3.2vw, 48px);
+  align-items: start;
+}
+.mx-preview-image {
+  grid-row: 1 / 4;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfe7f5;
+  border-radius: 16px;
+  padding: 24px;
+}
+.mx-preview-image img {
+  width: 100%;
+  height: clamp(240px, 26vw, 340px);
+  object-fit: contain;
+}
+.mx-product-preview h1 {
+  font-size: clamp(25px, 2.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+}
+.mx-preview-overview header p {
+  font-size: clamp(23px, 2vw, 29px);
+  margin-top: 9px;
+  font-weight: 700;
+  color: #1555ee;
+}
+.mx-preview-overview header small { font-weight: 500; font-size: 14px; color: #536583; }
+.mx-preview-overview h2 { margin-bottom: 10px; font-size: 17px; font-weight: 700; }
+.mx-preview-overview :is(ul, dl) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.mx-preview-overview ul { gap: 9px; list-style: none; }
+.mx-preview-overview li { padding: 10px 14px; border: 1px solid #d5e2f9; border-radius: 10px; }
+.mx-preview-overview li strong { display: block; color: #1555ee; }
+.mx-preview-overview dl { column-gap: 22px; }
+.mx-preview-overview dl > div { border-top: 1px solid #e2eaf6; padding-block: 10px; }
+.mx-preview-overview dt { color: #536583; font-size: 13px; }
+.mx-preview-overview dd { margin: 2px 0 0; font-weight: 600; }
+.mx-preview-skeleton { margin-top: 24px; }
+.mx-preview-skeleton > div { height: 300px; border-radius: 12px; background: #f4f7fb; }
+.mx-preview-skeleton > div + div {
+  background: repeating-linear-gradient(#f4f7fb 0 26px, transparent 26px 48px);
+}
+@media (max-width: 760px) {
+  .mx-preview-status { font-size: 13px; padding-inline: 10px; }
+  .mx-preview-overview, .mx-preview-skeleton {
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px 14px;
+  }
+  .mx-preview-image { grid-row: 1; padding: 10px; border-radius: 12px; }
+  .mx-preview-image img, .mx-preview-skeleton > div { height: clamp(130px, 36vw, 180px); }
+  .mx-preview-overview section { grid-column: 1 / -1; }
+  .mx-product-preview h1 { font-size: clamp(21px, 5.8vw, 26px); }
+  .mx-preview-overview header p { font-size: 22px; }
+  .mx-preview-overview header small { display: block; }
+  .mx-preview-overview :is(ul, dl) { font-size: 14px; column-gap: 10px; }
+  .mx-preview-overview li { padding: 9px; }
+}
+.mx-preview-overview.is-text { grid-template-columns: minmax(0, 1fr); }

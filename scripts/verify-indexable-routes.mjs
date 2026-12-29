@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSitemaps } from "./sitemaps.js";
-import { comparisonKey } from "../src/utils/publicUrl.js";
+import { comparisonAliases, comparisonKey } from "../src/utils/publicUrl.js";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -153,6 +153,16 @@ const run = async () => {
   const keys = compareUrls.map((url) => comparisonKey(new URL(url).pathname));
   assert(keys.every(Boolean) && new Set(keys).size === keys.length,
     "Comparison sitemap contains an invalid or repeated set of devices");
+
+  for (const [alias, canonical] of comparisonAliases) {
+    if (!urls.includes(SITE_ORIGIN + canonical)) continue;
+    assert(comparisonKey(alias) === comparisonKey(canonical), "Different models in alias " + alias);
+    const target = await readRouteHtml(SITE_ORIGIN + canonical);
+    for (const prefix of ["", "/tech"]) {
+      assert(await readRouteHtml(SITE_ORIGIN + prefix + alias) === target,
+        prefix + alias + " must serve the canonical comparison HTML");
+    }
+  }
 
   inspectDescriptions(await fs.readFile(path.join(distDir, "app.html"), "utf8"), "app.html");
   const rows = [];

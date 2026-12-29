@@ -533,6 +533,7 @@ body {
 html[data-route-group="products"] main,
 html[data-route-group="products"] [class*="min-h-screen"],
 html[data-route-group="product-detail"] main,
+main.mx-compare-page,
 html[data-route-group="compare"] main,
 html[data-route-group="news"] main,
 html[data-route-group="company"] main {

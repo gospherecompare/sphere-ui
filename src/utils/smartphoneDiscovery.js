@@ -35,6 +35,7 @@ export function indexPhones(devices, getPrice) {
     phones.set(id, {
       id,
       name,
+      source: device,
       brand: device.brand || device.brand_name,
       logo: device.brand_logo || device.brand_logo_url,
       image: device.image_url || device.image || device.images?.[0],

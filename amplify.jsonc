@@ -7,6 +7,9 @@
   },
   "routes": {
     "/index.html": { "status": 301, "to": "/" },
+    "/favicon.ico": { "status": 301, "to": "/mobilex-favicon.svg" },
+    "/Smartphones/": { "status": 301, "to": "/smartphones" },
+    "/News": { "status": 301, "to": "/news" },
     "/smartphones/": { "status": 301, "to": "/smartphones" },
     "/news/": { "status": 301, "to": "/news" },
     "/phonefinder/": { "status": 301, "to": "/phonefinder" },

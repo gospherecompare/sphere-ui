@@ -170,21 +170,21 @@ export function deviceSchemas(device, seo) {
 
 export function renderProductDetails(device, escape) {
   const { name, brand, price, image, specs, prices } = device;
-  const rows = specs.map(([key, value]) =>
-    `<div class="flex gap-4 border-b py-2"><dt class="w-40 font-semibold">${escape(key)}</dt><dd>${escape(value)}</dd></div>`,
+  const rows = (brand ? [["Brand", brand], ...specs] : specs).map(([key, value]) =>
+    `<div><dt>${escape(key)}</dt><dd>${escape(value)}</dd></div>`,
   ).join("");
   const options = [...new Set(prices.map(({ option, amount }) =>
-    `<li>${escape(option)} · ${money.format(amount)}</li>`,
+    `<li>${escape(option)} <strong>${money.format(amount)}</strong></li>`,
   ))];
-  return `<section class="mt-6 flex flex-wrap gap-8" aria-label="Price and specifications">
-    ${image ? `<img src="${escape(image)}" alt="${escape(name)}" width="300" height="300" class="object-contain">` : ""}
-    <div class="min-w-0 flex-1">
-      ${price ? `<p class="text-2xl font-bold">${options.length > 1 ? "From " : ""}${money.format(price)}</p>` : ""}
-      <h2 class="mt-4 text-xl font-bold">Key specifications</h2>
-      <dl>${brand ? `<div class="flex gap-4 border-b py-2"><dt class="w-40 font-semibold">Brand</dt><dd>${escape(brand)}</dd></div>` : ""}${rows}</dl>
-      ${options.length > 1 ? `<h2 class="mt-4 text-xl font-bold">Variants and prices</h2><ul>${options.join("")}</ul>` : ""}
-    </div>
-  </section>`;
+  return `<div class="mx-preview-overview${image ? "" : " is-text"}">
+    ${image ? `<div class="mx-preview-image"><img src="${escape(image)}" alt="${escape(name)}" width="300" height="300"></div>` : ""}
+    <header>
+      <h1>${escape(name)}</h1>
+      ${price ? `<p>${options.length > 1 ? "<small>From</small> " : ""}${money.format(price)}</p>` : ""}
+    </header>
+    ${options.length > 1 ? `<section class="mx-preview-options"><h2>Variants and prices</h2><ul>${options.join("")}</ul></section>` : ""}
+    ${rows ? `<section class="mx-preview-specs"><h2>Key specifications</h2><dl>${rows}</dl></section>` : ""}
+  </div>`;
 }
 
 export function renderLinks(title, items, escape) {

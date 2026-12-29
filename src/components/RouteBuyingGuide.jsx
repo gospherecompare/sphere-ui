@@ -20,9 +20,12 @@ function GuideForPath({ path }) {
   return <BuyingGuide guide={guide} />;
 }
 
-export default function RouteBuyingGuide() {
+export default function RouteBuyingGuide({ phoneLinks = false }) {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, "");
-  if (!/^\/(?:smartphones\/[^/]+-price-in-india|tvs\/[^/]+|compare\/[^/]+|news\/[^/]+|smartphones\/upcoming|networking|trending\/networking)$/.test(path)) return null;
+  const eligible = phoneLinks
+    ? /^\/smartphones\/[^/]+-price-in-india$/
+    : /^\/(?:tvs\/[^/]+|compare\/[^/]+|news\/[^/]+|smartphones\/upcoming|networking|trending\/networking)$/;
+  if (!eligible.test(path)) return null;
   return <GuideForPath key={path} path={path} />;
 }

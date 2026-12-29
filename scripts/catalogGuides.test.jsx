@@ -2,7 +2,7 @@ import React from "react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { comparisonInsights, productInsights, storageOptions } from "./buyerInsights.js";
-import { assignComparisons, mentionedPhones } from "./catalogGuides.js";
+import { assignComparisons, buildCatalogGuides, mentionedPhones } from "./catalogGuides.js";
 import { phoneSpecs } from "./prerenderCatalog.js";
 import { assertPublishedRoutes } from "./sitemaps.js";
 import { guidePlugin } from "./guidePlugin.js";
@@ -69,6 +69,27 @@ describe("catalog evidence", () => {
 });
 
 describe("discovery and deployment", () => {
+  it("keeps smartphone links without buying advice and leaves TV and comparison guides intact", () => {
+    const first = { ...device("Alpha", 15000), id: 1 };
+    const second = { ...device("Beta", 16000), id: 2 };
+    const tv = { ...device("TV", 20000, [["Screen size", "55 inch"], ["Resolution", "3840 x 2160"]]),
+      id: 3, phone: false, path: "/tvs/example" };
+    const pair = "/compare/alpha-and-beta-comparison";
+    const products = new Map([first, second, tv].map(item => [item.path, item]));
+    const guides = buildCatalogGuides({
+      paths: [...products.keys(), pair], products, collections: new Map(), comparisons: new Map([[pair, {}]]),
+    });
+    const render = path => renderToStaticMarkup(<BuyingGuide guide={guides.get(path)} />);
+    const html = render(first.path);
+    expect(html).toContain('<details class="mx-phone-links">');
+    expect(html).toContain('href="' + pair + '"');
+    expect(html).toContain('href="' + second.path + '"');
+    expect(html).not.toMatch(/Buying the|data-buying-guide|mx-guide-facts|mx-guide-source/);
+    expect(guides.get(first.path).points).toEqual([]);
+    expect(render(tv.path)).toContain("Buying the TV");
+    expect(render(pair)).toContain("How to choose between these phones");
+  });
+
   it("links every comparison from each participating phone in the original order", () => {
     const phones = [device("Alpha",1), device("Beta",2), device("Gamma",3)];
     const entries = Array.from({length:21}, (_,i) => ({path:"/compare/"+i,devices:phones}));

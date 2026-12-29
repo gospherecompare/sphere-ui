@@ -7,9 +7,15 @@ import React, {
   useRef,
 } from "react";
 import CompetitorCards from "../ui/CompetitorCards";
+import SmartphoneSpecifications, { PhoneJumpMenu } from "../ui/SmartphoneSpecifications";
+import {
+  FiSmartphone, FiColumns, FiTag, FiHelpCircle, FiFileText, FiImage, FiGrid,
+} from "react-icons/fi";
+import "../../styles/smartphone-research.css";
 import SmartphoneFaqSection from "../ui/SmartphoneFaqSection";
 // import RecommendedSmartphones from "../Home/RecommendedSmartphones";
 import { useDevice } from "../../hooks/useDevice";
+import { cameraFields } from "../../utils/comparisonCamera";
 import { buildClientSmartphoneFaqs } from "../../utils/smartphoneFaqs";
 
 import usePageEngagementTracker from "../../hooks/usePageEngagementTracker";
@@ -17,43 +23,26 @@ import {
   FaShare,
   FaCamera,
   FaBatteryFull,
-  FaMemory,
-  FaMicrochip,
-  FaMobile,
   FaExpand,
   FaWifi,
-  FaShieldAlt,
-  FaWater,
   FaBolt,
-  FaSync,
-  FaFilm,
-  FaVolumeUp,
-  FaGamepad,
-  FaBalanceScale,
-  FaCalendarAlt,
-  FaChevronDown,
-  FaTag,
   FaCopy,
-  FaCheck,
-  FaPlus,
-  FaShareAlt,
-  FaInfoCircle,
   FaWhatsapp,
   FaFacebook,
   FaTwitter,
   FaLink,
   FaEnvelope,
-  FaExternalLinkAlt,
-  FaStore,
 } from "react-icons/fa";
 import "../../styles/hideScrollbar.css";
 import "../../styles/smartphone-detail.css";
 import SmartphonePhotos from "../ui/SmartphonePhotos";
+import SmartphoneOverview from "../ui/SmartphoneOverview";
 import ProductFallback from "../ProductFallback";
+import { snapshotProductId } from "../../utils/productSnapshot";
 import NotFound from "../Static/NotFound";
 import Breadcrumbs from "../Breadcrumbs";
 import ProductAiSummary from "../Product/ProductAiSummary";
-import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import SEO from "../SEO";
 import { smartphoneMeta } from "../../constants/meta";
 import {
@@ -68,19 +57,16 @@ import {
 } from "../../utils/schemaGenerators";
 import useStoreLogos from "../../hooks/useStoreLogos";
 import {
-  createNewsStoryPath,
-  usePublicNewsFeed,
-} from "../../hooks/usePublicNews";
-import {
   formatSmartphoneBadgeScore,
   resolveSmartphoneBadgeScore,
 } from "../../utils/smartphoneBadgeScore";
 import { buildDeviceSeoKeywords } from "../../utils/seoKeywordBuilder";
 import { toCanonicalPageUrl } from "../../utils/publicUrl";
-import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
+import SmartphoneNews from "../ui/SmartphoneNews";
+import RouteBuyingGuide from "../RouteBuyingGuide";
+import "../../styles/smartphone-reading.css";
 import { RelatedSmartphones, SmartphoneBrowsing } from "../ui/SmartphoneDiscovery";
 import { indexPhones, RECENT_STORAGE_KEY } from "../../utils/smartphoneDiscovery";
-import { MobilesXIcon } from "../ui/MobileX";
 import DetailPageNavigator from "../ui/DetailPageNavigator";
 import { SMARTPHONE_FEATURE_CATALOG } from "../../utils/smartphonePopularFeatures";
 
@@ -88,96 +74,10 @@ const SMARTPHONE_SEO_SUFFIX = "-price-in-india";
 const SMARTPHONE_SEO_SUFFIX_ALIAS = "-price-in-indi";
 const MAX_RECENT_ITEMS = 12;
 const SITE_ORIGIN = "https://mobilesx.in";
-const LINKED_NEWS_LIMIT = 3;
 const CURRENT_MONTH_YEAR = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
 }).format(new Date());
-
-// ============================================================================
-// RESPONSIVE SPACING CONFIGURATION - Easy to Edit for Mobile/Tablet/Desktop
-// ============================================================================
-const RESPONSIVE_SPACING = {
-  // Page padding/margin
-  pageMarginX: {
-    mobile: "px-3", // 0.75rem - Mobile
-    tablet: "sm:px-6", // 1.5rem - Tablet (sm and up)
-    desktop: "lg:px-8", // 2rem - Desktop (lg and up)
-  },
-  pageMarginY: {
-    mobile: "py-4", // 1rem - Mobile
-    tablet: "sm:py-5", // 1.25rem - Tablet
-    desktop: "lg:py-6", // 1.5rem - Desktop
-  },
-
-  // Sections padding
-  sectionPadding: {
-    mobile: "p-3", // 0.75rem
-    tablet: "sm:p-5", // 1.25rem
-    desktop: "lg:p-6", // 1.5rem
-  },
-
-  // Card padding
-  cardPadding: {
-    mobile: "p-4", // 1rem
-    tablet: "sm:p-5", // 1.25rem
-    desktop: "lg:p-6", // 1.5rem
-  },
-
-  // Gap between elements
-  gapSmall: "gap-2",
-  gapMedium: "gap-3",
-  gapLarge: "gap-4",
-  gapXLarge: "gap-6",
-
-  // Image section padding
-  imagePadding: {
-    mobile: "p-4", // 1rem
-    tablet: "sm:p-6", // 1.5rem
-    desktop: "lg:p-8", // 2rem
-  },
-
-  // Header section styling
-  headerPadding: {
-    mobile: "p-3",
-    tablet: "sm:p-6",
-    desktop: "lg:p-7",
-  },
-
-  // Content section margin
-  contentMarginY: {
-    mobile: "my-3",
-    tablet: "sm:my-4",
-    desktop: "lg:my-6",
-  },
-
-  // Grid gaps
-  gridGapMobile: "gap-3",
-  gridGapTablet: "sm:gap-4",
-  gridGapDesktop: "lg:gap-6",
-
-  // Key Specifications responsive gap (smaller on mobile)
-  specCardGap: {
-    mobile: "gap-2.5", // 0.625rem - Mobile (smaller)
-    tablet: "sm:gap-4", // 1rem - Tablet
-    desktop: "lg:gap-5", // 1.25rem - Desktop
-  },
-
-  // Key Specifications section spacing (reduced on mobile)
-  specSectionSpacing: {
-    mobile: "mt-3",
-    tablet: "sm:mt-5",
-    desktop: "lg:mt-6",
-  },
-};
-
-// Helper function to combine responsive classes
-const combineResponsiveClasses = (config) => {
-  const classes = [config.mobile];
-  if (config.tablet) classes.push(config.tablet);
-  if (config.desktop) classes.push(config.desktop);
-  return classes.join(" ");
-};
 
 const normalizeScore100 = (value) => {
   const n = Number(value);
@@ -275,11 +175,6 @@ const resolveDeviceNumericPrice = (device) => {
   );
 };
 
-const formatPriceLabel = (value) => {
-  const numeric = extractNumericPrice(value);
-  return numeric > 0 ? `₹ ${formatPrice(numeric)}` : "";
-};
-
 const normalizeStorePriceRow = (
   store = {},
   fallbackIndex = 0,
@@ -308,7 +203,7 @@ const normalizeStorePriceRow = (
     id:
       store?.id ??
       `${variant?.variant_id ?? variant?.id ?? "store"}-${fallbackIndex}`,
-    variant_id: store?.variant_id ?? variant?.variant_id ?? variant?.id ?? null,
+    variant_id: store?.variant_id ?? store?.variantId ?? variant?.variant_id ?? null,
     store: storeName,
     store_name: storeName,
     storeName: storeName,
@@ -332,6 +227,7 @@ const getRenderableStorePriceRows = (source) => {
   if (!source) return [];
 
   const rows = getStorePriceList(source)
+    .filter(Boolean)
     .map((store, index) => normalizeStorePriceRow(store, index, source))
     .filter((row) => row.store || row.numericPrice > 0 || row.url);
 
@@ -344,34 +240,7 @@ const getRenderableStorePriceRows = (source) => {
     return String(a.store || "").localeCompare(String(b.store || ""));
   });
 
-  if (rows.length > 0) return rows;
-
-  const fallbackPrice = extractNumericPrice(
-    source.base_price ??
-      source.basePrice ??
-      source.price ??
-      source.numericPrice ??
-      null,
-  );
-  if (fallbackPrice > 0) {
-    return [
-      {
-        id: `${source?.variant_id ?? source?.id ?? "variant"}-fallback`,
-        variant_id: source?.variant_id ?? source?.id ?? null,
-        store: "Variant",
-        store_name: "Variant",
-        storeName: "Variant",
-        display_store_name: "Variant",
-        price: fallbackPrice,
-        numericPrice: fallbackPrice,
-        url: "",
-        cta_label: "Buy Now",
-        logo: "",
-      },
-    ];
-  }
-
-  return [];
+  return rows;
 };
 
 const HiddenScoreBadge = () => null;
@@ -441,96 +310,9 @@ const BaseSpecScoreBadge = ({
   );
 };
 
-const formatLinkedNewsDate = (value) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Recent update";
-
-  const month = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-  }).format(date);
-  const day = new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-  }).format(date);
-  const year = new Intl.DateTimeFormat("en-US", {
-    year: "2-digit",
-  }).format(date);
-
-  return `${month} ${day}, '${year}`;
-};
-
-const LinkedNewsStoryCard = ({ story }) => {
-  if (!story?.slug || !story?.title) return null;
-
-  const storyPath = createNewsStoryPath(story.slug);
-  const authorLabel = story?.author || "MobilesX news";
-  const linkedProductNames = Array.isArray(story?.linkedProductNames)
-    ? story.linkedProductNames.filter(Boolean)
-    : [];
-  const linkedProductsLabel =
-    linkedProductNames.length > 1 ? linkedProductNames.join(", ") : "";
-  const dateLabel = formatLinkedNewsDate(
-    story?.publishedIso || story?.updatedIso || story?.publishedAt,
-  );
-  const baseCardClass =
-    "group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500";
-  const imageWrapClass = "relative aspect-[16/9] overflow-hidden bg-slate-100 ";
-  const titleClass =
-    "line-clamp-2 text-[0.98rem] leading-6 text-slate-900  sm:text-[1.03rem] sm:leading-7";
-
-  return (
-    <Link to={storyPath} className={baseCardClass}>
-      <div className={imageWrapClass}>
-        {story?.image ? (
-          <img
-            src={story.image}
-            alt={story?.heroImageAlt || story.title}
-            loading="lazy"
-            className="h-full w-full scale-[1.04] object-cover object-center transition-transform duration-300 group-hover:scale-[1.08]"
-          />
-        ) : (
-          <div className="flex h-full items-end bg-gradient-to-br from-[#ed174c] via-[#f35b4f] to-[#f7b267] p-4 text-white">
-            <div className="max-w-[11rem]">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/80">
-                {story?.label || "News"}
-              </p>
-              <h3 className="mt-3 text-base font-black leading-tight">
-                {story.title}
-              </h3>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
-        <h3
-          className={`font-bold transition-colors group-hover:text-[#3557d3] ${titleClass}`}
-        >
-          {story.title}
-        </h3>
-
-        {linkedProductsLabel ? (
-          <p className="mt-2 line-clamp-2 max-w-[28rem] text-[12px] font-medium text-[#5f6d8f]">
-            Linked products: {linkedProductsLabel}
-          </p>
-        ) : null}
-
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3 text-[12px]">
-          <span className="min-w-0 truncate font-medium text-[#946739]">
-            {authorLabel}
-          </span>
-          <span className="shrink-0 text-[#6f7d9f]">{dateLabel}</span>
-        </div>
-      </div>
-    </Link>
-  );
-};
-
 const MobileDetailCard = () => {
-  const [activeTab, setActiveTab] = useState("specifications");
-  const [activeImage, setActiveImage] = useState(0);
-  const [showAllSpecs, setShowAllSpecs] = useState(false);
-  const [expandedSpecSections, setExpandedSpecSections] = useState({});
-  const [showHeaderSummaryFull, setShowHeaderSummaryFull] = useState(false);
+  const specsRef = useRef(null);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [activePageSection, setActivePageSection] = useState("detail-overview");
@@ -544,6 +326,7 @@ const MobileDetailCard = () => {
     loading,
     smartphonesLoaded,
     smartphoneCatalogFailed,
+    smartphoneDetailLoading,
     smartphone,
     smartphoneAll,
     brands,
@@ -553,7 +336,7 @@ const MobileDetailCard = () => {
     () => indexPhones(smartphoneAll?.length ? smartphoneAll : smartphone || [], resolveDeviceNumericPrice),
     [smartphoneAll, smartphone],
   );
-  const { getLogo, getStore, getStoreLogo } = useStoreLogos();
+  const { getStoreLogo } = useStoreLogos();
   const navigate = useNavigate();
 
   const params = useParams();
@@ -610,14 +393,14 @@ const MobileDetailCard = () => {
   const ramParam = query.get("ram");
   const storageParam = query.get("storage");
   const routeProductId = useMemo(() => {
-    const rawId =
+    const rawId = snapshotProductId(location.pathname) ??
       location.state?.productId ??
       location.state?.product_id ??
       location.state?.id ??
       null;
     const numericId = Number(rawId);
     return Number.isInteger(numericId) && numericId > 0 ? numericId : null;
-  }, [location.state]);
+  }, [location.pathname, location.state]);
 
   // Extract slug from route params (SEO-friendly slug-based URL)
   const routeSlug = params.slug || null;
@@ -662,9 +445,11 @@ const MobileDetailCard = () => {
   // Try to find device locally by slug match first
   const findDeviceBySlug = useCallback(
     (slug) => {
-      if (!slug || !smartphone) return null;
+      if (!slug) return null;
+      const catalog = smartphoneAll?.length ? smartphoneAll : smartphone;
+      if (!catalog) return null;
       const searchSlug = generateSlug(normalizeSeoSlug(slug));
-      return (Array.isArray(smartphone) ? smartphone : [smartphone]).find((d) =>
+      return (Array.isArray(catalog) ? catalog : [catalog]).find((d) =>
         [
           d?.name,
           d?.model,
@@ -677,7 +462,7 @@ const MobileDetailCard = () => {
         ].some((value) => generateSlug(normalizeSeoSlug(value)) === searchSlug),
       );
     },
-    [smartphone, normalizeSeoSlug],
+    [smartphone, smartphoneAll, normalizeSeoSlug],
   );
 
   useEffect(() => {
@@ -799,10 +584,9 @@ const MobileDetailCard = () => {
     [doesDeviceMatchRoute, routeSlug, selectedResolved],
   );
 
+  const resolvedId = localResolved?.product_id ?? localResolved?.id ?? routeProductId;
   useEffect(() => {
     if (shouldRenderAliasNotFound || !routeSlug) return;
-    const resolvedId =
-      localResolved?.id ?? localResolved?.product_id ?? routeProductId ?? null;
     if (resolvedId == null) return;
     const fetchKey = `${routeSlug}:${resolvedId}`;
     if (detailFetchKeyRef.current === fetchKey) return;
@@ -810,10 +594,8 @@ const MobileDetailCard = () => {
     fetchDevice(resolvedId);
   }, [
     fetchDevice,
-    localResolved,
-    routeProductId,
+    resolvedId,
     routeSlug,
-    selectedResolvedForRoute,
     shouldRenderAliasNotFound,
   ]);
   // Normalize incoming device object into a shape the UI expects.
@@ -1629,40 +1411,9 @@ const MobileDetailCard = () => {
     : [];
 
   useEffect(() => {
-    setActiveImage(0);
-  }, [mobileData]);
-
-  const goToPreviousImage = useCallback(() => {
-    if (carouselImages.length <= 1) return;
-    setActiveImage(
-      (current) =>
-        (current - 1 + carouselImages.length) % carouselImages.length,
-    );
-  }, [carouselImages.length]);
-
-  const goToNextImage = useCallback(() => {
-    if (carouselImages.length <= 1) return;
-    setActiveImage((current) => (current + 1) % carouselImages.length);
-  }, [carouselImages.length]);
-
-  useEffect(() => {
-    if (carouselImages.length <= 1) {
-      if (activeImage !== 0) setActiveImage(0);
-      return;
-    }
-    if (activeImage >= carouselImages.length) {
-      setActiveImage(0);
-    }
-  }, [activeImage, carouselImages.length]);
-
-  useEffect(() => {
-    if (carouselImages.length <= 1) return;
-    const intervalId = window.setInterval(() => {
-      setActiveImage((current) => (current + 1) % carouselImages.length);
-    }, 5000);
-
-    return () => window.clearInterval(intervalId);
-  }, [carouselImages.length]);
+    setGalleryOpen(false);
+    setActivePageSection("detail-overview");
+  }, [routeSlug]);
 
   const launchStatus = useMemo(
     () => getDeviceLaunchStatus(mobileData),
@@ -1747,21 +1498,6 @@ const MobileDetailCard = () => {
       ? formatSmartphoneBadgeScore(rawValue)
       : null;
   }, [allowSpecScore, scoreSourceData]);
-  const headerSpecScoreBlock = headerSpecScoreValue != null ? (
-    <div
-      className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-xl bg-blue-50 px-3 text-blue-700"
-      aria-label={`Spec score ${headerSpecScoreValue} out of 100`}
-    >
-      <MobilesXIcon className="h-6 w-6" />
-      <span className="flex items-baseline">
-        <strong className="text-xl font-bold leading-none">{headerSpecScoreValue}</strong>
-        <small className="ml-0.5 text-[11px] font-semibold text-slate-500">/100</small>
-      </span>
-      <span className="border-l border-blue-200 pl-2 text-[9px] font-bold uppercase tracking-wider">
-        MobilesX Score
-      </span>
-    </div>
-  ) : null;
   const pickScore100 = useCallback((...values) => {
     for (const value of values) {
       const normalized = normalizeScore100(value);
@@ -1914,7 +1650,21 @@ const MobileDetailCard = () => {
     },
     [scoreSummary],
   );
-  const showInitialLoading = (!smartphonesLoaded || loading) && !mobileData;
+  const showInitialLoading = (!smartphonesLoaded || loading || smartphoneDetailLoading) && !mobileData;
+  const needsRetry = !mobileData && !showInitialLoading && (smartphoneCatalogFailed || !smartphone?.length);
+  const retryProduct = useCallback(() => {
+    refreshDevices();
+    if (resolvedId && !shouldRenderAliasNotFound) fetchDevice(resolvedId);
+  }, [refreshDevices, fetchDevice, resolvedId, shouldRenderAliasNotFound]);
+  const retriedSlug = useRef(null);
+  useEffect(() => {
+    if (!needsRetry || !routeSlug || retriedSlug.current === routeSlug) return;
+    const timer = window.setTimeout(() => {
+      retriedSlug.current = routeSlug;
+      if (navigator.onLine !== false) retryProduct();
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [needsRetry, routeSlug, retryProduct]);
 
   const variants = useMemo(
     () =>
@@ -1988,7 +1738,7 @@ const MobileDetailCard = () => {
       if (idx >= 0) nextVariantIndex = idx;
     }
 
-    if (nextVariantIndex >= 0) setSelectedVariant(nextVariantIndex);
+    setSelectedVariant(nextVariantIndex >= 0 ? nextVariantIndex : 0);
   }, [
     variants,
     variantsSignature,
@@ -2071,47 +1821,15 @@ const MobileDetailCard = () => {
       limit: 15,
     });
   }, [currentVariant, mobileData]);
-  const { stories: linkedNewsStories } = usePublicNewsFeed({
-    limit: LINKED_NEWS_LIMIT,
-    category: "",
-    productId: currentProductId,
-    enabled: Boolean(currentProductId),
-  });
-  const exactLinkedNewsStories = useMemo(() => {
-    const resolvedProductId = Number(currentProductId);
-    if (!Number.isInteger(resolvedProductId) || resolvedProductId <= 0) {
-      return [];
-    }
-
-    return linkedNewsStories.filter((story) => {
-      const storyProductIds = Array.isArray(story?.productIds)
-        ? story.productIds
-            .map((value) => Number(value))
-            .filter((value) => Number.isInteger(value) && value > 0)
-        : [];
-
-      return (
-        storyProductIds.includes(resolvedProductId) &&
-        Boolean(story?.productLinked)
-      );
-    });
-  }, [currentProductId, linkedNewsStories]);
-  const linkedNewsDisplayStories = exactLinkedNewsStories.slice(
-    0,
-    LINKED_NEWS_LIMIT,
-  );
-  const linkedNewsHeading =
-    mobileData?.name || mobileData?.model || "Smartphone";
-  const shouldShowLinkedNews = linkedNewsDisplayStories.length > 0;
-  const currentVariantStoreRows = useMemo(() => {
-    const variantRows = getRenderableStorePriceRows(currentVariant);
-    if (variantRows.length > 0) return variantRows;
-
-    const deviceRows = getRenderableStorePriceRows(mobileData);
-    if (deviceRows.length > 0) return deviceRows;
-
-    return [];
-  }, [currentVariant, mobileData]);
+  // Device-level offers without a variant ID cannot be assigned to one of several choices.
+  const offersFor = (variant) => {
+    const rows = getRenderableStorePriceRows(variant);
+    if (rows.length) return rows;
+    const variantId = variant?.variant_id ?? variant?.id;
+    return getRenderableStorePriceRows(mobileData).filter(row =>
+      variants.length <= 1 || (variantId != null && String(row.variant_id) === String(variantId)),
+    );
+  };
 
   useEffect(() => {
     const pid = Number(currentProductId);
@@ -2301,6 +2019,12 @@ const MobileDetailCard = () => {
       "MP",
       "FOV",
       "ROM",
+      "SIM",
+      "5G",
+      "4G",
+      "LCD",
+      "HDR",
+      "OIS",
       "RAM",
       "NFC",
       "GPS",
@@ -2333,7 +2057,7 @@ const MobileDetailCard = () => {
         const clean = w.replace(/[^a-zA-Z0-9/()-]/g, "");
         const upper = clean.toUpperCase();
         if (ACRONYMS.has(upper)) return upper;
-        if (/\d/.test(w) || /\//.test(w) || /[()\-]/.test(w)) {
+        if (/\d/.test(w) || /\//.test(w) || /[()-]/.test(w)) {
           return w.charAt(0).toUpperCase() + w.slice(1);
         }
         return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
@@ -2343,7 +2067,7 @@ const MobileDetailCard = () => {
     return normalized;
   };
 
-  const formatSpecValue = (value, key) => {
+  const formatSpecValue = (value) => {
     if (value == null || value === "") return "Not specified";
     if (Array.isArray(value)) return value.join(", ");
     if (typeof value === "object") {
@@ -2367,81 +2091,6 @@ const MobileDetailCard = () => {
     String(value ?? "")
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
-
-  const getLogicalSpecKey = (key, formattedValue = "") => {
-    const token = normalizeSpecToken(key);
-    const valueText = String(formattedValue ?? "").toLowerCase();
-    const looksLikeMah =
-      /(\d{3,6})\s*mah/.test(valueText) || /^\d{3,6}$/.test(valueText.trim());
-
-    // Treat battery aliases as one logical key when they represent capacity.
-    if (
-      [
-        "capacity",
-        "capacitymah",
-        "batterycapacity",
-        "batterycapacitymah",
-        "batterymah",
-      ].includes(token)
-    ) {
-      return "batterycapacity";
-    }
-    if (token === "battery" && looksLikeMah) return "batterycapacity";
-
-    // Main camera aliases (including computed MP field).
-    if (
-      ["maincamera", "maincameramegapixels", "primarycamera"].includes(token)
-    ) {
-      return "maincamera";
-    }
-
-    return token;
-  };
-
-  const normalizeSpecValueForCompare = (value) =>
-    String(value ?? "")
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
-
-  const dedupeSpecEntries = (entries = []) => {
-    const seen = new Set();
-    const unique = [];
-
-    for (const [key, value] of entries) {
-      const formatted = formatSpecValue(value, key);
-      const logicalKey = getLogicalSpecKey(key, formatted);
-      const normalizedValue = normalizeSpecValueForCompare(formatted);
-      const signature = `${logicalKey}::${normalizedValue}`;
-      if (seen.has(signature)) continue;
-      seen.add(signature);
-      unique.push([key, value]);
-    }
-
-    return unique;
-  };
-
-  const dedupeSpecRowsByLabel = (rows = []) => {
-    const scoreValue = (value) => {
-      const text = String(value ?? "");
-      const structuredBonus =
-        (text.includes("|") ? 60 : 0) +
-        (text.includes(":") ? 30 : 0) +
-        (/\b(focus|sensor|aperture|resolution|fov)\b/i.test(text) ? 30 : 0);
-      return text.length + structuredBonus;
-    };
-
-    const byKey = new Map();
-    for (const row of rows) {
-      const [label, value] = row;
-      const logicalKey = getLogicalSpecKey(label, value);
-      const existing = byKey.get(logicalKey);
-      if (!existing || scoreValue(value) > scoreValue(existing[1])) {
-        byKey.set(logicalKey, row);
-      }
-    }
-    return Array.from(byKey.values());
-  };
 
   const isPrimitive = (v) =>
     v == null || (typeof v !== "object" && typeof v !== "function");
@@ -2682,14 +2331,6 @@ const MobileDetailCard = () => {
     getDisplayProductName(mobileData) ||
       [mobileData?.brand, mobileData?.name].filter(Boolean).join(" "),
   );
-  const headerBrand = String(
-    mobileData?.brand || mobileData?.brand_name || "",
-  ).trim();
-  const headerModel =
-    headerBrand &&
-    headerTitle.toLowerCase().startsWith(`${headerBrand.toLowerCase()} `)
-      ? headerTitle.slice(headerBrand.length).trim()
-      : "";
   const headerType = toNormalCase(
     mobileData?.product_type || mobileData?.category || "Smartphone",
   );
@@ -2930,22 +2571,6 @@ Price: ${price}
     window.location.href = url;
   };
 
-  const mobileTabs = [
-    { id: "specifications", label: "Basic", icon: FaMicrochip },
-    { id: "display", label: "Display", icon: FaExpand },
-    { id: "performance", label: "Performance", icon: FaBolt },
-    { id: "camera", label: "Camera", icon: FaCamera },
-    { id: "battery", label: "Battery", icon: FaBatteryFull },
-  ];
-
-  const desktopTabs = [
-    ...mobileTabs,
-    { id: "build_design", label: "Build & Design", icon: FaMobile },
-    { id: "connectivity", label: "Connectivity", icon: FaWifi },
-    { id: "multimedia", label: "Multimedia", icon: FaFilm },
-  ];
-
-  const tabs = window.innerWidth < 768 ? mobileTabs : desktopTabs;
   // Determine whether a piece of spec data actually contains useful content
   const hasContent = (data) => {
     if (data == null || data === false) return false;
@@ -2974,242 +2599,10 @@ Price: ${price}
     return Boolean(data);
   };
 
-  // Map tab ids to the fields we consider for presence checks
-  const filterTabByData = (tabId) => {
-    const displayData = mobileData?.display || mobileData?.display_json;
-    const performanceData =
-      mobileData?.performance || mobileData?.performance_json;
-    const cameraData = mobileData?.camera || mobileData?.camera_json;
-    const batteryData = mobileData?.battery || mobileData?.battery_json;
-    const buildData = mobileData?.build_design || mobileData?.build_design_json;
-    const connectivityData =
-      mobileData?.connectivity || mobileData?.connectivity_json;
-    const networkData = mobileData?.network || mobileData?.network_json;
-    const multimediaData =
-      mobileData?.multimedia || mobileData?.multimedia_json;
-
-    switch (tabId) {
-      case "specifications":
-        return [
-          mobileData?.brand,
-          mobileData?.model,
-          mobileData?.category,
-          performanceData,
-          displayData,
-          cameraData,
-          batteryData,
-        ].some((v) => hasContent(v));
-      case "display":
-        return hasContent(displayData);
-      case "performance":
-        return hasContent(performanceData);
-      case "camera":
-        return hasContent(cameraData);
-      case "battery":
-        return hasContent(batteryData);
-      case "build_design":
-        return hasContent(buildData);
-      case "connectivity":
-        return (
-          hasContent(connectivityData) ||
-          hasContent(networkData) ||
-          hasContent(mobileData?.ports) ||
-          hasContent(mobileData?.positioning_json)
-        );
-      case "multimedia":
-        return hasContent(mobileData?.audio) || hasContent(multimediaData);
-      default:
-        return true;
-    }
-  };
-
-  const availableTabs = tabs.filter((t) => filterTabByData(t.id));
-
-  // Keep activeTab in sync: if current activeTab no longer available, pick first available
-  useEffect(() => {
-    if (!availableTabs || availableTabs.length === 0) return;
-    if (!availableTabs.some((t) => t.id === activeTab)) {
-      setActiveTab(availableTabs[0].id);
-    }
-  }, [availableTabs, activeTab]);
-
-  // When a tab is clicked we prefer to navigate/scroll to the corresponding
-  // section inside the main "specifications" view instead of rendering
-  // a separate tab modal. If the target section is not present we fall back
-  // to activating the tab normally so its standalone content renders.
-  const handleTabClick = (tabId) => {
-    // If the clicked tab is already active and is the specifications tab,
-    // just scroll to top of the specs container.
-    if (tabId === "specifications") {
-      setActiveTab("specifications");
-      const topEl = document.getElementById("spec-specifications");
-      if (topEl) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-
-    // Ensure the specifications view is rendered, then try to scroll to the
-    // specific subsection (e.g. spec-display, spec-camera). If the subsection
-    // doesn't exist, fall back to activating the tab so its own content shows.
-    setActiveTab("specifications");
-    window.requestAnimationFrame(() => {
-      const el = document.getElementById(`spec-${tabId}`);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        document
-          .getElementById("spec-specifications")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  };
-
   const isScoreKey = (key) => /(^|[_-])score$/i.test(String(key || ""));
 
-  const renderSpecItems = (data, limit = 5) => {
-    if (!data || typeof data !== "object") {
-      return (
-        <div className="text-center py-4 text-gray-500">No data available</div>
-      );
-    }
-    const entries = Object.entries(data).filter(
-      ([key, value]) =>
-        hasContent(value) && key !== "sphere_rating" && !isScoreKey(key),
-    );
-
-    if (entries.length === 0) {
-      return (
-        <div className="text-center py-4 text-gray-500">No data available</div>
-      );
-    }
-
-    // Detect grouped specs (e.g., foldable screens: { fold: {...}, flip: {...} })
-    const hasGroups = entries.some(
-      ([_, value]) =>
-        value && typeof value === "object" && !Array.isArray(value),
-    );
-
-    if (hasGroups) {
-      // Separate primitive entries and grouped entries
-      const primitiveEntries = entries.filter(
-        ([_, value]) =>
-          !(value && typeof value === "object" && !Array.isArray(value)),
-      );
-      const groupedEntries = entries.filter(
-        ([_, value]) =>
-          value && typeof value === "object" && !Array.isArray(value),
-      );
-
-      // Order common fold states first
-      const groupOrder = ["fold", "flip"];
-      groupedEntries.sort(([a], [b]) => {
-        const ai = groupOrder.indexOf(a.toLowerCase());
-        const bi = groupOrder.indexOf(b.toLowerCase());
-        if (ai === -1 && bi === -1) return a.localeCompare(b);
-        if (ai === -1) return 1;
-        if (bi === -1) return -1;
-        return ai - bi;
-      });
-
-      return (
-        <div className="space-y-4">
-          {primitiveEntries.length > 0 && (
-            <div className="space-y-2">
-              {primitiveEntries.map(([key, value]) => (
-                <div
-                  key={key}
-                  className="flex items-center justify-between rounded-lg border border-slate-100 bg-gradient-to-r from-blue-600/10 to-transparent px-4 py-3 transition-all duration-200 hover:border-blue-200 "
-                >
-                  <span className="text-gray-700 font-semibold text-sm flex-1">
-                    {toNormalCase(key)}
-                  </span>
-                  <span className="text-right text-sm font-bold text-blue-600 break-words flex-1">
-                    {formatSpecValue(value, key)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {groupedEntries.map(([gkey, group]) => {
-            const subEntries = Object.entries(group).filter(
-              ([k, v]) => hasContent(v) && !isScoreKey(k),
-            );
-            if (subEntries.length === 0) return null;
-            return (
-              <div
-                key={gkey}
-                className="rounded-xl border border-blue-100 bg-gradient-to-br from-blue-600/10 to-white p-4 "
-              >
-                <h4 className="mb-3 text-sm font-bold uppercase tracking-wide text-blue-900">
-                  {toNormalCase(gkey)}
-                </h4>
-                <div className="space-y-2">
-                  {subEntries.map(([skey, sval]) => (
-                    <div
-                      key={skey}
-                      className="flex items-center justify-between rounded-lg bg-white/70 px-3 py-2 transition-all hover:bg-white"
-                    >
-                      <span className="text-gray-700 text-sm flex-1 font-medium">
-                        {toNormalCase(skey)}
-                      </span>
-                      <span className="text-right text-sm font-semibold text-blue-600 break-words flex-1">
-                        {formatSpecValue(sval, skey)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      );
-    }
-
-    const displayEntries = showAllSpecs ? entries : entries.slice(0, limit);
-
-    return (
-      <>
-        <div className="space-y-2">
-          {displayEntries.map(([key, value]) => (
-            <div
-              key={key}
-              className="flex items-center justify-between rounded-lg border border-slate-100 bg-gradient-to-r from-blue-600/10 to-transparent px-4 py-3 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40 "
-            >
-              <span className="text-gray-700 font-semibold text-sm flex-1">
-                {toNormalCase(key)}
-              </span>
-              <span className="text-right text-sm font-bold text-blue-600 break-words flex-1">
-                {formatSpecValue(value, key)}
-              </span>
-            </div>
-          ))}
-        </div>
-        {entries.length > limit && (
-          <button
-            onClick={() => setShowAllSpecs(!showAllSpecs)}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-blue-600 px-4 py-3 text-sm font-bold text-white  transition-all duration-200 "
-          >
-            {showAllSpecs
-              ? "Show Less"
-              : `Show ${entries.length - limit} More Specs`}
-            <FaChevronDown
-              className={`text-xs transition-transform ${
-                showAllSpecs ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-        )}
-      </>
-    );
-  };
-
-  const renderCameraTable = (camera, limit = 5, sectionId = "spec-camera") => {
-    if (!camera || !hasContent(camera))
-      return (
-        <div className="text-center py-4 text-gray-500">
-          No camera data available
-        </div>
-      );
+  const cameraSpecs = camera => {
+    if (!camera || !hasContent(camera)) return null;
 
     const pickFirstContent = (...values) =>
       values.find((value) => hasContent(value)) ?? null;
@@ -3248,6 +2641,7 @@ Price: ${price}
     };
 
     const formatCameraDisplayValue = (value, key = "") => {
+      if (value === false) return "No";
       if (!hasContent(value)) return "";
       if (Array.isArray(value)) {
         return value
@@ -3331,7 +2725,7 @@ Price: ${price}
       });
     };
 
-    const buildMainCameraItems = (source) => {
+    const buildMainCameraItems = (source, useMainFallback = false) => {
       const items = [];
       if (source && typeof source === "object" && !Array.isArray(source)) {
         const handled = [
@@ -3375,7 +2769,7 @@ Price: ${price}
         pushCameraItem(items, "Resolution", source, "main_camera");
       }
 
-      if (!items.length && hasContent(camera.main_camera_megapixels)) {
+      if (useMainFallback && !items.length && hasContent(camera.main_camera_megapixels)) {
         pushCameraItem(
           items,
           "Resolution",
@@ -3550,11 +2944,13 @@ Price: ${price}
       camera.main_camera,
       camera.main,
       camera.primary,
+      camera.rear_camera?.resolution ? camera.rear_camera : null,
     );
     const frontCameraSource = pickFirstContent(
       camera.front_camera,
       camera.front,
       camera.frontCamera,
+      camera.front_camera_megapixels ? { resolution: camera.front_camera_megapixels } : null,
     );
     const videoRecordingSource = pickFirstContent(
       camera.video_recording,
@@ -3572,13 +2968,26 @@ Price: ${price}
       camera.rear_camera?.ai_features,
       camera.front_camera?.ai_features,
     );
-    const mainCameraItems = buildMainCameraItems(mainCameraSource);
+    // Some catalogue records put multiple named lenses in a single rear array.
+    const rear = camera.rear_camera ?? camera.rear;
+    const lenses = Array.isArray(rear) ? rear : rear?.cameras ?? rear?.lenses;
+    const mainCameraItems = buildMainCameraItems(mainCameraSource, true);
     const frontCameraItems = buildFrontCameraItems(frontCameraSource);
     const videoRecordingItems = buildVideoItems(videoRecordingSource);
     const photographySummary = buildFeatureSummary(photographySource);
 
     const groups = [];
-    if (mainCameraItems.length) {
+    if (Array.isArray(lenses) && lenses.length) {
+      const items = cameraFields([{ cameras: lenses }])
+        .filter(row => !/score|sphere rating/i.test(row.label))
+        .map(row => ({
+          label: [row.group, row.label].filter(Boolean).join(" "),
+          value: row.label === "Resolution" && /^\d+(?:\.\d+)?$/.test(row.values[0])
+            ? row.values[0] + " MP" : row.values[0],
+        }));
+      if (items.length) groups.push({ title: "Rear", items });
+    }
+    if (!groups.length && mainCameraItems.length) {
       groups.push({
         key: "main",
         title: "Main Camera",
@@ -3586,6 +2995,13 @@ Price: ${price}
         columns: "sm:grid-cols-2",
         items: mainCameraItems,
       });
+    }
+    for (const [role, name] of [["ultrawide", "Ultra wide"], ["telephoto", "Telephoto"], ["macro", "Macro"], ["depth", "Depth"], ["periscope", "Periscope"]]) {
+      const lens = rear?.[role] || rear?.[role + "_camera"] || camera[role + "_camera"] ||
+        (role === "ultrawide" && (rear?.ultra_wide || rear?.ultra_wide_camera));
+      if (!hasContent(lens)) continue;
+      const items = buildMainCameraItems(lens);
+      if (items.length) groups.push({ title: name, items });
     }
     if (frontCameraItems.length) {
       groups.push({
@@ -3614,13 +3030,7 @@ Price: ${price}
       });
     }
 
-    if (!groups.length) {
-      return (
-        <div className="text-center py-4 text-gray-500">
-          No camera data available
-        </div>
-      );
-    }
+    if (!groups.length) return camera;
 
     const cameraTableData = {};
     groups.forEach((group) => {
@@ -3630,122 +3040,18 @@ Price: ${price}
       }
 
       group.items.forEach((item) => {
-        const label =
-          group.key === "main" ? item.label : `${group.title} ${item.label}`;
+        const label = `${group.title} ${item.label}`;
         cameraTableData[label] = item.value;
       });
     });
 
-    return renderSpecTable(cameraTableData, limit, sectionId);
+    return cameraTableData;
   };
 
-  const renderSpecTable = (data, limit = 5, sectionId = "specifications") => {
-    if (!data || (typeof data === "object" && Object.keys(data).length === 0))
-      return (
-        <div className="rounded-2xl bg-[#f7f9fc] py-6 text-center text-sm text-[#5f7094]">
-          No data available
-        </div>
-      );
-
-    const entries = dedupeSpecEntries(
-      Object.entries(data).filter(
-        ([k]) =>
-          k !== "sphere_rating" &&
-          !/ai[_-]?features?/i.test(k) &&
-          !isScoreKey(k),
-      ),
-    );
-
-    const isExpanded = Boolean(expandedSpecSections[sectionId]);
-    const displayEntries = isExpanded ? entries : entries.slice(0, limit);
-
-    return (
-      <>
-        {/* Mobile: Stacked Layout */}
-        <div className="divide-y divide-slate-200/80  sm:hidden">
-          {displayEntries.map(([key, value]) => (
-            <div
-              key={key}
-              className="grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0"
-            >
-              <div className="text-sm font-medium leading-5 text-slate-500 ">
-                {toNormalCase(key)}
-              </div>
-              <div className="break-words text-[15px] font-semibold leading-5 text-slate-900 ">
-                {formatSpecValue(value, key)}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Desktop: Table Layout */}
-        <div className="hidden divide-y divide-slate-200/80  sm:block">
-          {displayEntries.map(([key, value]) => (
-            <div
-              key={key}
-              className="grid min-h-11 items-center gap-2 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] sm:gap-6"
-            >
-              <div className="text-sm font-medium text-slate-500 ">
-                {toNormalCase(key)}
-              </div>
-              <div className="break-words text-sm font-semibold text-slate-900 ">
-                {formatSpecValue(value, key)}
-              </div>
-            </div>
-          ))}
-        </div>
-        {entries.length > limit ? (
-          <button
-            type="button"
-            aria-expanded={isExpanded}
-            onClick={() =>
-              setExpandedSpecSections((current) => ({
-                ...current,
-                [sectionId]: !current[sectionId],
-              }))
-            }
-            className="mt-auto inline-flex w-full items-center justify-center gap-2 border-t border-slate-200/80 pt-4 text-sm font-bold text-blue-600 transition-colors hover:text-blue-700   "
-          >
-            {isExpanded ? "View fewer" : "View more"}
-            <FaChevronDown
-              className={`text-xs transition-transform ${
-                isExpanded ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-        ) : null}
-      </>
-    );
-  };
-
-  // Display-specific renderer â€” fallback to generic spec table when possible
-  const renderDisplayTable = (
-    display,
-    limit = 5,
-    sectionId = "spec-display",
-  ) => {
-    if (
-      !display ||
-      (typeof display === "object" && Object.keys(display).length === 0)
-    ) {
-      return (
-        <div className="text-center py-4 text-gray-500">
-          No display data available
-        </div>
-      );
-    }
-
-    // If a display JSON shape is nested under display_json, prefer that
-    const d = display.display_json || display;
-
-    // If it's a simple string or primitive, show directly
-    if (typeof d === "string" || typeof d === "number") {
-      return <div className="text-sm text-gray-900">{String(d)}</div>;
-    }
-
-    // Reuse generic table renderer for object-like display data
-    return renderSpecTable(d, limit, sectionId);
-  };
+  const specRows = data => Object.entries(data || {}).filter(([key, value]) =>
+    (value === false || hasContent(value)) && key !== "sphere_rating" &&
+    !/ai[_-]?features?/i.test(key) && !isScoreKey(key),
+  );
 
   const toSectionTableData = (raw, fallbackKey) => {
     if (!hasContent(raw)) return null;
@@ -3754,395 +3060,100 @@ Price: ${price}
     return { [fallbackKey]: raw };
   };
 
-  const renderTabContent = () => {
-    if (!mobileData) return null;
-
-    switch (activeTab) {
-      case "specifications": {
-        const displayData = mobileData.display || mobileData.display_json;
-        const performanceData =
-          mobileData.performance || mobileData.performance_json || {};
-        const cameraData = mobileData.camera || mobileData.camera_json;
-        const batteryData = mobileData.battery || mobileData.battery_json || {};
-        const connectivityData = toSectionTableData(
-          mobileData.connectivity || mobileData.connectivity_json,
-          "connectivity",
-        );
-        const networkData = toSectionTableData(
-          mobileData.network || mobileData.network_json,
-          "network",
-        );
-        const audioData = toSectionTableData(mobileData.audio, "audio");
-        const sensorsData = toSectionTableData(mobileData.sensors, "sensors");
-        const buildData =
-          mobileData.build_design || mobileData.build_design_json;
-        const generalData = {
-          Launch: formatDateForDisplay(
-            mobileData.launch_date || mobileData.launchDate,
-          ),
-          "Launch Country":
-            mobileData.launch_country || mobileData.country || "India",
-          "Launch Price": currentPriceDisplay || "N/A",
-          Colors: Array.isArray(mobileData.colors)
-            ? mobileData.colors.join(", ")
-            : mobileData.build_design?.colors || "N/A",
-          "SIM Type":
-            mobileData.network?.sim_type || mobileData.sim || "Dual Sim",
-          Weight: (() => {
-            const w = mobileData.build_design?.weight;
-            if (!w) return "N/A";
-            const ws = String(w).trim();
-            return /\bg\b/i.test(ws) ? ws : `${ws} g`;
-          })(),
-        };
-        const processorData = {
-          Processor:
-            performanceData?.processor || mobileData.processor || "N/A",
-          Chipset: performanceData?.chipset || mobileData.chipset || "N/A",
-          "CPU Clock":
-            performanceData?.cpu_clock_speed ||
-            performanceData?.cpu_clock ||
-            "N/A",
-          GPU: performanceData?.gpu || mobileData.gpu || "N/A",
-        };
-        const osData = {
-          "Operating System":
-            formatOsHeadline() ||
-            performanceData?.operating_system ||
-            performanceData?.os ||
-            "N/A",
-          Version:
-            performanceData?.os_version ||
-            performanceData?.version ||
-            mobileData.os_version ||
-            "N/A",
-          "Custom UI": mobileData.ui || "Stock",
-          Updates:
-            performanceData?.update_policy ||
-            mobileData.software?.update_policy ||
-            mobileData.updates ||
-            "N/A",
-        };
-        const sectionCardClass =
-          "scroll-mt-[136px] sm:scroll-mt-[148px] flex flex-col overflow-hidden";
-        const fullSpecHighlightFormatter = new Intl.ListFormat("en", {
-          style: "long",
-          type: "conjunction",
-        });
-        const fullSpecHighlights = [
-          headerProcessor,
-          headerDisplay ? `${headerDisplay} display` : null,
-          currentMainCameraMp ? `${currentMainCameraMp} MP camera` : null,
-          batteryForShare ? `${batteryForShare} battery` : null,
-        ]
-          .filter(Boolean)
-          .slice(0, 4);
-        const fullSpecIntroText = fullSpecHighlights.length
-          ? `${metaName || mobileData?.name || "This phone"} specifications cover ${fullSpecHighlightFormatter.format(fullSpecHighlights)}.`
-          : "Browse the full hardware, software, battery, and connectivity details below.";
-        const renderSectionCard = (sectionId, title, content) => (
-          <section id={sectionId} className={sectionCardClass}>
-            <div className="bg-blue-50/60 px-4 py-4 sm:px-5 sm:py-3.5">
-              <h4 className="text-[17px] font-bold tracking-tight text-slate-950  sm:text-base">
-                {title}
-              </h4>
-            </div>
-            <div className="flex flex-1 flex-col px-4 py-4 sm:px-5 sm:py-4">
-              {content}
-            </div>
-          </section>
-        );
-
-        return (
-          <div
-            id="spec-specifications"
-            className={`scroll-mt-[136px] sm:scroll-mt-[148px] w-full px-1 pb-2 sm:px-0 ${combineResponsiveClasses(RESPONSIVE_SPACING.contentMarginY)}`}
-          >
-            <section className="rounded-[20px] bg-transparent px-0 py-2  sm:py-3">
-              <div className="max-w-4xl pb-2">
-                <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
-                  Detailed <span className="text-blue-600">Specifications</span>
-                </h2>
-                <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
-                  {fullSpecIntroText}
-                </p>
-              </div>
-
-              <div className="mt-5 grid gap-5 lg:grid-cols-2 lg:items-start">
-                <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
-                  <div className="order-1 min-w-0 lg:order-none">
-                    {renderSectionCard(
-                      "spec-general",
-                      "General",
-                      renderSpecTable(generalData, 5, "spec-general"),
-                    )}
-                  </div>
-                  {hasContent(buildData) ? (
-                    <div className="order-3 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-body",
-                        "Body",
-                        renderSpecTable(buildData, 5, "spec-body"),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(cameraData) ? (
-                    <div className="order-5 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-camera",
-                        "Main Camera",
-                        renderCameraTable(cameraData, 5, "spec-camera"),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(batteryData) ? (
-                    <div className="order-7 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-battery",
-                        "Battery",
-                        renderSpecTable(batteryData, 5, "spec-battery"),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(networkData) ? (
-                    <div className="order-9 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-network",
-                        "Network",
-                        renderSpecTable(networkData, 5, "spec-network"),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(sensorsData) ? (
-                    <div className="order-11 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-sensors",
-                        "Sensors",
-                        renderSpecTable(sensorsData, 5, "spec-sensors"),
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
-                  {hasContent(displayData) ? (
-                    <div className="order-2 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-display",
-                        "Display",
-                        renderDisplayTable(displayData, 5, "spec-display"),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(processorData) ? (
-                    <div className="order-4 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-performance",
-                        "Processor",
-                        renderSpecTable(processorData, 5, "spec-performance"),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(osData) ? (
-                    <div className="order-6 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-os",
-                        "Operating System",
-                        renderSpecTable(osData, 5, "spec-os"),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(connectivityData) ? (
-                    <div className="order-8 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-connectivity",
-                        "Connectivity",
-                        renderSpecTable(
-                          connectivityData,
-                          5,
-                          "spec-connectivity",
-                        ),
-                      )}
-                    </div>
-                  ) : null}
-                  {hasContent(audioData) ? (
-                    <div className="order-10 min-w-0 lg:order-none">
-                      {renderSectionCard(
-                        "spec-audio",
-                        "Audio",
-                        renderSpecTable(audioData, 5, "spec-audio"),
-                      )}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            </section>
-          </div>
-        );
-      }
-
-      case "display":
-        return (
-          <div className="bg-white rounded-lg p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FaExpand className="text-green-500" />
-                Display
-              </h3>
-              <SpecScoreBadge score={getSectionScore("display")} size={38} />
-            </div>
-            {renderSpecTable(mobileData.display)}
-          </div>
-        );
-
-      case "performance":
-        return (
-          <div className="bg-white rounded-lg p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FaBolt className="text-yellow-500" />
-                Performance
-              </h3>
-              <SpecScoreBadge
-                score={getSectionScore("performance")}
-                size={38}
-              />
-            </div>
-            {renderSpecTable(mobileData.performance)}
-          </div>
-        );
-
-      case "camera":
-        return (
-          <div className="rounded-lg bg-white px-2 py-4 sm:p-4">
-            <div className="mb-4 flex items-center gap-2">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FaCamera className="text-blue-500" />
-                Camera
-              </h3>
-            </div>
-            {renderCameraTable(mobileData.camera)}
-          </div>
-        );
-
-      case "battery":
-        return (
-          <div className="bg-white rounded-lg p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FaBatteryFull className="text-blue-500" />
-                Battery
-              </h3>
-              <SpecScoreBadge score={getSectionScore("battery")} size={38} />
-            </div>
-            {renderSpecTable(mobileData.battery)}
-          </div>
-        );
-
-      case "connectivity": {
-        const connectivityData = toSectionTableData(
-          mobileData.connectivity || mobileData.connectivity_json,
-          "connectivity",
-        );
-        const networkData = toSectionTableData(
-          mobileData.network || mobileData.network_json,
-          "network",
-        );
-        const portsData = toSectionTableData(mobileData.ports, "ports");
-
-        return (
-          <div className="bg-white rounded-lg p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FaWifi className="text-blue-500" />
-                Connectivity
-              </h3>
-              <SpecScoreBadge score={getSectionScore("network")} size={38} />
-            </div>
-            {hasContent(connectivityData)
-              ? renderSpecTable(connectivityData)
-              : null}
-            {hasContent(networkData) ? (
-              <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h4 className="font-semibold text-gray-800">Network</h4>
-                </div>
-                {renderSpecTable(networkData)}
-              </div>
-            ) : null}
-            {hasContent(portsData) ? (
-              <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h4 className="font-semibold text-gray-800">Ports</h4>
-                </div>
-                {renderSpecTable(portsData)}
-              </div>
-            ) : null}
-          </div>
-        );
-      }
-
-      case "multimedia": {
-        const audioData = toSectionTableData(mobileData.audio, "audio");
-        const multimediaData = toSectionTableData(
-          mobileData.multimedia || mobileData.multimedia_json,
-          "multimedia",
-        );
-        const sensorsData = toSectionTableData(mobileData.sensors, "sensors");
-
-        return (
-          <div className="bg-yellow-500 rounded-lg p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FaFilm className="text-indigo-500" />
-                Multimedia
-              </h3>
-            </div>
-            {hasContent(multimediaData)
-              ? renderSpecTable(multimediaData)
-              : null}
-            {hasContent(audioData) ? (
-              <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h4 className="font-semibold text-gray-800">Audio</h4>
-                </div>
-                {renderSpecTable(audioData)}
-              </div>
-            ) : null}
-            {hasContent(sensorsData) ? (
-              <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h4 className="font-semibold text-gray-800">Sensors</h4>
-                </div>
-                {renderSpecTable(sensorsData)}
-              </div>
-            ) : null}
-          </div>
-        );
-      }
-
-      case "build_design":
-        return (
-          <div className="bg-white rounded-lg p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <FaMobile className="text-indigo-500" />
-                Build & Design
-              </h3>
-            </div>
-            {renderSpecTable(mobileData.build_design)}
-          </div>
-        );
-
-      default:
-        return (
-          <div className="bg-white rounded-lg p-4">
-            <div className="text-center py-8 text-gray-500">
-              No data available for this section
-            </div>
-          </div>
-        );
-    }
+  const buildSpecifications = () => {
+    const displayData = mobileData.display || mobileData.display_json;
+    const performanceData =
+      mobileData.performance || mobileData.performance_json || {};
+    const cameraData = mobileData.camera || mobileData.camera_json;
+    const batteryData = mobileData.battery || mobileData.battery_json || {};
+    const connectivityData = toSectionTableData(
+      mobileData.connectivity || mobileData.connectivity_json,
+      "connectivity",
+    );
+    const networkData = toSectionTableData(
+      mobileData.network || mobileData.network_json,
+      "network",
+    );
+    const audioData = toSectionTableData(mobileData.audio || mobileData.multimedia?.audio || mobileData.multimedia_json?.audio, "audio");
+    const sensorsData = toSectionTableData(mobileData.sensors || mobileData.sensors_json, "sensors");
+    const buildData =
+      mobileData.build_design || mobileData.build_design_json;
+    const generalData = {
+      Launch: formatDateForDisplay(
+        mobileData.launch_date || mobileData.launchDate,
+      ),
+      "Launch Country":
+        mobileData.launch_country || mobileData.country || "India",
+      "Listed price": overviewPrice ? `₹${formatPrice(overviewPrice)}` : "N/A",
+      RAM: currentVariant?.ram ?? performanceData.ram,
+      Storage: currentVariant?.storage ?? performanceData.storage,
+      Colors: mobileData.colors?.length ? mobileData.colors : buildData?.colors,
+      "SIM Type": mobileData.network?.sim_type || mobileData.sim,
+      Weight: buildData?.weight ? (/^[\d.]+$/.test(buildData.weight) ? buildData.weight + " g" : buildData.weight) : null,
+    };
+    const processorData = {
+      Processor:
+        performanceData?.processor || mobileData.processor || "N/A",
+      Chipset: performanceData?.chipset || mobileData.chipset || "N/A",
+      CPU: performanceData.cpu,
+      "CPU Clock":
+        performanceData?.cpu_clock_speed ||
+        performanceData?.cpu_clock ||
+        "N/A",
+      "Fabrication process": performanceData.process_node || performanceData.fabrication,
+      "RAM type": performanceData.ram_type,
+      "Storage type": performanceData.storage_type,
+      GPU: performanceData?.gpu || mobileData.gpu || "N/A",
+    };
+    const osData = {
+      "Operating System":
+        performanceData?.operating_system || performanceData?.os || formatOsHeadline() ||
+        "N/A",
+      Version:
+        performanceData?.os_version ||
+        performanceData?.version ||
+        mobileData.os_version ||
+        "N/A",
+      "Custom UI": mobileData.ui,
+      Updates:
+        performanceData?.update_policy ||
+        mobileData.software?.update_policy ||
+        mobileData.updates ||
+        "N/A",
+    };
+    const fullSpecHighlightFormatter = new Intl.ListFormat("en", {
+      style: "long",
+      type: "conjunction",
+    });
+    const fullSpecHighlights = [
+      typeof performanceData.chipset === "string" && performanceData.chipset || headerProcessor,
+      headerDisplay ? `a ${headerDisplay} display` : null,
+      currentMainCameraMp ? `a ${currentMainCameraMp} MP camera` : null,
+      batteryLabel ? `a ${batteryLabel} battery` : null,
+    ]
+      .filter(Boolean);
+    const summary = [mobileData.summary, mobileData.description].find(value =>
+      typeof value === "string" && value.length > 30 && !/[<>]/.test(value),
+    );
+    const fullSpecIntroText = summary || (fullSpecHighlights.length
+      ? `The ${headerTitle} features ${fullSpecHighlightFormatter.format(fullSpecHighlights)}.`
+      : "");
+    const groups = [
+      ["general", "General", generalData],
+      ["display", "Display", displayData?.display_json || displayData],
+      ["performance", "Performance", processorData],
+      ["camera", "Cameras", cameraSpecs(cameraData)],
+      ["battery", "Battery & charging", batteryData],
+      ["body", "Design & build", buildData],
+      ["os", "Software", osData],
+      ["network", "Network", networkData],
+      ["connectivity", "Connectivity", connectivityData],
+      ["audio", "Audio", audioData],
+      ["sensors", "Sensors", sensorsData],
+    ].map(([id, title, raw]) => ({
+      id, title, rows: specRows(toSectionTableData(raw, title)),
+    })).filter(group => group.rows.length);
+    return { groups, description: fullSpecIntroText };
   };
 
   const canonicalUrl = getCanonicalUrl;
@@ -4211,55 +3222,6 @@ Price: ${price}
         .filter(Boolean)
         .slice(0, 3),
     });
-  const headerSummaryPrice = resolvedCurrentNumericPrice;
-  const headerSummary = useMemo(() => {
-    const processorText = headerProcessor || "a capable chipset";
-    const displayText = headerDisplay
-      ? `a ${headerDisplay} display`
-      : "a clear display";
-    const variantText = currentVariantLabel
-      ? `the ${currentVariantLabel} configuration`
-      : "multiple memory options";
-    const cameraText = currentMainCameraMp
-      ? `${currentMainCameraMp} MP main camera`
-      : "balanced camera hardware";
-    const batteryText = batteryForShare
-      ? `${batteryForShare} battery`
-      : "reliable battery life";
-    const priceText =
-      headerSummaryPrice > 0 ? `₹ ${formatPrice(headerSummaryPrice)}` : "";
-
-    const intro = `${headerTitle} is powered by ${processorText} and brings ${displayText}, ${variantText}, ${cameraText}, and ${batteryText} together in one balanced package.`;
-    const priceSentence = priceText
-      ? `Price starts at ${priceText} for the selected configuration, and the cards below make it easy to compare other storage and pricing options.`
-      : "Pricing details are shown in the cards below, making it easy to compare available storage options.";
-    const closing =
-      "It is designed for users who want a balanced everyday smartphone experience with smooth performance, clear media viewing, dependable photography, and enough battery life to get through a full day without feeling overcomplicated.";
-
-    return `${intro} ${priceSentence} ${closing}`;
-  }, [
-    batteryForShare,
-    currentMainCameraMp,
-    currentVariantLabel,
-    headerDisplay,
-    headerProcessor,
-    headerTitle,
-    headerSummaryPrice,
-  ]);
-  const headerSummaryWords = headerSummary.trim().split(/\s+/).filter(Boolean);
-  const headerSummaryLimit = 50;
-  const headerSummaryHasMore = headerSummaryWords.length > headerSummaryLimit;
-  const headerSummaryPreview = headerSummaryHasMore
-    ? `${headerSummaryWords.slice(0, headerSummaryLimit).join(" ")}...`
-    : headerSummary;
-  const visibleHeaderSummary = showHeaderSummaryFull
-    ? headerSummary
-    : headerSummaryPreview;
-
-  useEffect(() => {
-    setShowHeaderSummaryFull(false);
-  }, [mobileData?.id, currentVariant?.ram, currentVariant?.storage]);
-
   const primaryImage = Array.isArray(mobileData?.images)
     ? mobileData.images[0]
     : null;
@@ -4453,79 +3415,90 @@ Price: ${price}
   const detailPageSections = useMemo(
     () =>
       [
-        { id: "detail-overview", label: "Info", Icon: FaInfoCircle },
-        { id: "detail-store-prices", label: "Prices", Icon: FaTag },
-        { id: "spec-specifications", label: "Specs", Icon: FaMemory },
-        { id: "detail-photos", label: "Photos", Icon: FaCamera },
+        { id: "detail-overview", label: "Overview", Icon: FiSmartphone },
+        { id: "detail-store-prices", label: "Prices", Icon: FiTag },
+        { id: "spec-specifications", label: "Specs", Icon: FiGrid },
+        carouselImages.length ? { id: "detail-photos", label: "Photos", Icon: FiImage } : null,
         competitorLimit > 0
-          ? { id: "detail-competitors", label: "Competitors", Icon: FaBalanceScale }
+          ? { id: "detail-competitors", label: "Competitors", Icon: FiColumns }
           : null,
-        { id: "detail-news", label: "News", Icon: FaFilm },
+        { id: "detail-news", label: "News", Icon: FiFileText },
         smartphoneFaqItems.length > 0
-          ? { id: "detail-faqs", label: "FAQs", Icon: FaInfoCircle }
+          ? { id: "detail-faqs", label: "FAQs", Icon: FiHelpCircle }
           : null,
       ].filter(Boolean),
-    [competitorLimit, smartphoneFaqItems.length],
+    [carouselImages.length, competitorLimit, smartphoneFaqItems.length],
   );
 
   const scrollToDetailSection = useCallback((sectionId) => {
+    if (sectionId === "detail-photos") {
+      setGalleryOpen(true);
+      return;
+    }
     const target = document.getElementById(sectionId);
     if (!target) return;
 
-    setActivePageSection(sectionId);
+    setActivePageSection(sectionId.startsWith("spec-") ? "spec-specifications" : sectionId);
     const rootStyle = getComputedStyle(document.documentElement);
     const targetTop = target.getBoundingClientRect().top;
-    // Scrolling upward brings the site header back above the pinned tabs.
-    const headerOffset = targetTop < 0
-      ? Math.max(
-          parseFloat(rootStyle.getPropertyValue("--desktop-header-height")) || 0,
-          parseFloat(rootStyle.getPropertyValue("--mobile-header-height")) || 0,
-        )
-      : parseFloat(rootStyle.getPropertyValue("--site-sticky-header-offset")) || 0;
+    // The mobile header stays visible. The desktop header hides on downward jumps.
     const navigatorHeight =
       parseFloat(rootStyle.getPropertyValue("--detail-page-nav-height")) || 58;
+    const visibleHeader = parseFloat(rootStyle.getPropertyValue("--site-sticky-header-offset")) || 0;
+    const distance = targetTop - visibleHeader - navigatorHeight - 12;
+    const headerOffset = window.innerWidth < 1024
+      ? parseFloat(rootStyle.getPropertyValue("--mobile-header-height")) || visibleHeader
+      : distance < -8
+        ? parseFloat(rootStyle.getPropertyValue("--desktop-header-height")) || visibleHeader
+        : distance > 14 ? 0 : visibleHeader;
     const top = targetTop + window.scrollY - headerOffset - navigatorHeight - 12;
-
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? "instant" : "smooth" });
   }, []);
 
   useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof IntersectionObserver === "undefined" ||
-      showInitialLoading ||
-      !detailPageSections.length
-    )
-      return;
+    if (typeof window === "undefined" || showInitialLoading) return;
 
+    // Photos opens the viewer and shares its position with the overview.
     const observed = detailPageSections
+      .filter(section => section.id !== "detail-photos")
       .map((section) => document.getElementById(section.id))
       .filter(Boolean);
     if (!observed.length) return;
 
-    // A tall specs table may never have even 5% of its height in this band.
-    const visible = new Set();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) visible.add(target);
-          else visible.delete(target);
-        }
-        // The overview also contains the individual photo and price sections.
-        const active = observed.findLast((section) => visible.has(section));
-        if (active) setActivePageSection(active.id);
-      },
-      { rootMargin: "-22% 0px -66% 0px", threshold: 0 },
-    );
-
-    observed.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    // Use the start of each section. A tall overview includes the price block,
+    // so several sections can be visible simultaneously on the first screen.
+    let frame;
+    const update = () => {
+      frame = null;
+      const style = getComputedStyle(document.documentElement);
+      const marker = (parseFloat(style.getPropertyValue("--site-sticky-header-offset")) || 0)
+        + (parseFloat(style.getPropertyValue("--detail-page-nav-height")) || 48) + 48;
+      const section = window.scrollY > 1 && observed.findLast(node =>
+        node.getBoundingClientRect().top <= marker,
+      );
+      setActivePageSection(section?.id || "detail-overview");
+    };
+    const schedule = () => {
+      if (frame == null) frame = window.requestAnimationFrame(update);
+    };
+    const headerChanges = new MutationObserver(schedule);
+    headerChanges.observe(document.documentElement, { attributeFilter: ["style"] });
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      headerChanges.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame != null) window.cancelAnimationFrame(frame);
+    };
   }, [detailPageSections, showInitialLoading, currentProductId]);
 
   if (showInitialLoading) return <ProductFallback />;
 
-  if (!mobileData && (smartphoneCatalogFailed || !smartphone?.length)) {
-    return <ProductFallback retry={refreshDevices} />;
+  if (needsRetry) {
+    return <ProductFallback retry={retryProduct} />;
   }
 
   if (!mobileData) {
@@ -4544,166 +3517,11 @@ Price: ${price}
     );
   }
 
-  const rearMainCamera = mobileData?.camera?.rear_camera?.main_camera;
-  const rearUltraCamera =
-    mobileData?.camera?.rear_camera?.ultra_wide_camera ||
-    mobileData?.camera?.rear_camera?.ultra_wide;
-  const rearTeleCamera =
-    mobileData?.camera?.rear_camera?.telephoto ||
-    mobileData?.camera?.rear_camera?.periscope;
-  const frontCamera = mobileData?.camera?.front_camera;
-  const rearVideoRaw = mobileData?.camera?.video_recording?.rear;
-  const frontVideoRaw = mobileData?.camera?.video_recording?.front;
-  const rearVideoSummary = Array.isArray(rearVideoRaw)
-    ? rearVideoRaw.slice(0, 3).join(", ")
-    : rearVideoRaw;
-  const frontVideoSummary = Array.isArray(frontVideoRaw)
-    ? frontVideoRaw.slice(0, 2).join(", ")
-    : frontVideoRaw;
-  const getSectionTone = (score) => {
-    const value = Number(score);
-    if (!Number.isFinite(value)) return "Balanced";
-    if (value >= 95) return "Top-tier";
-    if (value >= 90) return "Strong";
-    if (value >= 80) return "Balanced";
-    return "Basic";
-  };
-  const getSectionDescription = (sectionKey, score) => {
-    const tone = getSectionTone(score);
-    switch (sectionKey) {
-      case "performance":
-        return `${tone} chipset setup for smooth daily use.`;
-      case "display":
-        return `${tone} screen for clear, fluid viewing.`;
-      case "camera":
-        return `${tone} rear camera for everyday shots.`;
-      case "camera-front":
-        return `${tone} selfie camera for calls and portraits.`;
-      case "battery":
-        return `${tone} battery for longer screen time.`;
-      default:
-        return `${tone} hardware summary.`;
-    }
-  };
-
   const normalizePointText = (value) => {
     if (!hasContent(value)) return null;
     const text = String(formatSpecValue(value, "")).replace(/\s+/g, " ").trim();
     return hasContent(text) ? text : null;
   };
-
-  const toUniquePoints = (values = []) => {
-    const seen = new Set();
-    return values
-      .map((value) => normalizePointText(value))
-      .filter((value) => {
-        if (!hasContent(value)) return false;
-        const key = String(value).toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-  };
-
-  const formatMemoryPoint = (value, label) => {
-    const text = normalizePointText(value);
-    if (!text) return null;
-
-    let out = text.replace(/(\d)\s*(gb|mb|tb)\b/gi, "$1 $2");
-    if (/^\d+(\.\d+)?$/i.test(out)) out = `${out} GB`;
-
-    return new RegExp(`\\b${label}\\b`, "i").test(out)
-      ? out
-      : `${out} ${label}`;
-  };
-
-  const withPrefix = (value, prefix) => {
-    const text = normalizePointText(value);
-    if (!text) return null;
-    return new RegExp(`^${prefix}\\b`, "i").test(text)
-      ? text
-      : `${prefix}: ${text}`;
-  };
-
-  const formatRefreshRatePoint = (value) => {
-    const text = normalizePointText(value);
-    if (!text) return null;
-    if (/refresh rate/i.test(text)) return text;
-    if (/hz/i.test(text)) return `${text} refresh rate`;
-    return `Refresh rate: ${text}`;
-  };
-
-  const formatMegapixelHeadline = (value) => {
-    const text = normalizePointText(value);
-    if (!text) return null;
-    return text.replace(/\b(\d+(?:\.\d+)?)\s*MP\b/gi, "$1MP");
-  };
-
-  const formatCapacityHeadline = (value) => {
-    const text = normalizePointText(value);
-    if (!text) return null;
-    return text
-      .replace(/\b(\d+(?:\.\d+)?)\s*mAh\b/gi, "$1mAh")
-      .replace(/\b(\d+(?:\.\d+)?)\s*Wh\b/gi, "$1Wh");
-  };
-
-  const formatMemoryHeadline = (value, typeValue = "") => {
-    const text = normalizePointText(value);
-    if (!text) return null;
-    const compact = text.replace(/\b(\d+(?:\.\d+)?)\s*(GB|MB|TB)\b/gi, "$1$2");
-    const typeText = normalizePointText(typeValue);
-    return typeText ? `${compact} (${typeText})` : compact;
-  };
-
-  const formatDisplayHeadline = () => {
-    const rawSize =
-      mobileData?.display?.size || mobileData?.display?.screen_size;
-    const sizeMatch = String(rawSize || "").match(/(\d+(?:\.\d+)?)/);
-    const size = sizeMatch
-      ? `${Number(sizeMatch[1]).toFixed(1)}"`
-      : getCompactDisplayLabel(rawSize);
-    const refresh = normalizePointText(
-      mobileData?.display?.refresh_rate ||
-        mobileData?.display?.refreshRate ||
-        "",
-    );
-    if (size && refresh) {
-      return `${size} (${refresh.replace(/\s+Hz\b/i, "Hz")})`;
-    }
-    return size || refresh?.replace(/\s+Hz\b/i, "Hz") || null;
-  };
-
-  const formatDimensionHeadline = (design = {}) => {
-    const parts = [design.height, design.width, design.thickness]
-      .flatMap((value) => (Array.isArray(value) ? value : [value]))
-      .map((value) => normalizePointText(value))
-      .filter(Boolean);
-    if (parts.length === 0) return null;
-    return parts.join(" × ");
-  };
-
-  const formatWeightHeadline = (value) => {
-    const text = normalizePointText(value);
-    if (!text) return null;
-    return /\b(g|kg)\b/i.test(text) ? text : `${text} g`;
-  };
-
-  const formatColorsHeadline = (colors) => {
-    if (Array.isArray(colors)) {
-      const items = colors
-        .map((item) => normalizePointText(item))
-        .filter(Boolean);
-      return items.length ? items.join(" / ") : null;
-    }
-    return normalizePointText(colors);
-  };
-
-  const formatDesignHeadline = (design = {}) =>
-    formatDimensionHeadline(design) ||
-    formatColorsHeadline(design.colors) ||
-    formatWeightHeadline(design.weight) ||
-    normalizePointText(design.water_dust_resistance) ||
-    null;
 
   const formatOsHeadline = () => {
     const os = normalizePointText(
@@ -4718,302 +3536,44 @@ Price: ${price}
     return os || ui || null;
   };
 
-  const buildDesignData =
-    mobileData?.build_design || mobileData?.build_design_json || {};
-  const osLeadText = formatOsHeadline();
-
-  const frontCameraModePoint = frontCamera?.focus
-    ? withPrefix(frontCamera.focus, "Focus")
-    : frontCamera?.autofocus
-      ? withPrefix(frontCamera.autofocus, "Autofocus")
-      : frontCamera?.type
-        ? withPrefix(frontCamera.type, "Type")
-        : null;
-
-  const highlightIconMap = {
-    performance: { Icon: FaMicrochip, color: "text-blue-600" },
-    memory: { Icon: FaMemory, color: "text-sky-600" },
-    display: { Icon: FaExpand, color: "text-emerald-600" },
-    camera: { Icon: FaCamera, color: "text-sky-600" },
-    "camera-front": { Icon: FaCamera, color: "text-blue-600" },
-    battery: { Icon: FaBatteryFull, color: "text-orange-500" },
-    design: { Icon: FaMobile, color: "text-violet-600" },
-    os: { Icon: FaSync, color: "text-cyan-600" },
-  };
-
-  const infoKeySections = [
-    {
-      key: "performance",
-      scoreKey: "performance",
-      title: "Processor",
-      leadPoint: normalizePointText(
-        mobileData?.performance?.processor || mobileData?.processor,
-      ),
-      points: toUniquePoints([
-        withPrefix(mobileData?.performance?.cpu_clock_speed, "Clock speed"),
-        withPrefix(mobileData?.performance?.gpu, "GPU"),
-        withPrefix(
-          mobileData?.performance?.operating_system ||
-            mobileData?.performance?.os,
-          "OS",
-        ),
-      ]),
-    },
-    {
-      key: "memory",
-      title: "RAM/Storage",
-      leadPoint: formatMemoryHeadline(
-        currentVariant?.ram || mobileData?.performance?.ram,
-        mobileData?.performance?.ram_type || mobileData?.ram_type,
-      ),
-      points: toUniquePoints([
-        formatMemoryHeadline(
-          currentVariant?.storage ||
-            mobileData?.performance?.storage ||
-            mobileData?.performance?.ROM_storage,
-          mobileData?.performance?.storage_type || mobileData?.storage_type,
-        ),
-      ]),
-    },
-    {
-      key: "display",
-      scoreKey: "display",
-      title: "Display",
-      leadPoint: formatDisplayHeadline(),
-      points: toUniquePoints([
-        withPrefix(mobileData?.display?.panel, "Panel"),
-        withPrefix(mobileData?.display?.resolution, "Resolution"),
-        withPrefix(mobileData?.display?.touch_sampling_rate, "Touch sampling"),
-        withPrefix(mobileData?.display?.protection, "Protection"),
-      ]),
-    },
-    {
-      key: "camera",
-      scoreKey: "camera",
-      title: "Rear Camera",
-      leadPoint: formatMegapixelHeadline(
-        rearMainCamera?.resolution ||
-          (getMainCameraMp(mobileData) != null
-            ? `${getMainCameraMp(mobileData)} MP main camera`
-            : null),
-      ),
-      points: toUniquePoints([
-        rearUltraCamera?.resolution
-          ? `${formatMegapixelHeadline(rearUltraCamera.resolution)} ultra-wide`
-          : null,
-        rearTeleCamera?.resolution
-          ? `${formatMegapixelHeadline(rearTeleCamera.resolution)} telephoto`
-          : null,
-        rearVideoSummary ? `Video: ${rearVideoSummary}` : null,
-        withPrefix(rearMainCamera?.aperture, "Aperture"),
-        withPrefix(rearMainCamera?.sensor, "Sensor"),
-      ]),
-    },
-    {
-      key: "camera-front",
-      scoreKey: "camera",
-      title: "Front Camera",
-      leadPoint: formatMegapixelHeadline(frontCamera?.resolution),
-      points: toUniquePoints([
-        frontCameraModePoint,
-        frontVideoSummary ? `Video: ${frontVideoSummary}` : null,
-        withPrefix(frontCamera?.aperture, "Aperture"),
-        withPrefix(frontCamera?.sensor, "Sensor"),
-      ]),
-    },
-    {
-      key: "battery",
-      scoreKey: "battery",
-      title: "Battery",
-      leadPoint: formatCapacityHeadline(
-        getBatteryCapacityMah(mobileData) != null
-          ? `${getBatteryCapacityMah(mobileData)} mAh`
-          : getBatteryCapacityRaw(mobileData),
-      ),
-      points: toUniquePoints([
-        withPrefix(
-          mobileData?.battery?.charging_power ||
-            mobileData?.battery?.fast_charging,
-          "Charging",
-        ),
-        withPrefix(mobileData?.battery?.battery_type, "Type"),
-        withPrefix(
-          mobileData?.battery?.rated_capacity ||
-            mobileData?.battery?.ratedCapacity,
-          "Rated",
-        ),
-        withPrefix(
-          mobileData?.battery?.wireless_charging ||
-            mobileData?.battery?.wireless,
-          "Wireless",
-        ),
-      ]),
-    },
-    {
-      key: "design",
-      title: "Design",
-      leadPoint: formatDesignHeadline(buildDesignData),
-      points: toUniquePoints([
-        formatWeightHeadline(buildDesignData.weight),
-        formatColorsHeadline(buildDesignData.colors),
-        withPrefix(buildDesignData.water_dust_resistance, "Water resistance"),
-      ]),
-    },
-    {
-      key: "os",
-      title: "OS",
-      leadPoint: osLeadText,
-      points: toUniquePoints([
-        withPrefix(
-          mobileData?.performance?.os_version ||
-            mobileData?.performance?.version ||
-            mobileData?.os_version,
-          "Version",
-        ),
-        withPrefix(
-          mobileData?.performance?.update_policy ||
-            mobileData?.software?.update_policy ||
-            mobileData?.updates,
-          "Updates",
-        ),
-      ]),
-    },
-  ].filter(
-    (section) => hasContent(section.leadPoint) || section.points.length > 0,
-  );
-
-  const detailInfoSections = infoKeySections.filter(Boolean);
-  const detailInfoSectionByKey = detailInfoSections.reduce((acc, section) => {
-    acc[section.key] = section;
-    return acc;
-  }, {});
-  const shouldUseTallMobileCameraCard = Boolean(
-    detailInfoSectionByKey.camera &&
-    detailInfoSectionByKey.display &&
-    detailInfoSectionByKey.memory,
-  );
-
-  const detailInfoCardToneMap = {
-    performance: "from-[#eef4ff] via-[#ffffff] to-[#f5f0ff]",
-    memory: "from-[#f2f6ff] via-[#ffffff] to-[#f3efff]",
-    display: "from-[#edf5ff] via-[#ffffff] to-[#f0f4ff]",
-    camera: "from-[#eef3ff] via-[#ffffff] to-[#f6f0ff]",
-    "camera-front": "from-[#f1f6ff] via-[#ffffff] to-[#f3f0ff]",
-    battery: "from-[#edf4ff] via-[#ffffff] to-[#f0f2ff]",
-    design: "from-[#eef2ff] via-[#ffffff] to-[#f5efff]",
-    os: "from-[#f1f5ff] via-[#ffffff] to-[#f3f0ff]",
-  };
-
-  const renderDetailInfoCard = (section, layoutClass = "") => {
-    if (!section) return null;
-
-    const iconMeta = highlightIconMap[section.key];
-    const Icon = iconMeta?.Icon;
-    const cardTitle = section.title;
-    const leadPoint = section.leadPoint || section.points?.[0] || null;
-    const bulletPoints = section.leadPoint
-      ? section.points
-      : section.points?.slice(1) || [];
-    const toneClass =
-      detailInfoCardToneMap[section.key] ||
-      "from-[#eef4ff] via-[#ffffff] to-[#f4efff]";
-
-    return (
-      <div
-        key={section.key}
-        className={`hooks-spec-card flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white px-3.5 py-4  transition-all duration-200 sm:px-4 md:px-5 md:py-5 ${layoutClass}`}
-      >
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#dce6f3] bg-[#f8fbff] md:h-8 md:w-8">
-            {Icon ? <Icon className={`text-[11px] ${iconMeta.color}`} /> : null}
-          </div>
-          <div className="min-w-0">
-            <h4 className="text-[13px] font-medium leading-tight text-[#455a7c] md:text-[14px]">
-              {cardTitle}
-            </h4>
-          </div>
-        </div>
-        {leadPoint ? (
-          <div className="mt-3 min-w-0 break-words text-[0.98rem] font-semibold leading-[1.45] tracking-tight text-[#082c78] min-[420px]:text-[1rem] md:mt-4 md:text-[1.18rem] lg:text-[1.24rem]">
-            {formatSpecValue(leadPoint, section.title)}
-          </div>
-        ) : null}
-        {bulletPoints.length > 0 ? (
-          <ul className="mt-3 space-y-1.5 md:mt-4 md:space-y-2">
-            {bulletPoints.slice(0, 4).map((point, idx) => (
-              <li
-                key={idx}
-                className="flex min-w-0 items-start gap-2 text-[13px] leading-5 text-[#5f6f8f] md:gap-2.5 md:text-[14px] md:leading-6"
-              >
-                <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#7b8ca8] md:mt-[9px]" />
-                <span className="min-w-0 break-words">
-                  {formatSpecValue(point, section.title)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    );
-  };
-
-  const heroQuickSpecs = [
-    {
-      key: "performance",
-      label: "Processor",
-      value: headerProcessor || detailInfoSectionByKey.performance?.leadPoint,
-      sub:
-        detailInfoSectionByKey.performance?.points?.[0] ||
-        "Chipset performance",
-      Icon: FaMicrochip,
-    },
-    {
-      key: "display",
-      label: "Display",
-      value: headerDisplay || detailInfoSectionByKey.display?.leadPoint,
-      sub:
-        detailInfoSectionByKey.display?.points?.[0] || "Screen & refresh rate",
-      Icon: FaExpand,
-    },
-    {
-      key: "camera",
-      label: "Rear camera",
-      value:
-        detailInfoSectionByKey.camera?.leadPoint ||
-        (currentMainCameraMp ? `${currentMainCameraMp} MP` : "Camera details"),
-      sub: detailInfoSectionByKey.camera?.points?.[0] || "Photo & video",
-      Icon: FaCamera,
-    },
-    {
-      key: "battery",
-      label: "Battery",
-      value: detailInfoSectionByKey.battery?.leadPoint || batteryForShare,
-      sub: detailInfoSectionByKey.battery?.points?.[0] || "Life & charging",
-      Icon: FaBatteryFull,
-    },
-  ].filter((item) => hasContent(item.value));
-
   const formattedHeroLaunchDate = hasLaunchDate
     ? launchDateParsed.toLocaleDateString("en-IN", {
         day: "2-digit",
         month: "short",
         year: "numeric",
       })
-    : "Date not announced";
+    : "";
 
-  const heroMarketLabel =
-    launchStatus === "upcoming"
-      ? "Upcoming"
-      : launchStatus === "available" || launchStatus === "released"
-        ? "In stock"
-        : "Availability pending";
+  const options = variants.map(variant => {
+    const stores = offersFor(variant);
+    return {
+      id: variant.variant_id ?? variant.id,
+      ram: variant.ram,
+      storage: variant.storage,
+      color: variant.color_name,
+      amount: stores[0]?.numericPrice || resolveVariantNumericPrice(variant),
+      stores,
+    };
+  });
+  const selectedOption = options[selectedVariant];
+  const stores = selectedOption?.stores ?? offersFor(null);
+  const offers = stores.map(store => ({
+    ...store,
+    url: toAbsoluteUrl(store.url),
+    logo: toAbsoluteUrl(store.logo || getStoreLogo(store.storeName)),
+  }));
+  const overviewPrice = selectedOption?.amount ||
+    (options.length <= 1 ? resolvedCurrentNumericPrice : 0);
+  const capacity = getBatteryCapacityMah(mobileData);
+  const batteryLabel = capacity ? capacity.toLocaleString("en-IN") + " mAh" : "";
 
   if (shouldRenderAliasNotFound) {
     return <NotFound />;
   }
 
+  const specifications = buildSpecifications();
   return (
-    <div className="hooks-product-detail mx-phone-detail m-0 w-full text-slate-950">
+    <div className="hooks-product-detail mx-phone-detail mx-device-page m-0 w-full text-slate-950">
       <SEO
         title={metaTitle}
         description={metaDescription}
@@ -5043,10 +3603,11 @@ Price: ${price}
                 Share Device
               </h3>
               <button
+                aria-label="Close share menu"
                 onClick={() => setShowShareMenu(false)}
                 className="text-slate-400 transition-colors hover:text-slate-600"
               >
-                Ã—
+                ×
               </button>
             </div>
             <div className="space-y-3">
@@ -5095,426 +3656,100 @@ Price: ${price}
           <div className="mx-phone-crumbs">
             <Breadcrumbs variant="plain" />
           </div>
-          <div className="mx-auto w-full max-w-[1440px] px-4 pb-5 sm:px-6 sm:pb-7 lg:px-8 lg:pb-8">
-            <div className="mx-auto w-full max-w-6xl">
-              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[minmax(200px,0.82fr)_minmax(0,1.18fr)] sm:gap-x-5 sm:gap-y-0 lg:grid-cols-[minmax(260px,0.82fr)_minmax(0,1.18fr)] lg:gap-x-7">
-                <div className="row-start-1 min-w-0 sm:col-start-2">
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h1 className="min-w-0 font-[Space_Grotesk] text-2xl font-bold leading-tight tracking-[-0.045em] text-[#0f172a] sm:text-[1.7rem] lg:text-[2rem]">
-                        {headerModel ? (
-                          <>
-                            {headerTitle.slice(0, headerBrand.length)}{" "}
-                            <span className="text-blue-600">{headerModel}</span>
-                          </>
-                        ) : (
-                          headerTitle
-                        )}
-                      </h1>
-                      <span
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${launchStatus === "upcoming" ? "bg-violet-50 text-violet-700" : "bg-emerald-50 text-emerald-700"}`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${launchStatus === "upcoming" ? "bg-violet-500" : "bg-emerald-500"}`}
-                          aria-hidden="true"
-                        />
-                        {heroMarketLabel}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-600 sm:text-[13px]">
-                      {headerSpecScoreBlock}
-                      <span className="inline-flex items-center gap-1.5">
-                        <FaCalendarAlt className="text-slate-400" aria-hidden="true" />
-                        <span className="font-semibold">
-                          {launchStatus === "upcoming" ? "Expected" : "Launched"}:
-                        </span>
-                        {formattedHeroLaunchDate}
-                      </span>
-                    </div>
-
-                    {headerSummary ? (
-                      <div className={showHeaderSummaryFull ? "space-y-1" : "flex min-w-0 items-center gap-2"}>
-                        <p
-                          id="smartphone-description"
-                          className={`min-w-0 flex-1 text-sm leading-6 text-slate-500 ${
-                            headerSummaryHasMore && !showHeaderSummaryFull ? "truncate" : "break-words"
-                          }`}
-                        >
-                          {visibleHeaderSummary}
-                        </p>
-                        {headerSummaryHasMore ? (
-                          <button
-                            type="button"
-                            onClick={() => setShowHeaderSummaryFull((value) => !value)}
-                            aria-expanded={showHeaderSummaryFull}
-                            aria-controls="smartphone-description"
-                            className="shrink-0 text-xs font-bold text-blue-600 hover:text-blue-700"
-                          >
-                            {showHeaderSummaryFull ? "Read less" : "Read more"}
-                          </button>
-                        ) : null}
-                      </div>
-                    ) : null}
-
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        disabled={compareDisabled}
-                        onClick={() => {
-                          if (compareTarget) {
-                            handlePopularCompare(compareTarget);
-                            return;
-                          }
-                          navigate("/compare");
-                        }}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        <FaPlus className="text-[10px]" aria-hidden="true" />
-                        Compare
-                      </button>
-                      {mobileData?.aiSummary ? (
-                        <ProductAiSummary summary={mobileData.aiSummary} />
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={handleShare}
-                        aria-label="Share smartphone"
-                        className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
-                      >
-                        <FaShareAlt className="text-xs" />
-                        Share
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <SmartphonePhotos
-                  key={currentProductId}
-                  images={carouselImages}
-                  name={headerTitle}
-                  isAiPhone={mobileData?.isAiPhone}
-                  active={activeImage}
-                  onSelect={setActiveImage}
-                  onPrevious={goToPreviousImage}
-                  onNext={goToNextImage}
-                />
-
-                <section id="detail-highlights" aria-label="Key specifications" className="row-start-3 mb-3 min-w-0 sm:col-start-2 sm:row-start-2 sm:mb-0">
-                  <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-                    {heroQuickSpecs.map((item) => (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => handleTabClick(item.key)}
-                        className="flex min-w-0 flex-col items-center rounded-xl border border-slate-200 bg-white px-2.5 py-3 text-center hover:bg-blue-50/40 sm:px-3"
-                      >
-                        <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50">
-                          <item.Icon className={`text-sm ${highlightIconMap[item.key].color}`} aria-hidden="true" />
-                        </span>
-                        <span className="mt-2 w-full truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-[11px]">
-                          {item.label}
-                        </span>
-                        <span className="mt-1 line-clamp-2 w-full break-words text-xs font-bold leading-4 text-slate-900 sm:text-[13px]">
-                          {formatSpecValue(item.value, item.label)}
-                        </span>
-                        {item.sub && item.sub !== item.value ? (
-                          <span className="mt-1 w-full truncate text-[10px] leading-4 text-slate-500 sm:text-[11px]">
-                            {formatSpecValue(item.sub, item.label)}
-                          </span>
-                        ) : null}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              </div>
-
-              <DetailPageNavigator
-                sections={detailPageSections}
-                activeId={activePageSection}
-                onNavigate={scrollToDetailSection}
-                className="mx-phone-nav"
+          <div className="mx-device-wrap">
+            <SmartphoneOverview
+              phone={mobileData}
+              title={headerTitle}
+              score={headerSpecScoreValue}
+              upcoming={launchStatus === "upcoming"}
+              launchDate={formattedHeroLaunchDate}
+              amount={overviewPrice}
+              options={options}
+              selected={selectedVariant}
+              onChange={setSelectedVariant}
+              offers={offers}
+              compareDisabled={compareDisabled}
+              onCompare={() => compareTarget ? handlePopularCompare(compareTarget) : navigate("/compare")}
+              onShare={handleShare}
+              specs={{
+                processor: headerProcessor,
+                display: headerDisplay,
+                megapixels: currentMainCameraMp,
+                battery: batteryLabel,
+                os: formatOsHeadline(),
+                jump: id => specsRef.current?.jump(id),
+              }}
+            >
+              <SmartphonePhotos
+                key={currentProductId ?? routeSlug}
+                images={carouselImages}
+                name={headerTitle}
+                isAiPhone={mobileData?.isAiPhone}
+                expanded={galleryOpen}
+                onExpand={setGalleryOpen}
               />
-
-              <div id="detail-store-prices" className="mt-5 border border-[#d9e2ee] sm:mb-6">
-                <div className="grid min-w-0 lg:grid-cols-[minmax(0,1.12fr)_minmax(330px,0.88fr)] lg:divide-x lg:divide-slate-200/80 ">
-                  <div className="min-w-0 p-4 sm:p-6">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <div>
-                        <h2 className="mt-1 text-lg font-black text-slate-950 ">
-                          Choose RAM and storage
-                        </h2>
-                      </div>
-                      <span className="shrink-0  px-2.5 py-1 text-[11px] font-semibold text-slate-500  ">
-                        {variants.length} option
-                        {variants.length === 1 ? "" : "s"}
-                      </span>
-                    </div>
-
-                    {variants.length > 0 ? (
-                      <div className="mt-4 grid min-w-0 grid-cols-2 gap-3 sm:no-scrollbar sm:flex sm:snap-x sm:overflow-x-auto sm:pb-1">
-                        {variants.map((variant, index) => {
-                          const selected = selectedVariant === index;
-                          return (
-                            <button
-                              key={variant.variant_id ?? variant.id ?? index}
-                              type="button"
-                              onClick={() => setSelectedVariant(index)}
-                              aria-pressed={selected}
-                              className={`relative min-h-[88px] min-w-0 snap-start rounded-xl border-2 p-3 text-left  transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2   sm:min-w-[190px] sm:p-4 ${
-                                selected
-                                  ? "border-blue-500 bg-blue-50  "
-                                  : "border-slate-200  hover:border-blue-300 hover:bg-blue-50/60    "
-                              }`}
-                            >
-                              {selected ? (
-                                <span className="absolute right-3 top-3 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
-                                  <FaCheck className="text-[9px]" />
-                                </span>
-                              ) : null}
-                              <p className="pr-6 text-sm font-black text-slate-900 ">
-                                {variant.ram} / {variant.storage}
-                              </p>
-                              <p
-                                className={`mt-2 text-lg font-black ${selected ? "text-blue-700 " : "text-emerald-600 "}`}
-                              >
-                                {formatPriceLabel(
-                                  resolveVariantNumericPrice(variant),
-                                ) || "Price pending"}
-                              </p>
-                              {variant.color_name ? (
-                                <p className="mt-1 text-[11px] text-slate-500 ">
-                                  {variant.color_name}
-                                </p>
-                              ) : null}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="mt-4 text-sm text-slate-500">
-                        {currentPriceDisplay || "Variant information is not available."}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="min-w-0 p-4 sm:p-6 lg:pl-7">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <div>
-                        <h2 className="mt-1 text-lg font-black text-slate-950 ">
-                          Buy from trusted stores
-                        </h2>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500  ">
-                        {currentVariantStoreRows.length} offer
-                        {currentVariantStoreRows.length === 1 ? "" : "s"}
-                      </span>
-                    </div>
-
-                    <div className="mt-4 space-y-3">
-                      {currentVariantStoreRows.length > 0 ? (
-                        currentVariantStoreRows
-                          .slice(0, 4)
-                          .map((storePrice, index) => {
-                            const storeObj =
-                              storePrice.storeObj ||
-                              (storePrice.store ||
-                              storePrice.store_name ||
-                              storePrice.storeName
-                                ? getStore?.(
-                                    storePrice.store ||
-                                      storePrice.store_name ||
-                                      storePrice.storeName ||
-                                      "",
-                                  )
-                                : null);
-                            const storeName =
-                              storePrice.display_store_name ||
-                              storePrice.store ||
-                              storePrice.store_name ||
-                              storePrice.storeName ||
-                              storeObj?.name ||
-                              "Online store";
-                            const rawLogoSrc =
-                              storePrice.logo ||
-                              (storeName ? getStoreLogo?.(storeName) : null) ||
-                              (storeName ? getLogo?.(storeName) : null) ||
-                              storeObj?.logo ||
-                              "";
-                            const logoSrc = rawLogoSrc
-                              ? toAbsoluteUrl(rawLogoSrc)
-                              : "";
-
-                            return (
-                              <div
-                                key={`${storePrice.id || storeName || index}`}
-                                className="flex min-h-[68px] min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-100 bg-[#f8fafc] px-3 py-3 shadow-md   sm:gap-4 sm:px-4"
-                              >
-                                <div className="flex min-w-0 items-center gap-3">
-                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg  bg-[#ffffff] p-1.5  ">
-                                    {logoSrc ? (
-                                      <img
-                                        src={logoSrc}
-                                        alt={storeName}
-                                        className="h-full w-full object-contain"
-                                      />
-                                    ) : (
-                                      <FaStore className="text-sm text-slate-400" />
-                                    )}
-                                  </span>
-                                  <div className="min-w-0">
-                                    <p className="truncate text-sm font-bold text-slate-900 ">
-                                      {storeName}
-                                    </p>
-                                    <p className="mt-0.5 text-base font-black text-emerald-600 ">
-                                      {formatPriceLabel(storePrice.price) ||
-                                        "Price pending"}
-                                    </p>
-                                  </div>
-                                </div>
-
-                                {storePrice.url ? (
-                                  <a
-                                    href={toAbsoluteUrl(storePrice.url)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex min-w-[84px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-2.5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 sm:min-w-[96px] sm:px-3"
-                                  >
-                                    {storePrice.cta_label || "Buy now"}
-                                    <FaExternalLinkAlt className="text-[9px]" />
-                                  </a>
-                                ) : (
-                                  <span className="inline-flex min-w-[84px] items-center justify-center rounded-lg bg-slate-200 px-2.5 py-2.5 text-xs font-bold text-slate-500   sm:min-w-[96px] sm:px-3">
-                                    Unavailable
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })
-                      ) : (
-                        <div className="rounded-xl border border-dashed border-slate-300 px-4 py-5 text-center text-sm text-slate-500  ">
-                          Store offers will appear here when available.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            </SmartphoneOverview>
           </div>
         </section>
 
-        <div
-          id="detail-competitors"
-          className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white"
+        <DetailPageNavigator
+          sections={detailPageSections}
+          activeId={activePageSection}
+          onNavigate={scrollToDetailSection}
+          className="mx-phone-nav"
         >
-          <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-            <div className="mx-auto w-full max-w-5xl space-y-4 sm:space-y-6">
-              {competitorLimit > 0 ? (
-                <CompetitorCards
-                  title={
-                    mobileData?.name
-                      ? `Competitors For ${mobileData.name}`
-                      : "Top Competitors"
-                  }
-                  productName={
-                    mobileData?.name || mobileData?.model || "This Device"
-                  }
-                  productId={currentProductId}
-                  onCompare={handlePopularCompare}
-                  compareDisabled={compareDisabled}
-                  fallbackCompetitors={popularComparisonTargets}
-                  currentDevice={mobileData}
-                  currentBrand={mobileData?.brand || ""}
-                  currentPrice={resolvedCurrentNumericPrice}
-                  maxCards={competitorLimit}
-                  className="w-full"
-                />
-              ) : null}
-            </div>
-          </div>
-        </div>
+          <PhoneJumpMenu sections={detailPageSections} groups={specifications.groups}
+            activeId={activePageSection} onNavigate={scrollToDetailSection}
+            onSpec={id => specsRef.current?.jump(id)} />
+        </DetailPageNavigator>
+
+        <SmartphoneSpecifications key={currentProductId ?? routeSlug} ref={specsRef}
+          {...specifications} onNavigate={scrollToDetailSection} />
+
+        {competitorLimit > 0 && (
+          <section id="detail-competitors" className="mx-device-wrap">
+            <CompetitorCards
+              key={currentProductId}
+              productName={headerTitle}
+              productId={currentProductId}
+              currentVariantIndex={selectedVariant}
+              compareDisabled={compareDisabled}
+              compareLimit={compareLimit}
+              phoneIndex={phoneCatalog}
+              fallbackCompetitors={popularComparisonTargets}
+              catalog={smartphoneAll?.length ? smartphoneAll : smartphone}
+              currentDevice={mobileData}
+              currentVariant={selectedOption}
+              currentBrand={mobileData?.brand || mobileData?.brand_name || ""}
+              currentPrice={overviewPrice}
+              maxCards={competitorLimit}
+            />
+          </section>
+        )}
 
         {currentProductId && mobileData ? (
-          <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-6 lg:px-8">
-            <RelatedSmartphones
-              key={currentProductId}
-              phones={phoneCatalog}
-              device={mobileData}
-              price={resolvedCurrentNumericPrice}
-            />
-          </div>
+          <RelatedSmartphones
+            key={currentProductId}
+            phones={phoneCatalog}
+            device={mobileData}
+            price={resolvedCurrentNumericPrice}
+            productName={headerTitle}
+            selectedPrice={overviewPrice}
+            selectedVariant={selectedOption}
+            variantIndex={selectedVariant}
+            compareLimit={compareLimit}
+          />
         ) : null}
 
-        <div className="w-full bg-white">
-          <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
-            <div className="mx-auto w-full max-w-5xl">{renderTabContent()}</div>
-          </div>
-        </div>
+        <RouteBuyingGuide phoneLinks />
 
-        <div
-          id="detail-news"
-          className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white"
-        >
-          {shouldShowLinkedNews ? (
-            <div className="w-full">
-              <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-                <section className="mx-auto w-full max-w-5xl bg-transparent ">
-                  <div className="min-w-0">
-                    <h2 className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-2xl">
-                      {linkedNewsHeading}{" "}
-                      <span className="text-blue-600">Coverage</span>
-                    </h2>
-                    <p className="mt-2 max-w-2xl text-sm text-[#5f6d8f]">
-                      Product-linked launch stories, updates, and buying
-                      context for this smartphone.
-                    </p>
-                  </div>
-                  <div className="mt-5" />
+        <SmartphoneNews
+          productId={currentProductId}
+          productName={mobileData?.name || mobileData?.model}
+          phones={phoneCatalog}
+        />
 
-                  <div className="no-scrollbar mt-6 flex snap-x snap-mandatory flex-nowrap items-stretch gap-4 overflow-x-auto pb-2 pr-6">
-                    {linkedNewsDisplayStories.map((story) => (
-                      <div
-                        key={story.slug}
-                        className="w-[min(76vw,264px)] shrink-0 snap-start sm:w-[264px] lg:w-[280px]"
-                      >
-                        <LinkedNewsStoryCard story={story} />
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </div>
-            </div>
-          ) : null}
-          <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-            <div className="mx-auto w-full max-w-5xl">
-              <LatestNewsRouteSection
-                detail
-                productType="smartphone"
-                subtitle="Latest phone launches, product updates, and buying insights from MobilesX."
-                fetchLimit={4 + LINKED_NEWS_LIMIT}
-                excludeSlugs={linkedNewsDisplayStories.map((story) => story.slug)}
-                newsLinkLabel="More smartphone news"
-              />
-            </div>
-          </div>
-        </div>
-
-        {smartphoneFaqItems.length > 0 ? (
-          <div
-            id="detail-faqs"
-            className="scroll-mt-[136px] sm:scroll-mt-[148px] w-full bg-white"
-          >
-            <div className="mx-auto w-full max-w-[1440px] px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-              <div className="mx-auto w-full max-w-5xl">
-                <SmartphoneFaqSection
-                  items={smartphoneFaqItems}
-                  initialLimit={6}
-                />
-              </div>
-            </div>
-          </div>
-        ) : null}
+        <SmartphoneFaqSection key={currentProductId} items={smartphoneFaqItems} />
 
         <SmartphoneBrowsing
           phones={phoneCatalog}

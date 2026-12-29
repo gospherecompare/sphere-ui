@@ -75,6 +75,14 @@ export const toCanonicalPageUrl = (
 // Keep the original public order where multiple URLs compare the same models.
 export const comparisonAliases = new Map([
   [
+    "/compare/vivo-x300-ultra-and-oneplus-n6x-comparison",
+    "/compare/oneplus-n6x-and-vivo-x300-ultra-comparison",
+  ],
+  [
+    "/compare/xiaomi-17t-and-nothing-phone-4b-comparison",
+    "/compare/nothing-phone-4b-and-xiaomi-17t-comparison",
+  ],
+  [
     "/compare/vivo-v70-fe-and-realme-16-5g-comparison",
     "/compare/realme-16-5g-and-vivo-v70-fe-comparison",
   ],

@@ -1,20 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
-  FaArrowDown,
-  FaArrowUp,
-  FaCheck,
-  FaChevronRight,
-  FaPlusSquare,
-  FaTimesCircle,
-  FaBalanceScale,
-  FaThumbsDown,
-  FaThumbsUp,
-  FaAdjust,
-  FaCheckCircle,
-} from "react-icons/fa";
+  FiArrowDown, FiArrowUp, FiArrowRight, FiChevronRight, FiChevronDown,
+  FiSmartphone, FiCheck, FiMinus, FiPlus, FiX, FiChevronLeft, FiCpu, FiLayers,
+} from "react-icons/fi";
+import {
+  competitorRows, competitorSpecs, competitorHighlights, competitorGroups, comparisonLimit, toggleComparison,
+} from "../../utils/competitorSpecs";
 import { Link, useNavigate } from "react-router-dom";
 import { createProductPath } from "../../utils/slugGenerator";
-import { buildCanonicalComparePath } from "../../utils/compareRoutes";
+import { buildCanonicalComparePathFromDevices } from "../../utils/compareRoutes";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
 import { resolveSmartphoneBadgeScore } from "../../utils/smartphoneBadgeScore";
 import { buildApiUrl } from "../../utils/apiUrl";
@@ -645,15 +639,6 @@ const humanizeComparisonText = (value) => {
   return text;
 };
 
-const formatMatchSummary = (competitor) => {
-  const reasonParts = normalizeText(competitor?.reason)
-    .split("|")
-    .map(humanizeComparisonText)
-    .filter(Boolean);
-  if (reasonParts.length > 0) return reasonParts.slice(0, 2).join(" / ");
-  return "Balanced alternative with close pricing and practical specs.";
-};
-
 const buildFallbackCompetitorRows = ({
   productId,
   fallbackCompetitors,
@@ -815,334 +800,180 @@ const buildFallbackCompetitorRows = ({
     });
 };
 
-const buildInsights = (competitor) => {
-  const advantages = normalizeList(competitor?.advantages)
-    .map((text) => ({
-      text: humanizeComparisonText(text),
-      type: "advantage",
-    }))
-    .filter((item) => item.text);
-  const disadvantages = normalizeList(competitor?.disadvantages)
-    .map((text) => ({
-      text: humanizeComparisonText(text),
-      type: "disadvantage",
-    }))
-    .filter((item) => item.text);
-  const common = normalizeList(competitor?.common_features)
-    .map((text) => ({
-      text: humanizeComparisonText(text),
-      type: "common",
-    }))
-    .filter((item) => item.text);
-  const merged = [...advantages, ...disadvantages, ...common];
-  if (merged.length > 0) return merged;
-  return [
-    {
-      type: "common",
-      text:
-        formatMatchSummary(competitor) ||
-        "Strong alternative in similar price and performance segment.",
-    },
-  ];
+const detailIcons = {
+  processor: <FiCpu aria-hidden="true" />,
+  display: <FiSmartphone aria-hidden="true" />,
+  software: <FiLayers aria-hidden="true" />,
 };
 
-const buildExtendedInsights = (competitor) => {
-  const base = buildInsights(competitor);
-  const extras = [];
+function ComparisonNotes({ rows, name, baseProductName }) {
+  const { up, down, neutral } = competitorHighlights(rows);
+  return (
+    <div className="mx-rival-notes" role="group" aria-label={name + " compared with " + baseProductName}>
+      {[
+        ["gain", "Advantages", up, <FiArrowUp aria-hidden="true" />],
+        ["loss", "Trade-offs", down, <FiArrowDown aria-hidden="true" />],
+        ["other", "Other specifications", neutral, <FiMinus aria-hidden="true" />],
+      ].map(([kind, heading, lines, icon]) => lines.length > 0 && (
+        <ul key={kind} className={"mx-rival-" + kind} aria-label={heading}>
+          {lines.map(({ key, label, shortLabel, value, base, different }) => (
+            <li key={key} className={detailIcons[key] ? undefined : "mx-rival-amount"}>
+              {kind === "other" ? detailIcons[key] || icon : icon}
+              <span className="mx-rival-line">
+                <span className="mx-rival-label">
+                  {shortLabel && key !== "weight" ? (
+                    <><span className="mx-rival-wide">{label}</span><span className="mx-rival-compact">{shortLabel}</span></>
+                  ) : label}
+                </span>{" "}
+                <span className="mx-rival-values">
+                  <strong>{value}</strong>{different && <small> <span className="mx-rival-wide">(</span>vs {base}<span className="mx-rival-wide">)</span></small>}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  );
+}
 
-  const compareCount = toFiniteNumber(competitor?.compare_count);
-  if (compareCount != null && compareCount > 0) {
-    extras.push({
-      type: "common",
-      text: `Users compared this ${Math.round(compareCount)} times recently`,
-    });
-  }
-
-  const all = [...base, ...extras];
-  const seen = new Set();
-  const unique = [];
-  for (const item of all) {
-    const key = `${item.type}|${item.text}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(item);
-  }
-
-  // Keep show more meaningful on every card.
-  const filler = [
-    { type: "common", text: "Balanced pick in this segment" },
-    { type: "common", text: "Useful side-by-side comparison" },
-  ];
-  while (unique.length < 4 && filler.length > 0) {
-    unique.push(filler.shift());
-  }
-
-  return unique;
-};
-
-const insightSectionMeta = (type) => {
-  if (type === "advantage") {
-    return {
-      title: "Pros over this phone",
-      Icon: FaThumbsUp,
-      itemIcon: FaCheck,
-      shellClass: "bg-white ",
-      titleClass: "text-emerald-700 ",
-      iconClass: "bg-emerald-50 text-emerald-600  ",
-      itemClass: "text-emerald-700 ",
-    };
-  }
-
-  if (type === "disadvantage") {
-    return {
-      title: "Cons vs this phone",
-      Icon: FaThumbsDown,
-      itemIcon: FaTimesCircle,
-      shellClass: "bg-white ",
-      titleClass: "text-rose-700 ",
-      iconClass: "bg-rose-50 text-rose-600  ",
-      itemClass: "text-rose-700 ",
-    };
-  }
-
-  return {
-    title: "Similarities",
-    Icon: FaBalanceScale,
-    itemIcon: FaCheckCircle,
-    shellClass: "bg-white ",
-    titleClass: "text-blue-700 ",
-    iconClass: "bg-blue-50 text-blue-600  ",
-    itemClass: "text-blue-700 ",
-  };
-};
-
-const InsightSection = ({ type, items = [] }) => {
-  if (!items.length) return null;
-  const meta = insightSectionMeta(type);
+function CompetitorCard({
+  competitor, phone, specs, reference, baseProductName, currentPrice, productPath, comparePath,
+  canCompare, picked, onToggle, full,
+}) {
+  const [failedImage, setFailedImage] = useState("");
+  const displayName = formatCompetitorName(competitor.name || competitor.model);
+  const price = toPriceNumber(competitor.price);
+  const difference = price && currentPrice ? price - currentPrice : null;
+  const source = [competitor.image_url, phone?.image_url, phone?.images?.[0], phone?.image]
+    .find(value => typeof value === "string" && value);
+  const thumb = source?.replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,
+    "$1e_trim/c_limit,w_340,h_340,q_auto,f_auto/");
+  const image = failedImage === source ? null : failedImage === thumb ? source : thumb;
+  const rows = competitorRows(specs, reference);
+  const configuration = [specs.ram && specs.ram + " RAM", specs.storage && specs.storage + " storage"]
+    .filter(Boolean).join(" · ");
+  const insights = [
+    ...normalizeList(competitor.advantages),
+    ...normalizeList(competitor.disadvantages),
+    ...normalizeList(competitor.common_features),
+  ].map(humanizeComparisonText).filter(item => /\d/.test(item) && !/price|₹|\[object/i.test(item));
 
   return (
-    <section className={`rounded-none p-3 ${meta.shellClass}`}>
-      <div className="flex items-center gap-2.5">
-        <span
-          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${meta.iconClass}`}
-        >
-          <meta.Icon className="text-[11px]" aria-hidden="true" />
-        </span>
-        <h4
-          className={`text-[10px] font-bold uppercase tracking-[0.16em] ${meta.titleClass}`}
-        >
-          {meta.title}
-        </h4>
-      </div>
-      <ul className="mt-2.5 space-y-2">
-        {items.map((item, index) => (
-          <li
-            key={`${type}-${index}-${item.text}`}
-            className="grid grid-cols-[14px_minmax(0,1fr)] items-start gap-2"
-          >
-            <meta.itemIcon
-              className={`mt-0.5 text-[11px] ${meta.itemClass}`}
-              aria-hidden="true"
-            />
-            <span
-              className={`font-sans text-[13px] font-medium leading-5 ${meta.itemClass}`}
-            >
-              {item.text}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-};
-
-const CompetitorCard = ({
-  competitor,
-  baseProductName,
-  productLabel = "Device",
-  expanded = false,
-  productPath = "",
-  comparePath = "",
-  onCompare,
-  compareDisabled = false,
-}) => {
-  const [localExpanded, setLocalExpanded] = useState(false);
-  const insights = useMemo(
-    () => buildExtendedInsights(competitor),
-    [competitor],
-  );
-  const allGroups = useMemo(() => {
-    const groups = { advantage: [], disadvantage: [], common: [] };
-    for (const item of insights) {
-      if (item?.type === "advantage") groups.advantage.push(item);
-      else if (item?.type === "disadvantage") groups.disadvantage.push(item);
-      else groups.common.push(item);
-    }
-    return groups;
-  }, [insights]);
-  const isExpanded = expanded || localExpanded;
-  const visibleGroups = useMemo(
-    () => ({
-      advantage: isExpanded
-        ? allGroups.advantage
-        : allGroups.advantage.slice(0, 1),
-      disadvantage: isExpanded
-        ? allGroups.disadvantage
-        : allGroups.disadvantage.slice(0, 1),
-      common: isExpanded ? allGroups.common : allGroups.common.slice(0, 1),
-    }),
-    [allGroups, isExpanded],
-  );
-  const hiddenInsightCount =
-    insights.length -
-    (visibleGroups.advantage.length +
-      visibleGroups.disadvantage.length +
-      visibleGroups.common.length);
-  const displayName = formatCompetitorName(competitor?.name);
-  const displayScore =
-    resolveCandidateScore(competitor) ??
-    toFiniteNumber(competitor?.competition_score);
-  const buyFrom =
-    competitor?.brand_name || competitor?.best_store_name || "MobilesX";
-  const matchSummary = formatMatchSummary(competitor);
-  const cardProductPath =
-    productPath || createProductPath("/smartphones", displayName);
-  const compareLabel = `Compare ${baseProductName || "this device"} vs ${displayName}`;
-
-  return (
-    <article className="group relative w-[56vw] max-w-[340px] shrink-0 self-stretch snap-start overflow-hidden border shadow-[0_2px_10px_rgba(15,23,42,0.035)] border-slate-100">
-      <div className="flex h-full flex-col">
-        <div className="relative h-40 shrink-0 overflow-hidden sm:h-44">
-          <Link
-            to={cardProductPath}
-            aria-label={`View ${displayName} specs, price, and details`}
-            className="flex h-full w-full items-center justify-center p-5"
-          >
-            {competitor?.image_url ? (
-              <img
-                src={competitor.image_url}
-                alt={displayName}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
-              />
-            ) : (
-              <FaPlusSquare className="text-3xl text-slate-300" />
+    <article className="mx-rival" data-picked={picked}>
+      <Link to={productPath} className="mx-rival-head" aria-label={"View " + displayName + " details"}>
+        <div className="mx-rival-image">
+          {image && image !== failedImage ? (
+            <img src={image} alt="" loading="lazy" decoding="async" onError={() => setFailedImage(image)} />
+          ) : <FiSmartphone aria-hidden="true" />}
+        </div>
+        <div className="mx-rival-summary">
+          <h3>{displayName}</h3>
+          {configuration && <p>{configuration}</p>}
+          <div className="mx-rival-pricing">
+            <strong>{formatPrice(price)}</strong>
+            {difference !== null && (
+              <span className="mx-price-change" data-change={Math.sign(difference)}>
+                {difference === 0 ? "Same price" : formatPrice(Math.abs(difference)) + (difference > 0 ? " more" : " less")}
+              </span>
             )}
-          </Link>
-          {displayScore != null ? (
-            <div className="absolute right-3 top-3">
-              <span className="rounded-full bg-white px-2.5 py-1.5 text-[10px] font-bold text-blue-700 shadow-sm">
-                {Math.round(displayScore)}% match
-              </span>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <div className="min-w-0">
-            <h3 className="space-grotesk-title line-clamp-2 text-lg font-bold leading-snug text-slate-950">
-              <Link
-                to={cardProductPath}
-                className="transition hover:text-blue-600"
-              >
-                {displayName}
-              </Link>
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-              By <span className="font-semibold text-slate-700">{buyFrom}</span>
-            </p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                Best price
-              </p>
-              <p className="text-lg font-black leading-none text-emerald-600">
-                {formatPrice(competitor?.price)}
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-3 min-h-[42px] py-3 text-[12px] leading-5 text-slate-500">
-            {matchSummary}
-          </p>
-
-          <div className="space-y-2.5">
-            <InsightSection type="advantage" items={visibleGroups.advantage} />
-            <InsightSection
-              type="disadvantage"
-              items={visibleGroups.disadvantage}
-            />
-            <InsightSection type="common" items={visibleGroups.common} />
-
-            {hiddenInsightCount > 0 || isExpanded ? (
-              <button
-                type="button"
-                onClick={() => setLocalExpanded((current) => !current)}
-                className="inline-flex items-center gap-1.5 px-1 pt-1 text-xs font-bold text-blue-600 transition hover:text-blue-700  "
-              >
-                {isExpanded ? "Show less" : `Show ${hiddenInsightCount} more`}
-                <FaChevronRight
-                  className={`text-[9px] transition-transform ${isExpanded ? "-rotate-90" : "rotate-90"}`}
-                />
-              </button>
-            ) : null}
-          </div>
-
-          <div className="-mx-4 -mb-4 mt-auto border-t border-blue-100 bg-blue-50 px-4 pb-4 pt-4 sm:-mx-5 sm:-mb-5 sm:px-5 sm:pb-5">
-            <div className="mb-3 flex min-w-0 items-center gap-2 text-xs font-semibold text-slate-500 ">
-              <span className="min-w-0 truncate">
-                {baseProductName || `This ${productLabel}`}
-              </span>
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-blue-200 bg-white text-[9px] font-black text-blue-700 shadow-sm">
-                VS
-              </span>
-              <span className="min-w-0 truncate text-slate-700 ">
-                {displayName}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[0.8fr_1.2fr]">
-              <Link
-                to={cardProductPath}
-                aria-label={`View ${displayName} details`}
-                className="inline-flex min-h-10 items-center justify-center whitespace-nowrap border-1 border-slate-200 rounded bg-white px-2 py-2.5 text-[11px] font-bold text-slate-700 transition hover:text-blue-600 sm:px-3 sm:py-3 sm:text-xs"
-              >
-                View details
-              </Link>
-              {comparePath && !compareDisabled ? (
-                <Link
-                  to={comparePath}
-                  onClick={(event) => {
-                    if (typeof onCompare !== "function") return;
-                    event.preventDefault();
-                    onCompare(competitor);
-                  }}
-                  aria-label={compareLabel}
-                  className="inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded bg-blue-600 px-2 py-2.5 text-[11px] font-bold text-white transition hover:bg-blue-700 sm:px-3 sm:py-3 sm:text-xs"
-                >
-                  Compare
-                  <FaChevronRight className="text-[10px]" />
-                  <span className="sr-only">{compareLabel}</span>
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-10 cursor-not-allowed items-center justify-center whitespace-nowrap rounded bg-slate-200 px-2 py-2.5 text-[11px] font-bold text-slate-400 sm:px-3 sm:py-3 sm:text-xs"
-                >
-                  Compare
-                </button>
-              )}
-            </div>
           </div>
         </div>
-      </div>
+      </Link>
+      {canCompare && (
+        <button type="button" className="mx-rival-add" aria-pressed={picked}
+          disabled={!picked && full} onClick={onToggle}
+          aria-label={picked ? "Remove " + displayName + " from comparison" : "Add " + displayName + " to comparison"}>
+          {picked ? <FiCheck /> : <FiPlus />}{picked ? "Added" : full ? "Selection full" : (
+            <><span className="mx-rival-wide">Add to Compare</span><span className="mx-rival-compact">Shortlist</span></>
+          )}
+        </button>
+      )}
+      {rows.length ? (
+        <ComparisonNotes rows={rows} name={displayName} baseProductName={baseProductName} />
+      ) : insights.length > 0 && (
+        <ul className="mx-rival-other">{insights.slice(0, 3).map((line, index) => <li key={index}>{line}</li>)}</ul>
+      )}
+      {canCompare && comparePath ? (
+        <Link className="mx-rival-compare" to={comparePath}
+          aria-label={"Compare " + baseProductName + " with " + displayName}>
+          <span className="mx-rival-wide">{baseProductName} <em>vs</em> {displayName}</span>
+          <span className="mx-rival-compact">Compare now</span><FiArrowRight />
+        </Link>
+      ) : <Link className="mx-rival-compare" to={productPath}>View details <FiArrowRight /></Link>}
     </article>
   );
-};
+}
+
+function RivalCollection({ children, listId, expanded }) {
+  const track = React.useRef(null);
+  const [index, setIndex] = useState(0);
+  const count = React.Children.count(children);
+  const move = step => {
+    const list = track.current;
+    const next = list.children[index + step];
+    if (!next) return;
+    list.scrollTo({
+      left: next.offsetLeft - list.firstElementChild.offsetLeft,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
+  const syncIndex = event => {
+    const list = event.currentTarget;
+    const distance = list.children[1]?.offsetLeft - list.firstElementChild?.offsetLeft;
+    if (distance > 0) setIndex(Math.max(0, Math.min(count - 1, Math.round(list.scrollLeft / distance))));
+  };
+  return (
+    <>
+      <div ref={track} className="mx-rivals" id={listId} data-expanded={expanded} onScroll={syncIndex}>
+        {children}
+      </div>
+      {count > 1 && (
+        <div className="mx-rival-paging" role="group" aria-label="Browse alternatives">
+          <button type="button" disabled={!index} aria-controls={listId} onClick={() => move(-1)}>
+            <FiChevronLeft /> Previous
+          </button>
+          <span role="status" aria-atomic="true">{index + 1} of {count}</span>
+          <button type="button" disabled={index === count - 1} aria-controls={listId} onClick={() => move(1)}>
+            Next <FiChevronRight />
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function RivalTray({ items, current, toggle, clear }) {
+  if (!items.length) return null;
+  const limit = Math.min(...items.map(item => item.limit));
+  const canAddCurrent = items.length < Math.min(limit, current.limit) && !items.some(item => item.id === current.id);
+  return (
+    <aside className="mx-rival-tray" aria-label="Selected phones">
+      <div className="mx-rival-picked">
+        {items.map(item => (
+          <button key={item.id} type="button" onClick={() => toggle(item)}
+            title={item.name} aria-label={"Remove " + item.name}>
+            {item.image ? <img src={item.image} alt="" /> : <FiSmartphone />}
+            <span>{item.name}</span><FiX />
+          </button>
+        ))}
+        {canAddCurrent && (
+          <button type="button" className="mx-rival-include" title={"Add " + current.name}
+            aria-label={"Add " + current.name + " to comparison"} onClick={() => toggle(current)}>
+            {items.length > 1 && current.image && <img src={current.image} alt="" />}
+            <FiPlus /><span>{current.name}</span>
+          </button>
+        )}
+      </div>
+      <button className="mx-rival-clear" type="button" onClick={clear}>Clear</button>
+      {items.length > 1
+        ? <Link to={buildCanonicalComparePathFromDevices({ devices: items })}>
+            Compare ({items.length}) <FiArrowRight />
+          </Link>
+        : <span role="status">Pick one more</span>}
+    </aside>
+  );
+}
 
 const RecentLaunchesPanel = ({
   brandName = "",
@@ -1185,7 +1016,7 @@ const RecentLaunchesPanel = ({
                   </p>
                 ) : null}
               </div>
-              <FaChevronRight className="shrink-0 text-[10px] text-slate-500" />
+              <FiChevronRight className="shrink-0 text-[10px] text-slate-500" />
             </Link>
           );
         })}
@@ -1196,10 +1027,11 @@ const RecentLaunchesPanel = ({
 
 const CompetitorCards = ({
   productId,
-  onCompare,
+  currentVariantIndex = 0,
   fallbackCompetitors = [],
   recentLaunches = [],
   currentDevice = null,
+  currentVariant,
   currentBrand = "",
   currentPrice = null,
   title = "",
@@ -1208,7 +1040,9 @@ const CompetitorCards = ({
   recentLaunchesLimit = 3,
   showRecentLaunches = false,
   productBasePath = "/smartphones",
-  productLabel = "Device",
+  catalog = [],
+  phoneIndex,
+  compareLimit = 4,
   entityType = "smartphones",
   className = "",
   compareDisabled = false,
@@ -1227,13 +1061,9 @@ const CompetitorCards = ({
       !readPreloadedApiResponse(competitorsEndpoint),
   );
   const [error, setError] = useState("");
-  const [expandAll, setExpandAll] = useState(false);
-  const [collapsedMap, setCollapsedMap] = useState({});
-  const railRef = useRef(null);
-  const [railControls, setRailControls] = useState({
-    canScrollLeft: false,
-    canScrollRight: false,
-  });
+  const [filter, setFilter] = useState("Competitors");
+  const [expanded, setExpanded] = useState(false);
+  const [selection, setSelection] = useState([]);
 
   useEffect(() => {
     if (!competitorsEndpoint) {
@@ -1283,7 +1113,13 @@ const CompetitorCards = ({
 
   const competitors = useMemo(() => {
     const raw = Array.isArray(payload?.competitors) ? payload.competitors : [];
-    const fromApi = raw.filter((row) => Number(row?.id) > 0);
+    const seenIds = new Set([Number(productId)]);
+    const fromApi = raw.filter(row => {
+      const id = Number(row?.id);
+      if (!Number.isInteger(id) || id <= 0 || seenIds.has(id) || !(row.name || row.model)) return false;
+      seenIds.add(id);
+      return true;
+    });
     const fallbackRows = buildFallbackCompetitorRows({
       productId,
       fallbackCompetitors,
@@ -1395,74 +1231,14 @@ const CompetitorCards = ({
   ]);
   const hasRecentLaunches = showRecentLaunches && recentLaunchRows.length > 0;
 
-  useEffect(() => {
-    setExpandAll(false);
-    setCollapsedMap({});
-  }, [productId, limitedCompetitors.length]);
-
-  useEffect(() => {
-    const updateRailControls = () => {
-      const node = railRef.current;
-      if (!node) {
-        setRailControls({
-          canScrollLeft: false,
-          canScrollRight: false,
-        });
-        return;
-      }
-
-      const maxScrollLeft = Math.max(0, node.scrollWidth - node.clientWidth);
-      const threshold = 4;
-
-      setRailControls({
-        canScrollLeft: node.scrollLeft > threshold,
-        canScrollRight: maxScrollLeft - node.scrollLeft > threshold,
-      });
-    };
-
-    const node = railRef.current;
-    if (!node) {
-      setRailControls({
-        canScrollLeft: false,
-        canScrollRight: false,
-      });
-      return undefined;
+  const phonesById = useMemo(() => {
+    const index = new Map();
+    for (const phone of [...(catalog || []), ...fallbackCompetitors]) {
+      const key = String(phone?.product_id ?? phone?.productId ?? phone?.id);
+      if (!index.has(key)) index.set(key, phone);
     }
-
-    const frameId = window.requestAnimationFrame(updateRailControls);
-    const handleResize = () => updateRailControls();
-
-    node.addEventListener("scroll", updateRailControls, { passive: true });
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      node.removeEventListener("scroll", updateRailControls);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [limitedCompetitors.length, hasRecentLaunches]);
-
-  const handleCompare = (competitor) => {
-    if (compareDisabled) return;
-    const competitorId = Number(competitor?.id);
-    const pid = Number(productId);
-    if (!Number.isInteger(competitorId) || competitorId <= 0) return;
-    if (typeof onCompare === "function") {
-      onCompare(competitor);
-      return;
-    }
-    if (Number.isInteger(pid) && pid > 0) {
-      navigate(
-        buildCanonicalComparePath({
-          leftName: productName,
-          rightName: competitor?.name || competitor?.model,
-          leftId: pid,
-          rightId: competitorId,
-          type: entityType === "smartphones" ? "smartphone" : entityType,
-        }),
-      );
-    }
-  };
+    return index;
+  }, [catalog, fallbackCompetitors]);
 
   const handleOpenRecentProduct = (item) => {
     const slug = toSlug(item?.name);
@@ -1477,184 +1253,124 @@ const CompetitorCards = ({
     navigate(basePath);
   };
 
-  const handleExpandAll = () => {
-    setExpandAll(true);
-    setCollapsedMap({});
-  };
-
-  const handleCollapseSingle = (competitorId) => {
-    const key = String(competitorId || "");
-    if (!key) return;
-    setExpandAll(true);
-    setCollapsedMap((prev) => ({
-      ...prev,
-      [key]: true,
-    }));
-  };
-
-  const scrollRail = (direction) => {
-    const node = railRef.current;
-    if (!node) return;
-
-    const step = Math.max(node.clientWidth * 0.82, 260);
-    node.scrollBy({
-      left: direction * step,
-      behavior: "smooth",
-    });
-  };
-
-  if (loading && limitedCompetitors.length === 0) {
-    return (
-      <div className="w-full border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-        Loading competitor insights...
-      </div>
-    );
-  }
-
-  if (error && limitedCompetitors.length === 0) {
-    return (
-      <div className="w-full border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-        {error}
-      </div>
-    );
-  }
-
-  if (limitedCompetitors.length === 0) {
-    return (
-      <div className="w-full border border-slate-200 bg-white p-4 text-sm text-slate-600">
-        Competitor insights are being prepared for this device.
-      </div>
-    );
-  }
-
-  const heading = title || `Competitors For ${productName || "This Device"}`;
-  const headingParts = (() => {
-    const text = String(heading || "").trim();
-    if (!text) return { prefix: "Competitors For", highlight: "This Device" };
-
-    const match = text.match(/^(.*?\bfor\b)\s+(.+)$/i);
-    if (match) {
+  const basePrice = toPriceNumber(currentPrice);
+  const reference = competitorSpecs(currentDevice, basePrice, currentVariant);
+  const selectedMemory = [reference.ram, reference.storage].filter(Boolean).join(" / ");
+  const groups = useMemo(() => {
+    const available = Array.from(phonesById, ([id, phone]) => {
+      const indexed = phoneIndex?.get(id);
       return {
-        prefix: match[1],
-        highlight: match[2],
+        id, name: indexed?.name || phone.name || phone.product_name || phone.model,
+        price: toPriceNumber(indexed?.price) || resolveLowestPrice(phone),
+        brand: indexed?.brand || phone.brand || phone.brand_name,
+        image_url: indexed?.image || phone.image_url || phone.images?.[0],
       };
-    }
-    return { prefix: text, highlight: "" };
-  })();
-  const showRailControls =
-    railControls.canScrollLeft || railControls.canScrollRight;
+    });
+    const ranked = limitedCompetitors.map(item => {
+      const id = String(item.id);
+      const phone = phonesById.get(id);
+      return {
+        ...item, id, name: item.name || item.model,
+        brand_name: item.brand_name || phone?.brand || phone?.brand_name,
+        price: toPriceNumber(item.price) || toPriceNumber(phoneIndex?.get(id)?.price) || resolveLowestPrice(phone),
+      };
+    });
+    return competitorGroups({ ranked, phones: available, productId, productName, brand: currentBrand,
+      price: basePrice, limit: Math.max(1, Math.floor(Number(maxCards) || 6)) });
+  }, [limitedCompetitors, phonesById, phoneIndex, productId, productName, currentBrand, basePrice, maxCards]);
+  const selected = groups.find(item => item.name === filter) || groups[0];
+  const listId = React.useId();
+  const sectionRef = React.useRef(null);
+  const toggle = item => setSelection(items => toggleComparison(items, item));
+  const current = {
+    id: String(productId), name: productName, image: currentDevice?.image_url || currentDevice?.images?.[0],
+    limit: comparisonLimit({ compareLimit }), variantIndex: currentVariantIndex,
+  };
+
+  if (!selected) {
+    return (
+      <div role="status" className="mx-spec-message">
+        {loading ? "Loading alternatives…" : error || "No alternatives are available for this phone yet."}
+      </div>
+    );
+  }
 
   return (
-    <div className={`w-full font-sans ${className}`}>
-      <div className="bg-transparent py-2 sm:py-3">
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="space-grotesk-title text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl">
-              {headingParts.prefix}{" "}
-              {headingParts.highlight ? (
-                <span className="text-blue-600">{headingParts.highlight}</span>
-              ) : null}
-            </h3>
-            <p className="mt-2 hidden max-w-3xl text-sm leading-6 text-slate-500 sm:block">
-              Compare close alternatives by price, specs, and practical
-              differences.
+    <div className={className} ref={sectionRef}>
+      <div className="mx-research-head">
+        <div>
+          <h2>{title || <>{productName} <span>alternatives</span></>}</h2>
+          {(selectedMemory || basePrice) && (
+            <p className="mx-rival-reference">
+              {selectedMemory ? "Selected variant" : "Listed price"}
+              {selectedMemory && <span>{selectedMemory}</span>}
+              {basePrice && <strong>{formatPrice(basePrice)}</strong>}
             </p>
-          </div>
-          {showRailControls ? (
-            <div className="hidden shrink-0 items-center gap-2 sm:flex">
-              <button
-                type="button"
-                onClick={() => scrollRail(-1)}
-                disabled={!railControls.canScrollLeft}
-                aria-label="Scroll competitors left"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40   "
-              >
-                <FaChevronRight className="rotate-180 text-sm" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollRail(1)}
-                disabled={!railControls.canScrollRight}
-                aria-label="Scroll competitors right"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40   "
-              >
-                <FaChevronRight className="text-sm" />
-              </button>
-            </div>
-          ) : null}
+          )}
         </div>
-
-        {error ? (
-          <div className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700">
-            Showing fallback competitors while live competitor insights are
-            syncing.
+        {groups.length > 1 && (
+          <div className="mx-rival-filters" role="group" aria-label="Filter competitors">
+            {groups.map(({ name }) => (
+              <button type="button" key={name} aria-pressed={selected.name === name}
+                aria-controls={listId} onClick={() => { setFilter(name); setExpanded(false); }}>
+                {name}
+              </button>
+            ))}
           </div>
-        ) : null}
-
-        <div
-          className={`grid gap-3 ${
-            hasRecentLaunches ? "lg:grid-cols-[minmax(0,1fr)_220px]" : ""
-          }`}
-        >
-          <div className="min-w-0">
-            <div
-              ref={railRef}
-              className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-2 scroll-smooth"
-            >
-              {limitedCompetitors.map((competitor) => {
-                const competitorId = Number(competitor?.id);
-                const currentId = Number(productId);
-                const competitorName =
-                  competitor?.name || competitor?.model || "Competitor";
-                const productPath = createProductPath(
-                  productBasePath,
-                  competitorName,
-                );
-                const comparePath =
-                  Number.isInteger(currentId) &&
-                  currentId > 0 &&
-                  Number.isInteger(competitorId) &&
-                  competitorId > 0
-                    ? buildCanonicalComparePath({
-                        leftName: productName,
-                        rightName: competitorName,
-                        leftId: currentId,
-                        rightId: competitorId,
-                        type:
-                          entityType === "smartphones"
-                            ? "smartphone"
-                            : entityType,
-                      })
-                    : "";
-
-                return (
-                  <CompetitorCard
-                    key={String(competitor.id)}
-                    competitor={competitor}
-                    baseProductName={productName}
-                    productLabel={productLabel}
-                    productPath={productPath}
-                    comparePath={comparePath}
-                    expanded={expandAll && !collapsedMap[String(competitor.id)]}
-                    onExpandAll={handleExpandAll}
-                    onCollapseSelf={handleCollapseSingle}
-                    onCompare={handleCompare}
-                    compareDisabled={compareDisabled}
-                  />
-                );
-              })}
-            </div>
-          </div>
-          {hasRecentLaunches ? (
-            <RecentLaunchesPanel
-              brandName={currentBrand}
-              items={recentLaunchRows}
-              productBasePath={productBasePath}
-              onOpenProduct={handleOpenRecentProduct}
-            />
-          ) : null}
-        </div>
+        )}
       </div>
+      <RivalCollection key={selected.name + ":" + selected.items.map(item => item.id).join(",")}
+        listId={listId} expanded={expanded}>
+        {selected.items.map(competitor => {
+          const phone = phonesById.get(competitor.id) || competitor;
+          const specs = competitorSpecs(phone, competitor.price);
+          const item = {
+            variantIndex: specs.variantIndex,
+            id: competitor.id, name: formatCompetitorName(competitor.name),
+            image: competitor.image_url || phone.image_url || phone.images?.[0],
+            limit: comparisonLimit(phone, competitor),
+          };
+          const picked = selection.some(entry => entry.id === item.id);
+          const canCompare = !compareDisabled && current.limit >= 2 && item.limit >= 2 && Number(productId) > 0;
+          const comparePath = canCompare ? buildCanonicalComparePathFromDevices({ devices: [current, item] }) : "";
+          return (
+            <CompetitorCard
+              key={competitor.id}
+              competitor={competitor}
+              phone={phone}
+              reference={reference}
+              baseProductName={productName}
+              currentPrice={basePrice}
+              productPath={createProductPath(productBasePath, competitor.name)}
+              comparePath={comparePath}
+              specs={specs}
+              canCompare={canCompare}
+              picked={picked}
+              full={selection.length >= Math.min(item.limit, ...selection.map(entry => entry.limit))}
+              onToggle={() => toggle(item)}
+            />
+          );
+        })}
+      </RivalCollection>
+      {selected.items.length > 2 && (
+        <button type="button" className="mx-rival-more" aria-expanded={expanded}
+          aria-controls={listId} onClick={() => {
+            if (expanded) sectionRef.current?.closest("section")?.scrollIntoView({ block: "start" });
+            setExpanded(!expanded);
+          }}>
+          {expanded ? "Show fewer" : "Show more"} <FiChevronDown />
+        </button>
+      )}
+      {!compareDisabled && <RivalTray items={selection.map(item => item.id === current.id ? current : item)}
+        current={current} toggle={toggle} clear={() => setSelection([])} />}
+      {hasRecentLaunches && (
+        <RecentLaunchesPanel
+          brandName={currentBrand}
+          items={recentLaunchRows}
+          productBasePath={productBasePath}
+          onOpenProduct={handleOpenRecentProduct}
+        />
+      )}
     </div>
   );
 };

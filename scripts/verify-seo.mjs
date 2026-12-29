@@ -108,8 +108,16 @@ for (const url of urls) {
   const hasGuide = body.includes('data-buying-guide="true"');
   if (hasGuide) guideCount++;
   if (body.includes('data-product-prerendered="true"') || comparisonUrls.has(url)) {
-    assert(hasGuide && body.includes('class="mx-guide-facts"'), "Missing buying advice " + url);
-    const guide = body.split('data-buying-guide="true"')[1].split("</section>")[0];
+    const phone = /^\/smartphones\/[^/]+-price-in-india$/.test(pathname);
+    if (phone) {
+      assert(!hasGuide && !body.includes('class="mx-guide-facts"'), "Unexpected smartphone buying panel " + url);
+      assert(body.includes('<details class="mx-phone-links">'), "Missing related phone links " + url);
+    } else {
+      assert(hasGuide && body.includes('class="mx-guide-facts"'), "Missing buying advice " + url);
+    }
+    const guide = phone
+      ? body.split('<details class="mx-phone-links">')[1].split("</details>")[0]
+      : body.split('data-buying-guide="true"')[1].split("</section>")[0];
     assert(!/\b(?:undefined|NaN|null|Infinity)\b|\[object Object\]/.test(guide), "Invalid guide value " + url);
     assert(!links.has(url), "Product or comparison links to itself " + url);
   }

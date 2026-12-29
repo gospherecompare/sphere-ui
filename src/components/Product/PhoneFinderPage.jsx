@@ -16,6 +16,7 @@ import {
   LuTarget, LuWallet, LuStar,
 } from "react-icons/lu";
 import "../../styles/phone-finder.css";
+import "../../styles/smartphone-rows.css";
 
 const budgets = [
   [10000, 15000], [15000, 20000], [20000, 30000], [30000, 40000],

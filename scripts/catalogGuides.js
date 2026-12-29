@@ -14,7 +14,6 @@ function alternatives(device, products) {
 }
 
 // Each participating phone links back to the same published comparison.
-// BuyingGuide keeps the first six visible and expands the rest on demand.
 export function assignComparisons(comparisons) {
   const byPhone = new Map();
   for (const entry of comparisons) {
@@ -153,10 +152,17 @@ export function buildCatalogGuides({ paths, products, comparisons, collections, 
       }
     }
     const peers = alternatives(item, collections.get(item.category) || devices);
-    add(item.path, {
+    const content = item.phone ? {
+      phoneLinks: true,
+      heading: "Related links for " + item.name,
+      points: [],
+    } : {
       catalog: true,
       heading: "Buying the " + item.name,
       points: productInsights(item, peers),
+    };
+    add(item.path, {
+      ...content,
       groups: [
         links("Compare " + item.name, assigned.get(item.path) || []),
         links("Closest in price", peers),

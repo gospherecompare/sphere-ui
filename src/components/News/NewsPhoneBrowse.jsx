@@ -202,27 +202,30 @@ const PriceTile = ({ tile, compact }) => {
   );
 };
 
-const BrowseByPrice = ({ compact }) => (
-  <section aria-labelledby="news-price-title">
-    <BrowseHeading
-      compact={compact}
-      id="news-price-title"
-      category="Price"
-      to="/smartphones"
-      action="View all"
-    >
-      Find smartphones that fit your budget.
-    </BrowseHeading>
-    <div className={compact
-      ? "mx-price-links"
-      : "hooks-news-price-grid grid grid-cols-2 gap-3 px-1 py-3 sm:grid-cols-3 sm:p-5 lg:grid-cols-6 lg:gap-4"
-    }>
-      {PHONE_PRICE_TILES.map((tile) => (
-        <PriceTile key={tile.label} tile={tile} compact={compact} />
-      ))}
-    </div>
-  </section>
-);
+const BrowseByPrice = ({ compact, heading }) => {
+  const Heading = heading;
+  return (
+    <section aria-labelledby="news-price-title">
+      <Heading
+        compact={compact}
+        id="news-price-title"
+        category="Price"
+        to="/smartphones"
+        action="View all"
+      >
+        Find smartphones that fit your budget.
+      </Heading>
+      <div className={compact
+        ? "mx-price-links"
+        : "hooks-news-price-grid grid grid-cols-2 gap-3 px-1 py-3 sm:grid-cols-3 sm:p-5 lg:grid-cols-6 lg:gap-4"
+      }>
+        {PHONE_PRICE_TILES.map((tile) => (
+          <PriceTile key={tile.label} tile={tile} compact={compact} />
+        ))}
+      </div>
+    </section>
+  );
+};
 
 const BrandRailCard = ({ brand, compact }) => {
   const [logoState, setLogoState] = useState(null);
@@ -338,7 +341,8 @@ const BrandRail = ({ children }) => {
   );
 };
 
-const BrandRailSection = ({ brands = [], compact }) => {
+const BrandRailSection = ({ brands = [], compact, heading }) => {
+  const Heading = heading;
   if (!brands.length) return null;
   const cards = brands.map((brand) => (
     <BrandRailCard key={brand.path} brand={brand} compact={compact} />
@@ -346,7 +350,7 @@ const BrandRailSection = ({ brands = [], compact }) => {
 
   return (
     <section id="brands" aria-labelledby="news-brand-title">
-      <BrowseHeading
+      <Heading
         compact={compact}
         id="news-brand-title"
         category="Brand"
@@ -354,7 +358,7 @@ const BrandRailSection = ({ brands = [], compact }) => {
         action="View all brands"
       >
         Explore smartphones from popular brands.
-      </BrowseHeading>
+      </Heading>
       {compact ? (
         <div className="mx-brand-links" style={{ "--brands": brands.length }}>{cards}</div>
       ) : (
@@ -364,11 +368,11 @@ const BrandRailSection = ({ brands = [], compact }) => {
   );
 };
 
-const NewsPhoneBrowse = ({ brands, className = "", compact = false }) => (
+const NewsPhoneBrowse = ({ brands, className = "", compact = false, heading = BrowseHeading }) => (
   <div className={`w-full bg-white ${className}`}>
     <div className={compact ? "hooks-news-phone-browse mx-news-browse" : "hooks-news-phone-browse mx-auto max-w-5xl space-y-4 px-3 pt-5 sm:space-y-5 sm:px-5 sm:pt-7 xl:px-0"}>
-      <BrowseByPrice compact={compact} />
-      <BrandRailSection compact={compact} brands={phoneBrands(brands || [], 9)} />
+      <BrowseByPrice compact={compact} heading={heading} />
+      <BrandRailSection compact={compact} heading={heading} brands={phoneBrands(brands || [], 9)} />
     </div>
   </div>
 );

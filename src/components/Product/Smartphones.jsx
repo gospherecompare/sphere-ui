@@ -14,7 +14,6 @@ import {
   FaShoppingBag,
   FaMobileAlt,
   FaCheck,
-  FaChevronDown,
   FaChevronRight,
 } from "react-icons/fa";
 import { useDevice } from "../../hooks/useDevice";
@@ -57,8 +56,13 @@ import {
 import { buildCanonicalComparePathFromDevices } from "../../utils/compareRoutes";
 import { toCanonicalPagePath } from "../../utils/publicUrl";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
-import { FiArrowRight, FiArrowUp, FiSliders, FiSearch, FiX, FiChevronLeft, FiChevronRight, FiCrosshair } from "react-icons/fi";
+import { FiArrowRight, FiArrowUp, FiSearch, FiX, FiChevronLeft, FiChevronRight, FiCrosshair } from "react-icons/fi";
 import { PhoneCard, PhoneFilters, PhoneToolbar, CompareTray } from "./SmartphoneResults";
+import PhoneListingIntro from "./PhoneListingIntro";
+
+const formatLaunchDate = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata",
+}).format;
 
 const featureLabel = feature => ({
   "high-camera": "50 MP+ camera", "long-battery": "6000 mAh+", "fast-charging": "65W+ charging",
@@ -131,39 +135,9 @@ const PriceInput = ({ value, onChange, ...props }) => {
   );
 };
 
-const SidebarFilter = ({ section }) => {
-  const [expanded, setExpanded] = useState(true);
-  const panelId = React.useId();
-  return (
-    <section className="mxp-filter-group">
-      <button
-        type="button"
-        className="flex w-full items-center justify-between gap-2 text-left"
-        onClick={() => setExpanded((open) => !open)}
-        aria-expanded={expanded}
-        aria-controls={panelId}
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <strong className="truncate text-sm font-bold">{section.title}</strong>
-          {section.badge > 0 && (
-            <span className="text-xs font-bold text-blue-700">{section.badge}</span>
-          )}
-        </span>
-        <FaChevronDown
-          aria-hidden="true"
-          className={`shrink-0 text-sm transition-transform ${expanded ? "rotate-180" : ""}`}
-        />
-      </button>
-      <div id={panelId} hidden={!expanded}>
-        {section.content}
-      </div>
-    </section>
-  );
-};
-
-const ProductPhotos = ({ name, images, onClose }) => {
+const ProductPhotos = ({ name, images, initialIndex = 0, onClose }) => {
   const dialog = React.useRef(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialIndex);
   const move = (step) =>
     setIndex((current) => (current + step + images.length) % images.length);
 
@@ -215,7 +189,7 @@ const ProductPhotos = ({ name, images, onClose }) => {
                 type="button"
                 aria-label={step === 1 ? "Next image" : "Previous image"}
                 onClick={() => move(step)}
-                className={`absolute grid h-10 w-10 place-items-center rounded-full bg-white/90 shadow-sm ring-1 ring-slate-200 hover:text-blue-700 ${step === 1 ? "right-2 sm:right-5" : "left-2 rotate-180 sm:left-5"}`}
+                className={`absolute grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white/90 hover:text-blue-700 ${step === 1 ? "right-2 sm:right-5" : "left-2 rotate-180 sm:left-5"}`}
               >
                 <FaChevronRight />
               </button>
@@ -719,15 +693,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     if (storeRows.some(hasStoreMarketSignal)) return "listed";
     return "none";
   };
-
-  const formatLaunchDate = (date) =>
-    date
-      ? date.toLocaleDateString("en-US", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        })
-      : "";
 
   const resolveLaunchDateLabel = (device) => {
     const typeText = String(
@@ -2119,9 +2084,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const [additionalFeatureQuery, setAdditionalFeatureQuery] = useState("");
   const [rearCameraFilterQuery, setRearCameraFilterQuery] = useState("");
   const [frontCameraFilterQuery, setFrontCameraFilterQuery] = useState("");
-  const [showFilters, setShowFilters] = useState(false);
-  const [view, setView] = useState("grid");
-  const [showHeroDescription, setShowHeroDescription] = useState(false);
+  const filterPanel = React.useRef(null);
+  const [view, setView] = useState("list");
   const [compareItems, setCompareItems] = useState([]);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [likedItems, setLikedItems] = useState(() => {
@@ -2654,9 +2618,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const {
     title: seoTitle, description: seoDescription, heading: heroTitleText, intro: heroSubtitleText,
   } = listingSeo({ ...listing, filters }, deviceContext.brands || [], new Date(), loading || feedFailed ? undefined : totalResults);
-  useEffect(() => {
-    setShowHeroDescription(false);
-  }, [heroTitleText]);
 
   const totalPages = Math.max(1, Math.ceil(totalResults / SMARTPHONES_PER_PAGE));
   const currentPageSafe = Math.min(currentPage, totalPages);
@@ -2796,11 +2757,8 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
     getLabel = (item) => item,
     getKey = (item) => getLabel(item),
     getMeta = null,
-    maxHeightClass = "max-h-52",
   }) => (
-    <div
-      className={"mxp-choices " + maxHeightClass}
-    >
+    <div className="mxp-choices">
       {items.map((item) => {
         const selected = isSelected(item);
         const label = getLabel(item);
@@ -2808,11 +2766,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         return (
           <label
             key={getKey(item)}
-            className={`group flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition ${
-              selected
-                ? "border-blue-300 bg-blue-50 text-blue-700"
-                : "border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-slate-50"
-            }`}
+            className="group flex cursor-pointer items-center justify-between text-slate-700"
           >
             <span className="flex min-w-0 items-center gap-3">
               <span
@@ -2884,7 +2838,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         icon: FaSearch,
         children: (
           <div>
-            <div>
               {renderFilterSearchInput({
                 showInSidebar: true,
                 value: brandFilterQuery,
@@ -2899,9 +2852,7 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
                 onChange: (brand) => handleFilterChange("brand", brand),
                 getMeta: (brand) =>
                   brandCounts.get(brand) || 0,
-                maxHeightClass: "max-h-60",
               })}
-            </div>
           </div>
         ),
       })}
@@ -3343,7 +3294,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           />
         </div>
 
-        {/* Separate radio groups for the sidebar and the filter sheet. */}
         <form className="space-y-1.5 pt-1" onSubmit={(event) => event.preventDefault()}>
           {priceBands.map((band) => {
             const isSelected =
@@ -3543,20 +3493,23 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const renderPhone = (device, index) => {
     const policy = resolveDevicePolicy(device);
     const upcoming = isUpcomingFilterPath || getRenderType(device) === "upcoming";
-    const launch = parseDateValue(device.launchDate) || resolveSaleStartDate(device);
+    const launch = device.launchDate ? new Date(device.launchDate) : upcoming ? resolveSaleStartDate(device) : null;
     const date = (upcoming || isNewFilterPath || view === "list") && launch && !Number.isNaN(launch.getTime())
       ? (upcoming ? resolveLaunchDateLabel(device) : "Launched") + " " + formatLaunchDate(launch) : "";
     const offers = getAvailabilityState(device.storePrices || []).stores
       .filter(row => row.url || extractNumericPrice(row.price) > 0)
+      .sort((a, b) => (extractNumericPrice(a.price) || Infinity) - (extractNumericPrice(b.price) || Infinity))
       .map(row => {
         const store = row.display_store_name || row.store || row.store_name || row.storeName || "Store";
         return { ...row, store, price: extractNumericPrice(row.price),
+          url: /^https?:\/\//i.test(row.url || "") ? row.url : null,
           logo: normalizeAssetUrl(row.logo || getStoreLogo?.(store) || getLogo?.(store)) };
       });
     const checked = isCompareSelected(device);
     return (
-      <PhoneCard key={device.variantProductKey} index={index} device={device} policy={policy}
+      <PhoneCard detailed={view === "list"} key={device.variantProductKey} index={index} device={device} policy={policy}
         upcoming={upcoming} date={date} offers={offers}
+        priceLimit={filters.priceRange.max < MAX_PRICE ? filters.priceRange.max : null}
         expectedPrice={upcoming ? resolveUpcomingExpectedPriceMeta(device).numeric : 0}
         camera={resolveRearCameraMpForFilter(device)} selfie={resolveFrontCameraMpForFilter(device)}
         saved={isDeviceLiked(device)} save={handleLikeToggle} visit={handleView}
@@ -3585,31 +3538,24 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           <div>
             <div className="mxp-heading">
               <h1>{heroTitleText}</h1>
-              {!loading && !feedFailed && <span aria-live="polite">{totalResults} {totalResults === 1 ? "phone" : "phones"}</span>}
+              {!loading && !feedFailed && <span className="mxp-count" aria-live="polite">{totalResults} {totalResults === 1 ? "phone" : "phones"}</span>}
             </div>
-            <p>{intro.length > 170 && !showHeroDescription ? intro.slice(0, 150).replace(/\s+\S*$/, "") + "…" : intro}
-              {intro.length > 170 && <button type="button" aria-expanded={showHeroDescription}
-                onClick={() => setShowHeroDescription(value => !value)}>{showHeroDescription ? "Show less" : "Read more"}</button>}
-            </p>
+            <PhoneListingIntro key={heroTitleText} intro={intro} visit={handleView} formatLaunchDate={formatLaunchDate}
+              phones={isUpcomingFilterPath || loading || feedFailed ? [] :
+                filteredVariants.filter(phone => getRenderType(phone) !== "upcoming")}
+              useOverview={!normalizedBrandSlug && !normalizedFeature && !searchQuery} />
           </div>
           <a href="/phonefinder" className="mxp-finder"><FiCrosshair />Phone Finder<FiArrowRight /></a>
         </header>
         <div className="mxp-layout">
-          {!feedFailed && <aside className="mxp-sidebar" aria-label="Smartphone filters">
-            <header>
-              <h2><FiSliders />Filters</h2>
-              <button type="button" disabled={!chips.length && sortBy === "featured"} onClick={clearFilters}>Reset all</button>
-            </header>
-            <div className="mxp-options">
-              {searchInput}
-              {catalogFilterSections.map(section => <SidebarFilter key={section.id} section={section} />)}
-            </div>
-          </aside>}
+          {!feedFailed && <PhoneFilters ref={filterPanel} sections={catalogFilterSections}
+            search={searchInput} total={totalResults} selected={selected} clear={clearFilters}
+            canReset={!!chips.length || sortBy !== "featured"} />}
           <div className="mxp-results" aria-label="Smartphone results">
             {!feedFailed && !emptyFeed && (
-              <PhoneToolbar features={quickFeatures} featureLabel={featureLabel} filters={filters} change={id => handleFilterChange("additionalFeatures", id)}
+              <PhoneToolbar total={loading ? null : totalResults} features={quickFeatures} featureLabel={featureLabel} filters={filters} change={id => handleFilterChange("additionalFeatures", id)}
                 view={view} setView={setView} count={chips.length} selected={selected}
-                openFilters={section => setShowFilters(section || "Price Range")}
+                openFilters={section => filterPanel.current?.open(section)}
                 sort={sortBy} sorts={SMARTPHONE_MOBILE_SORT_OPTIONS} setSort={setSortBy} />
             )}
             {loading || totalResults > 0 ? (
@@ -3659,9 +3605,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
           </div>
         </div>
 
-        {showFilters && <PhoneFilters sections={catalogFilterSections} start={showFilters}
-          close={() => setShowFilters(false)} clear={clearFilters} total={totalResults}
-          selected={selected} search={searchInput} />}
         {photoPreview && <ProductPhotos {...photoPreview} onClose={() => setPhotoPreview(null)} />}
         {compareItems.length > 0 && <CompareTray items={compareItems} toggle={handleCompareToggle} limit={compareLimit}
           clear={() => setCompareItems([])} go={handleCompareNavigate} />}

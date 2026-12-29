@@ -322,6 +322,7 @@ export function useDevice({ resources = ALL_DEVICE_RESOURCES } = {}) {
     loading: state.loading,
     smartphonesLoaded: state.loaded,
     smartphoneCatalogFailed: state.smartphoneCatalogFailed,
+    smartphoneDetailLoading: Boolean(state.smartphoneDetailRequest),
     error: state.error,
     refreshDevices,
   };

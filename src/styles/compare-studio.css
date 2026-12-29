@@ -13,7 +13,6 @@ body:has(.mx-compare-table),
 
 .mx-compare-page {
   color-scheme: light;
-  background: #fff !important;
   font-family: "Space Grotesk", system-ui, sans-serif;
 }
 
@@ -137,6 +136,7 @@ body:has(.mx-compare-table),
 }
 
 .mx-builder {
+  background: var(--hooks-surface);
   border: 1px solid var(--line);
   border-radius: 16px;
 }
@@ -183,6 +183,7 @@ body:has(.mx-compare-table),
 
 .mx-matchup-grid > a {
   display: grid;
+  background: var(--hooks-surface);
   grid-template-columns: 1fr 34px 1fr;
   gap: 12px 2px;
   align-items: start;

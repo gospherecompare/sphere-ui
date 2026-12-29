@@ -617,6 +617,7 @@ export const fetchSmartphones = createAsyncThunk(
       const query = params.toString();
       const res = await fetch(
         `${API_BASE_URL}/smartphones${query ? `?${query}` : ""}`,
+        { signal: AbortSignal.timeout(15000) },
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -969,6 +970,7 @@ export const fetchSmartphone = createAsyncThunk(
         // try fetch by id using public endpoint
         const res = await fetch(
           `${API_BASE_URL}/public/product/${encodeURIComponent(identifier)}`,
+          { signal: AbortSignal.timeout(15000) },
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const body = await res.json();
@@ -1019,6 +1021,7 @@ const initialState = {
   error: null,
   loaded: false,
   smartphoneCatalogFailed: false,
+  smartphoneDetailRequest: null,
   tvCatalogFailed: false,
   networkingLoading: false,
   networkingLoaded: false,
@@ -1394,23 +1397,24 @@ const deviceSlice = createSlice({
       });
     // single smartphone fetch handlers
     builder
-      .addCase(fetchSmartphone.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+      .addCase(fetchSmartphone.pending, (state, action) => {
+        // The model and catalogue can load in parallel on a direct visit.
+        state.smartphoneDetailRequest = action.meta.requestId;
       })
       .addCase(fetchSmartphone.fulfilled, (state, action) => {
+        if (state.smartphoneDetailRequest !== action.meta.requestId) return;
+        state.smartphoneDetailRequest = null;
         // Wrap the single device in a structure that matches what Smartphone.jsx expects
         const device = action.payload;
         state.selectedDevice = {
           smartphones: [device],
           ...device,
         };
-        state.loading = false;
       })
       .addCase(fetchSmartphone.rejected, (state, action) => {
-        state.loading = false;
-        state.error =
-          action.payload || action.error?.message || String(action.error);
+        if (state.smartphoneDetailRequest === action.meta.requestId) {
+          state.smartphoneDetailRequest = null;
+        }
       });
   },
 });

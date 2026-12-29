@@ -2,22 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiActivity, FiArrowRight, FiBattery, FiCalendar, FiCheck, FiChevronLeft, FiChevronRight,
-  FiCpu, FiMonitor, FiSmartphone, FiTv, FiX,
+  FiCpu, FiMonitor, FiX,
 } from "react-icons/fi";
 import { buildCanonicalComparePathFromDevices } from "../../utils/compareRoutes";
 import { formatPrice, formatLaunchDate } from "./homeData";
 import { priceDifference } from "./homeCatalog";
+import ProductImage from "../ui/ProductImage";
 
-export function ProductImage({ item, size = 440, eager = false }) {
-  const [failed, setFailed] = useState("");
-  const source = typeof item.image === "string" ? item.image : "";
-  const small = source.replace("/image/upload/", "/image/upload/e_trim/c_limit,w_" + size + ",h_" + size + ",q_auto,f_auto/");
-  if (!source || failed === source) {
-    return item.type === "tvs" || item.type === "tv" ? <FiTv aria-hidden="true" /> : <FiSmartphone aria-hidden="true" />;
-  }
-  const src = small === failed ? source : small;
-  return <img alt="" loading={eager ? "eager" : "lazy"} decoding="async" src={src} onError={() => setFailed(src)} />;
-}
+export { ProductImage };
 
 export function SectionHeading({ title, link, label = "View all", children }) {
   return (

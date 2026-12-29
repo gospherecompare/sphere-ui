@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { FiArrowRight, FiArrowUp, FiCheckCircle, FiChevronDown, FiMail } from "react-icons/fi";
+import {
+  FiArrowRight,
+  FiArrowUp,
+  FiCheckCircle,
+  FiChevronDown,
+  FiMail,
+} from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { buildApiUrl } from "../../utils/apiUrl";
 import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
@@ -57,14 +63,29 @@ const footerSections = [
 
 function PaperPlane() {
   return (
-    <svg className="mxf-plane" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-      <path d="M-12 113C54 130 86 65 51 69C20 73 48 134 101 86"
-        stroke="#9acbff" strokeWidth="2" strokeLinecap="round" strokeDasharray="5 7" />
+    <svg
+      className="mxf-plane"
+      viewBox="0 0 180 140"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M-12 113C54 130 86 65 51 69C20 73 48 134 101 86"
+        stroke="#9acbff"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="5 7"
+      />
       <path d="M60 53 163 20 128 105 106 83 89 97 90 70Z" fill="#87bcff" />
       <path d="M60 53 163 20 90 70Z" fill="white" />
       <path d="M89 97 99 76 163 20 90 70Z" fill="#417ce9" />
       <path d="M99 76 163 20 128 105Z" fill="#deefff" />
-      <path d="M41 27v12m-6-6h12m103 74v8m-4-4h8" stroke="#9acbff" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M41 27v12m-6-6h12m103 74v8m-4-4h8"
+        stroke="#9acbff"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -110,7 +131,10 @@ function Newsletter() {
         <h2 id="mxf-title">Get the latest from MobilesX</h2>
         <p>New launches, price drops and tech news in your inbox.</p>
       </div>
-      <form onSubmit={handleNewsletterSubmit} aria-label="Subscribe to MobilesX updates">
+      <form
+        onSubmit={handleNewsletterSubmit}
+        aria-label="Subscribe to MobilesX updates"
+      >
         <div className="mxf-field">
           <FiMail aria-hidden="true" />
           <input
@@ -129,11 +153,15 @@ function Newsletter() {
             }}
           />
           <button type="submit" disabled={submitting}>
-            {submitting ? "Subscribing…" : "Subscribe"} <FiArrowRight aria-hidden="true" />
+            {submitting ? "Subscribing…" : "Subscribe"}{" "}
+            <FiArrowRight aria-hidden="true" />
           </button>
         </div>
         {message && (
-          <p className="mxf-feedback" role={messageIsError ? "alert" : "status"}>
+          <p
+            className="mxf-feedback"
+            role={messageIsError ? "alert" : "status"}
+          >
             {!messageIsError && <FiCheckCircle aria-hidden="true" />}
             {message}
           </p>
@@ -165,7 +193,9 @@ function FooterNavigation() {
             <ul id={"mxf-" + id} className={isOpen ? "is-open" : ""}>
               {links.map(([label, href]) => (
                 <li key={href}>
-                  <Link to={href} onClick={() => setOpenSection(null)}>{label}</Link>
+                  <Link to={href} onClick={() => setOpenSection(null)}>
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -177,7 +207,9 @@ function FooterNavigation() {
 }
 
 function backToTop() {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
   const home = Array.from(document.querySelectorAll(".mx-nav-logo")).find(
     (link) => link.getClientRects().length > 0,
   );
@@ -195,7 +227,10 @@ export default function Footer() {
             <Link to="/" aria-label="MobilesX home">
               <MobilesXLogo />
             </Link>
-            <p>Compare specs, check prices and find your next phone or smart TV in India.</p>
+            <p>
+              Compare specs, check prices and find your next phone or smart TV
+              in India.
+            </p>
             <button type="button" onClick={backToTop}>
               <FiArrowUp aria-hidden="true" /> Back to top
             </button>
@@ -204,7 +239,10 @@ export default function Footer() {
         </div>
         <div className="mxf-base">
           <p>© {new Date().getFullYear()} MobilesX. All rights reserved.</p>
-          <p>Prices and specifications may change. <Link to="/contact">Report an error</Link></p>
+          <p>
+            Prices and specifications may change.{" "}
+            <Link to="/contact">Report an error</Link>
+          </p>
         </div>
       </div>
     </footer>

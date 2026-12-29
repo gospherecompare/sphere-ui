@@ -12,6 +12,7 @@ const readRootPixelValue = (propertyName, fallback = 0) => {
 
 const DetailPageNavigator = ({
   sections = [],
+  children,
   activeId = "",
   onNavigate,
   className = "",
@@ -256,6 +257,7 @@ const DetailPageNavigator = ({
                     else buttonRefs.current.delete(section.id);
                   }}
                   type="button"
+                  data-section={section.id}
                   onClick={() => navigate(section.id)}
                   aria-current={isActive ? "location" : undefined}
                   className={`inline-flex min-h-9 shrink-0 snap-center items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors sm:min-h-10 sm:gap-2 sm:px-4 sm:text-[13px] ${
@@ -275,6 +277,7 @@ const DetailPageNavigator = ({
               );
             })}
           </nav>
+          {children}
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FaArrowRight, FaChevronRight, FaMobileAlt } from "react-icons/fa";
+import { FiActivity, FiArrowRight, FiBattery } from "react-icons/fi";
 import { buildApiUrl } from "../../utils/apiUrl";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
 import { createSmartphoneDetailPath } from "../../utils/slugGenerator";
@@ -9,86 +9,54 @@ import {
   TRENDING_PHONES_ENDPOINT,
   MOST_SEARCHED_PHONES_ENDPOINT,
 } from "../../utils/smartphoneDiscovery";
-import MobilesXSpecScore from "./MobileXSpecScore";
+import { getBatteryMah, getRefreshRateHz } from "../../utils/smartphonePopularFeatures";
+import ProductImage from "./ProductImage";
+import { formatPrice, toNumber } from "../Home/homeData";
+import PhoneCarousel from "./PhoneCarousel";
+import PhoneSectionHeading from "./PhoneSectionHeading";
 
-const priceFormat = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
-
-function PhoneCard({ phone, related }) {
-  const price = Number(String(phone.price ?? "").replace(/[^\d.]/g, ""));
+function PhoneCard({ phone, source }) {
+  const score = Number.isFinite(phone.score) ? Math.round(phone.score) : null;
+  const capacity = getBatteryMah(source);
+  const refresh = getRefreshRateHz(source);
   return (
-    <Link
-      to={createSmartphoneDetailPath(phone.name)}
-      aria-label={`View ${phone.name} price and specifications`}
-      className={`group grid shrink-0 snap-start items-center gap-3 border bg-white p-3 transition-colors hover:border-blue-300 ${
-        related
-          ? "w-[250px] grid-cols-[76px_minmax(0,1fr)] rounded-2xl border-slate-100 shadow-xs"
-          : "w-[230px] grid-cols-[72px_minmax(0,1fr)] rounded-md border-slate-200"
-      }`}
-    >
-      <div className={`grid h-[104px] place-items-center p-1.5 ${related ? "rounded-xl bg-slate-50" : ""}`}>
-        {phone.image ? (
-          <img
-            src={phone.image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-[92px] w-full object-contain transition-transform group-hover:scale-105"
-          />
-        ) : (
-          <FaMobileAlt aria-hidden="true" className="text-2xl text-slate-300" />
-        )}
-      </div>
-      <div className="min-w-0">
-        {related && (
-          <p className="mb-1 truncate text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400">
-            {phone.brand}
-          </p>
-        )}
-        <p className="line-clamp-2 text-[13px] font-bold leading-5 text-slate-900 group-hover:text-blue-700">
-          {phone.name}
-        </p>
-        {price > 0 && (
-          <p className="mt-1.5 truncate text-sm font-bold text-slate-950">₹ {priceFormat.format(price)}</p>
-        )}
-        <div className="mt-2 flex items-center justify-between gap-1">
-          {phone.score != null ? (
-            <MobilesXSpecScore score={phone.score} dense />
-          ) : (
-            <span className="text-[10px] font-medium text-slate-500">View specifications</span>
-          )}
-          {related && <FaChevronRight aria-hidden="true" className="text-[10px] text-slate-300 group-hover:text-blue-600" />}
-        </div>
-      </div>
+    <Link to={createSmartphoneDetailPath(phone.name)} className="mx-shelf-phone">
+      <span className="mx-shelf-photo">
+        <ProductImage item={phone} size={320} />
+      </span>
+      {score != null && (
+        <span className="mx-shelf-score" role="img" aria-label={`MobilesX score ${score} out of 100`}
+          title={`MobilesX score ${score} out of 100`} style={{ "--score": score + "%" }}>
+          {score}
+        </span>
+      )}
+      <h3>{phone.name}</h3>
+      <strong className="mx-shelf-price">{formatPrice(toNumber(phone.price))}</strong>
+      <span className="mx-shelf-facts">
+        {capacity > 0 && <span><FiBattery aria-hidden="true" />{capacity.toLocaleString("en-IN")} mAh</span>}
+        {refresh > 0 && <span><FiActivity aria-hidden="true" />{refresh} Hz</span>}
+        {!(capacity > 0 || refresh > 0) && <span>View specs <FiArrowRight aria-hidden="true" /></span>}
+      </span>
     </Link>
   );
 }
 
-export function PhoneRow({ items, related = false }) {
+function BrowsingSection({ title, subtitle, to, items, phones, children }) {
+  const headingId = useId();
   return (
-    <div className="mx-phone-row mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
-      {items.map((phone) => (
-        <PhoneCard key={phone.id} phone={phone} related={related} />
-      ))}
-    </div>
-  );
-}
-
-function BrowsingSection({ title, subtitle, to, children }) {
-  return (
-    <section className="border-t border-slate-100 pt-6 first:border-0 first:pt-0">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-            {title} <span className="text-blue-600">smartphones</span>
-          </h2>
-          <p className="mt-2 hidden text-xs text-slate-500 sm:block">{subtitle}</p>
-        </div>
-        <Link to={to} className="hidden items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 sm:inline-flex">
-          {to === "/smartphones" ? "Browse all phones" : "View all"}
-          <FaArrowRight aria-hidden="true" className="text-xs" />
-        </Link>
-      </div>
-      {children}
+    <section className="mx-phone-shelf" aria-labelledby={headingId}>
+      <PhoneSectionHeading id={headingId} title={title} accent="smartphones" subtitle={subtitle}
+        to={to} action={to === "/smartphones" ? "All phones" : "View all"} />
+      {items.length ? (
+        <PhoneCarousel headingId={headingId} items={items}
+          className={items.length <= 2 ? "mx-shelf-track is-short" : "mx-shelf-track"}>
+          {items.map(phone => (
+            <PhoneCard key={phone.id} phone={phone} source={phones.get(phone.id)?.source} />
+          ))}
+        </PhoneCarousel>
+      ) : (
+        <div className="mx-shelf-message" role="status">{children}</div>
+      )}
     </section>
   );
 }
@@ -113,25 +81,15 @@ function RankedPhones({ phones, endpoint, emptyText, initialItems, ...section })
 
   const cards = useMemo(() => resolvePhoneCards(items || [], phones), [items, phones]);
   return (
-    <BrowsingSection {...section}>
-      {cards.length ? (
-        <PhoneRow items={cards} />
-      ) : (
-        <div role="status" className="py-8 text-center text-sm text-slate-500">
-          {failed ? (
-            <button
-              type="button"
-              className="font-semibold text-blue-600"
-              onClick={() => {
-                setFailed(false);
-                setAttempt((value) => value + 1);
-              }}
-            >
-              Couldn’t load phones. Try again
-            </button>
-          ) : items ? emptyText : "Loading smartphones…"}
-        </div>
-      )}
+    <BrowsingSection {...section} items={cards} phones={phones}>
+      {failed ? (
+        <button type="button" onClick={() => {
+          setFailed(false);
+          setAttempt(value => value + 1);
+        }}>
+          Couldn’t load phones. Try again
+        </button>
+      ) : items ? emptyText : "Loading smartphones…"}
     </BrowsingSection>
   );
 }
@@ -140,7 +98,7 @@ export function TrendingPhones(props) {
   return (
     <RankedPhones
       title="Trending"
-      subtitle="Smartphones with the most product views in the last 7 days."
+      subtitle="Most viewed in the last 7 days"
       to="/trending/smartphones"
       {...props}
       endpoint={TRENDING_PHONES_ENDPOINT}
@@ -153,7 +111,7 @@ export function MostSearchedPhones(props) {
   return (
     <RankedPhones
       title="Most searched"
-      subtitle="Smartphones with the most searches in the last 30 days."
+      subtitle="Top searches in the last 30 days"
       to="/smartphones"
       {...props}
       endpoint={MOST_SEARCHED_PHONES_ENDPOINT}
@@ -165,12 +123,8 @@ export function MostSearchedPhones(props) {
 export function RecentlyViewedPhones({ recentlyViewed, phones }) {
   const recent = useMemo(() => resolvePhoneCards(recentlyViewed, phones), [recentlyViewed, phones]);
   return (
-    <BrowsingSection title="Recently viewed" subtitle="Pick up where you left off." to="/smartphones">
-      {recent.length ? (
-        <PhoneRow items={recent} />
-      ) : (
-        <p className="py-8 text-center text-sm text-slate-500">Your recently viewed phones will appear here.</p>
-      )}
+    <BrowsingSection title="Recently viewed" items={recent} phones={phones} to="/smartphones">
+      Your recently viewed phones will appear here.
     </BrowsingSection>
   );
 }

@@ -1,0 +1,143 @@
+html:has(.mx-phone-options[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+button:is(.mx-device-jump, .mx-related-selector) {
+  flex: none;
+  cursor: pointer;
+}
+button:is(.mx-device-jump, .mx-related-selector)[aria-expanded="true"] {
+  background: #edf4ff;
+  border-color: #a9c6ff;
+}
+button:is(.mx-device-jump, .mx-related-selector)[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.mx-phone-options {
+  position: fixed;
+  inset: var(--top, 12px) auto var(--bottom, auto) var(--left, 12px);
+  margin: 0;
+  padding: 0;
+  width: 312px;
+  max-width: calc(100vw - 24px);
+  max-height: min(570px, var(--space, 90dvh));
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d2dff2;
+  border-radius: 16px;
+  color: #0b1936;
+  font: 500 14px/1.35 "Space Grotesk", system-ui, sans-serif;
+  text-align: left;
+  white-space: normal;
+}
+.mx-phone-options.is-jump { width: 486px; }
+.mx-phone-options[open] { display: flex; flex-direction: column; }
+.mx-phone-options::backdrop { background: rgb(11 25 54 / 12%); }
+.mx-options-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 8px 18px;
+  gap: 8px;
+  border-bottom: 1px solid #e2e9f5;
+}
+.mx-options-head strong {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.mx-phone-options button {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  cursor: pointer;
+  color: inherit;
+  line-height: inherit;
+  text-align: left;
+  gap: 10px;
+}
+.mx-options-head button {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: #f3f6fb;
+}
+.mx-options-body {
+  display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ccdaef transparent;
+  padding: 8px;
+}
+.is-jump .mx-options-body { grid-template-columns: 43% 57%; }
+.mx-options-body [role="group"] { min-width: 0; }
+.mx-options-body [role="group"] + [role="group"] {
+  border-left: 1px solid #e2e9f5;
+  padding-left: 8px;
+}
+.is-jump .mx-options-body [role="group"]:first-child { padding-right: 8px; }
+.mx-options-label {
+  padding: 9px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #536583;
+}
+.mx-options-grid { display: grid; gap: 2px; }
+.mx-options-grid button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 7px 10px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mx-phone-options button svg { flex: none; font-size: 17px; color: #536583; }
+.mx-options-grid button span { flex: 1; }
+.mx-options-grid small {
+  display: block;
+  margin-top: 1px;
+  color: #536583;
+  font-weight: 500;
+  font-size: 12px;
+}
+.mx-phone-options button:hover { background: #f4f7fc; }
+.mx-phone-options button:focus-visible { outline: 2px solid #1555ee; outline-offset: -2px; }
+.mx-options-grid button:is([aria-current], [aria-pressed="true"]) {
+  color: #114fdc;
+  background: #edf4ff;
+}
+.mx-options-grid button:is([aria-current], [aria-pressed="true"]) svg { color: inherit; }
+
+@media (max-width: 640px), (max-height: 420px) {
+  .mx-phone-options, .mx-phone-options.is-jump {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 640px;
+    max-height: min(88dvh, 740px);
+    margin: 0 auto;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 20px 20px 0 0;
+    border: 0;
+  }
+  .mx-phone-options::backdrop { background: rgb(11 25 54 / 42%); }
+  .mx-options-head button { width: 42px; height: 42px; }
+  .mx-options-body, .is-jump .mx-options-body { grid-template-columns: minmax(0, 1fr); padding: 10px 12px 16px; }
+  .is-jump .mx-options-body [role="group"]:first-child { padding-right: 0; }
+  .mx-options-body [role="group"] + [role="group"] {
+    margin-top: 10px;
+    padding: 4px 0 0;
+    border: none;
+    border-top: 1px solid #e2e9f5;
+  }
+  .mx-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .mx-options-grid button { min-height: 46px; gap: 7px; padding: 8px; background: #f7f9fd; }
+  .mx-options-label { padding: 6px 4px 10px; }
+}
+@media (max-width: 370px) {
+  .mx-options-grid button { font-size: 13px; gap: 5px; }
+  .mx-options-grid button > svg:first-child { display: none; }
+}
