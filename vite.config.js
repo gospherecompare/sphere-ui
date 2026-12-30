@@ -3310,6 +3310,10 @@ const buildClientShell = (html) => markHelmetTags(
 const processRouteHtml = (html, routePath, preloadedApiPayload, guides, directory) => {
   const normalizedRoute = normalizePath(routePath || "/");
   let nextHtml = applySeoToHtml(html, normalizedRoute);
+  if (normalizedRoute === "/") {
+    nextHtml = nextHtml.replace("</head>",
+      '<link rel="preload" as="image" href="/home/pixel-10.png" fetchpriority="high" /></head>');
+  }
   nextHtml = applyNewsArticleSeoToHtml(
     nextHtml,
     normalizedRoute,

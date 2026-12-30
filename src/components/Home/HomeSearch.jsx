@@ -128,8 +128,8 @@ export function HandsetArt() {
       <div className="mxh-orbit" />
       <div className="mxh-handsets">
         <div className="mxh-galaxy"><img src="/home/galaxy-s26-ultra.webp" alt="" /></div>
-        <div className="mxh-pixel"><img src="/home/pixel-10.png" alt="" /></div>
-        <div className="mxh-apple"><img src="/home/iphone-17-pro-max.webp" alt="" fetchpriority="high" /></div>
+        <div className="mxh-pixel"><img src="/home/pixel-10.png" alt="" fetchpriority="high" /></div>
+        <div className="mxh-apple"><img src="/home/iphone-17-pro-max.webp" alt="" /></div>
       </div>
     </div>
   );

@@ -402,10 +402,10 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
           <RouteBuyingGuide />
+          {/* Render the footer only when there is route content above it. */}
+          <Footer />
         </React.Suspense>
 
-        {/* BannerSlot disabled (incomplete). */}
-        <Footer />
         <MobileBottomNavigation />
         <AiChat />
         {/* BannerSlot disabled (incomplete). */}

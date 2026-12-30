@@ -13,6 +13,7 @@ import {
 } from "../../utils/smartphoneListingRoutes";
 import { usePublicNewsFeed, createNewsStoryPath } from "../../hooks/usePublicNews";
 import { hasStoryPhoto } from "../News/hasStoryPhoto";
+import { displayImage } from "../../utils/displayImage";
 import { formatPrice } from "./homeData";
 import { phoneBudgets, phonesInBudget, useHomeCatalog } from "./homeCatalog";
 import HomeSearch from "./HomeSearch";
@@ -84,16 +85,18 @@ function DiscoveryLinks({ brands }) {
   );
 }
 
-function StoryArtwork({ story }) {
+function StoryArtwork({ story, featured }) {
   const [failed, setFailed] = useState("");
   const photo = hasStoryPhoto(story) && failed !== story.image;
+  const thumbnail = photo && displayImage(story.image, featured ? 1080 : 320);
+  const src = failed === thumbnail ? story.image : thumbnail;
   const topic = story.category + " " + story.title;
   const illustration = /\besim\b|\bwi-fi\b|\bnetwork\b/i.test(topic) ? "network"
     : /phone|mobile/i.test(topic) ? "phone" : "tech";
   return (
     <div className="mxh-story-art" aria-hidden="true">
       {photo ? (
-        <img src={story.image} alt="" loading="lazy" onError={() => setFailed(story.image)} />
+        <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(src)} />
       ) : (
         <div className={"mxh-story-symbol " + illustration}>
           {illustration === "phone" ? <FiSmartphone /> : illustration === "network" ? <FiWifi /> : <FiCpu />}
@@ -106,7 +109,7 @@ function StoryArtwork({ story }) {
 function StoryLink({ story, featured = false }) {
   return (
     <Link className={featured ? "mxh-lead" : "mxh-story"} to={createNewsStoryPath(story.slug)}>
-      <StoryArtwork story={story} />
+      <StoryArtwork story={story} featured={featured} />
       <div className="mxh-story-copy">
         <div className="mxh-story-meta">
           <span>{story.label}</span>

@@ -1,4 +1,5 @@
 import { catalogImageUrl, catalogPhoto } from "../src/utils/catalogFacts.js";
+import { displayImage, phoneHeroSize } from "../src/utils/displayImage.js";
 import { comparisonKey, toCanonicalPageUrl, tvSizeVariant } from "../src/utils/publicUrl.js";
 import { createBreadcrumbSchema, createProductSchema, createWebPageSchema } from "../src/utils/schemaGenerators.js";
 
@@ -174,6 +175,9 @@ export function deviceSchemas(device, seo) {
 
 export function renderProductDetails(device, escape) {
   const { name, brand, price, image, specs, prices } = device;
+  // Match the gallery's first request so the browser can reuse the preview.
+  const hero = device.category === "/smartphones" ? displayImage(image, phoneHeroSize, true) : image;
+  const candidate = hero !== image ? ` srcset="${escape(hero)} 1x"` : "";
   const rows = (brand ? [["Brand", brand], ...specs] : specs).map(([key, value]) =>
     `<div><dt>${escape(key)}</dt><dd>${escape(value)}</dd></div>`,
   ).join("");
@@ -181,7 +185,7 @@ export function renderProductDetails(device, escape) {
     `<li>${escape(option)} <strong>${money.format(amount)}</strong></li>`,
   ))];
   return `<div class="mx-preview-overview${image ? "" : " is-text"}">
-    ${image ? `<div class="mx-preview-image"><img src="${escape(image)}" alt="${escape(name)}" width="300" height="300" fetchpriority="high"></div>` : ""}
+    ${image ? `<div class="mx-preview-image"><img src="${escape(image)}"${candidate} alt="${escape(name)}" width="300" height="300" fetchpriority="high"></div>` : ""}
     <header>
       <h1>${escape(name)}</h1>
       ${price ? `<p>${options.length > 1 ? "<small>From</small> " : ""}${money.format(price)}</p>` : ""}

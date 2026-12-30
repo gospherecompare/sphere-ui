@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
 import { FiMaximize2 } from "react-icons/fi";
+import { displayImage, phoneHeroSize } from "../../utils/displayImage";
 
 function PhotoArrows({ onPrevious, onNext }) {
   return (
@@ -27,8 +28,7 @@ function PhotoArrows({ onPrevious, onNext }) {
 
 // Cloudinary originals can contain wide transparent margins around the phone.
 function PhoneImage({ source, alt = "", size, ...props }) {
-  const url = source?.replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,
-    "$1e_trim/c_limit,w_" + size + ",h_" + size + ",q_auto,f_auto/");
+  const url = displayImage(source, size, true);
   if (!source) return <span className="mx-device-missing">Photo unavailable</span>;
   return (
     <img {...props} src={url} alt={alt} decoding="async"
@@ -152,7 +152,7 @@ export default function SmartphonePhotos({ images, name, isAiPhone, expanded, on
         <button type="button" disabled={!images.length} className="mx-device-enlarge"
           aria-haspopup="dialog" aria-label={`View all photos of ${name}`} onClick={() => onExpand(true)}>
           <PhoneImage key={images[index]} source={images[index]} alt={name + " product image " + (index + 1)}
-            size={800} width="800" height="800" loading="eager" fetchpriority="high" />
+            size={phoneHeroSize} width={phoneHeroSize} height={phoneHeroSize} loading="eager" fetchpriority="high" />
           {images.length > 0 && (
             <span><FiMaximize2 aria-hidden="true" />{index + 1} / {images.length}</span>
           )}
