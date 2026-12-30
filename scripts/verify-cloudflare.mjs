@@ -8,7 +8,7 @@ const local = new URL(base).hostname === "127.0.0.1";
 const preview = new URL(base).hostname.endsWith(".workers.dev");
 const sitemaps = readSitemaps("dist", production);
 const urls = sitemaps.flatMap(map => map.urls);
-const scripts = readdirSync("dist/assets").filter(name => /\.(js|css)$/.test(name));
+const localFiles = readdirSync("dist/assets").filter(name => /\.(js|css)$/.test(name));
 const redirects = readFileSync("dist/_redirects", "utf8").trim().split(/\r?\n/)
   .map(line => line.split(" ")).filter(([path]) => !path.includes(":"));
 
@@ -41,6 +41,21 @@ for (const url of urls) {
     if (local && path !== "/") await checkRedirect(path + "/", path);
   });
 }
+// Vite chunk hashes can differ between local Windows and Cloudflare's Linux build.
+// Start with the release's actual entry points and hashed lazy imports.
+async function releaseAssets() {
+  const { body } = await get("/", 200, /text\/html/);
+  const imports = text => [...text.matchAll(/["'`](?:\.\/|\/?assets\/)([\w.-]+\.(?:js|css))["'`]/g)]
+    .map(match => match[1]);
+  const names = new Set(imports(body));
+  for (const name of [...names].filter(name => name.endsWith(".js"))) {
+    const entry = await get("/assets/" + name, 200, /javascript/);
+    for (const file of imports(entry.body)) names.add(file);
+  }
+  assert.equal(names.size, localFiles.length, "Check the release's asset graph against the local build");
+  return [...names];
+}
+const scripts = local ? localFiles : await releaseAssets();
 for (const name of scripts) {
   tasks.push(async () => {
     const { body, headers } = await get("/assets/" + name, 200, name.endsWith(".js") ? /javascript/ : /text\/css/);

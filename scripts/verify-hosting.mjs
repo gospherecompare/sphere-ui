@@ -5,11 +5,18 @@ import { init, parse } from "es-module-lexer";
 const root = new URL("../dist/", import.meta.url);
 const file = path => new URL(path.replace(/^\//, ""), root);
 const text = path => readFileSync(file(path), "utf8");
-const config = JSON.parse(text("../amplify.jsonc").replace(/,\s*}/g, "}"));
-assert.equal(config.deploy.output_directory, "dist");
-assert(!config.spa_fallback && !config.routes["/*"], "Missing pages must return 404");
+const config = JSON.parse(text("../wrangler.jsonc"));
+assert.equal(config.assets.directory, "./dist");
+assert.equal(config.assets.html_handling, "drop-trailing-slash");
+assert.equal(config.assets.not_found_handling, "404-page");
+assert(existsSync(file("404.html")), "Missing custom 404 page");
+const redirects = new Set(text("_redirects").trim().split(/\r?\n/).map(line => {
+  const [source, target, status] = line.split(" ");
+  assert(!source.includes("*") && target.startsWith("/") && !target.startsWith("//") && status === "301", line);
+  return source;
+}));
 for (const path of ["/.docker/config.json", "/config.yml", "/test/wp-includes/wlwmanifest.xml", "/.vite/manifest.json"]) {
-  assert(!existsSync(file(path)) && !config.routes[path], "Review Cloudflare rule before serving " + path);
+  assert(!existsSync(file(path)) && !redirects.has(path), "Review Cloudflare rule before serving " + path);
 }
 
 const icon = readFileSync(file("/favicon.ico"));
@@ -23,7 +30,7 @@ for (let i = 0; i < icon.readUInt16LE(4); i++) {
   assert.equal(icon.toString("ascii", start + 1, start + 4), "PNG");
 }
 for (const path of ["/favicon.ico", "/images/favicon.ico", "/encrypted-image-worker.js", "/firebase-messaging-sw.js"]) {
-  assert(!config.routes[path], "Static file masked by routing " + path);
+  assert(!redirects.has(path), "Static file masked by routing " + path);
   assert.deepEqual(readFileSync(file(path)), readFileSync(file("../public" + path)), path);
 }
 assert(text("/encrypted-image-worker.js").includes("registration.unregister()"));
