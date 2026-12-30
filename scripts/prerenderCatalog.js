@@ -1,4 +1,4 @@
-import { catalogPhoto } from "../src/utils/catalogFacts.js";
+import { catalogImageUrl, catalogPhoto } from "../src/utils/catalogFacts.js";
 import { comparisonKey, toCanonicalPageUrl, tvSizeVariant } from "../src/utils/publicUrl.js";
 import { createBreadcrumbSchema, createProductSchema, createWebPageSchema } from "../src/utils/schemaGenerators.js";
 
@@ -16,7 +16,10 @@ const lowest = (prices) => prices.map(Number)
 const safeImage = (image) => {
   const src = typeof image === "string" ? image : image?.url;
   if (!src || !/^https:\/\//i.test(src)) return "";
-  try { return new URL(src).href; } catch { return ""; }
+  try {
+    const resolved = catalogImageUrl(src);
+    return resolved === src ? new URL(src).href : toCanonicalPageUrl(resolved);
+  } catch { return ""; }
 };
 
 function measurement(value, unit) {

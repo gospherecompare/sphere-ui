@@ -1,4 +1,4 @@
-import { catalogImages, catalogPhotoSize } from "../../utils/catalogFacts";
+import { catalogImages, catalogImageUrl, catalogPhotoSize } from "../../utils/catalogFacts";
 // src/components/TVDetailCard.jsx
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
@@ -898,12 +898,13 @@ const TVDetailCard = () => {
   const variantImages = Array.isArray(currentVariant?.images)
     ? currentVariant.images.filter(Boolean)
     : [];
-  const galleryImages =
+  const galleryImages = (
     variantImages.length > 0
       ? variantImages
       : Array.isArray(applianceData?.images)
         ? applianceData.images
-        : [];
+        : []
+  ).map(catalogImageUrl);
   const goToPreviousImage = () => {
     if (!galleryImages.length) return;
     setActiveImage((current) =>

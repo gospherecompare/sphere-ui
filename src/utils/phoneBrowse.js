@@ -5,6 +5,20 @@ import {
 } from "./smartphoneListingRoutes";
 
 const counts = import.meta.env.MX_PHONE_COUNTS || {};
+const tvBrands = import.meta.env.MX_TV_BRANDS || [];
+
+// Brand suggestions come from the shared device directory. Only link to a
+// phone landing page when it has inventory. TV filters need the catalog case.
+export function brandSearchTarget(name, preferred = "", directory = counts, televisions = tvBrands) {
+  const label = String(name || "").trim();
+  if (!label) return null;
+  const path = buildSmartphoneBrandPath(/^google pixel$/i.test(label) ? "Google" : label);
+  const tv = televisions.find(brand => brand.toLowerCase() === label.toLowerCase());
+  if (tv && (!directory[path] || preferred === "tvs")) {
+    return { category: "tvs", path: "/tvs?" + new URLSearchParams({ brand: tv }) };
+  }
+  return directory[path] ? { category: "smartphones", path } : null;
+}
 
 export function priceBucketLabel(filter, directory = counts) {
   const count = directory[buildSmartphoneFilterPath(filter)];

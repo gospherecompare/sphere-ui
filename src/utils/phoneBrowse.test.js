@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phoneBrands, phoneBrowsePath, phoneShortcuts, priceBucketLabel } from "./phoneBrowse";
+import { brandSearchTarget, phoneBrands, phoneBrowsePath, phoneShortcuts, priceBucketLabel } from "./phoneBrowse";
 
 const counts = {
   "/smartphones/brand/vivo": 20,
@@ -20,6 +20,14 @@ describe("smartphone browsing", () => {
     expect(priceBucketLabel("under-10000", prices)).toBe("1 phone");
     expect(priceBucketLabel("under-20000", prices)).toBe("");
   });
+  it("routes search suggestions by published inventory and respects an explicit TV search", () => {
+    const tvs = ["Haier", "Vivo"];
+    expect(brandSearchTarget("HAIER", "", counts, tvs)).toEqual({ category: "tvs", path: "/tvs?brand=Haier" });
+    expect(brandSearchTarget("Vivo", "", counts, tvs).path).toBe("/smartphones/brand/vivo");
+    expect(brandSearchTarget("vivo", "tvs", counts, tvs).path).toBe("/tvs?brand=Vivo");
+    expect(brandSearchTarget("Unknown", "", counts, tvs)).toBeNull();
+  });
+
   it("ranks only phone brands, combining duplicate names before limiting", () => {
     const brands = ["HP", "Oppo", "Vivo", "VIVO", "Haier"].map(name => ({ name }));
     expect(phoneBrands(brands, 2, counts).map(b => b.path)).toEqual([

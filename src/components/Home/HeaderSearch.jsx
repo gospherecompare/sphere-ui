@@ -75,7 +75,9 @@ export default function HeaderSearch({
                       onClick={() => select(item)}>
                       <Thumbnail item={item} />
                       <span className="mx-nav-result-text"><b>{name}</b>
-                        <small>{item.type === "brand" ? "Browse phones" : info || item.product_type || item.type}</small>
+                        <small>{item.type === "brand"
+                          ? (item.category === "tvs" ? "Browse TVs" : "Browse phones")
+                          : info || item.product_type || item.type}</small>
                       </span>
                       <strong>{price(item)}</strong><FiArrowUpRight />
                     </button>

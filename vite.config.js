@@ -45,6 +45,7 @@ import {
   parseLaptopListingPath,
 } from "./src/utils/laptopListingRoutes.js";
 import { siteComparisonPath, toCanonicalPageUrl } from "./src/utils/publicUrl.js";
+import { mobileXContactChannels } from "./src/utils/mobileXContactChannels.js";
 import {
   buildCompareHeading,
   buildCompareSeoTitle,
@@ -117,8 +118,10 @@ const KNOWN_DISCOVERED_COMPARE_ROUTES = [
   "/compare/vivo-y31-5g-and-vivo-s2-fe-and-vivo-v50-comparison",
   // Previously crawled matches that have rotated out of the ranked feed.
   // planComparisonRoutes still requires every model to be published.
+  "/compare/iqoo-15-and-realme-gt-7-and-vivo-y31-pro-5g-comparison",
   "/compare/iqoo-15-and-vivo-y31-pro-5g-and-oppo-find-x9-comparison",
   "/compare/oneplus-13-and-realme-gt-7-and-vivo-y31-pro-5g-comparison",
+  "/compare/oneplus-15r-and-oneplus-13-and-iqoo-15-comparison",
   "/compare/oneplus-15r-and-realme-narzo-90x-and-iqoo-15-comparison",
   "/compare/oneplus-n6x-and-vivo-x300-ultra-comparison",
   "/compare/pixel-10-and-oneplus-15-and-vivo-t4-pro-5g-comparison",
@@ -2386,7 +2389,7 @@ const buildStructuredDataForRoute = (routePath, preloadedApiPayload) => {
         name: seo.title,
         description: seo.description,
         url: canonicalUrl,
-        contactEmail: "gospherecompare@gmail.com",
+        contactPoints: mobileXContactChannels,
       }),
     ];
   }
@@ -3438,6 +3441,10 @@ export default defineConfig(async ({ command }) => {
       "import.meta.env.MX_COMPARE_PATHS": JSON.stringify(
         prerenderRoutes.filter((route) => route.startsWith("/compare/") && shouldIncludeInSitemap(route)).join(","),
       ),
+      "import.meta.env.MX_TV_BRANDS": JSON.stringify([...new Set(
+        [...products.values()].filter(item => item.category === "/tvs" && item.brand)
+          .map(item => item.brand),
+      )]),
       "import.meta.env.MX_PHONE_COUNTS": JSON.stringify(Object.fromEntries(
         [...catalogLinks].filter(([route]) => route.startsWith("/smartphones") || route === "/trending/smartphones")
           .flatMap(([route, items]) => {

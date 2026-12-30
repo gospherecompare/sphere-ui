@@ -150,6 +150,18 @@ const run = async () => {
 
   const compareUrls = urls.filter((url) => /^\/compare\/[^/]+$/.test(new URL(url).pathname));
   assert(compareUrls.length > 0, "Sitemap contains no comparison detail URLs");
+  // These three-phone URLs were crawled after dropping out of the popular
+  // feed. Keep the original order while all three product pages still exist.
+  for (const models of [
+    ["iqoo-15", "realme-gt-7", "vivo-y31-pro-5g"],
+    ["oneplus-15r", "oneplus-13", "iqoo-15"],
+  ]) {
+    const address = SITE_ORIGIN + "/compare/" + models.join("-and-") + "-comparison";
+    const available = models.every(model => urls.includes(
+      SITE_ORIGIN + "/smartphones/" + model + "-price-in-india",
+    ));
+    assert(compareUrls.includes(address) === available, "Historical comparison inventory mismatch " + address);
+  }
   const keys = compareUrls.map((url) => comparisonKey(new URL(url).pathname));
   assert(keys.every(Boolean) && new Set(keys).size === keys.length,
     "Comparison sitemap contains an invalid or repeated set of devices");

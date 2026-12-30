@@ -9,6 +9,7 @@ const modelPhotos = new Map([
 ]);
 
 const photoSizes = {
+  "tcl-c6k": [1600, 1200],
   "lava-virat-v1-5g": [624, 832],
   "sony-k-55xr35m2": [400, 400],
   "sony-k-55xr50": [400, 400],
@@ -17,8 +18,16 @@ const photoSizes = {
 };
 
 export function catalogPhotoSize(url) {
-  const file = String(url || "").match(/\/asset\/products\/([\w-]+)\.jpg$/)?.[1];
+  const file = String(url || "").match(/\/asset\/products\/([\w-]+)\.(?:jpg|png)$/)?.[1];
   return photoSizes[file] ?? [];
+}
+
+// The manufacturer's image host rejected this catalog image during crawling.
+// Match just this file, leaving other models and gallery angles untouched.
+export function catalogImageUrl(src) {
+  return typeof src === "string" &&
+    src.split("?")[0] === "https://aws-obg-image-lb-4.tcl.com/content/dam/brandsite/product/tv/c/c6k/id/1.png"
+    ? "/asset/products/tcl-c6k.png" : src;
 }
 
 export function catalogPhoto(row) {

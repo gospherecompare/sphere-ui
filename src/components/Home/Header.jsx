@@ -4,6 +4,7 @@ import { useDevice } from "../../hooks/useDevice";
 import { buildApiUrl } from "../../utils/apiUrl";
 import { createProductPath } from "../../utils/slugGenerator";
 import { parseSearchIntent } from "../../utils/searchQuery";
+import { brandSearchTarget } from "../../utils/phoneBrowse";
 import {
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
 } from "../../utils/smartphoneListingRoutes";
@@ -863,7 +864,7 @@ export default function Header() {
       }
     } else if (item.type === "brand") {
       navigate(
-        buildBrandListingPath(
+        item.brandPath || buildBrandListingPath(
           item.name,
           item.category || item.product_type || item.productType,
         ),
@@ -1044,7 +1045,8 @@ export default function Header() {
       ).values(),
     );
 
-    return uniqueNames.slice(0, 6).map((name) => {
+    const intent = parseSearchIntent(query);
+    return uniqueNames.map((name) => {
       const apiResult = apiBrands.find(
         (item) =>
           normalizeText(item.name || item.brand_name) === normalizeText(name),
@@ -1052,6 +1054,11 @@ export default function Header() {
       const brandRecord = brands.find(
         (item) => normalizeText(item?.name) === normalizeText(name),
       );
+      const preferred = mapProductTypeToRoute(
+        intent.productType || apiResult?.product_type || apiResult?.category,
+      );
+      const target = brandSearchTarget(name, preferred);
+      if (!target) return null;
       const logo = readFirstText(
         brandRecord?.logo_url,
         brandRecord?.logo,
@@ -1068,10 +1075,12 @@ export default function Header() {
         brand: name,
         brand_name: name,
         type: "brand",
-        product_type: "smartphones",
+        category: target.category,
+        product_type: target.category,
+        brandPath: target.path,
         image: logo || apiResult?.image || null,
       };
-    });
+    }).filter(Boolean).slice(0, 6);
   };
 
   const getContextualSearchTerms = (query, items = searchSuggestions) => {

@@ -1,5 +1,7 @@
 # Product photo sources
 
+The file `tcl-c6k.png` is an unchanged copy of the [TCL C6K catalog image](https://aws-obg-image-lb-4.tcl.com/content/dam/brandsite/product/tv/c/c6k/id/1.png?t=1737537511774&w=800). It replaces that exact gallery URL because the external host returned a 403 during the site audit.
+
 The five JPEGs in `public/asset/products` fill gaps in catalog photos for the matching models below. Do not substitute a brand mark or a photo of a similar model in Product data.
 
 | File | Source listing |

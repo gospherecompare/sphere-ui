@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { catalogImages, cheapestVariantIndex, matchesTvVariant, panelHz, tvInches } from "./catalogFacts";
+import { catalogImages, catalogImageUrl, catalogPhotoSize, cheapestVariantIndex, matchesTvVariant, panelHz, tvInches } from "./catalogFacts";
 import { describeProduct } from "../../scripts/prerenderCatalog";
 import { matchesTvFeature } from "./tvPopularFeatures";
 
 describe("TV listing eligibility", () => {
+  it("serves the same C6K photo for TV galleries and prerendered product data", () => {
+    const src = "https://aws-obg-image-lb-4.tcl.com/content/dam/brandsite/product/tv/c/c6k/id/1.png?w=800";
+    const image = catalogImageUrl(src);
+    expect(image).toBe("/asset/products/tcl-c6k.png");
+    expect(catalogPhotoSize(image)).toEqual([1600, 1200]);
+    expect(describeProduct({ images_json: [src] }, "/tvs/tcl-c6k").image).toBe("https://mobilesx.in" + image);
+    const other = src.replace("1.png", "2.png");
+    expect(catalogImageUrl(other)).toBe(other);
+  });
+
   it("checks the actual screen, not other numbers in the feed", () => {
     const tv = { specs: { screenSize: "43 inch" }, description: '55 inch, HDMI 120 Hz', price: 15999 };
     expect(matchesTvFeature(tv, "large-screen")).toBe(false);

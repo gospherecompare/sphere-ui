@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { matchRoutes } from "react-router-dom";
 import { readSitemaps, sitemapSection } from "./sitemaps.js";
+import { mobileXContactChannels } from "../src/utils/mobileXContactChannels.js";
 import { readListing, listingSeo } from "../src/utils/smartphoneListingState.js";
 import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH, PHONE_FINDER_SEO } from "../src/utils/phoneFinderSeo.js";
 
@@ -139,6 +140,14 @@ for (const url of urls) {
   const schemas = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)]
     .flatMap(([, json]) => JSON.parse(json));
   const byType = (type) => schemas.filter((entry) => entry["@type"] === type);
+  if (pathname === "/contact") {
+    const [page] = byType("ContactPage");
+    assert.equal(page?.url, url);
+    assert(!("contactPoint" in page), "contactPoint belongs on the organization");
+    assert.equal(page.mainEntity?.["@type"], "Organization");
+    assert.deepEqual(page.mainEntity.contactPoint, mobileXContactChannels.map(({ email, contactType }) =>
+      ({ "@type": "ContactPoint", email, contactType })));
+  }
   const phoneListing = readListing(pathname);
   if (phoneListing) {
     const description = single(/<meta name="description" content="([^"]+)"/gi);
@@ -212,6 +221,9 @@ for (const url of urls) {
       assert.equal(single(/<meta property="og:image" content="([^"]+)"/gi),
         product.image.replaceAll("&", "&amp;"), "Product preview mismatch " + url);
       assert.match(product.image, /^https:\/\//);
+      if (product.image.startsWith(origin + "/asset/products/")) {
+        assert(readFileSync(path.join(dist, new URL(product.image).pathname)).length > 0, "Empty product image " + url);
+      }
       assert(body.includes(product.image.replaceAll("&", "&amp;")), "Image mismatch " + url);
       images++;
     }

@@ -1,4 +1,4 @@
-import { matchesTvVariant, cheapestVariantIndex } from "../../utils/catalogFacts";
+import { matchesTvVariant, cheapestVariantIndex, catalogImageUrl } from "../../utils/catalogFacts";
 // src/components/HomeApplianceList.jsx
 import { trackFeatureClick, trackProductView } from "../../utils/deferredAnalytics";
 import React, { useState, useEffect, useMemo } from "react";
@@ -1456,7 +1456,7 @@ const TVs = () => {
     const variantImages = Array.isArray(variant?.images)
       ? variant.images.filter(Boolean)
       : [];
-    const resolvedImages = variantImages.length ? variantImages : device.images;
+    const resolvedImages = (variantImages.length ? variantImages : device.images || []).map(catalogImageUrl);
 
     return {
       ...device,

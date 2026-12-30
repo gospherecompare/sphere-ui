@@ -43,14 +43,14 @@ const highlights = [
 ];
 
 const Contact = () => {
-  const canonical = `${SITE_ORIGIN}/contact/`;
+  const canonical = `${SITE_ORIGIN}/contact`;
 
   const schema = createContactPageSchema({
     name: "Contact MobilesX",
     description:
       "Contact MobilesX for product data corrections, support, editorial tips, press material, business partnerships and general enquiries.",
     url: canonical,
-    email: CONTACT_EMAIL,
+    contactPoints: mobileXContactChannels,
   });
 
   return (

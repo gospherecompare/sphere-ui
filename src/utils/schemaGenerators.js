@@ -419,31 +419,29 @@ export const createContactPageSchema = ({
         .filter(Boolean)
     : [];
 
-  const schema = {
+  if (!normalizedContactPoints.length) {
+    normalizedContactPoints.push({
+      "@type": "ContactPoint",
+      contactType: "Customer Support",
+      email: contactEmail,
+      ...(contactPhone && { telephone: contactPhone }),
+      ...(contactAddress && { areaServed: contactAddress }),
+    });
+  }
+
+  return {
     "@context": "https://schema.org",
     "@type": "ContactPage",
     name: name || "Contact Us",
     description: description || "Get in touch with MobilesX support team",
     url: toAbsolutePageUrl(url || "/contact"),
-    contactPoint:
-      normalizedContactPoints.length > 0
-        ? normalizedContactPoints
-        : {
-            "@type": "ContactPoint",
-            contactType: "Customer Support",
-            email: contactEmail,
-          },
+    mainEntity: {
+      "@type": "Organization",
+      name: "MobilesX",
+      url: SITE_ORIGIN + "/",
+      contactPoint: normalizedContactPoints,
+    },
   };
-
-  if (contactPhone && !normalizedContactPoints.length) {
-    schema.contactPoint.telephone = contactPhone;
-  }
-
-  if (contactAddress && !normalizedContactPoints.length) {
-    schema.contactPoint.areaServed = contactAddress;
-  }
-
-  return schema;
 };
 
 /**
