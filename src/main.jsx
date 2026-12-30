@@ -12,6 +12,8 @@ import { installFetchActivityTracker } from "./utils/installFetchActivityTracker
 import { createEncryptedFetch } from "./utils/apiResponseEncryption";
 import { API_BASE_URL, DEFAULT_REMOTE_API_BASE_URL } from "./utils/apiUrl";
 import { preferredComparisonPath } from "./utils/compareRoutes";
+import { snapshotProductId } from "./utils/productSnapshot";
+import { prepareInitialPhone } from "./utils/phoneDetailRequest";
 import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH } from "./utils/phoneFinderSeo";
 
 // Apply the optional body font without blocking initial document rendering.
@@ -37,6 +39,8 @@ window.fetch = createEncryptedFetch(
 );
 installApiAliasFetch();
 installFetchActivityTracker();
+// Use the installed transport while the lazy detail component downloads.
+prepareInitialPhone(snapshotProductId(window.location.pathname));
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

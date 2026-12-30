@@ -1,4 +1,5 @@
 import { catalogImages, catalogPhoto } from "../utils/catalogFacts";
+import { requestPhone } from "../utils/phoneDetailRequest";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import {
   CATALOG_API_BASE_URL as API_BASE_URL,
@@ -972,20 +973,7 @@ export const fetchSmartphone = createAsyncThunk(
 
       const numericId = Number(identifier);
       if (!Number.isNaN(numericId) && String(identifier).trim() !== "") {
-        // try fetch by id using public endpoint
-        const res = await fetch(
-          `${API_BASE_URL}/public/product/${encodeURIComponent(identifier)}`,
-          { signal: AbortSignal.timeout(15000) },
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const body = await res.json();
-
-        if (!body || !body.id) {
-          throw new Error("Invalid product data");
-        }
-
-        // Body is already flattened, use it directly
-        return mapSingle(body);
+        return mapSingle(await requestPhone(identifier));
       }
 
       // fallback: throw error

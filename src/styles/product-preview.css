@@ -116,6 +116,17 @@
   }
   .mx-preview-image { grid-row: 1; padding: 10px; border-radius: 12px; }
   .mx-preview-image img, .mx-preview-skeleton > div { height: clamp(130px, 36vw, 180px); }
+  /* Match the live phone gallery while the variant and prices load. */
+  .mx-product-preview[data-product-id] .mx-preview-overview:not(.is-text) {
+    grid-template-columns: 46% minmax(0, 1fr);
+  }
+  .mx-product-preview[data-product-id] .mx-preview-image {
+    min-height: clamp(172px, 46vw, 245px);
+    padding: 10px 7.5% 26px;
+  }
+  .mx-product-preview[data-product-id] .mx-preview-image img {
+    height: calc(clamp(172px, 46vw, 245px) - 36px);
+  }
   .mx-preview-overview section { grid-column: 1 / -1; }
   .mx-product-preview h1 { font-size: clamp(21px, 5.8vw, 26px); }
   .mx-preview-overview header p { font-size: 22px; }
