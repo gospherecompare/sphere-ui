@@ -25,7 +25,7 @@ export default function RouteBuyingGuide({ phoneLinks = false }) {
   const path = pathname.replace(/\/+$/, "");
   const eligible = phoneLinks
     ? /^\/smartphones\/[^/]+-price-in-india$/
-    : /^\/(?:tvs\/[^/]+|compare\/[^/]+|news\/[^/]+|smartphones\/upcoming|networking|trending\/networking)$/;
+    : /^\/(?:tvs\/(?:[^/]+|features\/wifi)|compare\/[^/]+|news\/[^/]+|smartphones\/(?:upcoming|filter\/new)|networking|trending\/(?:networking|tvs))$/;
   if (!eligible.test(path)) return null;
   return <GuideForPath key={path} path={path} />;
 }

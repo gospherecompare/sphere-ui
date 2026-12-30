@@ -354,7 +354,7 @@ const BrandRailSection = ({ brands = [], compact, heading }) => {
         compact={compact}
         id="news-brand-title"
         category="Brand"
-        to="/brands"
+        to="/smartphones"
         action="View all brands"
       >
         Explore smartphones from popular brands.

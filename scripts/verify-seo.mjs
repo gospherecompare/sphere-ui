@@ -240,10 +240,23 @@ for (const url of indexed) {
   }
   if (shared || path === "/") assert(graph.get(url).has(finder), path + " missing Phone Finder link");
 }
-const reachable = new Set([origin + "/"]);
-for (const url of reachable) for (const link of graph.get(url)) reachable.add(link);
-const missing = urls.filter((url) => !reachable.has(url));
+// Count distinct referring pages, excluding self links and repeated anchors.
+const sources = new Map(urls.map(url => [url, new Set()]));
+for (const [page, links] of graph) {
+  for (const link of links) if (link !== page) sources.get(link).add(page);
+}
+const depth = new Map([[origin + "/", 0]]);
+for (const [page, distance] of depth) {
+  for (const link of graph.get(page)) if (!depth.has(link)) depth.set(link, distance + 1);
+}
+const missing = urls.filter((url) => !depth.has(url));
 assert.deepEqual(missing, [], "Unreachable URLs " + missing.join(", "));
+const weak = urls.filter(url => sources.get(url).size < 2);
+const deep = urls.filter(url => depth.get(url) > 3);
+console.log("[links] " + weak.length + " pages with fewer than two referring pages, " +
+  deep.length + " beyond three clicks from home.");
+assert.deepEqual(weak, [], "Add a second relevant referring page for " + weak.join(", "));
+assert.deepEqual(deep, [], "Check navigation depth for " + deep.join(", "));
 for (const url of comparisonUrls) {
   for (const model of url.slice((origin + "/compare/").length, -"-comparison".length).split("-and-")) {
     const product = origin + "/smartphones/" + model + "-price-in-india";

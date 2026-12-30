@@ -1259,6 +1259,7 @@ const fetchNewsRoutesFromApi = async () => {
     );
     publishedNewsRouteMeta.set(routePath, {
       title: String(row?.title || row?.meta_title || "").trim(),
+      category: row.category,
       publishedAt,
       updatedAt,
     });
@@ -2117,6 +2118,7 @@ const mainNavigation = [
 
 function collectionLabel(path) {
   const slug = path.split("/").at(-1);
+  if (path.startsWith("/tvs/features/")) return TV_FEATURE_ROUTE_META[slug]?.name || toReadableTitleFromSlug(slug);
   if (path.startsWith("/smartphones/brand/")) return catalogLinks.get(path)?.[0]?.brand || toReadableTitleFromSlug(slug);
   return SMARTPHONE_FILTER_SEO[slug]?.label || SMARTPHONE_FEATURE_ROUTE_META[slug]?.name
     || TV_FEATURE_ROUTE_META[slug]?.name || toReadableTitleFromSlug(slug);
@@ -2155,6 +2157,10 @@ function renderDiscovery(path, renderedHtml, comparisonDirectory, payload) {
   }));
   const articles = [...publishedNewsRouteMeta].map(([path, meta]) => ({ path, name: meta.title || toReadableTitleFromSlug(getNewsSlugFromPath(path)) }));
   const sections = [];
+  const company = mainNavigation.filter(item => ["/about", "/careers", "/contact", "/privacy-policy", "/terms"].includes(item.path));
+  if (company.some(item => item.path === path)) {
+    sections.push(section("MobilesX", company.filter(item => item.path !== path)));
+  }
   if (path === "/") {
     sections.push(section("Explore MobilesX", mainNavigation),
       section("Trending phones", links("/trending/smartphones").slice(0, 8)),
@@ -3383,11 +3389,6 @@ export default defineConfig(async ({ command }) => {
   const prerenderRoutes = await getPrerenderRoutes(previous);
   const sharedPreloadedApiPayload = await fetchPreloadedApiPayload();
   prepareCatalogLinks(prerenderRoutes, sharedPreloadedApiPayload);
-  const guides = buildCatalogGuides({
-    paths: prerenderRoutes.filter(shouldIncludeInSitemap),
-    products, comparisons: publishedCompareRouteMeta, collections: catalogLinks,
-    brandPath: buildSmartphoneBrandPath, articles: publishedNewsRouteMeta,
-  });
   const comparisonDirectory = prerenderRoutes
     .filter((path) => publishedCompareRouteMeta.has(path) && shouldIncludeInSitemap(path))
     .map((path) => {
@@ -3434,6 +3435,37 @@ export default defineConfig(async ({ command }) => {
     routePayloadCache.set(canonicalPath, mergedPayload);
     return mergedPayload;
   };
+  // The first news feed is capped at 50. Reuse cached detail payloads for
+  // archive headlines without altering sitemap dates or article metadata.
+  const articles = new Map(publishedNewsRouteMeta);
+  const missing = [...articles].filter(([, meta]) => !meta.title);
+  for (let i = 0; i < missing.length; i += 4) {
+    await Promise.all(missing.slice(i, i + 4).map(async ([path]) => {
+      const payload = await getPreloadedPayloadForRoute(path);
+      const seo = getNewsArticleSeo(path, payload);
+      if (seo) articles.set(path, { title: seo.headline, publishedAt: seo.datePublished, category: seo.blog.category });
+    }));
+  }
+  const guides = buildCatalogGuides({
+    paths: prerenderRoutes.filter(shouldIncludeInSitemap),
+    products, comparisons: publishedCompareRouteMeta, collections: catalogLinks,
+    brandPath: buildSmartphoneBrandPath, articles,
+    featureLabel(path) {
+      const label = collectionLabel(path);
+      if (path.startsWith("/smartphones/")) {
+        const slug = path.split("/").at(-1);
+        const feature = SMARTPHONE_FEATURE_ROUTE_META[slug];
+        if (["high-camera", "long-battery", "fast-charging", "high-ram", "fingerprint"].includes(slug)) {
+          return "Phones with " + feature.description;
+        }
+        return label + " phones";
+      }
+      if (label === "Smart TV") return "Smart TVs";
+      if (label === "Google TV") return "Google TVs";
+      if (label === '55"+ Screen') return "TVs 55 inches and larger";
+      return "TVs with " + label;
+    },
+  });
   const processHtml = (html, routePath, payload) =>
     processRouteHtml(html, routePath, payload, guides, comparisonDirectory);
 

@@ -30,7 +30,7 @@ const getBrandPath = (brand) => {
     return `/networking?brand=${encodeURIComponent(brand.slug)}`;
   }
   if (category.includes("laptop") || category.includes("computer")) {
-    return "/brands";
+    return null;
   }
   return buildPublicSmartphoneBrandPath(brand.slug);
 };
@@ -43,7 +43,8 @@ const getCollapsedBrandLimit = () => {
 };
 
 const PopularBrands = () => {
-  const { brands, loading } = useHomeData();
+  const { brands: catalogBrands, loading } = useHomeData();
+  const brands = useMemo(() => catalogBrands.filter(getBrandPath), [catalogBrands]);
   const [showAllBrands, setShowAllBrands] = useState(false);
   const [collapsedLimit, setCollapsedLimit] = useState(getCollapsedBrandLimit);
 
@@ -76,7 +77,7 @@ const PopularBrands = () => {
           titleId="home-v2-brands-title"
           title="Jump directly to the makers you trust"
           copy="Real brands from the Hooks catalogue, arranged as a fast visual index instead of another product-card grid."
-          actionTo="/brands"
+          actionTo="/smartphones"
           actionLabel="Browse every brand"
           artVariant="brands"
           artCaption={`${brands.length} active catalogue brands`}
@@ -135,7 +136,7 @@ const PopularBrands = () => {
                     <FaChevronDown aria-hidden="true" />
                   </button>
 
-                  <Link to="/brands" className="home-v2-brand-index__directory-link">
+                  <Link to="/smartphones" className="home-v2-brand-index__directory-link">
                     Full brand directory <FaArrowRight aria-hidden="true" />
                   </Link>
                 </div>

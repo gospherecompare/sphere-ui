@@ -28,6 +28,19 @@ export default function BuyingGuide({ guide }) {
       </details>
     );
   }
+  if (!points.length) {
+    return (
+      <nav className="mx-guide mx-guide-nav" aria-labelledby="mx-guide-title">
+        <h2 id="mx-guide-title">{heading}</h2>
+        {groups.map(({ heading: title, items }) => (
+          <div className="mx-guide-links" key={title}>
+            {groups.length > 1 && <h3>{title}</h3>}
+            <GuideLinks items={items} />
+          </div>
+        ))}
+      </nav>
+    );
+  }
   return (
     <section className="mx-guide" aria-labelledby="mx-guide-title" data-buying-guide="true">
       <h2 id="mx-guide-title">{heading}</h2>

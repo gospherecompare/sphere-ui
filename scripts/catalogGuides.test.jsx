@@ -2,7 +2,7 @@ import React from "react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { comparisonInsights, productInsights, storageOptions } from "./buyerInsights.js";
-import { assignComparisons, buildCatalogGuides, mentionedPhones } from "./catalogGuides.js";
+import { archiveLinks, assignComparisons, buildCatalogGuides, mentionedPhones, productBrowseLinks } from "./catalogGuides.js";
 import { phoneSpecs } from "./prerenderCatalog.js";
 import { assertPublishedRoutes } from "./sitemaps.js";
 import { guidePlugin } from "./guidePlugin.js";
@@ -15,6 +15,36 @@ function device(name, price, specs = []) {
 }
 
 describe("catalog evidence", () => {
+  it("links filtered copies by path and picks the narrowest matching budget", () => {
+    const phone = { ...device("Alpha", 12500), brand: "Example" };
+    const tv = { phone: false, path: "/tvs/panel" };
+    const collections = new Map([
+      ["/smartphones/filter/under-30000", [{ ...phone }]],
+      ["/smartphones/filter/under-15000", [{ ...phone }]],
+      ["/smartphones/brand/example/feature/5g", [{ ...phone }]],
+      ["/tvs/features/large-screen", [{ ...tv, price: 60000 }]],
+    ]);
+    const browse = productBrowseLinks([phone, tv], collections, () => "Large TVs");
+    expect(browse.get(phone.path).map(item => item.path)).toEqual([
+      "/smartphones/filter/under-15000", "/smartphones/brand/example/feature/5g",
+    ]);
+    expect(browse.get(tv.path)).toEqual([{ path: "/tvs/features/large-screen", name: "Large TVs" }]);
+  });
+
+  it("keeps the oldest and newest stories linked without self links or empty headlines", () => {
+    const articles = [1, 3, 2].map(day => ["/news/" + day, {
+      title: "Story " + day, category: "Phones", publishedAt: "2026-01-0" + day,
+    }]);
+    const archive = archiveLinks([...articles, ["/news/draft", {title: ""}]]);
+    expect(archive.get("/news/1").map(i => i.path)).toEqual(["/news/2"]);
+    expect(archive.get("/news/2").map(i => i.path)).toEqual(["/news/3", "/news/1"]);
+    expect(archive.get("/news/3").map(i => i.path)).toEqual(["/news/2"]);
+    expect(archive.has("/news/draft")).toBe(false);
+    articles[2][1].category = "Messaging";
+    const single = archiveLinks(articles);
+    expect(single.get("/news/1").map(i => i.path)).toContain("/news/2");
+    expect(single.get("/news/3").map(i => i.path)).toContain("/news/2");
+  });
   it("maps alternate phone fields without confusing capacity, power or touch sampling", () => {
     const data = Object.fromEntries(phoneSpecs({
       performance: { processor: "Chip A" },

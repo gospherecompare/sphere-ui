@@ -37,6 +37,38 @@ function relatedComparisons(entry, comparisons) {
 }
 
 const standalone = new Map([
+  ["/smartphones/filter/new", {
+    heading: "More ways to find a phone", points: [],
+    groups: [links("Explore smartphones", [
+      { path: "/smartphones/upcoming", name: "Upcoming phones" },
+      { path: "/trending/smartphones", name: "Trending phones" },
+      { path: "/compare", name: "Compare phones" },
+    ])],
+  }],
+  ["/tvs/latest", {
+    heading: "More TVs to explore", points: [],
+    groups: [links("Browse TVs", [
+      { path: "/trending/tvs", name: "Trending TVs" },
+      { path: "/tvs/features/ultra-hd-4k", name: "4K TVs" },
+      { path: "/tvs/features/oled-qled", name: "OLED and QLED TVs" },
+    ])],
+  }],
+  ["/trending/tvs", {
+    heading: "More TVs to explore", points: [],
+    groups: [links("Browse TVs", [
+      { path: "/tvs/latest", name: "Latest TVs" },
+      { path: "/tvs/features/gaming", name: "Gaming TVs" },
+      { path: "/tvs/features/large-screen", name: "TVs 55 inches and larger" },
+    ])],
+  }],
+  ["/tvs/features/wifi", {
+    heading: "Home networking for streaming", points: [],
+    groups: [links("Explore connectivity", [
+      { path: "/trending/networking", name: "Trending networking devices" },
+      { path: "/tvs/features/wifi-6", name: "Wi-Fi 6 TVs" },
+      { path: "/tvs/features/ethernet", name: "TVs with Ethernet" },
+    ])],
+  }],
   ["/smartphones/upcoming", {
     heading: "Should you wait for a launch?",
     points: [
@@ -93,7 +125,85 @@ export function mentionedPhones(title, devices) {
   });
 }
 
-export function buildCatalogGuides({ paths, products, comparisons, collections, brandPath, articles = new Map() }) {
+// Filtered variants can be copies with a different price. Match the product
+// path, and only suggest destinations where that product actually appears.
+export function productBrowseLinks(devices, collections, label) {
+  const result = new Map(devices.map(item => [item.path, []]));
+  const ranges = new Map();
+  const features = [];
+  for (const [path, matches] of collections) {
+    const range = path.match(/^\/smartphones\/filter\/(under|above)-(\d+)$/);
+    if (range) {
+      for (const item of matches) {
+        const previous = ranges.get(item.path);
+        const limit = range[1] === "above" ? Infinity : Number(range[2]);
+        if (!previous || limit < previous.limit) {
+          ranges.set(item.path, { path, limit,
+            name: "Phones " + range[1] + " ₹" + Number(range[2]).toLocaleString("en-IN") });
+        }
+      }
+    } else if (/^\/smartphones\/brand\/[^/]+\/feature\/5g$/.test(path)) {
+      for (const item of matches) {
+        if (item.brand) result.get(item.path)?.push({ path, name: item.brand + " 5G phones" });
+      }
+    } else if (/^\/(smartphones\/feature|tvs\/features)\//.test(path)) {
+      const name = label(path);
+      if (name) features.push({ path, name, matches });
+    }
+  }
+  // Give niche features (e.g. eARC) space before ubiquitous ones (e.g. USB).
+  // Distribute the links across eligible models so each list stays compact.
+  const counts = new Map();
+  const coreTvFeatures = new Set(["ultra-hd-4k", "dolby-vision", "google-tv", "high-refresh-rate"]);
+  for (const { path, name, matches } of features) {
+    if (!path.startsWith("/tvs/") || !coreTvFeatures.has(path.split("/").at(-1))) continue;
+    for (const item of matches) {
+      result.get(item.path)?.push({ path, name });
+      counts.set(item.path, (counts.get(item.path) || 0) + 1);
+    }
+  }
+  for (const { path, name, matches } of features.sort((a,b) => a.matches.length - b.matches.length || byPath(a,b))) {
+    const eligible = matches.filter(item => result.has(item.path) &&
+      !result.get(item.path).some(entry => entry.path === path))
+      .sort((a,b) => (counts.get(a.path) || 0) - (counts.get(b.path) || 0) || byPath(a,b));
+    const target = Math.max(4, Math.ceil(eligible.length / 6));
+    for (const item of eligible.slice(0, target)) {
+      const count = counts.get(item.path) || 0;
+      if (count >= (item.phone ? 3 : 6)) continue;
+      result.get(item.path).push({ path, name });
+      counts.set(item.path, count + 1);
+    }
+  }
+  for (const [item, range] of ranges) result.get(item)?.unshift(link(range));
+  return result;
+}
+
+// Adjacent articles in the same section keep older coverage discoverable
+// after it drops out of the live news feed.
+export function archiveLinks(articles) {
+  const groups = new Map();
+  const result = new Map();
+  const ordered = [...articles].filter(([, item]) => item.title)
+    .map(([path, item]) => ({path, name: item.title, category: item.category,
+      time: Date.parse(item.publishedAt) || 0}))
+    .sort((a,b) => b.time - a.time || byPath(a,b));
+  for (const article of ordered) {
+    if (!groups.has(article.category)) groups.set(article.category, []);
+    groups.get(article.category).push(article);
+  }
+  for (const [index, article] of ordered.entries()) {
+    const section = groups.get(article.category);
+    const i = section.indexOf(article);
+    const neighbors = new Set([section[i-1], section[i+1]]);
+    // Keep the chronological archive connected across topic boundaries.
+    neighbors.add(ordered[index+1]);
+    neighbors.add(ordered[index-1]);
+    result.set(article.path, [...neighbors].filter(Boolean).map(link));
+  }
+  return result;
+}
+
+export function buildCatalogGuides({ paths, products, comparisons, collections, brandPath, articles = new Map(), featureLabel = () => "" }) {
   const indexed = new Set(paths);
   const devices = [...products.values()].filter((device) => indexed.has(device.path));
   const guides = new Map();
@@ -119,38 +229,26 @@ export function buildCatalogGuides({ paths, products, comparisons, collections, 
   });
   const assigned = assignComparisons(pairs);
   const stories = new Map();
+  const archive = archiveLinks([...articles].filter(([path]) => indexed.has(path)));
   for (const [path, article] of articles) {
     if (!article.title || !indexed.has(path)) continue;
     const phones = mentionedPhones(article.title, devices);
-    if (!phones.length) continue;
     add(path, {
-      heading: "Phones in this story",
+      heading: "Continue reading",
       points: [],
-      groups: [links("Current prices and specifications", phones)],
+      groups: [links("Phones in this story", phones),
+        links("From the news archive", archive.get(path) || [])],
     });
     for (const phone of phones) {
       if (!stories.has(phone.path)) stories.set(phone.path, []);
       stories.get(phone.path).push({ path, name: article.title });
     }
   }
+  const browse = productBrowseLinks(devices, collections, featureLabel);
   for (const item of devices) {
     const categories = [];
     if (item.phone && item.brand) categories.push({ path: brandPath(item.brand), name: item.brand + " phones" });
-    for (const [path, matches] of collections) {
-      if (!matches.includes(item)) continue;
-      const range = path.match(/^\/smartphones\/filter\/(under|above)-(\d+)$/);
-      if (range) {
-        categories.push({ path, name: "Phones " + range[1] + " ₹" + Number(range[2]).toLocaleString("en-IN") });
-        break;
-      }
-    }
-    if (!item.phone) {
-      for (const [slug, label] of [["ultra-hd-4k", "4K TVs"], ["dolby-vision", "Dolby Vision TVs"],
-        ["google-tv", "Google TVs"], ["high-refresh-rate", "High refresh rate TVs"]]) {
-        const path = "/tvs/features/" + slug;
-        if (collections.get(path)?.includes(item)) categories.push({ path, name: label });
-      }
-    }
+    categories.push(...browse.get(item.path));
     const peers = alternatives(item, collections.get(item.category) || devices);
     const content = item.phone ? {
       phoneLinks: true,

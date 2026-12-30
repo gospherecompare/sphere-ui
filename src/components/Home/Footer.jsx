@@ -54,6 +54,7 @@ const footerSections = [
     links: [
       ["Tech news", "/news"],
       ["About us", "/about"],
+      ["Careers", "/careers"],
       ["Contact us", "/contact"],
       ["Privacy policy", "/privacy-policy"],
       ["Terms of use", "/terms"],
