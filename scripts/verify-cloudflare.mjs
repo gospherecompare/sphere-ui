@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { readSitemaps } from "./sitemaps.js";
+import { readSitemaps, sitemapLocations } from "./sitemaps.js";
 
 const production = "https://mobilesx.in";
 const base = new URL(process.argv[2] || "http://127.0.0.1:8787").origin;
@@ -13,9 +13,18 @@ const redirects = readFileSync("dist/_redirects", "utf8").trim().split(/\r?\n/)
   .map(line => line.split(" ")).filter(([path]) => !path.includes(":"));
 
 async function get(path, status, type) {
-  const result = await fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(20000) });
-  const body = await result.text();
-  assert.equal(result.status, status, path + " returned " + result.status + " " + (result.headers.get("location") || ""));
+  let result, body;
+  try {
+    result = await fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(20000) });
+    body = await result.text();
+  } catch (error) {
+    throw new Error("Network request failed for " + base + path, { cause: error });
+  }
+  if (result.status !== status) {
+    const details = ["location", "cf-ray", "cf-cache-status", "cf-mitigated"]
+      .filter(key => result.headers.has(key)).map(key => key + "=" + result.headers.get(key));
+    assert.fail(path + " expected " + status + ", returned " + result.status + " " + details.join(" "));
+  }
   if (type) {
     assert.match(result.headers.get("content-type") || "", type, path);
     assert(body.trim().length > 0, path);
@@ -34,6 +43,8 @@ for (const url of urls) {
   tasks.push(async () => {
     const { body, headers } = await get(path, 200, /text\/html/);
     assert(body.includes('<link rel="canonical" href="' + url + '"'), path + " canonical");
+    assert.match(body, /<h1\b[^>]*>\s*\S/i, path + " missing initial heading");
+    assert.match(body, /<meta name="robots" content="index,\s*follow/i, path + " robots");
     assert(!/immutable/.test(headers.get("cache-control")), path);
     if (preview) assert.match(headers.get("x-robots-tag") || "", /noindex/, path);
     if (base === production) assert.doesNotMatch(headers.get("x-robots-tag") || "", /noindex/, path);
@@ -64,7 +75,8 @@ for (const name of scripts) {
   });
 }
 for (const [from, to] of redirects) {
-  if (local || ["/News", "/tech/phonefinder", "/smartphones/latest"].includes(from)) {
+  if (local || ["/News", "/tech/phonefinder", "/smartphones/latest", "/mobiles/"].includes(from)
+    || /^\/compare\/[^/]+\/$/.test(from)) {
     tasks.push(() => checkRedirect(from, to));
   }
 }
@@ -75,9 +87,17 @@ for (const path of ["/no-such-page-mx-check", "/compare/no-such-comparison-mx", 
   await get(path, 404);
 }
 await get("/compare?models=test-one-and-test-two-comparison", 200, /text\/html/);
-await get("/robots.txt", 200, /text\/plain/);
-for (const file of ["sitemap.xml", "news-sitemap.xml", ...sitemaps.map(map => map.name)]) {
-  await get("/" + file, 200, /xml/);
+const { body: policy } = await get("/robots.txt", 200, /text\/plain/);
+for (const name of ["sitemap.xml", "news-sitemap.xml"]) {
+  assert(policy.includes("Sitemap: " + production + "/" + name), "Missing crawler link to " + name);
+}
+await get("/news-sitemap.xml", 200, /xml/);
+// A stale edge copy can still be valid XML with a 200 response. Compare the
+// actual URL sets, allowing lastmod and feed ordering to differ across builds.
+const index = { name: "sitemap.xml", urls: sitemaps.map(map => production + "/" + map.name) };
+for (const map of [index, ...sitemaps]) {
+  const { body } = await get("/" + map.name, 200, /xml/);
+  assert.deepEqual(new Set(sitemapLocations(body)), new Set(map.urls), map.name + " differs from build");
 }
 for (const file of ["encrypted-image-worker.js", "firebase-messaging-sw.js"]) {
   await get("/" + file, 200, /javascript/);

@@ -12,6 +12,7 @@ import ComparisonDirectory from "./src/components/ui/ComparisonDirectory.jsx";
 import { buildCatalogGuides } from "./scripts/catalogGuides.js";
 import { guidePlugin } from "./scripts/guidePlugin.js";
 import { assertPublishedRoutes } from "./scripts/sitemaps.js";
+import { retainedComparisons } from "./scripts/retainedComparisons.js";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
@@ -1139,6 +1140,7 @@ const fetchCompareRoutesFromApi = async (existingRoutes = []) => {
   const plan = planComparisonRoutes([
     ...existingRoutes.filter((path) => path.startsWith("/compare/")).map(toCanonicalPath),
     ...KNOWN_DISCOVERED_COMPARE_ROUTES,
+    ...retainedComparisons,
     ...feed.keys(),
   ], products);
   feedComparisonAliases = plan.aliases;

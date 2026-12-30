@@ -65,4 +65,14 @@ describe("Worker static redirects", () => {
     expect(() => cloudflareRedirects([["/old", "/missing"]], routes)).toThrow();
     expect(() => cloudflareRedirects([["/news", "/"]], routes)).toThrow();
   });
+  it("resolves reversed comparison orders and old top-level aliases in one hop", () => {
+    const body = cloudflareRedirects(new Map([
+      ["/compare/b-and-a-comparison", "/compare/a-and-b-comparison"],
+      ["/mobiles", "/smartphones"],
+    ]), routes);
+    expect(body).toContain("/compare/b-and-a-comparison/ /compare/a-and-b-comparison 301\n");
+    expect(body).toContain("/mobiles/ /smartphones 301\n");
+    expect(body).not.toContain("/index.html/");
+    expect(body).not.toContain("/smartphones/brand/haier");
+  });
 });

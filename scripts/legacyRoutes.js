@@ -44,6 +44,8 @@ export function legacyRoutes(paths, catalogLinks, feedAliases = new Map()) {
     redirects.set(from, to);
   };
   add(LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH);
+  add("/phone-finder", PHONE_FINDER_PATH);
+  add("/tvs/k-55xr35m2", "/tvs/sony-bravia-3-ii-55-inch-4k-hdr-smart-led-google-tv");
   // Preserve real entry points without rewriting arbitrary missing URLs to a SPA.
   for (const from of ["/search", "/brands", "/mobiles", "/devices/smartphones"]) {
     add(from, "/smartphones");
@@ -116,6 +118,14 @@ export function cloudflareRedirects(aliases, routes) {
     ["/Smartphones/", "/smartphones"], ["/News", "/news"], ["/News/", "/news"],
     ...aliases,
   ]);
+  // Resolve old comparison orders before the generic slash rule. Keep the
+  // bulk /tech/compare copies on the shared rule to conserve static slots.
+  for (const [source, target] of rules) {
+    if (source.endsWith("/") || source.includes(".")) continue;
+    if (source.startsWith("/compare/") || !source.slice(1).includes("/")) {
+      rules.set(source + "/", target);
+    }
+  }
   if (rules.size > 2000) throw new Error("Cloudflare static redirect limit exceeded");
   const lines = [];
   const pages = new Set(routes);

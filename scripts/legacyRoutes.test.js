@@ -11,6 +11,16 @@ const models = ["alpha", "beta", "gamma"].map((name, i) => ({
 const products = new Map(models.map((item) => [item.path, item]));
 
 describe("retaining public comparisons", () => {
+  it("only sends former Finder and TV addresses to their published equivalents", () => {
+    const tv = "/tvs/sony-bravia-3-ii-55-inch-4k-hdr-smart-led-google-tv";
+    const links = legacyRoutes(["/phonefinder", tv], new Map());
+    expect(links.get("/tvs/k-55xr35m2")).toBe(tv);
+    expect(links.get("/phone-finder")).toBe("/phonefinder");
+    const missing = legacyRoutes(["/tvs", "/smartphones"], new Map());
+    expect(missing.has("/tvs/k-55xr35m2")).toBe(false);
+    expect(missing.has("/phone-finder")).toBe(false);
+    expect(missing.has("/smartphones/brand/haier")).toBe(false);
+  });
   it("keeps the indexed order when the feed reverses a pair and ignores invalid rows", () => {
     const original = "/compare/alpha-and-beta-comparison";
     const reversed = "/compare/beta-and-alpha-comparison";

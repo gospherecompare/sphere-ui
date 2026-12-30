@@ -96,6 +96,15 @@ export function writeSitemaps(directory, files, previous = []) {
   }
 }
 
+export function sitemapLocations(xml) {
+  const values = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(([, loc]) =>
+    loc.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
+  if (!values.length || values.length > maxEntries || new Set(values).size !== values.length) {
+    throw new Error("Sitemap contains missing, excessive or duplicate entries");
+  }
+  return values;
+}
+
 // Read our generated files locally. The index is never a source of HTML routes.
 export function readSitemaps(directory, origin, { allowLegacy = false } = {}) {
   const read = (name) => {
@@ -103,23 +112,15 @@ export function readSitemaps(directory, origin, { allowLegacy = false } = {}) {
     if (Buffer.byteLength(xml) > maxBytes) throw new Error("Oversized sitemap: " + name);
     return xml;
   };
-  const locations = (xml) => {
-    const values = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(([, loc]) =>
-      loc.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
-    if (!values.length || values.length > maxEntries || new Set(values).size !== values.length) {
-      throw new Error("Sitemap contains missing, excessive or duplicate entries");
-    }
-    return values;
-  };
   const index = read("sitemap.xml");
-  if (allowLegacy && index.includes("<urlset ")) return [{ urls: locations(index) }];
+  if (allowLegacy && index.includes("<urlset ")) return [{ urls: sitemapLocations(index) }];
   if (!index.includes("<sitemapindex ")) throw new Error("Expected a sitemap index");
-  return locations(index).map((loc) => {
+  return sitemapLocations(index).map((loc) => {
     const name = loc.slice(origin.length + 1);
     const match = childName.exec(name);
     if (!match || loc !== origin + "/" + name) throw new Error("Unexpected child sitemap: " + loc);
     const xml = read(name);
     if (!xml.includes("<urlset ")) throw new Error("Expected a URL set: " + name);
-    return { name, section: match[1], urls: locations(xml), xml };
+    return { name, section: match[1], urls: sitemapLocations(xml), xml };
   });
 }

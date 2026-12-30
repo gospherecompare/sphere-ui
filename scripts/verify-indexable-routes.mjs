@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSitemaps } from "./sitemaps.js";
 import { comparisonAliases, comparisonKey } from "../src/utils/publicUrl.js";
+import { retainedComparisons } from "./retainedComparisons.js";
 
 const SITE_ORIGIN = "https://mobilesx.in";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -163,6 +164,19 @@ const run = async () => {
     assert(compareUrls.includes(address) === available, "Historical comparison inventory mismatch " + address);
   }
   const keys = compareUrls.map((url) => comparisonKey(new URL(url).pathname));
+  const redirects = new Map((await fs.readFile(path.join(distDir, "_redirects"), "utf8"))
+    .trim().split(/\r?\n/).map(line => line.split(" ")));
+  for (const route of retainedComparisons) {
+    const key = comparisonKey(route);
+    assert(key, "Invalid retained comparison " + route);
+    const available = key.split("/").every(slug =>
+      urls.includes(SITE_ORIGIN + "/smartphones/" + slug + "-price-in-india"));
+    const canonical = compareUrls[keys.indexOf(key)];
+    assert(Boolean(canonical) === available, "Check retained comparison inventory " + route);
+    if (canonical && canonical !== SITE_ORIGIN + route) {
+      assert(redirects.get(route) === new URL(canonical).pathname, "Missing direct redirect " + route);
+    }
+  }
   assert(keys.every(Boolean) && new Set(keys).size === keys.length,
     "Comparison sitemap contains an invalid or repeated set of devices");
 
