@@ -10,6 +10,16 @@ the separate `www` permanent redirect. Keep both DNS records proxied.
 The placeholder address cannot serve traffic if the route is detached.
 Leave the API hostname and email records separate.
 
+## Crawler policy
+
+Serve the complete policy from `public/robots.txt`. Keep the zone's HTTP
+robots redirect and www redirect pointed at `https://mobilesx.in/robots.txt`.
+Cloudflare Bot Preference Sync can prepend a second policy and replace the
+redirect status with 200. Check crawler enforcement separately before changing
+sync. The migration snapshot in `scripts/robots-origin-only.txt` records the
+previous directives for review. Run `node scripts/verify-robots.mjs` before
+release and `npm run verify:robots:live` after the zone and app changes.
+
 ## Release checks
 
 1. Run `npm ci` and `npm run build` with the Node version in `.node-version`.
