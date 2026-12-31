@@ -1,12 +1,17 @@
 .mx-directory {
   width: min(1280px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 24px 0 64px;
-  color: #102142;
+  padding: 0 0 64px;
+  color: #0b1936;
+  font-family: var(--font-sans);
 }
+.mx-directory-path > div > div { padding: 0; }
+.mx-directory-path nav { font-size: 13px; min-height: 0; padding: 16px 0 0; }
 .mx-directory-list button { color: #154fdc; }
-.mx-directory header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 6px; }
-.mx-directory h1 { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.18; letter-spacing: -.035em; font-weight: 700; }
+.mx-directory header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 13px 0 22px; }
+.mx-directory header p { margin-top: 6px; color: #516483; font-size: 15px; font-weight: var(--font-weight-medium); line-height: 1.52; }
+.mx-directory header a:hover { background: #1042ce; }
+.mx-directory h1 { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.18; letter-spacing: -.035em; font-weight: var(--font-weight-bold); }
 .mx-directory header a {
   display: inline-flex;
   flex: none;
@@ -17,15 +22,13 @@
   border-radius: 10px;
   padding: 12px 18px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
-.mx-directory .smartphones-matchups-section h2, .mx-directory-tools h2 {
+.mx-directory-tools h2 {
   font-size: clamp(20px, 1.8vw, 24px);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -.025em;
 }
-.mx-directory [data-matchup-card] { min-width: 0; max-width: none; border: 1px solid #dae4f6; background: #fff; }
-.mx-directory [data-matchup-card]:hover { border-color: #85a8fc; }
 .mx-directory-list { border-top: 1px solid #dbe4f5; padding-top: 22px; }
 .mx-directory-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .mx-directory-tools h2 { margin-right: auto; }
@@ -60,13 +63,13 @@
 .mx-directory-list summary {
   padding: 12px 14px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
   background: #e9f0ff;
   border-radius: 9px;
 }
 .mx-directory-list summary::marker { color: #1756ef; font-size: 12px; }
-.mx-directory-list summary span { font-weight: 500; color: #526684; font-size: 14px; }
+.mx-directory-list summary span { font-weight: var(--font-weight-medium); color: #526684; font-size: 14px; }
 .mx-directory-list details { margin-bottom: 12px; }
 .mx-directory-list ul { background: white; border-radius: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; padding: 0 12px; }
 .mx-directory-list li { border-bottom: 1px solid #e5ecf7; }
@@ -78,7 +81,7 @@
   height: 100%;
   min-height: 52px;
   padding: 12px 0;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -86,22 +89,21 @@
 .mx-directory-list li a::after { content: "→"; color: #1756ef; font-size: 17px; }
 .mx-directory-list li a:hover { color: #154fdc; }
 .mx-directory-list em { color: #1756ef; font-style: normal; }
-@media (min-width: 640px) and (max-width: 1023px) {
-  .mx-directory [data-matchup-card] { width: calc((100% - 16px) / 2); }
-}
 @media (max-width: 980px) {
   .mx-directory-list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .mx-directory { width: calc(100% - 28px); padding-top: 16px; }
-  .mx-directory header { flex-direction: column; align-items: start; gap: 12px; }
+  .mx-directory { width: calc(100% - 28px); }
+  .mx-directory-path nav { padding-top: 12px; font-size: 12px; }
+  .mx-directory header { flex-direction: column; align-items: start; gap: 12px; margin: 9px 0 16px; }
+  .mx-directory header p { font-size: 13.5px; }
+  .mx-directory header a { width: 100%; justify-content: center; }
   .mx-directory-tools { flex-wrap: wrap; gap: 8px; }
   .mx-directory-tools h2 { width: 100%; margin-bottom: 4px; }
   .mx-directory-tools label { flex: 1; padding: 0 8px; gap: 6px; }
   .mx-directory-tools input { font-size: 16px; }
   .mx-directory-tools input::placeholder { font-size: 13px; }
   .mx-directory-tools select { max-width: 38%; padding: 0 6px; }
-  .mx-directory .smartphones-matchups-section > div:first-child { align-items: center; margin-bottom: 12px; }
 }
 @media (max-width: 600px) {
   .mx-directory-list ul { grid-template-columns: minmax(0, 1fr); padding: 0 6px; }

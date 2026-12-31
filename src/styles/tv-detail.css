@@ -1,5 +1,5 @@
 .hooks-tv-detail {
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-sans);
   color-scheme: light;
 }
 

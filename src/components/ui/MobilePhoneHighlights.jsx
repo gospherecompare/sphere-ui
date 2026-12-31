@@ -1,325 +1,45 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  FaArrowRight,
-  FaBatteryFull,
-  FaCalendarAlt,
-  FaCamera,
-  FaChevronRight,
-  FaFireAlt,
-  FaGamepad,
-  FaMobileAlt,
-  FaRocket,
-  FaStar,
-  FaMemory,
-  FaSignal,
-} from "react-icons/fa";
-import { createProductPath } from "../../utils/slugGenerator";
-import {
-  buildSmartphoneFeaturePath,
-  SMARTPHONE_CANONICAL_LISTING_PATHS,
-} from "../../utils/smartphoneListingRoutes";
-import { API_ORIGIN_URL, buildApiUrl } from "../../utils/apiUrl";
+import React, { useEffect, useId, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { FiArrowRight, FiBattery, FiCamera, FiChevronRight, FiColumns, FiCpu, FiBarChart, FiSmartphone, FiTarget, FiZap } from "react-icons/fi";
+import { CATALOG_API_BASE_URL, buildApiUrl } from "../../utils/apiUrl";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
+import { TRENDING_PHONES_ENDPOINT } from "../../utils/smartphoneDiscovery";
+import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
+import { phoneHighlights } from "../../utils/phoneHighlights";
+import {
+  buildPublicSmartphoneFeaturePath,
+  SMARTPHONE_CANONICAL_LISTING_PATHS as paths,
+} from "../../utils/smartphoneListingRoutes";
+import { formatPrice, productRowsFromPayload } from "../Home/homeData";
+import PhoneCarousel from "./PhoneCarousel";
+import ProductImage from "./ProductImage";
+import SmartphoneScore from "./SmartphoneScore";
 
-const SMARTPHONE_HIGHLIGHTS_ENDPOINT = buildApiUrl(
-  "/public/smartphones/highlights",
-);
-const SMARTPHONE_CATALOG_ENDPOINT = buildApiUrl("/smartphones");
+const labels = { latest: "Latest", trending: "Trending", upcoming: "Upcoming" };
+const features = [
+  ["5g", "5G phones", FiBarChart],
+  ["high-ram", "12 GB+ RAM", FiCpu],
+  ["high-camera", "50 MP+ rear camera", FiCamera],
+  ["long-battery", "6,000 mAh+ battery", FiBattery],
+  ["gaming", "Gaming phones", FiTarget],
+  ["amoled", "AMOLED display", FiSmartphone],
+  ["fast-charging", "65W+ charging", FiZap],
+].map(([slug, title, Icon]) => ({ path: buildPublicSmartphoneFeaturePath(slug), title, Icon }));
 
 const normalizeText = (value) => String(value || "").trim();
+const catalogOrigin = CATALOG_API_BASE_URL.replace(/\/api$/i, "");
 
 const normalizeAssetUrl = (value) => {
   const raw = normalizeText(value);
   if (!raw) return "";
   if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
   if (raw.startsWith("//")) return `https:${raw}`;
-  if (raw.startsWith("/")) return `${API_ORIGIN_URL}${raw}`;
+  if (raw.startsWith("/")) return `${catalogOrigin}${raw}`;
   if (/^(uploads|assets|images)\//i.test(raw)) {
-    return `${API_ORIGIN_URL}/${raw.replace(/^\/+/, "")}`;
+    return `${catalogOrigin}/${raw.replace(/^\/+/, "")}`;
   }
   return raw;
 };
-
-const getLocalDateOnlyString = (value = new Date()) => {
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const normalizeDateOnlyString = (value) => {
-  if (!value) return null;
-  if (value instanceof Date) return getLocalDateOnlyString(value);
-  const raw = String(value).trim();
-  if (!raw) return null;
-  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
-  const dmyMatch = raw.match(/^(\d{1,2})[\s/-](\d{1,2})[\s/-](\d{4})$/);
-  if (dmyMatch) {
-    const day = String(Number(dmyMatch[1])).padStart(2, "0");
-    const month = String(Number(dmyMatch[2])).padStart(2, "0");
-    return `${dmyMatch[3]}-${month}-${day}`;
-  }
-  return getLocalDateOnlyString(raw);
-};
-
-const parseDate = (value) => {
-  const dateOnly = normalizeDateOnlyString(value);
-  if (!dateOnly) return null;
-  const [year, month, day] = dateOnly.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
-
-const formatMonthYear = (value) => {
-  const date = parseDate(value);
-  if (!date) return "Date to be confirmed";
-  return new Intl.DateTimeFormat("en-IN", {
-    month: "short",
-    year: "numeric",
-  }).format(date);
-};
-
-const getPhoneName = (device) =>
-  normalizeText(device?.name || device?.model || device?.title);
-
-const getPhoneKey = (device) => {
-  const id =
-    device?.productId ??
-    device?.product_id ??
-    device?.baseId ??
-    device?.base_id ??
-    null;
-  if (id != null && String(id).trim()) return `id:${id}`;
-  return `name:${getPhoneName(device).toLowerCase()}`;
-};
-
-const getLaunchDateValue = (device) =>
-  device?.launchDate ||
-  device?.launch_date ||
-  device?.saleStartDate ||
-  device?.sale_start_date ||
-  device?.createdAt ||
-  device?.created_at ||
-  null;
-
-const getLaunchDate = (device) => parseDate(getLaunchDateValue(device));
-
-const isFutureDate = (value) => {
-  const dateOnly = normalizeDateOnlyString(value);
-  const today = getLocalDateOnlyString();
-  return Boolean(dateOnly && today && dateOnly > today);
-};
-
-const hasStoreRows = (device) => {
-  const rows = [];
-  if (Array.isArray(device?.store_prices)) rows.push(...device.store_prices);
-  if (Array.isArray(device?.storePrices)) rows.push(...device.storePrices);
-  for (const variant of Array.isArray(device?.variants)
-    ? device.variants
-    : []) {
-    if (Array.isArray(variant?.store_prices))
-      rows.push(...variant.store_prices);
-    if (Array.isArray(variant?.storePrices)) rows.push(...variant.storePrices);
-  }
-  return rows.some((row) =>
-    normalizeText(
-      row?.store_name ||
-        row?.storeName ||
-        row?.store ||
-        row?.url ||
-        row?.price ||
-        row?.sale_start_date ||
-        row?.saleStartDate,
-    ),
-  );
-};
-
-const getSaleStartDate = (device) => {
-  const direct =
-    device?.sale_start_date ||
-    device?.saleStartDate ||
-    device?.sale_date ||
-    device?.saleDate ||
-    device?.predicted_available_date ||
-    device?.predictedAvailableDate ||
-    null;
-  if (normalizeDateOnlyString(direct)) return direct;
-
-  const storeRows = [];
-  if (Array.isArray(device?.store_prices))
-    storeRows.push(...device.store_prices);
-  if (Array.isArray(device?.storePrices)) storeRows.push(...device.storePrices);
-  for (const store of storeRows) {
-    const storeDate =
-      store?.sale_start_date ||
-      store?.saleStartDate ||
-      store?.sale_date ||
-      store?.saleDate ||
-      store?.available_from ||
-      store?.availableFrom ||
-      null;
-    if (normalizeDateOnlyString(storeDate)) return storeDate;
-  }
-
-  for (const variant of Array.isArray(device?.variants)
-    ? device.variants
-    : []) {
-    const variantDate =
-      variant?.sale_start_date ||
-      variant?.saleStartDate ||
-      variant?.sale_date ||
-      variant?.saleDate ||
-      null;
-    if (normalizeDateOnlyString(variantDate)) return variantDate;
-  }
-
-  return null;
-};
-
-const isUpcomingPhone = (device) => {
-  if (isFutureDate(getSaleStartDate(device))) return true;
-  return !hasStoreRows(device);
-};
-
-const uniquePhones = (devices = []) => {
-  const seen = new Set();
-  return (Array.isArray(devices) ? devices : [])
-    .filter((device) => getPhoneName(device))
-    .filter((device) => {
-      const key = getPhoneKey(device);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-};
-
-const takePhones = (items = [], limit = 5) => items.slice(0, limit);
-
-const sortLatestPhones = (devices = []) =>
-  uniquePhones(devices)
-    .map((phone) => ({ phone, date: getLaunchDate(phone) }))
-    .sort((a, b) => {
-      if (a.date && b.date) return b.date - a.date;
-      if (a.date) return -1;
-      if (b.date) return 1;
-      return getPhoneName(a.phone).localeCompare(getPhoneName(b.phone));
-    })
-    .map((item) => item.phone);
-
-const normalizeServerHighlightRows = (body) => {
-  const rows = Array.isArray(body?.highlights) ? body.highlights : [];
-  return rows
-    .map((row) => ({
-      label: normalizeText(row?.label),
-      phones: (Array.isArray(row?.phones) ? row.phones : [])
-        .map((phone) => ({
-          ...phone,
-          id: phone?.product_id ?? phone?.id ?? null,
-          product_id: phone?.product_id ?? phone?.id ?? null,
-          name: phone?.name ?? phone?.model ?? "",
-          model: phone?.model ?? phone?.name ?? "",
-        }))
-        .filter((phone) => getPhoneName(phone)),
-    }))
-    .filter((row) => row.label && row.phones.length > 0);
-};
-
-const rowByLabel = (rows, pattern) =>
-  rows.find((row) => pattern.test(row.label)) || null;
-
-const HIGHLIGHT_ROWS = {
-  upcoming: {
-    title: "Upcoming Phones",
-    subtitle: "What is launching soon",
-    Icon: FaCalendarAlt,
-    accentClass: "bg-blue-600",
-    surfaceClass: "bg-blue-50/80 ",
-    iconClass:
-      "bg-blue-100 text-blue-600  ",
-    textClass: "text-blue-700 ",
-    viewAllPath: SMARTPHONE_CANONICAL_LISTING_PATHS.upcoming,
-  },
-  trending: {
-    title: "Trending Phones",
-    subtitle: "Most explored right now",
-    Icon: FaFireAlt,
-    accentClass: "bg-emerald-500",
-    surfaceClass: "bg-emerald-50/80 ",
-    iconClass:
-      "bg-emerald-100 text-emerald-600  ",
-    textClass: "text-emerald-700 ",
-    viewAllPath: SMARTPHONE_CANONICAL_LISTING_PATHS.trending,
-  },
-  latest: {
-    title: "Latest Phones",
-    subtitle: "Recently launched models",
-    Icon: FaStar,
-    accentClass: "bg-amber-500",
-    surfaceClass: "bg-amber-50/80 ",
-    iconClass:
-      "bg-amber-100 text-amber-600  ",
-    textClass: "text-amber-700 ",
-    viewAllPath: SMARTPHONE_CANONICAL_LISTING_PATHS.latest,
-  },
-  popular: {
-    title: "Shop by feature",
-    subtitle: "Choose what matters to you",
-    Icon: FaMobileAlt,
-    accentClass: "bg-violet-500",
-    surfaceClass: "bg-violet-50/80 ",
-    iconClass:
-      "bg-violet-100 text-violet-600  ",
-    textClass: "text-violet-700 ",
-    viewAllPath: "/smartphones",
-  },
-};
-
-const POPULAR_PICKS = [
-  {
-    label: "5G phones",
-    copy: "5G network support",
-    Icon: FaSignal,
-    path: buildSmartphoneFeaturePath("5g"),
-    iconClass:
-      "bg-violet-100 text-violet-600  ",
-  },
-  {
-    label: "Multitasking",
-    copy: "12 GB RAM or more",
-    Icon: FaMemory,
-    path: buildSmartphoneFeaturePath("high-ram"),
-    iconClass:
-      "bg-rose-100 text-rose-600  ",
-  },
-  {
-    label: "Rear camera",
-    copy: "50 MP or more",
-    Icon: FaCamera,
-    path: buildSmartphoneFeaturePath("high-camera"),
-    iconClass:
-      "bg-blue-100 text-blue-600  ",
-  },
-  {
-    label: "Large battery",
-    copy: "6,000 mAh or more",
-    Icon: FaBatteryFull,
-    path: buildSmartphoneFeaturePath("long-battery"),
-    iconClass:
-      "bg-emerald-100 text-emerald-600  ",
-  },
-  {
-    label: "Gaming",
-    copy: "Gaming phones",
-    Icon: FaGamepad,
-    path: buildSmartphoneFeaturePath("gaming"),
-    iconClass:
-      "bg-orange-100 text-orange-600  ",
-  },
-];
 
 const resolveImageValue = (value) => {
   if (!value) return "";
@@ -369,593 +89,124 @@ const getPhoneImageSafe = (phone) => {
   return "";
 };
 
-const PhoneImage = ({ phone, className = "", imageClassName = "" }) => {
-  const image = getPhoneImageSafe(phone);
-  const name = getPhoneName(phone);
-  const [imageFailed, setImageFailed] = useState(false);
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
 
-  useEffect(() => {
-    setImageFailed(false);
-  }, [image]);
-
+function HighlightCard({ item, index, mode }) {
+  const date = item.date && new Date(item.date);
   return (
-    <span
-      className={`grid grid-cols-1 grid-rows-1 shrink-0 place-items-center overflow-hidden bg-slate-50 ${className}`}
-    >
-      {image && !imageFailed ? (
-        <img
-          src={image}
-          alt={name || "Smartphone"}
-          loading="lazy"
-          onError={() => setImageFailed(true)}
-          className={`h-full w-full object-contain p-2 ${imageClassName}`}
-        />
-      ) : (
-        <FaMobileAlt
-          className="text-xl text-slate-300 "
-          aria-hidden="true"
-        />
-      )}
-    </span>
-  );
-};
-
-const ViewAllLink = ({ to, className = "" }) => (
-  <Link
-    to={to}
-    className={`inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap text-xs font-extrabold text-blue-600 transition-colors hover:text-blue-700   ${className}`}
-  >
-    View all
-  </Link>
-);
-
-const CategoryCell = ({ meta }) => {
-  const Icon = meta.Icon;
-
-  return (
-    <div className="relative flex min-w-[190px] items-center gap-3 py-2">
-      <span
-        className={`absolute inset-y-0 left-0 w-1 rounded-full ${meta.accentClass}`}
-        aria-hidden="true"
-      />
-      <span
-        className={`grid h-11 w-1 shrink-0 place-items-center rounded-xl`}
-      ></span>
-      <span className="min-w-0">
-        <strong className={`block text-sm font-black ${meta.textClass}`}>
-          {meta.title}
-        </strong>
-        <span className="mt-0.5 block text-[10px] font-medium leading-4 text-slate-500 ">
-          {meta.subtitle}
-        </span>
+    <Link to={item.id} className="mx-phone-highlights__card">
+      <span className="mx-phone-art mx-phone-highlights__photo">
+        <ProductImage item={{ image: getPhoneImageSafe(item.phone) }} size={300} />
+        {mode === "trending"
+          ? <span className="mx-phone-highlights__rank">#{index + 1}</span>
+          : <SmartphoneScore device={item.phone} />}
       </span>
-    </div>
-  );
-};
-
-const ArtPhoneTile = ({ phone, mode = "latest", featured = false }) => {
-  const name = getPhoneName(phone);
-  const path = createProductPath("smartphones", name);
-  const launchDate = getLaunchDateValue(phone);
-
-  return (
-    <Link
-      to={path}
-      className={`group relative flex min-w-0 items-center overflow-hidden   transition-all duration-200     ${
-        featured ? "gap-4 p-3" : "gap-2.5 p-2.5"
-      }`}
-    >
-      <div
-        className={`relative shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 via-white to-violet-50    ${
-          featured ? "h-24 w-20" : "h-16 w-14"
-        }`}
-      >
-        <span
-          className={`absolute -right-3 -top-3 rounded-full bg-blue-400/20 blur-xl ${
-            featured ? "h-14 w-14" : "h-10 w-10"
-          }`}
-        />
-        <span
-          className={`absolute -bottom-4 -left-3 rounded-full bg-violet-400/15 blur-xl ${
-            featured ? "h-16 w-16" : "h-10 w-10"
-          }`}
-        />
-        <PhoneImage
-          phone={phone}
-          className="relative h-full w-full bg-transparent"
-          imageClassName={featured ? "p-1" : "p-0.5"}
-        />
-      </div>
-
-      <span className="min-w-0 flex-1">
-        <strong
-          className={`block truncate text-slate-950 group-hover:text-blue-700   ${
-            featured ? "text-sm font-black" : "text-xs font-extrabold"
-          }`}
-          title={name}
-        >
-          {name}
-        </strong>
-
-        <span
-          className={`mt-1 flex items-center gap-1 truncate font-bold ${
-            featured ? "text-[10px]" : "text-[9px]"
-          } ${
-            mode === "trending"
-              ? "text-emerald-600 "
-              : "text-slate-500 "
-          }`}
-        >
-          {mode === "trending" ? (
-            <>
-              <FaArrowRight className="-rotate-45 text-[8px]" />
-              Trending now
-            </>
-          ) : launchDate ? (
-            formatMonthYear(launchDate)
-          ) : (
-            "Recently added"
-          )}
-        </span>
-      </span>
+      <h3>{item.name}</h3>
+      {item.expected ? (
+        <span className="mx-phone-highlights__detail">{item.price ? "Expected price" : "Upcoming"}</span>
+      ) : date && Number.isFinite(date.getTime()) ? (
+        <time className="mx-phone-highlights__detail" dateTime={item.date}>Launched {dateFormat.format(date)}</time>
+      ) : null}
+      <strong>{formatPrice(item.price)}</strong>
+      <span className="mx-phone-highlights__specs">View specs <FiArrowRight aria-hidden="true" /></span>
     </Link>
   );
+}
+
+const feeds = {
+  highlights: "/public/smartphones/highlights",
+  catalog: "/smartphones",
+  ranked: TRENDING_PHONES_ENDPOINT,
 };
 
-const UpcomingArt = ({ phone }) => {
-  if (!phone) return null;
-
-  const name = getPhoneName(phone);
-  const path = createProductPath("smartphones", name);
-  const launchDate = getSaleStartDate(phone) || getLaunchDateValue(phone);
-
-  return (
-    <Link
-      to={path}
-      className="group relative flex min-w-0 items-center gap-4 overflow-hidden bg-white     "
-    >
-      <div className="relative grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/80 ">
-        <span className="absolute h-24 w-24 rounded-full bg-blue-300/20 blur-2xl" />
-        <span className="absolute -bottom-5 -right-5 h-20 w-20 bg-violet-300/20 blur-xl" />
-        <PhoneImage
-          phone={phone}
-          className="relative h-24 w-24"
-          imageClassName="p-2"
-        />
-      </div>
-
-      <span className="min-w-0 flex-1">
-        <span className="inline-flex rounded-full bg-blue-100 px-2 py-1 text-[8px] font-black uppercase tracking-[0.12em] text-blue-700  ">
-          Next launch
-        </span>
-        <strong className="mt-2 block truncate text-base font-black tracking-tight text-slate-950 group-hover:text-blue-700  ">
-          {name}
-        </strong>
-        <span className="mt-1 block truncate text-[10px] font-semibold text-slate-500 ">
-          Expected launch: {formatMonthYear(launchDate)}
-        </span>
-      </span>
-    </Link>
-  );
-};
-
-const MobileTextPhoneTile = ({ phone, mode = "latest" }) => {
-  const name = getPhoneName(phone);
-  const path = createProductPath("smartphones", name);
-  const launchDate = getLaunchDateValue(phone);
-
-  return (
-    <Link
-      to={path}
-      className="group flex min-w-[190px] flex-1 items-center gap-3 px-2.5 py-2.5"
-    >
-      <PhoneImage phone={phone} className="h-11 w-10 rounded-lg" imageClassName="!p-1" />
-      <span className="min-w-0 flex-1">
-        <strong
-          className="block truncate text-xs font-extrabold text-slate-900 group-hover:text-blue-700  "
-          title={name}
-        >
-          {name}
-        </strong>
-        <span
-          className={`mt-0.5 flex items-center gap-1 truncate text-[9px] font-bold ${
-            mode === "trending"
-              ? "text-emerald-600 "
-              : "text-slate-500 "
-          }`}
-        >
-          {mode === "trending" ? (
-            <>
-              <FaArrowRight className="-rotate-45 text-[7px]" />
-              Trending now
-            </>
-          ) : launchDate ? (
-            formatMonthYear(launchDate)
-          ) : (
-            "Recently added"
-          )}
-        </span>
-      </span>
-      <FaChevronRight className="shrink-0 text-[8px] text-slate-300 group-hover:text-blue-600  " />
-    </Link>
-  );
-};
-
-const MobileUpcomingText = ({ phone }) => {
-  if (!phone) return null;
-
-  const name = getPhoneName(phone);
-  const path = createProductPath("smartphones", name);
-  const launchDate = getSaleStartDate(phone) || getLaunchDateValue(phone);
-
-  return (
-    <Link
-      to={path}
-      className="group flex min-w-0 items-center gap-3 px-2.5 py-2.5"
-    >
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600  ">
-        <FaRocket className="text-sm" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="inline-flex text-[8px] font-black uppercase tracking-[0.12em] text-blue-600 ">
-          Next launch
-        </span>
-        <strong className="mt-0.5 block truncate text-sm font-black tracking-tight text-slate-950 group-hover:text-blue-700  ">
-          {name}
-        </strong>
-        <span className="mt-0.5 block truncate text-[9px] font-semibold text-slate-500 ">
-          Expected launch: {formatMonthYear(launchDate)}
-        </span>
-      </span>
-      <FaChevronRight className="shrink-0 text-[8px] text-slate-300 group-hover:text-blue-600  " />
-    </Link>
-  );
-};
-
-const PopularArtTile = ({ item }) => {
-  const Icon = item.Icon;
-
-  return (
-    <Link
-      to={item.path}
-      className="group flex min-w-0 items-center gap-2.5 rounded-xl  bg-slate-50/70 p-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/60    "
-    >
-      <span
-        className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.iconClass}`}
-      >
-        <Icon className="text-xs" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <strong className="block truncate text-[12px] font-black text-slate-900 group-hover:text-blue-700  ">
-          {item.label}
-        </strong>
-        <span className="mt-0.5 block truncate text-[10px] font-medium text-slate-500 ">
-          {item.copy}
-        </span>
-      </span>
-    </Link>
-  );
-};
-
-const DesktopHighlightTableRow = ({ meta, children, viewAllPath }) => (
-  <tr className="group border-t border-slate-200/80 align-middle transition-colors hover:bg-slate-50/50  ">
-    <td className="w-[220px] px-4 py-3 align-middle">
-      <CategoryCell meta={meta} />
-    </td>
-    <td className="min-w-0 px-4 py-3">
-      <div className="min-w-0">{children}</div>
-    </td>
-    <td className="w-[92px] px-4 py-3 text-right">
-      <ViewAllLink to={viewAllPath} className="justify-end" />
-    </td>
-  </tr>
-);
-
-const MobileTableRow = ({ meta, children, viewAllPath }) => (
-  <article className="overflow-hidden rounded-2xl bg-transparent">
-    <div className="flex items-center justify-between gap-3 px-3">
-      <CategoryCell meta={meta} />
-      <ViewAllLink to={viewAllPath} />
-    </div>
-    <div className="p-3">{children}</div>
-  </article>
-);
-
-const MobilePhoneHighlights = ({
-  devices = [],
-  className = "",
-  context = "default",
-  initialHighlights,
-}) => {
-  const [serverRows, setServerRows] = useState(() => normalizeServerHighlightRows(initialHighlights));
-  const [catalogPhones, setCatalogPhones] = useState([]);
+export default function MobilePhoneHighlights({ devices = [], className = "", context = "default", initialHighlights }) {
+  const heading = useId();
+  const { pathname } = useLocation();
+  const isFinder = pathname === PHONE_FINDER_PATH;
+  const [data, setData] = useState({});
+  const [selection, setSelection] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const [highlightsResult, catalogResult] = await Promise.allSettled([
-          fetchPublicJson(SMARTPHONE_HIGHLIGHTS_ENDPOINT, {
-            signal: controller.signal,
-          }),
-          fetchPublicJson(SMARTPHONE_CATALOG_ENDPOINT, {
-            signal: controller.signal,
-          }),
-        ]);
-
-        if (cancelled) return;
-
-        if (highlightsResult.status === "fulfilled") {
-          const normalized = normalizeServerHighlightRows(
-            highlightsResult.value,
-          );
-          if (normalized.length > 0) setServerRows(normalized);
-        }
-
-        if (catalogResult.status === "fulfilled") {
-          const catalogBody = catalogResult.value;
-          const phones = Array.isArray(catalogBody)
-            ? catalogBody
-            : Array.isArray(catalogBody?.smartphones)
-              ? catalogBody.smartphones
-              : Array.isArray(catalogBody?.data)
-                ? catalogBody.data
-                : [];
-          setCatalogPhones(phones);
-        }
-      } catch (error) {
-        if (error?.name === "AbortError") return;
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
+    for (const [key, endpoint] of Object.entries(feeds)) {
+      fetchPublicJson(buildApiUrl(endpoint, CATALOG_API_BASE_URL), { signal: controller.signal })
+        .then(payload => {
+          if (controller.signal.aborted) return;
+          const value = key === "highlights" ? payload : productRowsFromPayload(payload);
+          if (key === "highlights" ? value?.highlights?.length : value.length) {
+            setData(previous => ({ ...previous, [key]: value }));
+          }
+        })
+        .catch(() => {
+          // Each collection can render independently from the available feeds.
+        });
+    }
+    return () => controller.abort();
   }, []);
 
-  const fallbackRows = useMemo(() => {
-    const phones = uniquePhones(devices);
-    if (!phones.length) return [];
+  const groups = useMemo(() => phoneHighlights({
+    devices, context, highlights: initialHighlights, ...data,
+  }), [devices, context, initialHighlights, data]);
+  const available = Object.keys(labels).filter(key => groups[key].length);
+  const preferred = isFinder ? "latest" : context === "default" ? "trending" : context;
+  const active = selection?.path === pathname && available.includes(selection.key)
+    ? selection.key
+    : available.includes(preferred) ? preferred : available[0];
+  if (!active) return null;
 
-    return [
-      {
-        label: "Upcoming Phones",
-        phones: takePhones(phones.filter(isUpcomingPhone)),
-      },
-      {
-        label: "Trending Phones",
-        phones: takePhones(phones),
-      },
-      {
-        label: "Latest Phones",
-        phones: takePhones(sortLatestPhones(phones)),
-      },
-    ].filter((row) => row.phones.length);
-  }, [devices]);
-
-  const deviceLookup = useMemo(() => {
-    const lookup = new Map();
-    uniquePhones([...devices, ...catalogPhones]).forEach((phone) => {
-      const name = getPhoneName(phone).toLowerCase();
-      if (name) lookup.set(`name:${name}`, phone);
-      const id = phone?.product_id ?? phone?.productId ?? phone?.id ?? null;
-      if (id != null && String(id).trim()) lookup.set(`id:${id}`, phone);
-    });
-    return lookup;
-  }, [catalogPhones, devices]);
-
-  const rows = useMemo(() => {
-    const sourceRows = serverRows.length > 0 ? serverRows : fallbackRows;
-    return sourceRows.map((row) => ({
-      ...row,
-      phones: row.phones.map((phone) => {
-        const id = phone?.product_id ?? phone?.productId ?? phone?.id ?? null;
-        const name = getPhoneName(phone).toLowerCase();
-        const match =
-          (id != null ? deviceLookup.get(`id:${id}`) : null) ||
-          (name ? deviceLookup.get(`name:${name}`) : null);
-        if (!match) return phone;
-        return {
-          ...match,
-          ...phone,
-          images:
-            Array.isArray(phone?.images) && phone.images.length
-              ? phone.images
-              : match.images,
-          image:
-            phone?.image ||
-            phone?.image_url ||
-            phone?.imageUrl ||
-            match?.image ||
-            match?.image_url ||
-            match?.imageUrl,
-        };
-      }),
-    }));
-  }, [deviceLookup, fallbackRows, serverRows]);
-
-  const allPhones = useMemo(
-    () => uniquePhones(rows.flatMap((row) => row.phones)),
-    [rows],
-  );
-
-  const upcomingPhones = takePhones(
-    rowByLabel(rows, /upcoming|expected|launch/i)?.phones ||
-      allPhones.filter(isUpcomingPhone),
-    3,
-  );
-  const trendingPhones = takePhones(
-    rowByLabel(rows, /trending|hot/i)?.phones || allPhones,
-    5,
-  );
-  const latestPhones = takePhones(
-    rowByLabel(rows, /latest|new/i)?.phones || sortLatestPhones(allPhones),
-    5,
-  );
-
-  const highlightTitle =
-    context === "upcoming"
-      ? "Upcoming Mobile Phones in India"
-      : context === "latest"
-        ? "Latest Mobile Phones in India"
-        : "Mobile Phone Highlights in India";
-
-  const highlightCopy =
-    context === "upcoming"
-      ? "Track expected launches and phones gaining attention before release."
-      : context === "latest"
-        ? "Quick snapshot across trending and latest phones."
-        : "Compare recent launches with trending phones, or choose a feature to narrow your shortlist.";
-
-  if (!allPhones.length) return null;
-
+  const allPhones = paths[active] === pathname;
   return (
-    <div className={`mx-auto w-full max-w-7xl ${className}`}>
-      <section className="overflow-hidden bg-transparent px-1 py-5 sm:px-6 sm:py-7">
-        <header className="max-w-3xl">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-blue-600 sm:text-[11px]">
-            Key highlights
-          </p>
-          <h2 className="mt-2 text-xl font-black tracking-tight text-slate-950 sm:text-2xl ">
-            {highlightTitle}
-          </h2>
-          <p className="mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm sm:leading-6 ">
-            {highlightCopy}
-          </p>
-        </header>
-
-        <div className="mt-6 hidden overflow-hidden rounded-2xl lg:block  ">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] table-fixed border-collapse">
-              <tbody>
-                {upcomingPhones[0] ? (
-                  <DesktopHighlightTableRow
-                    meta={HIGHLIGHT_ROWS.upcoming}
-                    viewAllPath={HIGHLIGHT_ROWS.upcoming.viewAllPath}
-                  >
-                    <UpcomingArt phone={upcomingPhones[0]} />
-                  </DesktopHighlightTableRow>
-                ) : null}
-
-                {trendingPhones.length ? (
-                  <DesktopHighlightTableRow
-                    meta={HIGHLIGHT_ROWS.trending}
-                    viewAllPath={HIGHLIGHT_ROWS.trending.viewAllPath}
-                  >
-                    <div className="grid grid-flow-col auto-cols-fr gap-2">
-                      {trendingPhones.map((phone) => (
-                        <ArtPhoneTile
-                          key={`trending-${getPhoneKey(phone)}`}
-                          phone={phone}
-                          mode="trending"
-                        />
-                      ))}
-                    </div>
-                  </DesktopHighlightTableRow>
-                ) : null}
-
-                {latestPhones.length ? (
-                  <DesktopHighlightTableRow
-                    meta={HIGHLIGHT_ROWS.latest}
-                    viewAllPath={HIGHLIGHT_ROWS.latest.viewAllPath}
-                  >
-                    <div className="grid grid-flow-col auto-cols-fr gap-2">
-                      {latestPhones.map((phone) => (
-                        <ArtPhoneTile
-                          key={`latest-${getPhoneKey(phone)}`}
-                          phone={phone}
-                          mode="latest"
-                        />
-                      ))}
-                    </div>
-                  </DesktopHighlightTableRow>
-                ) : null}
-
-                <DesktopHighlightTableRow
-                  meta={HIGHLIGHT_ROWS.popular}
-                  viewAllPath={HIGHLIGHT_ROWS.popular.viewAllPath}
-                >
-                  <div className="grid grid-flow-col auto-cols-fr gap-2">
-                    {POPULAR_PICKS.map((item) => (
-                      <PopularArtTile key={item.label} item={item} />
-                    ))}
-                  </div>
-                </DesktopHighlightTableRow>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="mt-4 space-y-3 lg:hidden">
-          {upcomingPhones[0] ? (
-            <MobileTableRow
-              meta={HIGHLIGHT_ROWS.upcoming}
-              viewAllPath={HIGHLIGHT_ROWS.upcoming.viewAllPath}
-            >
-              <MobileUpcomingText phone={upcomingPhones[0]} />
-            </MobileTableRow>
-          ) : null}
-
-          {trendingPhones.length ? (
-            <MobileTableRow
-              meta={HIGHLIGHT_ROWS.trending}
-              viewAllPath={HIGHLIGHT_ROWS.trending.viewAllPath}
-            >
-              <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {trendingPhones.map((phone) => (
-                  <MobileTextPhoneTile
-                    key={`mobile-trending-${getPhoneKey(phone)}`}
-                    phone={phone}
-                    mode="trending"
-                  />
-                ))}
-              </div>
-            </MobileTableRow>
-          ) : null}
-
-          {latestPhones.length ? (
-            <MobileTableRow
-              meta={HIGHLIGHT_ROWS.latest}
-              viewAllPath={HIGHLIGHT_ROWS.latest.viewAllPath}
-            >
-              <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {latestPhones.map((phone) => (
-                  <MobileTextPhoneTile
-                    key={`mobile-latest-${getPhoneKey(phone)}`}
-                    phone={phone}
-                    mode="latest"
-                  />
-                ))}
-              </div>
-            </MobileTableRow>
-          ) : null}
-
-          <MobileTableRow
-            meta={HIGHLIGHT_ROWS.popular}
-            viewAllPath={HIGHLIGHT_ROWS.popular.viewAllPath}
-          >
-            <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {POPULAR_PICKS.map((item) => (
-                <PopularArtTile key={item.label} item={item} />
+    <section className={`mx-phone-highlights mx-auto w-full max-w-7xl ${className}`} aria-labelledby={heading}>
+      <header className="mx-phone-highlights__heading">
+        <h2 id={heading}>{isFinder ? "Mobile Phone Highlights in India" : "Phone highlights"}</h2>
+        <Link to="/compare"><FiColumns aria-hidden="true" /> Compare phones</Link>
+      </header>
+      <div className="mx-phone-highlights__body">
+        <div className="mx-phone-highlights__products">
+          <div className="mx-phone-highlights__controls">
+            <div role="group" aria-label="Phone collections">
+              {available.map(key => (
+                <button type="button" key={key} aria-pressed={key === active}
+                  aria-controls={heading + "-" + key}
+                  onClick={() => setSelection({ key, path: pathname })}>
+                  {labels[key]}
+                </button>
               ))}
             </div>
-          </MobileTableRow>
+            <Link to={allPhones ? paths.all : paths[active]}
+              aria-label={allPhones ? "Browse all smartphones" : "View all " + labels[active].toLowerCase() + " phones"}>
+              {allPhones ? "All phones" : "View all"} <FiArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+          {available.map(key => (
+            <div key={key} id={heading + "-" + key} hidden={key !== active}>
+              <h3 id={heading + "-" + key + "-title"} className="sr-only">{labels[key]} phones</h3>
+              <PhoneCarousel items={groups[key]} headingId={heading + "-" + key + "-title"} className="mx-phone-highlights__track">
+                {groups[key].map((item, index) => (
+                  <HighlightCard key={item.id} item={item} index={index} mode={key} />
+                ))}
+              </PhoneCarousel>
+            </div>
+          ))}
         </div>
-
-        <Link
-          to="/compare"
-          className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50/40 px-4 text-xs font-extrabold text-blue-600 transition-colors hover:bg-blue-50 sm:text-sm    "
-        >
-          <FaMobileAlt className="text-[11px]" />
-          Compare phones side by side
-          <FaArrowRight className="text-[9px]" />
-        </Link>
-      </section>
-    </div>
+        <nav className="mx-phone-highlights__features" aria-label="Shop by feature">
+          <div className="mx-phone-highlights__feature-head">
+            <h3>Shop by feature</h3>
+            <Link to={isFinder ? paths.all : PHONE_FINDER_PATH}>
+              {isFinder ? "All phones" : "Phone Finder"} <FiArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+          {features.filter(feature => feature.path !== pathname).slice(0, 6).map(({ path, title, Icon }) => (
+            <Link key={path} to={path}>
+              {React.createElement(Icon, { "aria-hidden": true })}
+              {title}
+              <FiChevronRight aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </section>
   );
-};
-
-export default MobilePhoneHighlights;
+}

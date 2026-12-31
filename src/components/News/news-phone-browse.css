@@ -33,7 +33,7 @@
   place-items: center;
   overflow: hidden;
   color: #64748b;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .hooks-news-brand-card__logo img {
@@ -47,7 +47,7 @@
   margin-top: 0.5rem;
   overflow: hidden;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -86,7 +86,7 @@
   align-items: center;
   gap: 11px;
   margin: 0;
-  font: 700 25px/1.2 var(--display);
+  font: var(--font-weight-bold) 25px/1.2 var(--font-heading);
   letter-spacing: -.04em;
   color: var(--ink);
   scroll-margin-top: calc(var(--site-sticky-header-offset, 112px) + 12px);
@@ -112,7 +112,7 @@
   color: var(--blue);
   text-decoration: none;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 .mx-browse-heading a svg { width: 16px; height: 16px; stroke-width: 2.3; }
 .mx-brand-links {
@@ -142,7 +142,7 @@
   height: 40px;
   margin-bottom: 10px;
   overflow: hidden;
-  font: 700 20px/1 var(--display);
+  font: var(--font-weight-bold) 20px/1 var(--font-heading);
   color: var(--blue);
 }
 .mx-brand-mark > span {
@@ -167,7 +167,7 @@
   max-height: none;
 }
 .mx-brand-link strong {
-  font: 700 15px/1.35 var(--display);
+  font: var(--font-weight-bold) 15px/1.35 var(--font-heading);
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
@@ -176,7 +176,7 @@
   color: #566986;
   font-size: 13px;
   line-height: 1.4;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .mx-news-browse .mx-brand-link:is(:hover, :focus-visible, :active) {
   border-color: var(--blue);
@@ -242,9 +242,9 @@
   --screen: radial-gradient(ellipse at 100% 70%, #110e3b, #364d9b 39%, #d4e6ff 40%, #6285f9 58%, #112068 59%, #597cef);
   color: white;
 }
-.mx-price-prefix { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.mx-price-prefix { font-size: 14px; font-weight: var(--font-weight-semibold); line-height: 1.3; }
 .mx-price-link strong {
-  font: 700 clamp(21px, 2cqw, 26px)/1.2 var(--display);
+  font: var(--font-weight-bold) clamp(21px, 2cqw, 26px)/1.2 var(--font-heading);
   letter-spacing: -.04em;
   margin-top: 1px;
 }
@@ -259,7 +259,7 @@
   margin-top: 13px;
   font-size: 13px;
   line-height: 18px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: #435a78;
 }
 .mx-price-count svg { color: var(--blue); stroke-width: 2.4; width: 15px; height: 15px; }
@@ -301,7 +301,7 @@
 @container (max-width: 999px) {
   .mx-price-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mx-price-link:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 4px; }
-  .mx-price-link:last-child :is(.mx-price-prefix, strong) { margin: 0; font: 700 16px/1.25 var(--display); letter-spacing: -.025em; }
+  .mx-price-link:last-child :is(.mx-price-prefix, strong) { margin: 0; font: var(--font-weight-bold) 16px/1.25 var(--font-heading); letter-spacing: -.025em; }
   .mx-price-link:last-child .mx-price-count { margin: 0 0 0 auto; }
   .mx-price-link:last-child .mx-price-art { display: none; }
   .mx-price-art { width: 26%; }
@@ -322,4 +322,7 @@
   .mx-price-link strong { font-size: 18px; }
   .mx-price-art { right: 6%; top: 32%; width: 27%; }
   .mx-news-browse .mx-price-link { padding-inline: 9px; }
+}
+@container (max-width: 315px) {
+  .mx-news-browse .mx-price-link:not(:last-child) .mx-price-count svg { display: none; }
 }

@@ -1,3 +1,9 @@
+export const comparisonHeading = "Popular Smartphone Comparisons in India";
+export const comparisonDirectorySeo = {
+  title: comparisonHeading + " | MobilesX",
+  description: "Compare smartphones in India by price, camera, display and battery capacity. Find popular phone pairs by brand or model, or create your own comparison.",
+};
+
 const normalize = (text) => text.toLowerCase().replace(/[^a-z0-9+]+/g, " ").trim();
 export const alphabetic = new Intl.Collator("en-IN", { numeric: true, sensitivity: "base" });
 

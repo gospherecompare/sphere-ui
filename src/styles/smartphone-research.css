@@ -26,7 +26,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   gap: 8px;
   min-height: 52px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   padding: 2px clamp(12px, 1.4vw, 23px) 0;
   color: var(--device-muted);
 }
@@ -42,7 +42,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   gap: 9px;
   color: var(--device-blue);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   min-height: 38px;
   padding: 0 12px;
   border: 1px solid var(--device-line);
@@ -103,7 +103,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 .mx-spec-search input:has(+ button) { padding-right: 25px; }
 .mx-spec-toggle {
   color: var(--device-blue);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   background: #edf3ff;
   gap: 6px;
   justify-content: center;
@@ -140,7 +140,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   border-bottom: 1px solid var(--device-line);
 }
 .mx-spec-index-heading strong { font-size: 16px; letter-spacing: -.02em; }
-.mx-spec-index-heading span { font-size: 13px; font-weight: 500; color: var(--device-muted); }
+.mx-spec-index-heading span { font-size: 13px; font-weight: var(--font-weight-medium); color: var(--device-muted); }
 .mx-spec-categories {
   position: relative;
   overflow-y: auto;
@@ -154,7 +154,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   text-align: left;
   width: 100%;
   gap: 10px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .mx-spec-index button {
   border-radius: 9px;
@@ -163,7 +163,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   color: #354764;
   font-size: 14px;
   line-height: 1.3;
-  font-weight: 550;
+  font-weight: var(--font-weight-medium);
   transition: background-color .15s, color .15s;
 }
 .mx-spec-symbol, .mx-spec-count {
@@ -186,7 +186,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   padding-inline: 4px;
   margin-left: auto;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--device-muted);
   border-radius: 6px;
 }
@@ -196,7 +196,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 .mx-spec-index button[aria-current] {
   background: #edf3ff;
   color: #124ad6;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
 .mx-spec-index button[aria-current] .mx-spec-symbol { background: var(--device-blue); color: white; }
 .mx-spec-index button[aria-current] .mx-spec-count { background: #dce8ff; color: inherit; }
@@ -216,7 +216,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   font-size: 17px;
   line-height: 1.35;
   letter-spacing: -.02em;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   padding: 13px 20px;
   background: #f1f6ff;
 }
@@ -225,7 +225,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 .mx-spec-group [aria-expanded=true] svg:last-child { transform: rotate(180deg); }
 .mx-spec-group small {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   padding: 2px 7px;
   color: var(--device-blue);
   background: #dfeaff;
@@ -242,7 +242,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 }
 .mx-spec-group dt, .mx-spec-group dd { margin: 0; padding: 11px 20px; }
 .mx-spec-group dt { color: var(--device-muted); background: #fafbfe; }
-.mx-spec-group dd { font-weight: 500; }
+.mx-spec-group dd { font-weight: var(--font-weight-medium); }
 .mx-spec-group dd span { display: block; }
 .mx-spec-group dd span + span { margin-top: 4px; }
 .mx-spec-group dl > div:hover > * { background: #f5f8ff; }
@@ -335,7 +335,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   gap: 3px 8px;
 }
 .mx-rival-reference :is(span, strong) { white-space: nowrap; }
-.mx-rival-reference strong { color: var(--device-ink); font-weight: 600; }
+.mx-rival-reference strong { color: var(--device-ink); font-weight: var(--font-weight-semibold); }
 .mx-rival-reference span + strong::before { content: "·"; margin-right: 8px; color: #7d8da8; }
 .mx-rival-filters {
   display: flex;
@@ -350,7 +350,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   padding: 7px 22px;
   min-height: 38px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--device-muted);
   line-height: 1.35;
 }
@@ -393,7 +393,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 .mx-rival-image img { width: 100%; height: 80px; object-fit: contain; mix-blend-mode: multiply; }
 .mx-rival-summary h3 {
   font-size: 18px;
-  font-weight: 650;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -.02em;
   line-height: 1.28;
   text-decoration: underline;
@@ -403,8 +403,8 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 .mx-rival-head:hover h3 { color: var(--device-blue); text-decoration-color: currentColor; }
 .mx-rival-summary p { margin: 6px 0 0; font-size: 12px; color: var(--device-muted); line-height: 1.4; }
 .mx-rival-pricing { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; margin-top: 5px; }
-.mx-rival-pricing strong { font-weight: 700; font-size: 20px; line-height: 1.35; letter-spacing: -.025em; }
-.mx-price-change { font-size: 13px; font-weight: 550; color: var(--device-muted); white-space: nowrap; }
+.mx-rival-pricing strong { font-weight: var(--font-weight-bold); font-size: 20px; line-height: 1.35; letter-spacing: -.025em; }
+.mx-price-change { font-size: 13px; font-weight: var(--font-weight-medium); color: var(--device-muted); white-space: nowrap; }
 .mx-price-change[data-change="1"] { color: #b13d46; }
 .mx-price-change[data-change="-1"] { color: #047254; }
 .mx-rival-add, .mx-rival-compare, .mx-rival-more {
@@ -413,7 +413,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   align-items: center;
   gap: 6px;
   color: var(--device-blue);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.4;
 }
 .mx-rival-add { font-size: 14px; align-self: center; padding: 0 10px; margin: 4px 0; min-height: 42px; }
@@ -432,7 +432,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 .mx-rival-gain svg { color: #008365; }
 .mx-rival-loss svg { color: #c44936; }
 .mx-rival-other svg { color: #587093; }
-.mx-rival li strong { font-weight: 600; }
+.mx-rival li strong { font-weight: var(--font-weight-semibold); }
 .mx-rival li small { color: #4f6079; font-size: inherit; }
 .mx-rival-amount :is(strong, small) { white-space: nowrap; }
 .mx-rival-compare {
@@ -446,7 +446,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   color: #134ac1;
 }
 .mx-rival-compare svg { flex: none; }
-.mx-rival-compare em { color: var(--device-muted); font-weight: 500; font-style: normal; }
+.mx-rival-compare em { color: var(--device-muted); font-weight: var(--font-weight-medium); font-style: normal; }
 .mx-rival-compare:hover { background: #f1f6ff; border-color: var(--device-blue); }
 .mx-rival > :is(.mx-rival-notes, .mx-rival-other) { margin-bottom: 15px; }
 .mx-rival-more { margin: 12px auto 0; font-size: 14px; padding: 10px 18px; min-height: 44px; }
@@ -465,7 +465,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   padding: 9px;
   border-radius: 14px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .mx-rival-picked { min-width: 0; }
 .mx-rival-tray :is(a,button) { border-radius: 8px; height: 42px; white-space: nowrap; }
@@ -571,7 +571,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
     background: #f4f7fc;
   }
   .mx-rival-image img { height: 100%; min-height: 0; max-height: 100px; }
-  .mx-rival-summary h3 { font-size: 18px; font-weight: 700; text-decoration: none; }
+  .mx-rival-summary h3 { font-size: 18px; font-weight: var(--font-weight-bold); text-decoration: none; }
   .mx-rival-summary p { font-size: 13px; margin-top: 4px; text-wrap: pretty; }
   .mx-rival-pricing { margin-top: 7px; gap: 4px 8px; }
   .mx-rival-pricing strong { font-size: 20px; letter-spacing: -.035em; }
@@ -580,7 +580,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
     border-radius: 6px;
     font-size: 12px;
     line-height: 1.4;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .mx-price-change[data-change="1"] { background: #fff0ee; }
   .mx-price-change[data-change="-1"] { background: #e6f8f1; }
@@ -623,7 +623,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
     justify-content: space-between;
     gap: 3px 8px;
   }
-  .mx-rival-label { font-weight: 550; color: #354763; flex: none; }
+  .mx-rival-label { font-weight: var(--font-weight-medium); color: #354763; flex: none; }
   .mx-rival-notes .mx-rival-amount .mx-rival-line { flex-wrap: wrap; }
   .mx-rival-values {
     display: flex;
@@ -635,7 +635,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
     line-height: 1.45;
     text-wrap: pretty;
   }
-  .mx-rival-values strong { font-weight: 650; }
+  .mx-rival-values strong { font-weight: var(--font-weight-semibold); }
   .mx-rival-values small { color: var(--device-muted); font-size: 13px; }
   .mx-rival-add, .mx-rival-compare {
     margin: 0;
@@ -666,7 +666,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
     gap: 6px;
     margin: 5px 0 0;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
   .mx-rival-paging button, .mx-rival-paging span {
     display: inline-flex;
@@ -776,7 +776,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   padding-left: 10px;
   border-left: 1px solid var(--device-line);
 }
-.mx-related-heading strong { color: var(--device-ink); font-weight: 650; }
+.mx-related-heading strong { color: var(--device-ink); font-weight: var(--font-weight-semibold); }
 .mx-related-selector {
   position: relative;
   gap: 12px;
@@ -787,7 +787,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   border-radius: 9px;
   color: var(--device-blue);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .mx-related-selector:focus-visible { outline: 2px solid var(--device-blue); }
 .mx-related-selector:hover { background: #f5f9ff; }
@@ -852,7 +852,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   font-size: 16px;
   line-height: 1.35;
   letter-spacing: -.02em;
-  font-weight: 650;
+  font-weight: var(--font-weight-bold);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -860,12 +860,12 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   margin-top: 5px;
   font-size: 21px;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -.035em;
   color: var(--device-blue);
 }
 .mx-related-price small {
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 12px;
   letter-spacing: normal;
   color: var(--device-muted);
@@ -875,7 +875,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: var(--font-weight-medium);
   color: var(--device-muted);
   margin-top: 5px;
 }
@@ -891,7 +891,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
 .mx-related-reading {
   grid-row: 5;
   margin-top: 10px;
-  font-weight: 550;
+  font-weight: var(--font-weight-medium);
   line-height: 1.4;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -905,7 +905,7 @@ body:has(.mx-device-page), #root:has(.mx-device-page), .hooks-app-shell:has(.mx-
   border-radius: 8px;
   background: #eff5ff;
   color: var(--device-blue);
-  font-weight: 650;
+  font-weight: var(--font-weight-semibold);
   font-size: 14px;
 }
 .mx-related-product:is(:hover, :focus-visible) h3 { color: var(--device-blue); }

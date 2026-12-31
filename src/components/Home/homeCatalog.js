@@ -143,6 +143,16 @@ export function phonePairs(comparisons, phones, isPublished = compareRoutes.isPu
   return pairs.slice(0, 3);
 }
 
+// Use the complete inventory for both sides, even on a filtered or latest-only listing.
+export function usePopularPhonePairs() {
+  const inventory = useCatalogFeed("/smartphones");
+  const popular = useCatalogFeed("/public/trending/most-compared");
+  return useMemo(
+    () => phonePairs(popular.data?.mostCompared || [], rows(inventory.data, "smartphones")),
+    [inventory.data, popular.data],
+  );
+}
+
 export function useHomeCatalog() {
   const inventory = useCatalogFeed("/smartphones");
   const trending = useCatalogFeed("/public/trending/smartphones?limit=40");

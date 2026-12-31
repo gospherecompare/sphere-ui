@@ -9,7 +9,7 @@ import { MOBILE_OPEN_ASSISTANT_EVENT } from "../../utils/mobileNavigation";
 import { createSmartphoneDetailPath } from "../../utils/slugGenerator";
 import { normalizeMemoryFilterLabel } from "../../utils/smartphoneListingState";
 import { getBatteryMah, getFastChargeWatt, getRefreshRateHz, getWirelessChargeWatt } from "../../utils/smartphonePopularFeatures";
-import { formatSmartphoneBadgeScore, resolveSmartphoneBadgeScore } from "../../utils/smartphoneBadgeScore";
+import SmartphoneScore from "../ui/SmartphoneScore";
 import "../../styles/smartphone-results.css";
 
 const money = value => value > 0 ? "₹" + Number(value).toLocaleString("en-IN") : "";
@@ -322,7 +322,7 @@ function PhonePhotos({ images, name, detailed, index, href, onVisit, openGallery
     move(dx < 0 ? 1 : -1);
   };
   return (
-    <div className="mxp-art">
+    <div className="mx-phone-art">
       <a href={href} className="mxp-photo" tabIndex={-1} data-swipe={multiple}
         onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={() => { touch.current = null; }}
         onClick={event => {
@@ -451,7 +451,6 @@ export function PhoneCard({ detailed, device, index, policy, offers, upcoming, e
   const [prices, setPrices] = useState(false);
   const name = device.name || device.model;
   const href = createSmartphoneDetailPath(name);
-  const score = policy.allowSpecScore ? formatSmartphoneBadgeScore(resolveSmartphoneBadgeScore(device)) : null;
   const options = device.variantOptions || [];
   const variant = memory(device.specs) || options.find(item => item.variantId === device.selectedVariantId)?.label;
   const price = money(device.numericPrice) || money(expectedPrice);
@@ -525,18 +524,13 @@ export function PhoneCard({ detailed, device, index, policy, offers, upcoming, e
       <span>{detailed ? "View full specs" : "View specs"}</span> <FiArrowRight />
     </a>
   );
-  const badge = Number(score) > 0 && (
-    <span className="mxp-score" style={{"--score": score + "%"}} role="img"
-      aria-label={"MobilesX score " + score + " out of 100"} title={"MobilesX score " + score + " out of 100"}>
-      <b>{score}</b>
-    </span>
-  );
+  const badge = <SmartphoneScore device={device} allowed={policy.allowSpecScore} detailed={detailed} />;
   return (
     <article className="mxp-phone" data-selected={selected}>
       {detailed && <header className="mxp-phone-head">
         <div className="mxp-model">
           {heading}
-          {badge && <div className="mxp-rating">{badge}<span aria-hidden="true">MobilesX score</span></div>}
+          {badge}
         </div>
         <div className="mxp-row-controls">{saveButton}{compareButton}</div>
       </header>}

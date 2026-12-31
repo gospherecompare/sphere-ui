@@ -12,9 +12,8 @@ import { ProductImage } from "../Home/HomeProducts";
 import { formatPrice } from "../Home/homeData";
 import PhoneCarousel from "./PhoneCarousel";
 import PhoneOptions from "./PhoneOptions";
-import PhoneSectionHeading from "./PhoneSectionHeading";
 import "../../styles/smartphone-rows.css";
-import NewsPhoneBrowse from "../News/NewsPhoneBrowse";
+import NewsPhoneBrowse, { PhoneBrowseHeading } from "../News/NewsPhoneBrowse";
 import { RecentlyViewedPhones, TrendingPhones, MostSearchedPhones } from "./SmartphoneRows";
 
 const metrics = {
@@ -159,12 +158,6 @@ export function RelatedSmartphones({
       />
     </div>
   );
-}
-
-function PhoneBrowseHeading({ id, category, to }) {
-  const byPrice = category === "Price";
-  return <PhoneSectionHeading id={id} title="Phones by" accent={byPrice ? "budget" : "brand"}
-    to={to} action={byPrice ? "All phones" : "All brands"} />;
 }
 
 export function SmartphoneBrowsing({ phones, brands, recentlyViewed }) {

@@ -1,30 +1,8 @@
 import React from "react";
-import { FiEye, FiLock, FiUserCheck } from "react-icons/fi";
-import CompanyPageShell from "../ui/CompanyPageShell";
+import { PolicyPage } from "../ui/CompanyPageShell";
 import { primaryContactEmail as CONTACT_EMAIL } from "../../utils/mobileXContactChannels";
 
 const EFFECTIVE_DATE = "August 1, 2026";
-
-const highlights = [
-  {
-    icon: FiEye,
-    title: "Information we collect",
-    to: "#information-collected",
-    text: "The details you provide and the data your browser shares.",
-  },
-  {
-    icon: FiLock,
-    title: "Data protection",
-    to: "#retention-and-security",
-    text: "How we handle storage, retention and security.",
-  },
-  {
-    icon: FiUserCheck,
-    title: "Your privacy choices",
-    to: "#your-choices",
-    text: "How to ask about your data or request a correction.",
-  },
-];
 
 const sections = [
   {
@@ -46,6 +24,7 @@ const sections = [
       "The information available to MobilesX depends on how you use the platform.",
     bullets: [
       "Information you provide directly, such as your name, email address and message when contacting the team",
+      "Messages you submit to Ask MX and details of the devices you discuss so that the assistant can respond",
       "Technical information such as browser type, device type, operating system, approximate region, referring page and IP-related security signals",
       "Usage information such as pages viewed, searches, comparison interactions, clicks and session timing",
       "Notification preferences and permission status when you choose to enable browser or app notifications",
@@ -74,6 +53,7 @@ const sections = [
     title: "Cookies, analytics and similar technologies",
     paragraphs: [
       "MobilesX may use cookies, local storage, analytics tools and similar technologies to remember preferences, understand usage, measure performance and support advertising or affiliate attribution. Some technologies may be provided by third parties.",
+      "For example, MobilesX can store saved phones, recently viewed models and recent searches in your browser. Ask MX can also save recent messages and conversation context on this device. The app stops restoring that saved chat after seven days of inactivity. This time limit applies to the browser copy.",
       "You can control many cookies through your browser settings. Blocking some technologies may affect preferences, analytics, notifications or parts of the site experience.",
     ],
   },
@@ -104,7 +84,7 @@ const sections = [
     navLabel: "Choices & requests",
     title: "Your choices and privacy requests",
     bullets: [
-      "Adjust cookies and site data through your browser settings",
+      "Clear site data for mobilesx.in in your browser settings to remove locally saved phones, recent activity and chat history from that browser",
       "Disable notifications through browser or device settings",
       "Request correction or deletion of information you submitted, where applicable",
       "Ask how a privacy request will be verified and processed",
@@ -138,14 +118,55 @@ const sections = [
   },
 ];
 
+function PrivacyArtwork() {
+  return (
+    <svg className="mxp-art" viewBox="0 0 440 260" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="mxp-glass" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#fff" /><stop offset="1" stopColor="#a3c8ff" />
+        </linearGradient>
+        <linearGradient id="mxp-shield" x1="0" y1="0" x2=".8" y2="1">
+          <stop stopColor="#568dff" /><stop offset="1" stopColor="#103ad1" />
+        </linearGradient>
+      </defs>
+      <circle cx="225" cy="130" r="153" stroke="#b8d3ff" />
+      <circle cx="225" cy="130" r="113" fill="#d1e3ff" />
+      <path d="M15 161C106 58 421 7 422 98C424 177 4 252 15 161Z"
+        stroke="#81aafa" strokeWidth="2" strokeDasharray="5 7" />
+      <circle cx="393" cy="68" r="6" fill="#3266ef" />
+      <circle cx="62" cy="198" r="6" fill="#75aaff" />
+      <g transform="rotate(-12 195 129)">
+        <rect x="135" y="19" width="120" height="218" rx="22" fill="#1c4599" />
+        <rect x="139" y="19" width="120" height="218" rx="22" fill="#10275e" />
+        <rect x="145" y="25" width="108" height="206" rx="17" fill="url(#mxp-glass)" />
+        <rect x="183" y="31" width="32" height="7" rx="3.5" fill="#10275e" />
+        <image href="/mobilesx-logo.svg" x="178" y="57" width="42" height="21" />
+        <rect x="159" y="93" width="80" height="30" rx="8" fill="white" />
+        {[172, 183, 194, 205, 216, 227].map(x => <circle key={x} cx={x} cy="108" r="3" fill="#2455f4" />)}
+        <path d="M166 143H226M166 157H207" stroke="#88afff" strokeWidth="6" strokeLinecap="round" />
+        <path d="M182 222H216" stroke="#10275e" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <g transform="rotate(10 289 156)">
+        <path d="M289 74Q322 95 361 98V147Q361 204 289 236Q217 204 217 147V98Q256 95 289 74Z"
+          stroke="#f8fbff" strokeWidth="5" strokeLinejoin="round" fill="url(#mxp-shield)" />
+        <path d="M289 78Q322 98 358 100V147Q358 202 289 233Z" fill="#103bb8" opacity=".38" />
+        <rect x="259" y="143" width="60" height="46" rx="9" fill="white" />
+        <path d="M271 144V132a18 18 0 0 1 36 0V144" stroke="white" strokeWidth="9" />
+        <circle cx="289" cy="162" r="6" fill="#2455ed" />
+        <path d="M289 162V173" stroke="#2455ed" strokeWidth="6" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 export default function PrivacyPolicy() {
   return (
-    <CompanyPageShell
+    <PolicyPage
       path="/privacy-policy"
-      intro="How MobilesX collects and uses information, when we share it and how you can manage your privacy."
-      updated={EFFECTIVE_DATE}
-      highlights={highlights}
+      intro={<>How MobilesX collects and uses information, when we share it and how you can <a href="#your-choices">manage your privacy</a>.</>}
+      effectiveDate={EFFECTIVE_DATE}
       sections={sections}
+      artwork={<PrivacyArtwork />}
     />
   );
 }

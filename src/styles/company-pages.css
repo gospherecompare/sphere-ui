@@ -6,18 +6,18 @@
   --co-top: 136px;
   color: var(--co-ink);
   background: white;
-  font: 500 16px/1.65 "Satoshi", "Inter", sans-serif;
+  font: var(--font-weight-medium) 16px/1.65 var(--font-sans);
 }
 .mxco-wrap { width: min(1120px, 92%); margin-inline: auto; }
 .mxco :is(h1,h2,p,ul,ol) { margin: 0; }
 .mxco :is(h1,h2) {
   color: var(--co-ink);
-  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-family: var(--font-sans);
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -.035em;
 }
-.mxco a { color: var(--co-blue); font-weight: 700; text-decoration: none; }
+.mxco a { color: var(--co-blue); font-weight: var(--font-weight-bold); text-decoration: none; }
 .mxco a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .mxco :is(a,button,summary):focus-visible { outline: 2px solid var(--co-blue); outline-offset: 2px; }
 .mxco :is(summary,button) { cursor: pointer; }
@@ -30,10 +30,6 @@
 .mxco-intro { position: relative; padding-block: clamp(34px, 3vw, 48px); }
 .mxco-intro h1 { font-size: clamp(34px, 3.5vw, 48px); letter-spacing: -.05em; color: white; }
 .mxco-intro p { margin-top: 12px; color: #e4ecff; font-size: 18px; width: min(65%, 66ch); text-wrap: pretty; }
-.mxco-intro small {
-  display: flex; align-items: center; gap: 8px; margin-top: 16px;
-  font-weight: 600; font-size: 14px; color: #e4ecff;
-}
 .mxco-art { position: absolute; height: 100%; right: -4%; top: 0; width: 38%; overflow: visible; }
 .mxco-tabs { display: flex; gap: clamp(20px,3vw,38px); }
 .mxco-tabs a {
@@ -43,19 +39,9 @@
 .mxco-tabs a[aria-current] { color: var(--co-blue); border-color: currentColor; text-decoration: none; }
 .mxco-tabs a:hover { color: var(--co-blue); text-decoration: none; }
 .mxco-body { padding-block: 34px 60px; }
-.mxco-highlights, .mxco-topics { display: grid; padding: 0; list-style: none; }
-.mxco .mxco-highlights { grid-template-columns: repeat(3,1fr); margin-bottom: 42px; }
-.mxco-highlights li { display: flex; gap: 14px; padding-inline: 24px; }
-.mxco-highlights li:first-child { padding-left: 0; }
-.mxco-highlights li:last-child { padding-right: 0; }
-.mxco-highlights li + li { border-left: 1px solid var(--co-line); }
-.mxco-highlights li > svg { flex: none; margin-top: 3px; color: var(--co-blue); font-size: 21px; }
-.mxco-highlights a { line-height: 1.35; display: inline-block; }
-.mxco-highlights a svg { display: inline; vertical-align: middle; margin-left: 4px; }
-.mxco-highlights p { margin-top: 6px; color: var(--co-text); font-size: 14px; line-height: 1.55; }
 /* Keep the page as the scroll container for the contents rail. */
 body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { overflow-x: clip; }
-.mxco-reader { display: grid; grid-template-columns: 26% minmax(0,1fr); gap: 7%; align-items: start; }
+.mxco-reader { display: grid; grid-template-columns: minmax(255px,26%) minmax(0,1fr); gap: 7%; align-items: start; }
 .mxco-toc {
   position: sticky;
   top: var(--co-top);
@@ -70,13 +56,13 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
   justify-content: space-between;
   gap: 10px;
   padding-bottom: 14px;
-  font: 700 20px/1.3 "Space Grotesk", sans-serif;
+  font: var(--font-weight-semibold) 20px/1.3 var(--font-heading);
   letter-spacing: -.035em;
   background: linear-gradient(to right, var(--co-blue) var(--section-progress), var(--co-line) 0) bottom / 100% 3px no-repeat;
 }
 .mxco-count {
   flex: none;
-  font: 600 13px/1.4 "Inter", sans-serif;
+  font: var(--font-weight-semibold) 13px/1.4 var(--font-sans);
   letter-spacing: .02em;
   font-variant-numeric: tabular-nums;
   color: #627390;
@@ -94,7 +80,7 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
   display: block;
   margin-bottom: 6px;
   color: #586e90;
-  font: 700 11px/1.5 "Inter", sans-serif;
+  font: var(--font-weight-bold) 11px/1.5 var(--font-heading);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -108,7 +94,7 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
   padding: 7px 10px 7px 16px;
   border-left: 2px solid var(--co-line);
   color: var(--co-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 15px;
   line-height: 1.4;
 }
@@ -120,68 +106,19 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
   background: linear-gradient(90deg, #e8f1ff, #f7faff);
   border-left: 3px solid;
   padding-left: 15px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 @media (max-width: 1023px) {
   .mxco-reader { --co-top: calc(var(--mobile-header-height, 64px) + 18px); }
 }
-.mxco-article section,.mxco-topic,.mxco-fields h2 { scroll-margin-top: var(--co-top); outline: none; }
+.mxco-article section,.mxco-fields h2 { scroll-margin-top: var(--co-top); outline: none; }
 .mxco-article section + section { border-top: 1px solid var(--co-line); margin-top: 26px; padding-top: 26px; }
 .mxco-article h2, .mxco-fields h2 { font-size: clamp(21px,2vw,26px); }
-.mxco-article :is(p,ul) { margin-top: 13px; line-height: 1.8; color: var(--co-text); }
-.mxco-article p.mxco-lead { color: var(--co-ink); font-weight: 700; }
+.mxco-article :is(p,ul) { margin-top: 13px; line-height: 1.8; color: var(--co-text); font-weight: var(--font-weight-normal); }
+.mxco-article p.mxco-lead { color: var(--co-ink); font-weight: var(--font-weight-bold); }
 .mxco-article ul { padding-left: 21px; list-style: disc; }
 .mxco-article li { padding-left: 4px; margin-top: 6px; }
 .mxco-article li::marker { color: var(--co-blue); }
-.mxco-help {
-  display: flex; align-items: center; gap: 12px; background: #f2f6ff;
-  margin-top: 26px; border-radius: 12px; padding: 18px 22px; font-size: 15px;
-}
-.mxco-help svg { color: var(--co-blue); flex: none; font-size: 19px; }
-.mxco-help > a { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
-.mxco-topics { gap: 20px; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
-.mxco-topic {
-  background: white;
-  border: 1px solid var(--co-line); border-radius: 18px; padding: 24px 26px 12px;
-  display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 18px;
-}
-.mxco-topic:hover { border-color: #a5beff; }
-.mxco-symbol {
-  display: grid; place-items: center; border-radius: 14px; height: 48px; width: 48px;
-  background: #eaf2ff; font-size: 23px; color: var(--co-blue);
-}
-.mxco-news .mxco-symbol { background: #f0ecff; color: #6638ce; }
-.mxco-business .mxco-symbol { background: #def7f3; color: #00796d; }
-.mxco-contact .mxco-symbol { background: #fff2dc; color: #a05700; }
-.mxco-topic h2 { font-size: 22px; margin-top: 2px; }
-.mxco-topic p { color: var(--co-text); font-size: 15px; line-height: 1.55; margin-top: 7px; }
-.mxco-topic summary { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; margin-top: 6px; padding: 6px 0; color: var(--co-text); }
-.mxco-topic summary::-webkit-details-marker { display: none; }
-.mxco-topic details[open] summary svg { transform: rotate(180deg); }
-.mxco-topic summary:hover { color: var(--co-blue); }
-.mxco-email {
-  grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between;
-  border-top: 1px solid var(--co-line); padding-top: 10px; position: relative;
-}
-.mxco-email a, .mxco-email button { display: inline-flex; align-items: center; min-height: 44px; gap: 7px; }
-.mxco-email button {
-  border-radius: 9px; padding-inline: 12px; background: #f2f6ff;
-  color: var(--co-blue); justify-content: center; font-size: 14px; font-weight: 700;
-}
-.mxco-email button svg { font-size: 16px; }
-@media (max-width: 700px) {
-  .mxco-email { justify-content: flex-start; gap: 12px; }
-  .mxco-email span:not(:empty) { left: 0; right: auto; }
-  .mxco-email button b { display: none; }
-  .mxco-email button { width: 44px; }
-  .mxco-email a { font-size: 14px; }
-}
-.mxco-email button:hover { color: var(--co-blue); background: #edf4ff; }
-.mxco-email span:empty { display: none; }
-.mxco-email span:not(:empty) {
-  position: absolute; right: 0; bottom: 100%; background: var(--co-ink); color: white;
-  font-size: 13px; border-radius: 8px; padding: 5px 12px;
-}
 .mxco:has(.mxco-application) { background: #f5f7fb; }
 .mxco:has(.mxco-application) .mxco-header { background: white; }
 .mxco-application { display: grid; grid-template-columns: 26% minmax(0,1fr); align-items: start; gap: 26px; }
@@ -189,14 +126,14 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
   background: white; border: 1px solid var(--co-line); border-radius: 12px;
 }
 .mxco-steps { padding: 22px; }
-.mxco-caption { font-size: 18px; font-weight: 700; }
+.mxco-caption { font-size: 18px; font-weight: var(--font-weight-bold); }
 .mxco-fields { padding: clamp(22px, 2.5vw, 36px); }
 .mxco-stage { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--co-text); }
-.mxco-stage span { font-weight: 700; color: var(--co-blue); }
+.mxco-stage span { font-weight: var(--font-weight-bold); color: var(--co-blue); }
 .mxco-app-note { display: flex; gap: 10px; border-top: 1px solid var(--co-line); padding-top: 18px; color: var(--co-text); font-size: 14px; line-height: 1.55; }
 .mxco-app-note svg { margin-top: 3px; flex: none; }
 .mxco .mxco-progress { list-style: none; padding: 14px 0 20px; }
-.mxco-progress li { position: relative; display: flex; align-items: center; gap: 12px; padding-block: 10px; font-size: 15px; font-weight: 600; color: var(--co-text); }
+.mxco-progress li { position: relative; display: flex; align-items: center; gap: 12px; padding-block: 10px; font-size: 15px; font-weight: var(--font-weight-semibold); color: var(--co-text); }
 .mxco-progress li:not(:last-child)::after {
   content: ""; position: absolute; top: 42px; left: 15px;
   height: 20px; width: 2px; background: var(--co-line);
@@ -205,17 +142,17 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
   display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%;
   font-size: 14px; background: white; border: 1px solid #b8c9df;
 }
-.mxco-progress li[aria-current] { color: var(--co-blue); font-weight: 700; }
+.mxco-progress li[aria-current] { color: var(--co-blue); font-weight: var(--font-weight-bold); }
 .mxco-progress li[aria-current] span { background: var(--co-blue); border-color: transparent; color: white; }
 .mxco-progress .complete span { color: white; background: #00775b; border-color: transparent; }
 .mxco-progress li.complete::after { background: #00775b; }
 .mxco-fields .text-slate-400, .mxco-fields input::placeholder { color: #61718c; }
 .mxco-roles { grid-column: 1/-1; min-width: 0; padding: 0 0 8px; }
-.mxco-roles legend { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.mxco-roles legend { font-size: 15px; font-weight: var(--font-weight-bold); margin-bottom: 10px; }
 .mxco-roles > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .mxco-roles label {
   display: inline-flex; align-items: center; gap: 9px; cursor: pointer; min-height: 44px;
-  padding: 9px 14px; font-size: 14px; font-weight: 600; border: 1px solid var(--co-line); border-radius: 9px;
+  padding: 9px 14px; font-size: 14px; font-weight: var(--font-weight-semibold); border: 1px solid var(--co-line); border-radius: 9px;
 }
 .mxco-roles input { accent-color: var(--co-blue); height: 16px; width: 16px; }
 .mxco-roles label:is(:hover,:has(input:checked)) { color: var(--co-blue); border-color: #689aff; background: #f1f6ff; }
@@ -232,11 +169,6 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
 
 @media (max-width: 950px) {
   .mxco-intro p { font-size: 16px; }
-  .mxco-highlights li { display: block; padding-inline: 16px; }
-  .mxco-highlights li > svg { margin-bottom: 10px; }
-  .mxco-topic { padding: 18px 16px 8px; gap: 12px; }
-  .mxco-topic h2 { font-size: 20px; }
-  .mxco-symbol { width: 38px; height: 38px; font-size: 19px; border-radius: 11px; }
   .mxco-reader, .mxco-application { grid-template-columns: minmax(0,1fr); gap: 24px; }
   .mxco-reader {
     --bar-top: var(--mobile-header-height, 64px);
@@ -248,8 +180,8 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
     scroll-margin-top: var(--bar-top);
     z-index: 15;
     max-height: none;
-    margin-inline: calc((100% - 100vw) / 2);
-    padding-inline: calc((100vw - 100%) / 2);
+    margin-inline: -4.35%;
+    padding-inline: 4.35%;
   }
   body:has(.mx-nav[data-mobile-visible=false]:not(:focus-within)) .mxco-toc { top: 0; }
   .mxco-toc-title, .mxco-toc button[aria-expanded=false] + ol { display: none; }
@@ -259,7 +191,7 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
     min-height: 56px;
     padding: 10px 0 12px;
     gap: 8px;
-    font: 700 15px/1.3 "Satoshi", sans-serif;
+    font: var(--font-weight-semibold) 15px/1.3 var(--font-heading);
     letter-spacing: -.01em;
     text-align: left;
   }
@@ -288,26 +220,15 @@ body:has(.mxco-reader), body:has(.mxco-reader) :is(#root,.hooks-app-shell) { ove
 @media (max-width: 700px) {
   .mxco { --co-top: 86px; font-size: 15px; }
   .mxco-wrap { width: calc(100% - 32px); }
+  .mxco-toc { margin-inline: -16px; padding-inline: 16px; }
   .mxco-intro { padding-block: 24px; isolation: isolate; }
   .mxco-intro h1 { font-size: clamp(25px,7.2vw,32px); }
   .mxco-intro p { width: auto; font-size: 15px; margin-top: 8px; }
-  .mxco-intro small { font-size: 13px; margin-top: 10px; }
   .mxco-art { opacity: .1; width: 245px; right: -110px; z-index: -1; }
   .mxco-tabs { justify-content: space-between; gap: 6px; flex-wrap: wrap; max-width: 440px; margin-left: 16px; }
   .mxco-tabs a { font-size: clamp(12px, 3.5vw, 14px); padding-block: 12px; border-bottom-width: 2px; }
   .mxco-tabs a:hover { color: var(--co-blue); text-decoration: none; }
 .mxco-body { padding-block: 20px 34px; }
-  .mxco .mxco-highlights { grid-template-columns: 1fr; gap: 14px; margin-bottom: 22px; }
-  .mxco-highlights li { display: flex; gap: 12px; padding: 0; }
-  .mxco-highlights li + li { border: 0; }
-  .mxco-highlights p { margin-top: 2px; }
-  .mxco-topics { grid-template-columns: minmax(0,1fr); gap: 14px; }
-  .mxco-topic { border-radius: 14px; }
-  .mxco-topic p { font-size: 14px; }
-  .mxco-topic summary { padding-block: 9px; }
-  .mxco-help { font-size: 14px; padding: 14px; }
-  .mxco-article .mxco-help { flex-direction: column; gap: 6px; }
-  .mxco-help > a { margin: 0; }
   .mxco-application { gap: 14px; }
   .mxco-fields { padding: 18px 14px; }
   .mxco-fields > p { font-size: 14px; }

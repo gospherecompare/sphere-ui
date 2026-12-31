@@ -1,5 +1,18 @@
 @import "./phone-section-heading.css";
 
+/* Shared by catalogue results and phone highlights. */
+.mx-phone-art {
+  position:relative; border-radius:12px; background:linear-gradient(135deg,#f7faff,#eaf1ff);
+  isolation:isolate; min-width:0;
+}
+.mx-phone-art::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:url("/mobilesx-logo.svg") 88% center / auto 113% no-repeat;
+  opacity:.055; border-radius:inherit;
+}
+.mxp-score { display:grid; place-items:center; flex:none; left:10px; border-radius:50%; height:36px; width:36px; color:var(--blue, #1655ed); background:conic-gradient(var(--blue, #1655ed) var(--score),#d3e1fc 0); }
+.mxp-score b { width:calc(100% - 5px); aspect-ratio:1; background:white; border-radius:50%; display:grid; place-items:center; font-size:14px; font-weight:var(--font-weight-bold); }
+
 .mx-phone-collections {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -12,7 +25,7 @@
   --device-muted: #536583;
   --device-line: #dae4f3;
   color: #0b1936;
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 .mx-shelf-facts, .mx-shelf-facts span {
   display: flex;
@@ -86,7 +99,7 @@
   width: 32px;
   aspect-ratio: 1;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--device-blue);
   border-radius: 50%;
   background: radial-gradient(closest-side, white 83%, transparent 86%),
@@ -96,7 +109,7 @@
   line-height: 1.35;
   letter-spacing: -.02em;
   font-size: 16px;
-  font-weight: 650;
+  font-weight: var(--font-weight-bold);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -106,7 +119,7 @@
   line-height: 1.26;
   font-size: 21px;
   letter-spacing: -.035em;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 .mx-shelf-facts {
   flex-wrap: wrap;
@@ -115,7 +128,7 @@
   gap: 4px 12px;
   color: var(--device-muted);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .mx-shelf-facts span { white-space: nowrap; gap: 5px; }
 .mx-shelf-facts svg { font-size: 15px; }
@@ -136,7 +149,7 @@
   margin-top: 4px;
   color: var(--device-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 .mx-related-pages button {

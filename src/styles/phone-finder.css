@@ -4,11 +4,11 @@
   --muted: #526383;
   color: #0c1936;
   background: white;
-  font: 500 15px/1.45 "Space Grotesk", system-ui, sans-serif;
+  font: var(--font-weight-medium) 15px/1.45 var(--font-sans);
 }
 .pf-wrap { width: min(1280px, 94%); margin: auto; padding: 28px 0 36px; }
 .pf :is(h1,h2,h3,p,dl,dd,fieldset) { margin: 0; }
-.pf :is(h1,h2,h3) { color: inherit; font-weight: 700; letter-spacing: -.035em; line-height: 1.25; }
+.pf :is(h1,h2,h3) { color: inherit; font-weight: var(--font-weight-bold); letter-spacing: -.035em; line-height: 1.25; }
 .pf h1 { font-size: clamp(30px, 3.2vw, 40px); letter-spacing: -.055em; }
 .pf h2 { font-size: 21px; }
 .pf h3 { font-size: 16px; }
@@ -21,7 +21,7 @@
   gap: 8px;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--blue);
   transition: background-color .15s, border-color .15s, color .15s;
 }
@@ -51,7 +51,7 @@
   color: var(--blue);
   background: #eaf1ff;
 }
-.pf-question small { margin-left: auto; color: var(--muted); font-size: 13px; letter-spacing: 0; font-weight: 500; }
+.pf-question small { margin-left: auto; color: var(--muted); font-size: 13px; letter-spacing: 0; font-weight: var(--font-weight-medium); }
 .pf-budgets, .pf-tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
 .pf button[aria-pressed] {
   min-height: 46px;
@@ -95,7 +95,7 @@
 .pf-more summary svg { color: var(--blue); font-size: 20px; }
 .pf-more summary svg:last-child { margin-left: auto; }
 .pf-more[open] summary svg:last-child { transform: rotate(180deg); }
-.pf-more small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.pf-more small { display: block; font-size: 13px; font-weight: var(--font-weight-medium); color: var(--muted); }
 .pf-more > div { padding-bottom: 20px; }
 .pf-more h3 { margin: 6px 0 10px; }
 
@@ -123,10 +123,10 @@
 .pf .pf-summary { margin: 8px 0 12px; font-size: 14px; }
 .pf-summary div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; }
 .pf-summary div + div { border-top: 1px solid #e9eef7; }
-.pf-summary dt { display: flex; align-items: center; gap: 8px; color: var(--muted); flex-shrink: 0; font-weight: 500; }
+.pf-summary dt { display: flex; align-items: center; gap: 8px; color: var(--muted); flex-shrink: 0; font-weight: var(--font-weight-medium); }
 .pf-summary svg { color: var(--blue); }
-.pf-summary dd { font-weight: 700; text-align: right; }
-.pf-summary dd span { color: #657595; font-weight: 500; }
+.pf-summary dd { font-weight: var(--font-weight-bold); text-align: right; }
+.pf-summary dd span { color: #657595; font-weight: var(--font-weight-medium); }
 .pf .pf-submit { background: var(--blue); width: 100%; color: white; border-radius: 10px; min-height: 48px; font-size: 16px; gap: 12px; }
 .pf-submit:hover { background: #1243cb; }
 .pf .pf-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
@@ -138,7 +138,7 @@
 .pf-match:first-child { border-color: #92b4ff; }
 .pf-photo { grid-row: span 2; display: grid; align-self: start; place-items: center; background: #f6f8fc; padding: 14px; border-radius: 12px; }
 .pf-photo img { height: 160px; object-fit: contain; mix-blend-mode: multiply; }
-.pf-rank { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: bold; color: #007657; align-items: center; }
+.pf-rank { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: var(--font-weight-bold); color: #007657; align-items: center; }
 .pf-rank strong { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); background: #edf4ff; padding: 5px 9px; border-radius: 6px; }
 .pf-product h2 { margin: 7px 0 2px; font-size: 23px; }
 .pf-product b { font-size: 18px; color: var(--blue); }

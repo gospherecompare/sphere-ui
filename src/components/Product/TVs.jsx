@@ -3390,7 +3390,7 @@ const TVs = () => {
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
                       {headerLabel}
                     </div>
-                    <h1 className="hooks-category-hero__title max-w-4xl font-[Space_Grotesk] !text-2xl font-bold leading-[0.98] tracking-[-0.055em] sm:!text-3xl lg:!text-5xl">
+                    <h1 className="hooks-category-hero__title max-w-4xl !text-2xl font-bold leading-[0.98] tracking-[-0.055em] sm:!text-3xl lg:!text-5xl">
                       {heroTitleText}
                     </h1>
 

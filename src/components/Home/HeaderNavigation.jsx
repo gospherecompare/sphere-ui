@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
   FiArrowRight, FiBatteryCharging, FiCalendar, FiChevronDown, FiChevronRight, FiClock,
-  FiGrid, FiMenu, FiMonitor, FiSearch, FiSmartphone, FiTag, FiTrendingUp,
+  FiGrid, FiMenu, FiMonitor, FiSearch, FiSliders, FiSmartphone, FiTag, FiTrendingUp,
   FiTv, FiWifi, FiX, FiZap,
 } from "react-icons/fi";
 import { HiOutlineChatBubbleOvalLeftEllipsis, HiOutlineNewspaper } from "react-icons/hi2";
@@ -214,12 +214,16 @@ export default function HeaderNavigation({ brands, mobileRef, mega, drawer, onMe
       </div>
       <div ref={mobileRef} className="mx-nav-mobile">
         <div className="mx-nav-row">
-          <button type="button" aria-label="Open navigation" className="mx-nav-burger" aria-haspopup="dialog" onClick={() => onMenu("drawer")}>
+          <button type="button" aria-label="Open navigation" className="mx-nav-burger" aria-haspopup="dialog" aria-expanded={drawer} onClick={() => onMenu("drawer")}>
             <FiMenu aria-hidden="true" />
           </button>
           <Logo close={close} />
+          <NavLink className="mx-nav-mobile-finder" to={PHONE_FINDER_PATH} onClick={close}>
+            <span><FiSliders aria-hidden="true" />Phone Finder</span>
+          </NavLink>
           <button type="button" className="mx-nav-search-button" onClick={search} aria-label="Search MobilesX" aria-haspopup="dialog" aria-keyshortcuts="/">
             <FiSearch aria-hidden="true" />
+            <span>Search</span>
           </button>
         </div>
       </div>

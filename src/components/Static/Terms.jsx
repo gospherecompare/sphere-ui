@@ -1,30 +1,9 @@
 import React from "react";
-import { FiInfo, FiTag, FiShield } from "react-icons/fi";
-import CompanyPageShell from "../ui/CompanyPageShell";
+import { Link } from "react-router-dom";
+import { PolicyPage } from "../ui/CompanyPageShell";
 import { primaryContactEmail as CONTACT_EMAIL } from "../../utils/mobileXContactChannels";
 
 const EFFECTIVE_DATE = "August 1, 2026";
-
-const highlights = [
-  {
-    icon: FiInfo,
-    title: "Platform purpose",
-    to: "#platform-purpose",
-    text: "How to use our product research and editorial coverage.",
-  },
-  {
-    icon: FiTag,
-    title: "Prices and specifications",
-    to: "#accuracy",
-    text: "What to confirm with a retailer before you buy.",
-  },
-  {
-    icon: FiShield,
-    title: "Responsible use",
-    to: "#prohibited-use",
-    text: "Activities that can disrupt or compromise the service.",
-  },
-];
 
 const sections = [
   {
@@ -34,7 +13,7 @@ const sections = [
     title: "Acceptance of these terms",
 
     paragraphs: [
-      "By accessing or using MobilesX, you agree to these Terms and Conditions and the Privacy Policy. If you do not agree, do not use the platform.",
+      <>By accessing or using MobilesX, you agree to these Terms and Conditions and the <Link to="/privacy-policy">Privacy Policy</Link>. If you do not agree, do not use the platform.</>,
 
       "MobilesX may update these terms as features, business practices or legal requirements change. Continued use after an updated version is published means you accept the revised terms.",
     ],
@@ -45,7 +24,7 @@ const sections = [
     title: "Platform purpose",
 
     paragraphs: [
-      "MobilesX provides smartphone discovery, product specifications, comparison tools, pricing signals, editorial reporting and related information for general informational and educational purposes.",
+      "MobilesX provides information about smartphones and smart TVs for research and education. Phone Finder, comparisons and Ask MX can help you narrow your choices. Check recommendations against the specifications for the model sold in your region.",
 
       "Content is not legal, financial, medical, investment or other professional advice. Product recommendations and editorial opinions reflect the information and judgment available at the time of publication.",
     ],
@@ -58,6 +37,8 @@ const sections = [
 
     paragraphs: [
       "MobilesX works to present useful information, but specifications, images, launch dates, software features, variants, prices, offers and availability may be incomplete, delayed or different across markets and retailers.",
+
+      "For example, a starting price may refer to the lowest storage option. A retailer may show a lower price that requires a bank offer or a trade-in.",
 
       "Before purchasing, users should verify important details directly with the manufacturer, authorised seller or service provider. MobilesX is not the seller of products displayed on the platform unless a page expressly states otherwise.",
     ],
@@ -171,19 +152,61 @@ const sections = [
     title: "Contact about these terms",
 
     paragraphs: [
-      <>Questions about these terms can be sent to <a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>. These website terms are general operational text and should be reviewed by qualified legal counsel for the specific business entity, services and jurisdictions in which MobilesX operates.</>,
+      <>Email <a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a> with the section and your question. For incorrect prices or specifications, <Link to="/contact#support">report a product correction</Link>.</>,
     ],
   },
 ];
 
+function TermsArtwork() {
+  return (
+    <svg className="mxp-art" viewBox="0 0 440 260" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="mx-terms-cover" x1="0" y1="0" x2=".8" y2="1">
+          <stop stopColor="#6099ff" /><stop offset="1" stopColor="#153dca" />
+        </linearGradient>
+        <linearGradient id="mx-terms-paper" x1="0" y1="0" x2=".5" y2="1">
+          <stop stopColor="white" /><stop offset="1" stopColor="#e7f1ff" />
+        </linearGradient>
+      </defs>
+      <circle cx="225" cy="130" r="153" stroke="#b8d3ff" />
+      <circle cx="225" cy="130" r="113" fill="#d1e3ff" />
+      <path d="M15 161C106 58 421 7 422 98C424 177 4 252 15 161Z"
+        stroke="#81aafa" strokeWidth="2" strokeDasharray="5 7" />
+      <circle cx="393" cy="68" r="6" fill="#3266ef" />
+      <circle cx="62" cy="198" r="6" fill="#75aaff" />
+      <g transform="rotate(-11 210 130)">
+        <rect x="122" y="26" width="161" height="209" rx="14" fill="#1236a3" />
+        <rect x="126" y="23" width="161" height="209" rx="14" fill="url(#mx-terms-cover)" />
+        <path d="M150 35H239L274 70V211Q274 220 265 220H150Q141 220 141 211V44Q141 35 150 35Z" fill="url(#mx-terms-paper)" />
+        <path d="M239 35L274 70H247Q239 70 239 62Z" fill="#a1c5ff" />
+        <image href="/mobilesx-logo.svg" x="157" y="53" width="48" height="24" />
+        <path d="M160 96H248M160 111H234M160 126H247M160 141H213"
+          stroke="#a6c6fd" strokeWidth="6" strokeLinecap="round" />
+        <path d="M158 190H232" stroke="#95baff" strokeWidth="3" strokeLinecap="round" />
+        <path d="M161 181C173 152 181 148 176 174S198 151 193 172S207 174 220 176"
+          stroke="#2758ed" strokeWidth="4" strokeLinecap="round" />
+      </g>
+      <g transform="rotate(36 312 116)">
+        <rect x="299" y="18" width="26" height="139" rx="10" fill="#163189" />
+        <path d="M299 43H325V153H299Z" fill="url(#mx-terms-cover)" />
+        <path d="M299 153L312 183L325 153Z" fill="#fff" />
+        <path d="M307 171L312 183L317 171Z" fill="#132d81" />
+        <path d="M299 43H325M299 146H325" stroke="#bedeff" strokeWidth="5" />
+      </g>
+      <circle cx="289" cy="192" r="43" fill="url(#mx-terms-cover)" stroke="white" strokeWidth="5" />
+      <path d="M271 192L284 205L307 179" stroke="white" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function Terms() {
   return (
-    <CompanyPageShell
+    <PolicyPage
       path="/terms"
-      intro="Our terms cover how you can use MobilesX, how we present product information and what to expect from third-party links."
-      updated={EFFECTIVE_DATE}
-      highlights={highlights}
+      intro={<>How to use our comparison tools, interpret <a href="#accuracy">listed prices</a> and follow <a href="#third-party-services">retailer links</a>.</>}
+      effectiveDate={EFFECTIVE_DATE}
       sections={sections}
+      artwork={<TermsArtwork />}
     />
   );
 }

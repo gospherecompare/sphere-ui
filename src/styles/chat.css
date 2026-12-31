@@ -27,7 +27,7 @@ html:has(.mx-chat-dialog[open]) {
 .mx-assistant-panel {
   border-color: #e2eaf5;
   box-shadow: 0 12px 36px rgb(15 35 75 / 12%);
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .mx-assistant-panel .mx-assistant-messages {

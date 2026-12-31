@@ -12,6 +12,27 @@ import Careers from "./Careers";
 import Terms from "./Terms";
 import PrivacyPolicy from "./PrivacyPolicy";
 
+it("renders direct discovery links even when the mobile footer groups are closed", () => {
+  const html = renderToStaticMarkup(
+    <StaticRouter location="/">
+      <Footer />
+    </StaticRouter>,
+  );
+  for (const path of [
+    "/smartphones/brand/apple",
+    "/smartphones/filter/under-10000",
+    "/smartphones/feature/esim",
+    "/phonefinder",
+    "/compare",
+    "/contact#support",
+  ]) {
+    expect(html).toContain('href="' + path + '"');
+  }
+  const panels = Array.from(html.matchAll(/aria-controls="(mxf-[^"]+)"/g), (match) => match[1]);
+  expect(new Set(panels).size).toBe(5);
+  for (const id of panels) expect(html).toContain('<ul id="' + id + '"');
+});
+
 const routes = [
   ["/about", About, "AboutPage", "editorial-standards"],
   ["/contact", Contact, "ContactPage", "support"],
@@ -50,12 +71,47 @@ it.each(routes)("prerenders %s with consistent navigation and structured data", 
     if (route !== "/careers") expect(footer).toContain('href="' + route + '"');
   }
   expect(footer).not.toMatch(/href="\/careers?(?:[/?#"])/);
+  if (path === "/about") {
+    expect(body).not.toContain('id="mxco-links"');
+    for (const anchor of ["why-mobilesx", "how-mobilesx-works", "editorial-standards", "data-accuracy", "retailer-links", "future"]) {
+      expect(body).toContain('id="' + anchor + '"');
+    }
+    for (const target of ["/phonefinder", "/compare", "/news", "/smartphones", "/tvs", "/contact#support"]) {
+      expect(body).toContain('href="' + target + '"');
+    }
+  }
+  if (["/terms", "/privacy-policy"].includes(path)) {
+    const contents = body.split('id="mxco-links"')[1].split("</ol>")[0];
+    const targets = [...contents.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+    const sections = [...body.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
+    expect(targets).toEqual(sections);
+    expect(contents.match(/aria-current="location"/g)).toHaveLength(1);
+    expect(contents).toContain('href="#' + sections[0] + '" aria-current="location"');
+    expect(sections).toHaveLength(path === "/terms" ? 12 : 10);
+    expect(body).toContain("Effective August 1, 2026");
+    expect(body).toContain('href="/contact#contact"');
+    expect(body).toContain('href="mailto:contact@mobilesx.in"');
+    expect(body).toContain(path === "/terms" ? "Print terms" : "Print policy");
+  }
   for (const [, anchor] of body.matchAll(/href="([^"]*#[^"]+)"/g)) {
     const link = new URL(anchor, url);
     if (link.pathname === path) expect(body).toContain('id="' + link.hash.slice(1) + '"');
   }
+  if (path === "/terms") {
+    expect(body).toContain('href="#accuracy"');
+    expect(body).toContain('href="#third-party-services"');
+    expect(body).toContain('href="/contact#support"');
+  } else if (path === "/privacy-policy") {
+    expect(body).toContain('href="#your-choices"');
+  }
   if (path === "/contact") {
-    for (const { email } of mobileXContactChannels) expect(body).toContain('href="mailto:' + email + '"');
+    for (const { key, email } of mobileXContactChannels) {
+      const section = body.split('<section id="' + key + '"')[1]?.split("</section>")[0];
+      expect(section).toContain('href="mailto:' + email + '"');
+      expect(section).toContain('aria-label="Copy ' + email + '"');
+    }
+    expect(body).toContain('href="/privacy-policy#your-choices"');
+    expect(body).toContain('href="/about#editorial-standards"');
   }
   if (path === "/careers") expect(body.match(/type="radio" name="role"/g)).toHaveLength(5);
 });

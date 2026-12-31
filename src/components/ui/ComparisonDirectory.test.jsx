@@ -1,7 +1,8 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import ComparisonDirectory from "./ComparisonDirectory";
+import { StaticRouter } from "react-router-dom";
+import ComparisonDirectory, { ComparisonDirectoryHeader } from "./ComparisonDirectory";
 import { groupComparisons } from "../../utils/comparisonDirectory";
 
 const entries = [
@@ -10,6 +11,17 @@ const entries = [
 ];
 
 describe("comparison directory", () => {
+  it("prerenders one title, the shared plain breadcrumb and a direct builder link", () => {
+    const html = renderToStaticMarkup(
+      <StaticRouter location="/popular-comparisons"><ComparisonDirectoryHeader /></StaticRouter>,
+    );
+    expect(html.match(/<h1>/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Breadcrumb"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).not.toContain("hooks-breadcrumb-wrap");
+    expect(html).toContain('href="/compare"');
+  });
+
   it("renders the same links once each with or without client controls", () => {
     for (const interactive of [true, false]) {
       const html = renderToStaticMarkup(<ComparisonDirectory interactive={interactive} entries={entries} />);

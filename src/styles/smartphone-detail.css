@@ -1,6 +1,6 @@
 .mx-phone-detail {
   color-scheme: light;
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .mx-phone-detail main {
@@ -10,13 +10,6 @@
 .mx-device-page .mx-phone-browse {
   --ink: var(--device-ink);
   --blue: var(--device-blue);
-  --display: "Space Grotesk", system-ui, sans-serif;
-}
-
-@container (max-width: 315px) {
-  .mx-phone-browse .mx-price-link:not(:last-child) .mx-price-count svg {
-    display: none;
-  }
 }
 
 .mx-phone-detail :where(button:enabled) {
@@ -69,7 +62,7 @@
   background: transparent;
   color: #475569;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .mx-phone-nav nav button:hover,

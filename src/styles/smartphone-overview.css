@@ -54,7 +54,7 @@
 .mx-device-heading { grid-area: heading; }
 .mx-device-heading h1 {
   font-size: clamp(26px, 2.55vw, 36px);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -.045em;
   line-height: 1.13;
   overflow-wrap: anywhere;
@@ -73,7 +73,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .mx-device-meta [data-available]::before {
   content: "";
@@ -89,7 +89,7 @@
   align-items: center;
   gap: 9px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.25;
   color: var(--device-muted);
 }
@@ -112,13 +112,13 @@
   border-radius: 13px;
   color: var(--device-muted);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 .mx-device-price > div:first-child strong {
   display: block;
   margin-top: 3px;
   font-size: 30px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -.04em;
   line-height: 1.12;
   color: var(--device-blue);
@@ -136,7 +136,7 @@
   border-radius: 9px;
   padding: 10px 16px;
   background: var(--device-blue);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: white;
   overflow-wrap: anywhere;
 }
@@ -145,7 +145,7 @@
 .mx-device-store img { width: 22px; height: 22px; object-fit: contain; border-radius: 5px; background: white; padding: 2px; }
 .mx-device-store svg { flex-shrink: 0; }
 .mx-device-price details { width: 100%; }
-.mx-device-price summary { cursor: pointer; color: var(--device-blue); font-weight: 600; }
+.mx-device-price summary { cursor: pointer; color: var(--device-blue); font-weight: var(--font-weight-semibold); }
 .mx-device-price details .mx-device-store { border-top: 1px solid var(--device-line); padding-top: 10px; margin-top: 10px; }
 .mx-device-options { grid-area: variants; border: 0; }
 .mx-device-options p {
@@ -154,7 +154,7 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.mx-device-options legend, .mx-device-facts h2 { font-weight: 700; font-size: 16px; letter-spacing: -.025em; }
+.mx-device-options legend, .mx-device-facts h2 { font-weight: var(--font-weight-bold); font-size: 16px; letter-spacing: -.025em; }
 .mx-device-options > div {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(146px, 100%), 1fr));
@@ -174,24 +174,24 @@
   padding: 11px 14px;
   text-align: left;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 .mx-device-options button svg { position: absolute; bottom: 12px; right: 12px; stroke-width: 3; }
-.mx-device-options button strong { padding-right: 15px; font-size: 13px; color: var(--device-muted); font-weight: 500; }
+.mx-device-options button strong { padding-right: 15px; font-size: 13px; color: var(--device-muted); font-weight: var(--font-weight-medium); }
 .mx-device-options button:is(:hover, [aria-pressed="true"]) {
   border-color: var(--device-blue);
   background: #f5f8ff;
   color: var(--device-blue);
 }
-.mx-device-options button[aria-pressed="true"] strong { color: inherit; font-weight: 600; }
+.mx-device-options button[aria-pressed="true"] strong { color: inherit; font-weight: var(--font-weight-semibold); }
 .mx-device-facts { grid-area: facts; align-self: end; }
 .mx-device-facts > div button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--device-blue);
   min-height: 34px;
 }
@@ -218,12 +218,12 @@
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--device-muted);
 }
 .mx-device-facts li svg { color: var(--device-blue); font-size: 16px; }
 .mx-device-facts li button:hover { color: var(--device-blue); }
-.mx-device-facts li strong { font-weight: 600; }
+.mx-device-facts li strong { font-weight: var(--font-weight-semibold); }
 
 .mx-device-gallery {
   grid-area: photos;
@@ -269,7 +269,7 @@
   border: 1px solid var(--device-line);
   font-size: 12px;
   padding: 6px 9px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .mx-device-ai { inset: 12px auto auto 12px; color: var(--device-blue); z-index: 1; }
 .mx-device-thumbs {
@@ -312,7 +312,7 @@
   border: 1px solid var(--device-line);
   padding: 0 8px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
 .mx-device-page .mx-device-actions .ai-summary-trigger { width: 100%; }
@@ -347,7 +347,7 @@
     gap: 6px;
     color: var(--device-blue);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     min-height: 38px;
     border: 1px solid var(--device-line);
     border-radius: 9px;

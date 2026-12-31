@@ -290,7 +290,7 @@
 .spinner-text {
   margin-top: 1rem;
   color: var(--indigo);
-  font-family: "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   letter-spacing: 1px;
   animation: text-pulse 2s ease-in-out infinite;

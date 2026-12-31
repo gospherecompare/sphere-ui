@@ -1,4 +1,4 @@
-import { createElement, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowRight, FiArrowUpRight, FiBatteryCharging, FiCalendar, FiCamera, FiClock,
@@ -17,6 +17,7 @@ import { displayImage } from "../../utils/displayImage";
 import { formatPrice } from "./homeData";
 import { phoneBudgets, phonesInBudget, useHomeCatalog } from "./homeCatalog";
 import HomeSearch from "./HomeSearch";
+import PhoneFeatureLinks from "../ui/PhoneFeatureLinks";
 import { CompareBar, PopularComparisons, ProductShelf, SectionHeading } from "./HomeProducts";
 import "./home.css";
 
@@ -28,7 +29,7 @@ const features = [
   ["amoled", "AMOLED", FiMonitor],
   ["fast-charging", "Fast charging", FiZap],
   ["5g", "5G phones", TbSignal5G],
-];
+].map(([slug, label, icon]) => ({ path: buildPublicSmartphoneFeaturePath(slug), label, icon }));
 
 function PhoneDiscovery({ catalog, comparison }) {
   const [budget, setBudget] = useState(0);
@@ -60,13 +61,7 @@ function DiscoveryLinks({ brands }) {
     <>
       <section className="mxh-block">
         <SectionHeading title="Browse by feature" link={PHONE_FINDER_PATH} label="Phone Finder" />
-        <div className="mxh-features">
-          {features.map(([feature, label, Icon]) => (
-            <Link key={feature} to={buildPublicSmartphoneFeaturePath(feature)}>
-              <span>{createElement(Icon, { "aria-hidden": true })}</span>{label}
-            </Link>
-          ))}
-        </div>
+        <PhoneFeatureLinks items={features} />
       </section>
       {brands.length > 0 && (
         <section className="mxh-block">

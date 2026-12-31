@@ -127,7 +127,7 @@ body {
   margin: 0 0 0.65rem;
   color: var(--hooks-brand);
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -136,7 +136,7 @@ body {
   margin: 0;
   color: var(--hooks-text);
   font-size: clamp(2rem, 4vw, 3.5rem);
-  font-weight: 850;
+  font-weight: var(--font-weight-bold);
   line-height: 1.02;
   letter-spacing: -0.045em;
   text-wrap: balance;
@@ -156,7 +156,7 @@ body {
   gap: 0.55rem;
   color: var(--hooks-brand);
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
   transition:
     gap 180ms ease,
@@ -299,13 +299,13 @@ body {
 
 .hooks-compare-art b {
   font-size: 2rem;
-  font-weight: 900;
+  font-weight: var(--font-weight-bold);
 }
 
 .hooks-compare-art small {
   color: rgba(255, 255, 255, 0.68);
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
 }
 
@@ -319,7 +319,7 @@ body {
   background: #fff;
   color: #1e3a8a;
   font-size: 0.72rem;
-  font-weight: 900;
+  font-weight: var(--font-weight-bold);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
 }
 
@@ -353,7 +353,7 @@ body {
 .hooks-signal-stack small {
   color: rgba(255, 255, 255, 0.6);
   font-size: 0.62rem;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -405,7 +405,7 @@ body {
   background: rgba(255, 255, 255, 0.14);
   color: white;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
 }
 
 .hooks-decision-card__body {
@@ -416,7 +416,7 @@ body {
   margin: 0;
   color: var(--hooks-text);
   font-size: 1.35rem;
-  font-weight: 850;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -0.025em;
 }
 
@@ -492,7 +492,7 @@ body {
   bottom: -0.6rem;
   color: rgba(15, 23, 42, 0.08);
   font-size: 3.2rem;
-  font-weight: 950;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
 }
 
@@ -505,7 +505,7 @@ body {
 
 .hooks-link-card__content strong {
   font-size: 1rem;
-  font-weight: 850;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -0.015em;
 }
 
@@ -643,7 +643,7 @@ html[data-route-group="company"] h1 {
   border-radius: 0.65rem;
   color: var(--hooks-text-soft) !important;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
   transition:
     background 160ms ease,
@@ -818,7 +818,7 @@ html[data-route-group="company"] h1 {
   max-width: 46rem;
   color: var(--hooks-text);
   font-size: clamp(2rem, 4.8vw, 4.4rem);
-  font-weight: 900;
+  font-weight: var(--font-weight-bold);
   line-height: 1.02;
   letter-spacing: -0.055em;
   text-transform: none;
@@ -933,7 +933,7 @@ html[data-route-group="company"] h1 {
   background: #ffffff;
   color: #1264f7;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   cursor: pointer;
   box-shadow: none;
@@ -986,7 +986,7 @@ html[data-route-group="company"] h1 {
   margin: 0;
   color: var(--hooks-text);
   font-size: clamp(2.4rem, 5vw, 4.9rem);
-  font-weight: 950;
+  font-weight: var(--font-weight-bold);
   line-height: 0.98;
   letter-spacing: -0.06em;
 }
@@ -1028,7 +1028,7 @@ html[data-route-group="company"] h1 {
   z-index: 2;
   color: white;
   font-size: 3.2rem;
-  font-weight: 950;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -0.08em;
 }
 
@@ -1090,7 +1090,7 @@ html[data-route-group="company"] h1 {
   margin: 0;
   color: var(--hooks-text);
   font-size: clamp(2.3rem, 5.5vw, 5rem);
-  font-weight: 920;
+  font-weight: var(--font-weight-bold);
   line-height: 0.98;
   letter-spacing: -0.06em;
 }
@@ -1135,7 +1135,7 @@ html[data-route-group="company"] h1 {
   z-index: 2;
   color: white;
   font-size: 4rem;
-  font-weight: 950;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -0.09em;
 }
 
@@ -1208,7 +1208,7 @@ html[data-route-group="company"] h1 {
   content: "404";
   color: color-mix(in srgb, var(--hooks-brand) 7%, transparent);
   font-size: 13rem;
-  font-weight: 950;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   transform: rotate(-12deg);
 }
@@ -1426,7 +1426,7 @@ html[data-route-group="company"] h1 {
   text-overflow: clip !important;
   white-space: normal !important;
   font-size: 0.8125rem !important;
-  font-weight: 500 !important;
+  font-weight: var(--font-weight-medium) !important;
   line-height: 1.15rem !important;
 }
 

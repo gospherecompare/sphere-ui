@@ -1,0 +1,113 @@
+.mxco[data-company-page="about"] {
+  --mxa-space: clamp(44px, 5vw, 74px);
+  color: var(--co-text);
+  font-size: 17px;
+}
+.mxco[data-company-page="about"] [id] { scroll-margin-top: var(--co-top); }
+.mxa-split { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 8%; }
+.mxa-hero {
+  overflow: hidden;
+  background: linear-gradient(110deg, #f6faff, #edf3ff 55%, #dce8ff);
+}
+.mxa-hero .mxa-split { grid-template-columns: 53% 47%; gap: 0; align-items: center; }
+.mxa-intro { position: relative; z-index: 1; padding-block: var(--mxa-space); }
+.mxco .mxa-label {
+  color: var(--co-blue);
+  font: var(--font-weight-bold) 13px/1.5 var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 16px;
+}
+.mxco .mxa-headline {
+  font: var(--font-weight-bold) clamp(42px, 4.7vw, 64px)/1.04 var(--font-heading);
+  letter-spacing: -.058em;
+  color: var(--co-ink);
+}
+.mxa-headline span { display: block; color: var(--co-blue); }
+.mxa-intro .mxa-headline + p { margin-top: 20px; max-width: 49ch; font-size: 18px; }
+.mxa-actions { display: flex; gap: 28px; align-items: center; margin-top: 28px; font-size: 16px; }
+.mxco .mxa-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 12px 22px; border-radius: 10px; background: var(--co-blue); color: white;
+  font-size: 16px; line-height: 1.5; white-space: nowrap;
+}
+.mxco .mxa-button:hover { background: #0a3dc7; text-decoration: none; }
+.mxa-actions > a:last-child { color: var(--co-ink); padding-block: 10px; }
+.mxa-art { position: relative; width: 100%; aspect-ratio: 1.25; pointer-events: none; }
+.mxa-orbit {
+  position: absolute; inset: 7% 12% 7% 19%; border-radius: 50%;
+  background: linear-gradient(145deg, #88cafe 0%, #2c73ff 45%, #173bc2);
+}
+.mxa-orbit::before, .mxa-orbit::after {
+  content: ""; position: absolute; inset: -10%; border: 1px solid #89b3fb; border-radius: 50%;
+}
+.mxa-orbit::after { inset: -21%; border-color: #aac9ff; }
+.mxa-art img { position: absolute; height: auto; max-width: none; }
+.mxa-galaxy { width: 116%; top: 0; left: -15%; transform: rotate(-13deg); }
+.mxa-pixel { width: 36%; left: 46%; top: 1%; transform: rotate(12deg); }
+.mxa-figures { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding-block: 32px; border-bottom: 1px solid var(--co-line); }
+.mxa-figures a { display: grid; justify-content: center; text-align: center; gap: 5px; }
+.mxa-figures a + a { border-left: 1px solid var(--co-line); }
+.mxa-figures strong { font: var(--font-weight-bold) clamp(30px, 3.3vw, 42px)/1.1 var(--font-heading); letter-spacing: -.05em; }
+.mxa-figures span { display: inline-flex; align-items: center; gap: 6px; color: var(--co-text); font-size: 15px; }
+.mxa-figures a:hover, .mxa-tools a:hover { text-decoration: none; }
+.mxa-figures a:hover span, .mxa-tools a:hover h2 { color: var(--co-blue); }
+.mxa-story { padding-top: var(--mxa-space); }
+.mxa-split h2, .mxa-end h2 { font-size: clamp(30px, 3vw, 42px); letter-spacing: -.045em; line-height: 1.12; text-wrap: balance; }
+.mxa-copy p + p { margin-top: 14px; }
+.mxa-tools {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  margin-block: 36px var(--mxa-space);
+}
+.mxa-tools a {
+  display: block; padding: clamp(20px, 2vw, 30px); border-radius: 16px;
+  background: #eef5ff; border: 1px solid transparent;
+}
+.mxa-tools a:nth-child(2) { background: #f2f1ff; color: #5540cc; }
+.mxa-tools a:nth-child(3) { background: #eaf9f8; color: #007871; }
+.mxa-tools a:hover { border-color: currentColor; }
+.mxa-tools a > svg { font-size: 28px; }
+.mxa-tools h2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 22px; margin-block: 22px 10px; }
+.mxa-tools h2 svg { font-size: 19px; flex: none; }
+.mxa-tools p { font-size: 16px; font-weight: var(--font-weight-medium); color: var(--co-text); }
+.mxa-standards { padding-block: var(--mxa-space); background: #f6f8fc; }
+.mxa-standards .mxa-split > div:first-child a { display: inline-flex; align-items: center; gap: 9px; margin-top: 22px; font-size: 16px; }
+.mxa-copy h3 { margin: 0 0 8px; color: var(--co-ink); font: var(--font-weight-bold) 21px/1.25 var(--font-heading); letter-spacing: -.03em; }
+.mxa-copy p + h3 { padding-top: 24px; margin-top: 24px; border-top: 1px solid var(--co-line); }
+.mxa-end { display: flex; align-items: center; justify-content: space-between; gap: 36px; padding-block: var(--mxa-space); }
+.mxa-end p { max-width: 65ch; margin-top: 14px; }
+.mxco[data-company-page="about"] .mxco-tabs { border-top: 1px solid var(--co-line); }
+@media (max-width: 950px) {
+  .mxa-intro .mxa-headline + p { font-size: 16px; }
+  .mxa-tools { gap: 10px; }
+  .mxa-tools h2 { font-size: 19px; }
+  .mxa-tools p { font-size: 15px; }
+  .mxa-hero .mxa-split { grid-template-columns: 56% 44%; }
+}
+@media (max-width: 760px) {
+  .mxco[data-company-page="about"] { font-size: 16px; --mxa-space: 36px; }
+  .mxa-split, .mxa-hero .mxa-split { grid-template-columns: 1fr; gap: 18px; }
+  .mxco .mxa-label { margin-bottom: 10px; font-size: 11px; }
+  .mxa-intro { text-align: center; padding: 32px 0 0; }
+  .mxco .mxa-headline { font-size: clamp(30px, 9vw, 46px); }
+  .mxa-intro .mxa-headline + p { margin: 14px auto 0; font-size: 15px; line-height: 1.55; }
+  .mxa-actions { margin-top: 18px; justify-content: center; gap: 20px; font-size: 15px; }
+  .mxco .mxa-button { font-size: 15px; padding: 11px 16px; }
+  .mxa-art { width: min(82%, 325px); margin: 18px auto -24px; left: -3%; }
+  .mxa-figures { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 20px 0; padding-block: 22px; }
+  .mxa-figures a:nth-child(odd) { border-left: 0; }
+  .mxa-figures span { font-size: 14px; gap: 3px; }
+  .mxa-tools { grid-template-columns: 1fr; margin-top: 24px; }
+  .mxa-tools a { display: grid; grid-template-columns: 24px 1fr; gap: 6px 14px; padding: 18px 16px; }
+  .mxa-tools a > svg { font-size: 22px; }
+  .mxa-tools h2 { margin: 0; }
+  .mxa-tools p { grid-column: 2; }
+  .mxa-copy h3 { font-size: 19px; }
+  .mxa-standards .mxa-split > div:first-child a { margin-top: 12px; }
+  .mxa-end { flex-direction: column; gap: 18px; align-items: flex-start; }
+}
+@media (max-width: 420px) {
+  .mxa-figures a:nth-child(even) { padding-right: 26px; }
+  .mxa-figures a:nth-child(odd) { padding-left: 26px; }
+  .mxa-figures span svg { display: none; }
+}

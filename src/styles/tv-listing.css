@@ -4,7 +4,7 @@
 
 .hooks-product-listing.hooks-tv-listing {
   background: #fff !important;
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .hooks-tv-listing button:enabled {

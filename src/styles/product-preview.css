@@ -2,7 +2,7 @@
   --preview-width: min(1200px, 100% - 2 * clamp(16px, 2.3vw, 32px));
   background: #fff;
   color: #0b1936;
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-sans);
   overflow-wrap: anywhere;
 }
 .mx-product-state { padding-top: 12px; min-height: 65vh; }
@@ -26,7 +26,7 @@
 }
 .mx-preview-status button, .mx-preview-browse, .mx-product-preview article a {
   color: #1555ee;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 .mx-preview-status button {
   display: inline-flex;
@@ -75,18 +75,18 @@
 }
 .mx-product-preview h1 {
   font-size: clamp(25px, 2.4vw, 34px);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   line-height: 1.2;
   letter-spacing: -.04em;
 }
 .mx-preview-overview header p {
   font-size: clamp(23px, 2vw, 29px);
   margin-top: 9px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: #1555ee;
 }
-.mx-preview-overview header small { font-weight: 500; font-size: 14px; color: #536583; }
-.mx-preview-overview h2 { margin-bottom: 10px; font-size: 17px; font-weight: 700; }
+.mx-preview-overview header small { font-weight: var(--font-weight-medium); font-size: 14px; color: #536583; }
+.mx-preview-overview h2 { margin-bottom: 10px; font-size: 17px; font-weight: var(--font-weight-bold); }
 .mx-preview-overview :is(ul, dl) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -101,7 +101,7 @@
 .mx-preview-overview dl { column-gap: 22px; }
 .mx-preview-overview dl > div { border-top: 1px solid #e2eaf6; padding-block: 10px; }
 .mx-preview-overview dt { color: #536583; font-size: 13px; }
-.mx-preview-overview dd { margin: 2px 0 0; font-weight: 600; }
+.mx-preview-overview dd { margin: 2px 0 0; font-weight: var(--font-weight-semibold); }
 .mx-preview-skeleton { margin-top: 24px; }
 .mx-preview-skeleton > div { height: 300px; border-radius: 12px; background: #f4f7fb; }
 .mx-preview-skeleton > div + div {

@@ -27,7 +27,7 @@ button:is(.mx-device-jump, .mx-related-selector)[aria-expanded="true"] svg:last-
   border: 1px solid #d2dff2;
   border-radius: 16px;
   color: #0b1936;
-  font: 500 14px/1.35 "Space Grotesk", system-ui, sans-serif;
+  font: var(--font-weight-medium) 14px/1.35 var(--font-sans);
   text-align: left;
   white-space: normal;
 }
@@ -45,7 +45,7 @@ button:is(.mx-device-jump, .mx-related-selector)[aria-expanded="true"] svg:last-
 }
 .mx-options-head strong {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -.025em;
 }
 .mx-phone-options button {
@@ -84,7 +84,7 @@ button:is(.mx-device-jump, .mx-related-selector)[aria-expanded="true"] svg:last-
 .mx-options-label {
   padding: 9px 10px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: var(--font-weight-semibold);
   color: #536583;
 }
 .mx-options-grid { display: grid; gap: 2px; }
@@ -92,7 +92,7 @@ button:is(.mx-device-jump, .mx-related-selector)[aria-expanded="true"] svg:last-
   min-height: 44px;
   min-width: 0;
   padding: 7px 10px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 .mx-phone-options button svg { flex: none; font-size: 17px; color: #536583; }
@@ -101,7 +101,7 @@ button:is(.mx-device-jump, .mx-related-selector)[aria-expanded="true"] svg:last-
   display: block;
   margin-top: 1px;
   color: #536583;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-size: 12px;
 }
 .mx-phone-options button:hover { background: #f4f7fc; }

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiArrowRight, FiCalendar, FiChevronDown, FiList } from "react-icons/fi";
+import { FiArrowRight, FiCalendar, FiChevronDown, FiList, FiPrinter } from "react-icons/fi";
 import SEO from "../SEO";
 import Breadcrumbs from "../Breadcrumbs";
 import { companyPages, companySchema } from "../../utils/companyPages";
@@ -94,8 +94,39 @@ function Contents({ sections }) {
   );
 }
 
-export default function CompanyPageShell({ path, intro, updated, highlights, sections, children }) {
-  const { title, description, heading } = companyPages[path];
+function CompanyReader({ sections, children }) {
+  return (
+    <div className="mxco-reader">
+      <Contents sections={sections} />
+      <article className="mxco-article">
+        {sections.map(({ id, title, description, paragraphs, bullets }) => (
+          <section key={id} id={id} tabIndex={-1}>
+            <h2>{title}</h2>
+            {description && <p className="mxco-lead">{description}</p>}
+            {paragraphs?.map((text, index) => <p key={index}>{text}</p>)}
+            {bullets && <ul>{bullets.map(text => <li key={text}>{text}</li>)}</ul>}
+          </section>
+        ))}
+        {children}
+      </article>
+    </div>
+  );
+}
+
+export function CompanyNavigation({ path }) {
+  return (
+    <nav className="mxco-wrap mxco-tabs" aria-label="Company and policies">
+      {Object.entries(companyPages).map(([to, page]) => (
+        <Link key={to} to={to} aria-current={path === to ? "page" : undefined}>
+          {page.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function CompanyPageFrame({ path, children }) {
+  const { title, description } = companyPages[path];
   return (
     <>
       <SEO title={title} description={description} url={path} />
@@ -103,67 +134,67 @@ export default function CompanyPageShell({ path, intro, updated, highlights, sec
       <script type="application/ld+json" dangerouslySetInnerHTML={{
         __html: JSON.stringify(companySchema(path)).replace(/</g, "\\u003c"),
       }} />
-      <main className="mxco" data-static-prerendered={typeof window === "undefined" || undefined}>
-        <header className="mxco-header">
-          <div className="mxco-banner">
-            <div className="mxco-wrap mxco-intro">
-              <h1>{heading}</h1>
-              <p>{intro}</p>
-              {updated && <small><FiCalendar aria-hidden="true" /> Effective {updated}</small>}
-              <svg className="mxco-art" viewBox="0 0 420 200" preserveAspectRatio="none" aria-hidden="true" fill="none">
-                <path d="M0 -20h92l126 127L99 226H7l119-119Z" fill="#639eff" opacity=".2" />
-                <path d="M102 -20h95l225 226H327Z" fill="#689fff" opacity=".58" />
-                <path d="M102 227h95L425 -3H330Z" fill="#c1ddff" opacity=".8" />
-                <path d="M225 103l48-49 48 49-48 48Z" fill="#ecf6ff" />
-                <path d="M-4 224 116 104-6 -18M218 226l227-228M208 228 435 -2M101 -30l239 239"
-                  stroke="white" opacity=".55" />
-              </svg>
-            </div>
-          </div>
-          <nav className="mxco-wrap mxco-tabs" aria-label="Company and policies">
-            {Object.entries(companyPages).map(([to, page]) => (
-              <Link key={to} to={to} aria-current={path === to ? "page" : undefined}>
-                {page.label}
-              </Link>
-            ))}
-          </nav>
-        </header>
-        <div className="mxco-wrap mxco-body">
-          {highlights && (
-            <ul className="mxco-highlights">
-              {highlights.map(({ icon, title, text, to }) => (
-                <li key={title}>
-                  {React.createElement(icon, { "aria-hidden": true })}
-                  <div>
-                    <Link to={to}>{title} <FiArrowRight aria-hidden="true" /></Link>
-                    <p>{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-          {children}
-          {sections && (
-            <div className="mxco-reader">
-              <Contents sections={sections} />
-              <article className="mxco-article">
-                {sections.map(({ id, title, description, paragraphs, bullets }) => (
-                  <section key={id} id={id} tabIndex={-1}>
-                    <h2>{title}</h2>
-                    {description && <p className="mxco-lead">{description}</p>}
-                    {paragraphs?.map((text, index) => <p key={index}>{text}</p>)}
-                    {bullets && <ul>{bullets.map(text => <li key={text}>{text}</li>)}</ul>}
-                  </section>
-                ))}
-                <div className="mxco-help">
-                  <strong>{updated ? "Questions about our " + heading.toLowerCase() + "?" : "Get in touch with our team"}</strong>
-                  <Link to="/contact">Contact MobilesX <FiArrowRight aria-hidden="true" /></Link>
-                </div>
-              </article>
-            </div>
-          )}
-        </div>
+      <main className="mxco" data-company-page={path.slice(1)} data-static-prerendered={typeof window === "undefined" || undefined}>
+        {children}
       </main>
     </>
+  );
+}
+
+export function PolicyPage({ path, intro, effectiveDate, sections, artwork }) {
+  const isTerms = path === "/terms";
+  const relatedPath = isTerms ? "/privacy-policy" : "/terms";
+  return (
+    <CompanyPageFrame path={path}>
+      <header className="mxp-hero">
+        <div className="mxco-wrap">
+          <div>
+            <h1>{companyPages[path].heading}</h1>
+            <p>{intro}</p>
+            <div className="mxp-meta">
+              <span><FiCalendar aria-hidden="true" /> Effective {effectiveDate}</span>
+              <button type="button" onClick={() => window.print()}>
+                <FiPrinter aria-hidden="true" /> {isTerms ? "Print terms" : "Print policy"}
+              </button>
+            </div>
+          </div>
+          {artwork}
+        </div>
+      </header>
+      <div className="mxco-wrap mxp-body">
+        <CompanyReader sections={sections}>
+          <nav className="mxp-related" aria-label="Related pages">
+            <Link to="/contact#contact">Contact MobilesX <FiArrowRight aria-hidden="true" /></Link>
+            <Link to={relatedPath}>{companyPages[relatedPath].heading} <FiArrowRight aria-hidden="true" /></Link>
+          </nav>
+        </CompanyReader>
+      </div>
+      <CompanyNavigation path={path} />
+    </CompanyPageFrame>
+  );
+}
+
+export default function CompanyPageShell({ path, intro, children }) {
+  return (
+    <CompanyPageFrame path={path}>
+      <header className="mxco-header">
+        <div className="mxco-banner">
+          <div className="mxco-wrap mxco-intro">
+            <h1>{companyPages[path].heading}</h1>
+            <p>{intro}</p>
+            <svg className="mxco-art" viewBox="0 0 420 200" preserveAspectRatio="none" aria-hidden="true" fill="none">
+              <path d="M0 -20h92l126 127L99 226H7l119-119Z" fill="#639eff" opacity=".2" />
+              <path d="M102 -20h95l225 226H327Z" fill="#689fff" opacity=".58" />
+              <path d="M102 227h95L425 -3H330Z" fill="#c1ddff" opacity=".8" />
+              <path d="M225 103l48-49 48 49-48 48Z" fill="#ecf6ff" />
+              <path d="M-4 224 116 104-6 -18M218 226l227-228M208 228 435 -2M101 -30l239 239"
+                stroke="white" opacity=".55" />
+            </svg>
+          </div>
+        </div>
+        <CompanyNavigation path={path} />
+      </header>
+      <div className="mxco-wrap mxco-body">{children}</div>
+    </CompanyPageFrame>
   );
 }

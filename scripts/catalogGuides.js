@@ -37,14 +37,6 @@ function relatedComparisons(entry, comparisons) {
 }
 
 const standalone = new Map([
-  ["/smartphones/filter/new", {
-    heading: "More ways to find a phone", points: [],
-    groups: [links("Explore smartphones", [
-      { path: "/smartphones/upcoming", name: "Upcoming phones" },
-      { path: "/trending/smartphones", name: "Trending phones" },
-      { path: "/compare", name: "Compare phones" },
-    ])],
-  }],
   ["/tvs/latest", {
     heading: "More TVs to explore", points: [],
     groups: [links("Browse TVs", [

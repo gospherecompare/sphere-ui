@@ -2502,7 +2502,7 @@ const TrendingProductsHub = () => {
           </div>
 
           {activeCategory === "smartphones" && visible.length > 1 ? (
-            <PopularMobileComparisonsStrip devices={visible} className="mt-8" />
+            <PopularMobileComparisonsStrip />
           ) : null}
 
           {activeCategory === "smartphones" ? (

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  FiArrowRight,
   FiArrowUp,
   FiCheckCircle,
   FiChevronDown,
@@ -11,6 +10,7 @@ import { buildApiUrl } from "../../utils/apiUrl";
 import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
 import {
   SMARTPHONE_CANONICAL_LISTING_PATHS as phones,
+  buildPublicSmartphoneBrandPath,
   buildPublicSmartphoneFeaturePath,
   buildPublicSmartphoneFilterPath,
 } from "../../utils/smartphoneListingRoutes";
@@ -38,8 +38,16 @@ const footerSections = [
     ]),
   },
   {
+    id: "brands",
+    title: "Phone brands",
+    links: ["Apple", "Samsung", "OnePlus", "vivo", "OPPO"].map((brand) => [
+      brand + " phones",
+      buildPublicSmartphoneBrandPath(brand),
+    ]),
+  },
+  {
     id: "discover",
-    title: "Explore",
+    title: "Tools & categories",
     links: [
       ["Phone Finder", PHONE_FINDER_PATH],
       ["Compare devices", "/compare"],
@@ -59,6 +67,17 @@ const footerSections = [
       ["Contact us", "/contact"],
     ],
   },
+];
+
+const features = [
+  ["AMOLED display", "amoled"],
+  ["Fast charging", "fast-charging"],
+  ["eSIM", "esim"],
+  ["Gaming", "gaming"],
+  ["OIS camera", "ois"],
+  ["High refresh rate", "high-refresh-rate"],
+  ["Long battery life", "long-battery"],
+  ["Wireless charging", "wireless-charging"],
 ];
 
 function Newsletter() {
@@ -97,22 +116,19 @@ function Newsletter() {
 
   return (
     <section className="mxf-newsletter" aria-labelledby="mxf-title">
-      <FiMail className="mxf-mail" aria-hidden="true" />
-      <div className="mxf-copy">
-        <h2 id="mxf-title">MobilesX newsletter</h2>
-        <p>Receive product launch updates, price changes and technology news.</p>
-      </div>
+      <h2 id="mxf-title">Phone launches &amp; price updates</h2>
       <form
         onSubmit={handleNewsletterSubmit}
         aria-label="Subscribe to MobilesX updates"
       >
         <div className="mxf-field">
+          <FiMail aria-hidden="true" />
           <input
             aria-label="Email address"
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="Enter your email address"
+            placeholder="Email address"
             required
             maxLength={254}
             value={email}
@@ -123,8 +139,7 @@ function Newsletter() {
             }}
           />
           <button type="submit" disabled={submitting}>
-            {submitting ? "Subscribing…" : "Subscribe"}{" "}
-            <FiArrowRight aria-hidden="true" />
+            {submitting ? "Subscribing…" : "Subscribe"}
           </button>
         </div>
         {message && (
@@ -149,7 +164,7 @@ function FooterNavigation() {
         const isOpen = openSection === id;
         return (
           <div className="mxf-group" key={id}>
-            <h3>
+            <h2>
               <span>{title}</span>
               <button
                 type="button"
@@ -159,7 +174,7 @@ function FooterNavigation() {
               >
                 {title} <FiChevronDown aria-hidden="true" />
               </button>
-            </h3>
+            </h2>
             <ul id={"mxf-" + id} className={isOpen ? "is-open" : ""}>
               {links.map(([label, href]) => (
                 <li key={href}>
@@ -190,29 +205,41 @@ function backToTop() {
 export default function Footer() {
   return (
     <footer className="mx-site-footer">
-      <div className="mxf-band"><Newsletter /></div>
       <div className="mxf-inner">
-        <div className="mxf-main">
-          <div className="mxf-brand">
-            <Link to="/" aria-label="MobilesX home">
-              <MobilesXLogo />
-            </Link>
-            <p>
-              Smartphone and smart TV research, price comparisons and technology news for India.
-            </p>
-            <button type="button" onClick={backToTop}>
-              <FiArrowUp aria-hidden="true" /> Back to top
-            </button>
+        <div className="mxf-directory">
+          <div className="mxf-intro">
+            <div className="mxf-brand">
+              <Link to="/" aria-label="MobilesX home">
+                <MobilesXLogo />
+              </Link>
+              <p>Compare phones and smart TVs, check prices in India and follow the latest tech news.</p>
+            </div>
+            <Newsletter />
           </div>
           <FooterNavigation />
         </div>
-        <div className="mxf-base">
+        <nav className="mxf-features" aria-label="Browse phones by feature">
+          <h2>Phones by feature</h2>
+          <ul>
+            {features.map(([label, slug]) => (
+              <li key={slug}>
+                <Link to={buildPublicSmartphoneFeaturePath(slug)}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div className="mxf-end">
+        <div className="mxf-inner mxf-base">
           <p>© {new Date().getFullYear()} MobilesX. All rights reserved.</p>
           <nav aria-label="Policies and support">
             <NavLink to="/privacy-policy">Privacy policy</NavLink>
             <NavLink to="/terms">Terms and conditions</NavLink>
             <Link to="/contact#support">Report a correction</Link>
           </nav>
+          <button type="button" onClick={backToTop}>
+            Back to top <FiArrowUp aria-hidden="true" />
+          </button>
         </div>
       </div>
     </footer>

@@ -3,7 +3,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./styles/design-system.css";
+import "./styles/smartphone-rows.css";
+import "./styles/phone-highlights.css";
+import "./styles/comparison-directory.css";
 import "./styles/company-pages.css";
+import "./styles/about.css";
+import "./styles/contact.css";
+import "./styles/policy-pages.css";
 import App from "./App.jsx";
 import { Provider } from "react-redux";
 import { store } from "./store";
@@ -16,10 +22,6 @@ import { preferredComparisonPath } from "./utils/compareRoutes";
 import { snapshotProductId } from "./utils/productSnapshot";
 import { prepareInitialPhone } from "./utils/phoneDetailRequest";
 import { LEGACY_PHONE_FINDER_PATH, PHONE_FINDER_PATH } from "./utils/phoneFinderSeo";
-
-// Apply the optional body font without blocking initial document rendering.
-const bodyFont = document.getElementById("mx-body-font");
-if (bodyFont) bodyFont.media = "all";
 
 // Old bookmarks can use the same document without a second page request.
 const { pathname, search, hash } = window.location;

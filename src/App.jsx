@@ -39,6 +39,7 @@ const RouteBreadcrumbs = () => {
     isSmartphoneDetailRoute ||
     isTvDetailRoute ||
     isSmartphonesCatalogRoute ||
+    /^\/popular-comparisons\/?$/i.test(pathname) ||
     isNewsRoute ||
     Object.hasOwn(companyPages, pathname.replace(/\/+$/, ""))
   ) {

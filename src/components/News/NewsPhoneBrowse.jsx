@@ -1,11 +1,18 @@
-import React, { useRef, useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
 import { FiArrowRight } from "react-icons/fi";
 import { LuLayoutGrid, LuWallet } from "react-icons/lu";
 import { buildSmartphoneFilterPath } from "../../utils/smartphoneListingRoutes";
 import { phoneBrands, priceBucketLabel } from "../../utils/phoneBrowse";
+import PhoneSectionHeading from "../ui/PhoneSectionHeading";
 import "./news-phone-browse.css";
+
+export function PhoneBrowseHeading({ id, category, to, control }) {
+  const byPrice = category === "Price";
+  return <PhoneSectionHeading id={id} title="Phones by" accent={byPrice ? "budget" : "brand"}
+    to={to} action={byPrice ? "All phones" : "All brands"}>{control}</PhoneSectionHeading>;
+}
 
 const getBrandShortLabel = (name = "") =>
   String(name || "Brand")
@@ -202,7 +209,7 @@ const PriceTile = ({ tile, compact }) => {
   );
 };
 
-const BrowseByPrice = ({ compact, heading }) => {
+const BrowseByPrice = ({ compact, heading, tiles, allPhones }) => {
   const Heading = heading;
   return (
     <section aria-labelledby="news-price-title">
@@ -210,7 +217,7 @@ const BrowseByPrice = ({ compact, heading }) => {
         compact={compact}
         id="news-price-title"
         category="Price"
-        to="/smartphones"
+        to={allPhones}
         action="View all"
       >
         Find smartphones that fit your budget.
@@ -219,7 +226,7 @@ const BrowseByPrice = ({ compact, heading }) => {
         ? "mx-price-links"
         : "hooks-news-price-grid grid grid-cols-2 gap-3 px-1 py-3 sm:grid-cols-3 sm:p-5 lg:grid-cols-6 lg:gap-4"
       }>
-        {PHONE_PRICE_TILES.map((tile) => (
+        {tiles.map((tile) => (
           <PriceTile key={tile.label} tile={tile} compact={compact} />
         ))}
       </div>
@@ -341,10 +348,12 @@ const BrandRail = ({ children }) => {
   );
 };
 
-const BrandRailSection = ({ brands = [], compact, heading }) => {
+const BrandRailSection = ({ brands = [], compact, heading, expandable }) => {
+  const [expanded, setExpanded] = useState(false);
+  const gridId = useId();
   const Heading = heading;
   if (!brands.length) return null;
-  const cards = brands.map((brand) => (
+  const cards = (expanded ? brands : brands.slice(0, 9)).map((brand) => (
     <BrandRailCard key={brand.path} brand={brand} compact={compact} />
   ));
 
@@ -354,13 +363,20 @@ const BrandRailSection = ({ brands = [], compact, heading }) => {
         compact={compact}
         id="news-brand-title"
         category="Brand"
-        to="/smartphones"
+        to={expandable ? null : "/smartphones"}
+        control={expandable && brands.length > 9 && (
+          <button type="button" aria-controls={gridId} aria-expanded={expanded}
+            onClick={() => setExpanded(value => !value)}>
+            {expanded ? "Show fewer" : "All brands (" + brands.length + ")"}
+            <FiArrowRight aria-hidden="true" />
+          </button>
+        )}
         action="View all brands"
       >
         Explore smartphones from popular brands.
       </Heading>
       {compact ? (
-        <div className="mx-brand-links" style={{ "--brands": brands.length }}>{cards}</div>
+        <div id={gridId} className="mx-brand-links" style={{ "--brands": Math.min(brands.length, 9) }}>{cards}</div>
       ) : (
         <BrandRail>{cards}</BrandRail>
       )}
@@ -368,13 +384,19 @@ const BrandRailSection = ({ brands = [], compact, heading }) => {
   );
 };
 
-const NewsPhoneBrowse = ({ brands, className = "", compact = false, heading = BrowseHeading }) => (
-  <div className={`w-full bg-white ${className}`}>
-    <div className={compact ? "hooks-news-phone-browse mx-news-browse" : "hooks-news-phone-browse mx-auto max-w-5xl space-y-4 px-3 pt-5 sm:space-y-5 sm:px-5 sm:pt-7 xl:px-0"}>
-      <BrowseByPrice compact={compact} heading={heading} />
-      <BrandRailSection compact={compact} heading={heading} brands={phoneBrands(brands || [], 9)} />
+const NewsPhoneBrowse = ({ brands, className = "", compact = false, heading = BrowseHeading,
+  tiles = PHONE_PRICE_TILES, currentPath = "" }) => {
+  const allPhones = currentPath === "/smartphones" ? null : "/smartphones";
+  const visibleBrands = phoneBrands(brands || []).filter(brand => brand.path !== currentPath);
+  return (
+    <div className={`w-full bg-white ${className}`}>
+      <div className={compact ? "hooks-news-phone-browse mx-news-browse" : "hooks-news-phone-browse mx-auto max-w-5xl space-y-4 px-3 pt-5 sm:space-y-5 sm:px-5 sm:pt-7 xl:px-0"}>
+        <BrowseByPrice compact={compact} heading={heading} tiles={tiles} allPhones={allPhones} />
+        <BrandRailSection key={currentPath} compact={compact} heading={heading} brands={visibleBrands}
+          expandable={Boolean(currentPath)} />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default NewsPhoneBrowse;

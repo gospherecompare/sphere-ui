@@ -37,7 +37,7 @@
   border: 0;
   background: transparent;
   color: #52617b;
-  font: 700 clamp(11px, 3vw, 12px)/1.25 "Satoshi", "Inter", sans-serif;
+  font: var(--font-weight-bold) clamp(11px, 3vw, 12px)/1.25 var(--font-heading);
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;

@@ -1,19 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  FaArrowRight,
-  FaBalanceScale,
-  FaChevronRight,
-  FaFire,
-  FaSearch,
-  FaStar,
-  FaThLarge,
-  FaWallet,
-} from "react-icons/fa";
 import { createProductPath } from "../../utils/slugGenerator";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
-import { phoneBrands, phoneBrowsePath, phoneShortcuts } from "../../utils/phoneBrowse";
-import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
+import { phoneBrowsePath, phoneShortcuts } from "../../utils/phoneBrowse";
 import {
   buildPublicSmartphoneBrandPath as buildSmartphoneBrandPath,
   buildPublicSmartphoneListingPath as buildSmartphoneListingPath,
@@ -32,7 +21,7 @@ import {
   LAPTOP_DISCOVERY_PRICE_BUCKETS,
   stripLaptopSeoQueryParams,
 } from "../../utils/laptopListingRoutes";
-import { buildApiUrl } from "../../utils/apiUrl";
+import { buildApiUrl, CATALOG_API_BASE_URL } from "../../utils/apiUrl";
 import { fetchPublicJson } from "../../utils/publicJsonRequest";
 
 const normalizeText = (value) => String(value || "").trim();
@@ -197,6 +186,7 @@ const buildDiscoveryEndpoint = (productId, entityType) => {
     `/public/product/${encodeURIComponent(
       pid,
     )}/discovery?entity_type=${queryEntity}`,
+    CATALOG_API_BASE_URL,
   );
 };
 
@@ -765,327 +755,6 @@ const toCompactPriceLabel = (label = "") => {
   return cleaned || fixCurrencyText(label) || "Explore";
 };
 
-const SmartphoneDiscoveryPanelHeader = ({
-  icon: Icon,
-  title,
-  subtitle,
-  tone = "blue",
-}) => {
-  const tones = {
-    blue: {
-      line: "bg-blue-600 ",
-      icon: "bg-blue-50 text-blue-600  ",
-    },
-    green: {
-      line: "bg-emerald-500 ",
-      icon: "bg-emerald-50 text-emerald-600  ",
-    },
-    violet: {
-      line: "bg-violet-600 ",
-      icon: "bg-violet-50 text-violet-600  ",
-    },
-  };
-  const palette = tones[tone] || tones.blue;
-
-  return (
-    <div className="relative flex min-h-[92px] items-start gap-3 border-b border-slate-200 px-4 py-4  sm:px-5">
-      <span className={`absolute inset-y-0 left-0 w-1 ${palette.line}`} />
-      <span
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-md text-lg ${palette.icon}`}
-        aria-hidden="true"
-      >
-        <Icon />
-      </span>
-      <span className="min-w-0 pt-0.5">
-        <strong className="block text-base font-black tracking-tight text-slate-950  sm:text-lg">
-          {title}
-        </strong>
-        <span className="mt-1 block text-xs leading-5 text-slate-500  sm:text-sm">
-          {subtitle}
-        </span>
-      </span>
-    </div>
-  );
-};
-
-const SmartphoneDiscoveryPricePanel = ({ items = [], entityType }) => (
-  <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-slate-50/80 to-blue-50/80    ">
-    <SmartphoneDiscoveryPanelHeader
-      icon={FaWallet}
-      title="Discover by Price"
-      subtitle="Find phones that fit your budget"
-      tone="blue"
-    />
-
-    <div className="grid flex-1 grid-cols-2 gap-px bg-slate-200  sm:grid-cols-3 lg:grid-cols-1">
-      {items.slice(0, 6).map((item, index) => (
-        <Link
-          key={`${item.path || item.label || "price"}-${index}`}
-          to={normalizeDiscoveryPath(item.path || "", entityType)}
-          className="group flex min-h-14 items-center gap-3 bg-white px-3 py-3 text-slate-800 no-underline transition-colors hover:bg-blue-50/70 hover:no-underline    sm:px-4 lg:min-h-[58px]"
-        >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-blue-50 text-sm font-black text-blue-600  ">
-            ₹
-          </span>
-          <span className="min-w-0 flex-1 truncate text-[11px] font-bold sm:text-xs lg:text-sm">
-            {toCompactPriceLabel(item.label)}
-          </span>
-          <FaChevronRight className="hidden shrink-0 text-[10px] text-blue-500  sm:block" />
-        </Link>
-      ))}
-    </div>
-
-    <Link
-      to="/compare"
-      className="group flex min-h-12 items-center justify-center gap-2 border-t border-blue-100 bg-blue-50/70 px-4 text-xs font-extrabold text-blue-700 no-underline transition-colors hover:bg-blue-100 hover:no-underline     sm:text-sm"
-    >
-      <FaBalanceScale />
-      Compare phones side by side
-      <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />
-    </Link>
-  </article>
-);
-
-const SmartphoneDiscoveryBrandPanel = ({ items = [], entityType }) => {
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-slate-50/80 to-blue-50/80    ">
-      <SmartphoneDiscoveryPanelHeader
-        icon={FaStar}
-        title="Discover by Brand"
-        subtitle="Explore phones by top brands"
-        tone="green"
-      />
-
-      <div className="grid flex-1 grid-cols-3 gap-px bg-slate-200 p-px  sm:grid-cols-6 lg:grid-cols-3">
-        {items.slice(0, 6).map((item, index) => {
-          const rawBrandName = normalizeText(item?.name || item?.label);
-          const brandName = rawBrandName.replace(/\s+Mobiles$/i, "");
-          return (
-            <Link
-              key={`${item.path || brandName || "brand"}-${index}`}
-              to={normalizeDiscoveryPath(item.path || "", entityType)}
-              className="group flex min-h-[106px] min-w-0 flex-col items-center justify-center bg-white px-2 py-3 text-center no-underline transition-colors hover:bg-emerald-50/70 hover:no-underline   sm:min-h-[112px] lg:min-h-[142px]"
-            >
-              <BrandLogo
-                src={item.logo || item.logo_url || item.image_url || ""}
-                label={brandName || "Brand"}
-                flat
-              />
-              <span className="mt-2 w-full truncate text-[10px] font-bold text-slate-700 group-hover:text-emerald-700   sm:text-[11px] lg:text-xs">
-                {brandName || "Brand"}
-              </span>
-            </Link>
-          );
-        })}
-        {expanded && items.slice(6).map((item) => (
-          <Link key={item.path} to={item.path}
-            className="grid min-h-11 place-items-center bg-white px-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
-            {item.name}
-          </Link>
-        ))}
-      </div>
-      {items.length > 6 && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(value => !value)}
-          className="flex min-h-12 items-center justify-center gap-2 border-t border-emerald-100 bg-emerald-50/70 px-4 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 sm:text-sm"
-        >
-          <FaThLarge />
-          {expanded ? "Show fewer brands" : "View all " + items.length + " brands"}
-        </button>
-      )}
-    </article>
-  );
-};
-
-const SmartphoneDiscoverySearchPanel = ({ items = [], entityType }) => (
-  <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-slate-50/80 to-blue-50/80    ">
-    <SmartphoneDiscoveryPanelHeader
-      icon={FaSearch}
-      title="Explore phones"
-      subtitle="Browse by launch or feature"
-      tone="violet"
-    />
-
-    <div className="flex flex-1 flex-col divide-y divide-slate-200 ">
-      {items.slice(0, 5).map((item, index) => (
-        <Link
-          key={`${item.path || item.label || "popular"}-${index}`}
-          to={normalizeDiscoveryPath(item.path || "", entityType)}
-          className="group flex min-h-[58px] items-center gap-3 px-3 py-3 text-slate-800 no-underline transition-colors hover:bg-violet-50/70 hover:no-underline   sm:px-4"
-        >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-violet-50 text-[11px] text-violet-600  ">
-            <FaFire />
-          </span>
-          <span className="min-w-0 flex-1 truncate text-xs font-bold sm:text-sm">
-            {item.label || "Explore"}
-          </span>
-          <FaChevronRight className="shrink-0 text-[10px] text-violet-500 " />
-        </Link>
-      ))}
-    </div>
-
-    <Link
-      to={PHONE_FINDER_PATH}
-      className="group flex min-h-12 items-center justify-center gap-2 border-t border-violet-100 bg-violet-50/70 px-4 text-xs font-extrabold text-violet-700 no-underline transition-colors hover:bg-violet-100 hover:no-underline     sm:text-sm"
-    >
-      <FaFire />
-      Open Phone Finder
-      <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-0.5" />
-    </Link>
-  </article>
-);
-
-const SmartphoneDiscoveryHero = () => (
-  <header className="relative overflow-hidden bg-gradient-to-r from-slate-50/80 via-white/80 to-blue-50/80 px-1 py-1    sm:px-0 sm:py-0">
-    <div className="relative z-10 max-w-2xl pr-24 sm:pr-40 lg:pr-0">
-      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-blue-600 sm:text-xs">
-        Explore smartphones
-      </p>
-      <h2 className="mt-2 text-2xl font-black tracking-[-0.04em] text-slate-950  sm:text-3xl lg:text-4xl">
-        Find your next smartphone
-      </h2>
-      <p className="mt-2 max-w-xl text-xs leading-5 text-slate-500  sm:text-sm lg:text-base">
-        Start with your budget, then narrow the list by brand or feature.
-      </p>
-    </div>
-
-    <div className="pointer-events-none absolute -right-2 bottom-0 top-0 hidden w-[330px] overflow-hidden sm:block lg:w-[380px]">
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,transparent_0%,rgba(37,99,235,0.05)_45%,rgba(124,58,237,0.09)_100%)] " />
-      <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-200/80 bg-blue-50/30 shadow-[0_0_30px_rgba(96,165,250,0.18)]  " />
-
-      <div className="absolute left-[12%] top-[18%] h-[170px] w-[84px] -rotate-[14deg] rounded-[26px] bg-slate-950 p-1.5 shadow-[0_18px_30px_rgba(15,23,42,0.22)] sm:h-[188px] sm:w-[94px]">
-        <div className="relative h-full w-full overflow-hidden rounded-[20px] bg-gradient-to-br from-slate-700 via-blue-700 to-indigo-700">
-          <div className="absolute left-2.5 top-2.5 grid h-8 w-8 grid-cols-2 gap-1 rounded-xl bg-slate-950/70 p-1.5">
-            <span className="rounded-full bg-blue-200" />
-            <span className="rounded-full bg-slate-400" />
-            <span className="rounded-full bg-indigo-300" />
-            <span className="rounded-full bg-slate-700" />
-          </div>
-          <div className="absolute inset-x-3 bottom-3 h-1 rounded-full bg-white/40" />
-        </div>
-      </div>
-
-      <div className="absolute left-[43%] top-[4%] h-[190px] w-[92px] rotate-[8deg] rounded-[28px] bg-slate-950 p-1.5 shadow-[0_25px_35px_rgba(37,99,235,0.18)] sm:h-[214px] sm:w-[104px]">
-        <div className="relative h-full w-full overflow-hidden rounded-[22px] bg-gradient-to-br from-cyan-300 via-blue-500 to-indigo-700">
-          <span className="absolute left-1/2 top-2.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-950/80" />
-          <span className="absolute -left-9 top-10 h-28 w-28 rounded-full border-[17px] border-white/20" />
-          <span className="absolute -right-10 bottom-5 h-24 w-24 rounded-full border-[14px] border-cyan-100/25" />
-          <span className="absolute bottom-5 left-1/2 h-2.5 w-10 -translate-x-1/2 rounded-full bg-white/30" />
-        </div>
-      </div>
-
-      <div className="absolute right-[10%] top-[18%] h-[170px] w-[82px] rotate-[14deg] rounded-[26px] bg-slate-950 p-1.5 shadow-[0_18px_30px_rgba(20,184,166,0.22)] sm:h-[188px] sm:w-[94px]">
-        <div className="relative h-full w-full overflow-hidden rounded-[20px] bg-gradient-to-br from-teal-200 via-emerald-300 to-cyan-500">
-          <span className="absolute left-1/2 top-3 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-950/80" />
-          <span className="absolute bottom-5 left-1/2 h-6 w-10 -translate-x-1/2 rounded-full bg-white/25" />
-        </div>
-      </div>
-
-      <div className="absolute left-2 top-4 grid h-10 w-10 place-items-center rounded-xl bg-white/80 text-[10px] font-black text-blue-600 ring-1 ring-blue-100 shadow-sm backdrop-blur-sm   ">
-        AI
-      </div>
-      <div className="absolute bottom-7 left-5 grid h-10 w-10 place-items-center rounded-xl bg-white/80 text-[10px] font-black text-blue-600 ring-1 ring-blue-100 shadow-sm backdrop-blur-sm   ">
-        5G
-      </div>
-      <div className="absolute right-5 top-9 grid h-10 w-10 place-items-center rounded-xl bg-white/80 text-[9px] font-black text-blue-600 ring-1 ring-blue-100 shadow-sm backdrop-blur-sm   ">
-        CAM
-      </div>
-      <span className="absolute right-3 top-1/2 h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)]" />
-      <span className="absolute bottom-9 left-[35%] h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_12px_rgba(129,140,248,0.9)]" />
-    </div>
-  </header>
-);
-
-const SmartphoneCompareBanner = () => {
-  return (
-    <aside className="relative mt-4 overflow-hidden rounded-[20px] border border-blue-200/80 bg-gradient-to-r from-[#edf5ff] via-[#f3f7ff] to-[#eff6ff] px-4 py-4 shadow-[inset_0_0_0_1px_rgba(147,197,253,0.1)]     sm:px-6 sm:py-5 lg:flex lg:min-h-[152px] lg:items-center lg:justify-between lg:gap-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-64 overflow-hidden sm:block lg:flex lg:items-center">
-        <div className="relative h-28 w-56 lg:h-32 lg:w-64">
-          <div className="absolute left-2 bottom-0 h-24 w-20 -rotate-12 rounded-[20px] bg-slate-950 p-1.5 shadow-[0_18px_25px_rgba(15,23,42,0.18)]">
-            <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-gradient-to-br from-slate-700 via-blue-700 to-indigo-700">
-              <span className="absolute left-2 top-2 grid h-7 w-7 grid-cols-2 gap-1 rounded-lg bg-slate-950/70 p-1">
-                <span className="rounded-full bg-blue-200" />
-                <span className="rounded-full bg-slate-400" />
-                <span className="rounded-full bg-indigo-300" />
-                <span className="rounded-full bg-slate-700" />
-              </span>
-              <span className="absolute inset-x-3 bottom-3 h-1 rounded-full bg-white/40" />
-            </div>
-          </div>
-          <div className="absolute left-14 bottom-1 h-28 w-20 rotate-2 rounded-[20px] bg-slate-950 p-1.5 shadow-[0_18px_25px_rgba(37,99,235,0.16)]">
-            <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-gradient-to-br from-cyan-300 via-blue-500 to-indigo-700">
-              <span className="absolute left-1/2 top-2.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-950/80" />
-              <span className="absolute -left-8 top-10 h-20 w-20 rounded-full border-[12px] border-white/20" />
-              <span className="absolute inset-x-3 bottom-3 h-2 rounded-full bg-white/35" />
-            </div>
-          </div>
-          <div className="absolute left-24 bottom-0 h-24 w-20 rotate-12 rounded-[20px] bg-slate-950 p-1.5 shadow-[0_18px_25px_rgba(20,184,166,0.18)]">
-            <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-gradient-to-br from-teal-200 via-emerald-300 to-cyan-500">
-              <span className="absolute left-1/2 top-2.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-slate-950/80" />
-              <span className="absolute inset-x-3 bottom-3 h-2 rounded-full bg-white/35" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="relative z-10 flex-1 px-0 sm:pl-40 lg:pl-52">
-        <p className="text-[9px] font-black uppercase tracking-[0.22em] text-blue-600 sm:text-[10px]">
-          Smart comparison
-        </p>
-        <h3 className="mt-1 text-[22px] font-black tracking-[-0.04em] text-slate-950  sm:text-[28px] lg:text-[32px]">
-          Compare phones side by side
-        </h3>
-        <p className="mt-1 max-w-xl text-xs leading-5 text-slate-500  sm:text-sm">
-          Compare specs, cameras, battery, and features to find the right phone.
-        </p>
-      </div>
-
-      <Link
-        to="/compare"
-        className="relative z-10 mt-4 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-extrabold text-white no-underline shadow-[0_12px_20px_rgba(37,99,235,0.22)] transition-colors hover:bg-blue-700 hover:no-underline sm:ml-2 sm:mt-0 sm:w-auto lg:ml-0"
-      >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-base">
-          <FaBalanceScale className="text-[14px]" />
-        </span>
-        Start Comparing
-        <FaArrowRight className="text-[12px]" />
-      </Link>
-    </aside>
-  );
-};
-
-const AdvancedSmartphoneDiscovery = ({
-  priceItems = [],
-  brandItems = [],
-  popularItems = [],
-  latestItems = [],
-  entityType = "smartphones",
-}) => (
-  <div className="smartphones-discovery-section overflow-hidden bg-transparent px-0 py-5 text-slate-950  sm:px-0 sm:py-7">
-    <SmartphoneDiscoveryHero latestItems={latestItems} />
-    <div className="mt-5 grid grid-cols-1 gap-3 bg-transparent sm:gap-4 lg:grid-cols-3">
-      <SmartphoneDiscoveryPricePanel
-        items={priceItems}
-        entityType={entityType}
-      />
-      <SmartphoneDiscoveryBrandPanel
-        items={brandItems}
-        entityType={entityType}
-      />
-      <SmartphoneDiscoverySearchPanel
-        items={popularItems}
-        entityType={entityType}
-      />
-    </div>
-    <div className="mt-4 bg-transparent">
-      <SmartphoneCompareBanner />
-    </div>
-  </div>
-);
-
 const PriceDiscoveryBlock = ({ items = [], entityType = "smartphones" }) => {
   if (!Array.isArray(items) || items.length === 0) return null;
 
@@ -1633,55 +1302,45 @@ const ProductDiscoverySections = ({
             />
           </div>
         ) : isLatestPhonesLayout ? (
-          entityConfig.type === "smartphones" && !isSidebarVariant ? (
-            <AdvancedSmartphoneDiscovery
-              priceItems={byPriceLinks}
-              brandItems={brandCatalog?.length ? phoneBrands(brandCatalog) : topBrandLinks}
-              popularItems={popularLinks}
-              latestItems={latestLaunchLinks}
-              entityType={entityConfig.type}
-            />
-          ) : (
-            <div
-              className={
-                isSidebarVariant
-                  ? "grid grid-cols-1 gap-4 sm:gap-5"
-                  : "grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 xl:grid-cols-3"
-              }
-            >
-              <div className="min-w-0">
-                <PriceDiscoveryBlock
-                  items={byPriceLinks}
-                  entityType={entityConfig.type}
-                />
-              </div>
-              <div className="min-w-0">
-                <TopBrandsBlock
-                  items={topBrandLinks}
-                  entityType={entityConfig.type}
-                  titleText="Brand"
-                  subtitleText={`Explore ${entityConfig.pluralTitle} by key features`}
-                  trimMobilesSuffix={entityConfig.type === "smartphones"}
-                  surface="plain"
-                  headingPrefix="Discover by"
-                />
-              </div>
-              {popularLinks.length > 0 ? (
-                <div
-                  className={
-                    isSidebarVariant
-                      ? "min-w-0"
-                      : "min-w-0 lg:col-span-2 xl:col-span-1"
-                  }
-                >
-                  <PopularSearchesBlock
-                    items={popularLinks}
-                    entityType={entityConfig.type}
-                  />
-                </div>
-              ) : null}
+          <div
+            className={
+              isSidebarVariant
+                ? "grid grid-cols-1 gap-4 sm:gap-5"
+                : "grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2 xl:grid-cols-3"
+            }
+          >
+            <div className="min-w-0">
+              <PriceDiscoveryBlock
+                items={byPriceLinks}
+                entityType={entityConfig.type}
+              />
             </div>
-          )
+            <div className="min-w-0">
+              <TopBrandsBlock
+                items={topBrandLinks}
+                entityType={entityConfig.type}
+                titleText="Brand"
+                subtitleText={`Explore ${entityConfig.pluralTitle} by key features`}
+                trimMobilesSuffix={entityConfig.type === "smartphones"}
+                surface="plain"
+                headingPrefix="Discover by"
+              />
+            </div>
+            {popularLinks.length > 0 ? (
+              <div
+                className={
+                  isSidebarVariant
+                    ? "min-w-0"
+                    : "min-w-0 lg:col-span-2 xl:col-span-1"
+                }
+              >
+                <PopularSearchesBlock
+                  items={popularLinks}
+                  entityType={entityConfig.type}
+                />
+              </div>
+            ) : null}
+          </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 p-3 sm:gap-4 sm:p-5 md:grid-cols-2 md:gap-4">
             <div className="space-y-3 sm:space-y-4 md:pr-1">

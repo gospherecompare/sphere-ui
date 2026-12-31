@@ -1,0 +1,110 @@
+/* Contact shares the company header typography and colours with About. */
+.mxc-hero {
+  background: linear-gradient(110deg, #f6faff, #edf3ff 55%, #dce8ff);
+  overflow: hidden;
+}
+.mxc-hero .mxco-wrap { display: grid; align-items: center; grid-template-columns: 58% 38%; gap: 4%; }
+.mxc-hero .mxco-wrap > div { padding-block: 38px; }
+.mxc-hero h1 { font-size: clamp(40px, 4.4vw, 60px); letter-spacing: -.055em; }
+.mxc-hero p { margin-top: 12px; font-size: 18px; max-width: 48ch; color: var(--co-text); text-wrap: pretty; }
+.mxc-art { width: 100%; display: block; }
+.mxc-directory {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 20px;
+  padding-block: 36px 44px;
+}
+.mxc-team {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 14px;
+  border: 1px solid var(--co-line);
+  border-radius: 16px;
+  scroll-margin-top: var(--co-top);
+}
+.mxc-team:hover { border-color: #adbef5; }
+.mxc-team:target { border-color: var(--co-blue); background: #f8fbff; }
+.mxc-team:focus-visible { outline: 2px solid var(--co-blue); outline-offset: 3px; }
+.mxc-team h2 { display: flex; gap: 14px; align-items: center; font-size: clamp(20px, 2vw, 24px); }
+.mxc-team h2 span {
+  display: grid; place-items: center; flex: none;
+  width: 46px; height: 46px; border-radius: 13px; font-size: 23px;
+  color: var(--co-blue); background: #ebf2ff;
+}
+.mxc-news h2 span { color: #6541c4; background: #f2eeff; }
+.mxc-business h2 span { color: #00756c; background: #e0f8f4; }
+.mxc-contact h2 span { color: #ac570c; background: #fff3dd; }
+.mxc-team p { margin-block: 14px 18px; color: var(--co-text); line-height: 1.55; text-wrap: pretty; }
+.mxc-email {
+  margin-top: auto; padding-top: 10px; border-top: 1px solid var(--co-line);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px;
+}
+.mxc-email a, .mxc-email button {
+  min-height: 44px; display: inline-flex; align-items: center; gap: 7px;
+}
+.mxc-email a { overflow-wrap: anywhere; }
+.mxc-email svg, .mxc-guide svg { flex: none; }
+.mxc-email button {
+  padding-inline: 12px; border-radius: 10px; flex: none; font-size: 14px;
+  font-weight: var(--font-weight-semibold); color: var(--co-text); background: #f3f6fc; justify-content: center;
+}
+.mxc-email button svg { font-size: 17px; }
+.mxc-email button:hover { color: var(--co-blue); background: #e8efff; }
+.mxc-email [role=status]:not(:empty,.sr-only) {
+  flex-basis: 100%; color: var(--co-text); padding-top: 6px; font-size: 14px;
+}
+.mxc-guide {
+  border-top: 1px solid var(--co-line);
+  padding-block: 44px 56px; display: grid; grid-template-columns: 34% 1fr; gap: 8%;
+}
+.mxc-guide h2 { font-size: clamp(26px, 3vw, 36px); }
+.mxc-guide p { color: var(--co-text); }
+.mxc-guide > div:first-child p { display: flex; gap: 10px; font-size: 15px; margin-top: 16px; }
+.mxc-guide svg { color: var(--co-blue); font-size: 18px; }
+.mxc-guide p svg { margin-top: 3px; }
+.mxc-guide details + details { border-top: 1px solid var(--co-line); }
+.mxc-guide summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  font-size: 17px; font-weight: var(--font-weight-bold); padding-block: 16px; line-height: 1.45;
+}
+.mxc-guide summary::-webkit-details-marker { display: none; }
+.mxc-guide summary:hover, .mxc-guide details[open] summary { color: var(--co-blue); }
+.mxc-guide details[open] svg { transform: rotate(180deg); }
+.mxc-guide details p { padding: 0 22px 20px 0; }
+.mxco[data-company-page="contact"] .mxco-tabs { border-top: 1px solid var(--co-line); }
+@media (max-width: 950px) {
+  .mxc-team { padding: 18px 18px 10px; }
+  .mxc-team h2 { gap: 10px; }
+  .mxc-directory { gap: 14px; }
+  .mxc-team p, .mxc-email a { font-size: 15px; }
+  .mxc-guide { grid-template-columns: 32% 1fr; gap: 6%; }
+}
+@media (max-width: 760px) {
+  .mxc-hero .mxco-wrap { position: relative; display: block; }
+  .mxc-hero .mxco-wrap > div { position: relative; z-index: 1; padding-block: 26px; width: 66%; }
+  .mxc-hero h1 { font-size: clamp(26px, 6.5vw, 36px); }
+  .mxc-hero p { margin-top: 10px; font-size: 15px; line-height: 1.55; max-width: 40ch; }
+  .mxc-art { position: absolute; top: 50%; right: -5%; transform: translateY(-50%); width: 40%; }
+  .mxc-directory { grid-template-columns: minmax(0,1fr); padding-block: 22px 30px; }
+  .mxc-team { scroll-margin-top: calc(var(--mobile-header-height, 64px) + 14px); }
+  .mxc-team p { margin-block: 10px 14px; }
+  .mxc-team h2 { font-size: 19px; }
+  .mxc-team h2 span { width: 38px; height: 38px; font-size: 20px; border-radius: 10px; }
+  .mxc-email { padding-top: 6px; }
+  .mxc-guide { grid-template-columns: minmax(0,1fr); gap: 12px; padding-block: 28px; }
+  .mxc-guide > div:first-child p { margin-top: 12px; }
+  .mxc-guide summary { font-size: 16px; padding-block: 14px; }
+}
+@media (max-width: 540px) {
+  .mxc-hero .mxco-wrap > div { width: 100%; }
+  .mxc-art { width: 28%; right: -3%; top: 41px; }
+  .mxc-hero p { max-width: none; margin-top: 16px; }
+  .mxc-email button span { display: none; }
+  .mxc-email button { padding: 0; width: 44px; }
+  .mxc-team { padding: 16px 14px 8px; }
+}
+@media (max-width: 359px) {
+  .mxc-art { display: none; }
+  .mxc-team h2 { font-size: 17px; }
+  .mxc-email a { font-size: 14px; }
+}

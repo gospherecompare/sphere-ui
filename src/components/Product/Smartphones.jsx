@@ -20,7 +20,7 @@ import { useDevice } from "../../hooks/useDevice";
 import { useNavigate, useLocation } from "react-router-dom";
 import { buildApiUrl, CATALOG_API_BASE_URL } from "../../utils/apiUrl";
 import { readPreloadedApiResponse } from "../../utils/preloadedApi";
-import LatestNewsRouteSection from "../ui/LatestNewsRouteSection";
+import { SmartphoneListingNews } from "../ui/SmartphoneNews";
 import { normalizeSmartphoneCollection } from "../../store/deviceSlice";
 import {
   MAX_PRICE, readListing, listingUrl, listingSeo, matchesVariant, priceLabel,
@@ -30,7 +30,7 @@ import {
 import useStoreLogos from "../../hooks/useStoreLogos";
 import Breadcrumbs from "../Breadcrumbs";
 import SEO from "../SEO";
-import ProductDiscoverySections from "../ui/ProductDiscoverySections";
+import ListingPhoneBrowse from "./ListingPhoneBrowse";
 import PopularMobileComparisonsStrip from "../ui/PopularMobileComparisonsStrip";
 import MobilePhoneHighlights from "../ui/MobilePhoneHighlights";
 import { createSmartphoneDetailPath } from "../../utils/slugGenerator";
@@ -2637,16 +2637,6 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
   const visibleResultsEnd = visibleVariants.length
     ? Math.min(totalResults, visibleResultsStart + visibleVariants.length - 1)
     : 0;
-  const featuredDiscoveryProduct = useMemo(
-    () =>
-      visibleVariants.find((device) => {
-        const productId = Number(
-          device?.productId ?? device?.product_id ?? device?.baseId ?? NaN,
-        );
-        return Number.isInteger(productId) && productId > 0;
-      }) || null,
-    [visibleVariants],
-  );
   useEffect(() => {
     setCurrentPage((prev) => Math.min(prev, totalPages));
   }, [totalPages]);
@@ -3609,16 +3599,13 @@ const Smartphones = ({ onlyUpcoming = false } = {}) => {
         {compareItems.length > 0 && <CompareTray items={compareItems} toggle={handleCompareToggle} limit={compareLimit}
           clear={() => setCompareItems([])} go={handleCompareNavigate} />}
         {!isUpcomingFilterPath && sortedVariants.length > 1 && (
-          <PopularMobileComparisonsStrip devices={sortedVariants} className="mt-8" />
+          <PopularMobileComparisonsStrip />
         )}
-        <LatestNewsRouteSection className="mt-6" />
+        <SmartphoneListingNews devices={devices} />
         <MobilePhoneHighlights devices={devices} className="mt-6"
           context={isUpcomingFilterPath ? "upcoming" : isNewFilterPath ? "latest" : "default"} />
-        {!isUpcomingFilterPath && featuredDiscoveryProduct && (
-          <div className="mt-8 pb-12">
-            <ProductDiscoverySections productId={featuredDiscoveryProduct.productId} currentBrand={currentBrandObj?.name || ""}
-              brandCatalog={deviceContext?.brands} entityType="smartphones" layout="latestPhones" />
-          </div>
+        {!isUpcomingFilterPath && (
+          <ListingPhoneBrowse brands={deviceContext.brands} brand={currentBrandObj?.name} />
         )}
       </div>
     </main>

@@ -8,7 +8,8 @@ import { buildCrumbs } from "./src/utils/breadcrumbs.js";
 import BuyingGuide from "./src/components/BuyingGuide.jsx";
 import { TRENDING_PHONES_ENDPOINT, MOST_SEARCHED_PHONES_ENDPOINT } from "./src/utils/smartphoneDiscovery.js";
 import PhoneFinderBrowse from "./src/components/Product/PhoneFinderBrowse.jsx";
-import ComparisonDirectory from "./src/components/ui/ComparisonDirectory.jsx";
+import ComparisonDirectory, { ComparisonDirectoryHeader } from "./src/components/ui/ComparisonDirectory.jsx";
+import { comparisonDirectorySeo } from "./src/utils/comparisonDirectory.js";
 import { buildCatalogGuides } from "./scripts/catalogGuides.js";
 import { guidePlugin } from "./scripts/guidePlugin.js";
 import { assertPublishedRoutes } from "./scripts/sitemaps.js";
@@ -1823,9 +1824,7 @@ const resolveSeo = (routePath) => {
     },
     {
       test: (p) => p === "/popular-comparisons",
-      title: "Popular Smartphone Comparisons in India | MobilesX",
-      description:
-        "Explore popular smartphone comparisons and compare specifications, features, and important differences side by side.",
+      ...comparisonDirectorySeo,
       keywords:
         "popular smartphone comparisons, compare smartphones india, smartphone specifications comparison, compare phone features",
     },
@@ -2081,6 +2080,7 @@ function prepareCatalogLinks(routes, shared) {
 const mainNavigation = [
   ["/smartphones", "Smartphones"], [PHONE_FINDER_PATH, "Phone Finder"], ["/compare", "Compare"],
   ["/popular-comparisons", "Popular comparisons"], ["/tvs", "TVs"], ["/news", "News"],
+  ["/smartphones/upcoming", "Upcoming phones"],
   ["/networking", "Networking"], ["/about", "About MobilesX"], ["/contact", "Contact"],
   ["/careers", "Careers"], ["/privacy-policy", "Privacy policy"], ["/terms", "Terms of use"],
 ].map(([path, name]) => ({path, name}));
@@ -2251,6 +2251,9 @@ const buildStructuredDataForRoute = (routePath, preloadedApiPayload) => {
 
   const product = products.get(canonicalPath);
   if (product) return deviceSchemas(product, seo);
+  if (canonicalPath === "/popular-comparisons") {
+    return [createCollectionSchema({ name: seo.title, description: seo.description, url: canonicalUrl })];
+  }
   if (canonicalPath === PHONE_FINDER_PATH) {
     return [
       createBreadcrumbSchema(buildCrumbs(canonicalPath).map(({ label, path }) => ({ label, url: path }))),
@@ -2602,7 +2605,7 @@ const injectCompareRouteContent = (html, routePath, preloadedApiPayload) => {
   );
   // Constrain images and table widths before the client styles load.
   const initialStyles = `<style>
-    [data-compare-prerendered] { font: 15px/1.5 system-ui,sans-serif; color:#112341; overflow-wrap:anywhere }
+    [data-compare-prerendered] { font: 15px/1.5 var(--font-sans); color:#112341; overflow-wrap:anywhere }
     [data-compare-prerendered] > section { max-width:1280px; margin:auto; padding:20px 12px }
     [data-compare-prerendered] h1 { font-size:clamp(20px,3vw,30px); line-height:1.25 }
     [data-compare-prerendered] section[aria-label] { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; margin-top:16px }
@@ -2902,9 +2905,11 @@ const injectListingRouteContent = (html, routePath, payload) => {
   const emptyRootPattern = /<div\s+id=["']root["'][^>]*>\s*<\/div>/i;
   if (!emptyRootPattern.test(html)) return html;
   if (isPopularComparisonsRoute) {
+    const header = renderToStaticMarkup(createElement(StaticRouter, { location: canonicalPath },
+      createElement(ComparisonDirectoryHeader)));
     return html.replace(
       emptyRootPattern,
-      `<div id="root"><main data-popular-comparisons-prerendered="true" class="min-h-screen bg-white text-slate-950"><section class="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8"><nav aria-label="Breadcrumb" class="mb-5 text-sm text-slate-500"><a href="/" class="hover:text-blue-700">Home</a><span aria-hidden="true"> / </span><span aria-current="page">Popular Comparisons</span></nav><header class="max-w-4xl"><h1 class="text-4xl font-black tracking-tight text-slate-950">Popular Smartphone Comparisons in India</h1><p class="mt-4 text-lg leading-8 text-slate-600">Explore popular smartphone comparisons and compare specifications, features, and important differences side by side.</p></header></section></main></div>`,
+      `<div id="root"><main data-popular-comparisons-prerendered="true" class="mx-directory">${header}</main></div>`,
     );
   }
   return html.replace(
@@ -2981,7 +2986,7 @@ const PUBLIC_STATIC_PRERENDER_CONTENT = {
   },
 };
 
-const injectPublicStaticRouteContent = (html, routePath) => {
+const injectPublicStaticRouteContent = (html, routePath, catalogStats) => {
   const canonicalPath = toCanonicalPath(normalizePath(routePath || "/"));
   const Page = companyComponents.get(canonicalPath);
   const content = PUBLIC_STATIC_PRERENDER_CONTENT[canonicalPath];
@@ -2991,7 +2996,7 @@ const injectPublicStaticRouteContent = (html, routePath) => {
   if (!emptyRootPattern.test(html)) return html;
   if (Page) {
     const body = renderToStaticMarkup(createElement(HelmetProvider, { context: {} },
-      createElement(StaticRouter, { location: canonicalPath }, createElement(Page))));
+      createElement(StaticRouter, { location: canonicalPath }, createElement(Page, { catalogStats }))));
     return html.replace(emptyRootPattern, () => `<div id="root">${body}</div>`);
   }
   if (canonicalPath === PHONE_FINDER_PATH) {
@@ -3228,7 +3233,7 @@ const buildClientShell = (html) => markHelmetTags(
   html.replace("</head>", '<meta name="robots" content="noindex, follow"></head>'),
 );
 
-const processRouteHtml = (html, routePath, preloadedApiPayload, guides, directory) => {
+const processRouteHtml = (html, routePath, preloadedApiPayload, guides, directory, catalogStats) => {
   const normalizedRoute = normalizePath(routePath || "/");
   let nextHtml = applySeoToHtml(html, normalizedRoute);
   if (normalizedRoute === "/") {
@@ -3268,7 +3273,7 @@ const processRouteHtml = (html, routePath, preloadedApiPayload, guides, director
 
   nextHtml = injectProductRouteContent(nextHtml, normalizedRoute);
 
-  nextHtml = injectPublicStaticRouteContent(nextHtml, normalizedRoute);
+  nextHtml = injectPublicStaticRouteContent(nextHtml, normalizedRoute, catalogStats);
   const discovery = renderDiscovery(normalizedRoute, nextHtml, directory, preloadedApiPayload);
   if (discovery) nextHtml = nextHtml.replace("</main>", () => discovery + "</main>");
   const guide = guides.get(normalizedRoute);
@@ -3391,12 +3396,21 @@ export default defineConfig(async ({ command }) => {
       return "TVs with " + label;
     },
   });
+  // Count published detail pages once for both prerendered and interactive About.
+  const published = prerenderRoutes.filter(shouldIncludeInSitemap);
+  const catalogStats = {
+    phones: published.filter(route => products.get(route)?.category === "/smartphones").length,
+    tvs: published.filter(route => products.get(route)?.category === "/tvs").length,
+    comparisons: comparisonDirectory.length,
+    articles: published.filter(route => publishedNewsRouteMeta.has(route)).length,
+  };
   const processHtml = (html, routePath, payload) =>
-    processRouteHtml(html, routePath, payload, guides, comparisonDirectory);
+    processRouteHtml(html, routePath, payload, guides, comparisonDirectory, catalogStats);
 
   return {
     // Use the same public URLs for comparison navigation and prerendering.
     define: {
+      "import.meta.env.MX_CATALOG_STATS": JSON.stringify(catalogStats),
       "import.meta.env.MX_COMPARE_PATHS": JSON.stringify(
         prerenderRoutes.filter((route) => route.startsWith("/compare/") && shouldIncludeInSitemap(route)).join(","),
       ),

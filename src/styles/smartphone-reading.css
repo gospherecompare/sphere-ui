@@ -16,7 +16,7 @@
   min-height: 40px;
   white-space: nowrap;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--device-blue);
 }
 .mx-reading [role="status"] { color: var(--device-muted); }
@@ -75,7 +75,7 @@
   line-height: 1.4;
 }
 .mx-phone-story-meta span {
-  font-weight: 650;
+  font-weight: var(--font-weight-semibold);
   font-size: 11px;
   letter-spacing: .055em;
   color: var(--device-blue);
@@ -85,7 +85,7 @@
   font-size: 17px;
   line-height: 1.38;
   letter-spacing: -.02em;
-  font-weight: 650;
+  font-weight: var(--font-weight-bold);
   text-wrap: pretty;
 }
 .mx-phone-story:is(:hover, :focus-visible) h3 { color: var(--device-blue); }
@@ -109,7 +109,7 @@
   gap: 7px;
   color: var(--device-blue);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   min-height: 40px;
 }
 .mx-faq-expand:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -130,7 +130,7 @@
   min-height: 46px;
   border-bottom: 2px solid transparent;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--device-muted);
 }
 .mx-faq-topics svg { font-size: 16px; flex: none; }
@@ -173,7 +173,7 @@
   min-height: 62px;
   text-align: left;
   text-wrap: pretty;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: 16px;
   letter-spacing: -.012em;
   line-height: 1.45;

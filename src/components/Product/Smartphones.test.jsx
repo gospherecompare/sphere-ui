@@ -25,10 +25,10 @@ vi.mock("../SEO", () => ({
     <div data-title={title} data-description={description} data-robots={robots} data-url={url} />,
 }));
 vi.mock("../Breadcrumbs", () => ({ default: () => null }));
-vi.mock("../ui/ProductDiscoverySections", () => ({ default: () => null }));
+vi.mock("./ListingPhoneBrowse", () => ({ default: () => null }));
 vi.mock("../ui/MobilePhoneHighlights", () => ({ default: () => null }));
 vi.mock("../ui/PopularMobileComparisonsStrip", () => ({ default: () => null }));
-vi.mock("../ui/LatestNewsRouteSection", () => ({ default: () => null }));
+vi.mock("../ui/SmartphoneNews", () => ({ SmartphoneListingNews: () => null }));
 
 const paths = ["brands", "categories"].flatMap(section => {
   const xml = readFileSync("public/sitemap-" + section + ".xml", "utf8");

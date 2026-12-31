@@ -3,35 +3,32 @@
 @font-face {
   font-family: "Space Grotesk";
   font-weight: 300 700;
-  font-display: optional;
+  font-display: swap;
   src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");
 }
 
+/* The Latin file omits the rupee sign. Load its companion only on demand. */
 @font-face {
-  font-family: "Newsreader";
-  font-weight: 200 800;
-  font-display: optional;
-  src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Inter";
-  font-weight: 100 900;
-  font-display: optional;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-family: "Space Grotesk";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+20B9;
 }
 
 /* =========================
    THEME CONFIGURATION
 ========================= */
 @theme {
-  --font-sans:
-    "Satoshi", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Arial, sans-serif;
-
-  --font-heading:
-    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Arial, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  /* Older templates also use Tailwind's two heaviest utilities. */
+  --font-weight-extrabold: var(--font-weight-bold);
+  --font-weight-black: var(--font-weight-bold);
 
   --color-white: #ffffff;
   --color-gray-800: #1f2937;
@@ -39,12 +36,13 @@
 }
 
 /* =========================
-   BASE STYLESyyy
+   BASE STYLES
 ========================= */
 html {
   font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
+  font-synthesis-weight: none;
   line-height: 1.5;
   width: 100%;
   max-width: 100%;
@@ -69,28 +67,15 @@ body {
   overflow-x: hidden;
 }
 
-.joti-one-regular {
-  font-family: "Joti One", serif;
-  font-weight: 400;
-  font-style: normal;
-}
-
 .space-grotesk-title {
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
   font-style: normal;
   letter-spacing: -0.04em;
 }
 
-.news-article-headline,
-.news-article-deck,
-.news-article-prose {
-  font-family: "Newsreader", Georgia, "Times New Roman", serif;
-  font-optical-sizing: auto;
-}
-
 .news-article-headline {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   letter-spacing: -0.035em;
   overflow-wrap: normal;
   text-wrap: pretty;
@@ -98,14 +83,7 @@ body {
 }
 
 .news-article-deck {
-  font-weight: 400;
-}
-
-.news-article-prose h2,
-.news-article-prose h3,
-.news-article-prose h4 {
-  font-family: "Newsreader", Georgia, "Times New Roman", serif;
-  font-weight: 700;
+  font-weight: var(--font-weight-normal);
 }
 
 .news-article-prose p {
@@ -140,13 +118,19 @@ small {
    HEADINGS
 ========================= */
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: "Space Grotesk", var(--font-heading), sans-serif;
+/* Keep heading weight consistent even in older templates with utility classes. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-bold);
+}
+
+@layer base {
+  b, strong {
+    font-weight: var(--font-weight-bold);
+  }
+  button, summary {
+    font-weight: var(--font-weight-semibold);
+  }
 }
 
 /* =========================
@@ -394,8 +378,8 @@ h6 {
 /* Custom letters (H & K) */
 .logo-letter {
   font-size: 32px;
-  font-weight: 900;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: var(--font-weight-bold);
+  font-family: var(--font-sans);
   letter-spacing: -2px;
 
   background: linear-gradient(90deg, #8b5cf6, #6366f1);
@@ -439,7 +423,7 @@ h6 {
 /* Tagline */
 .logo-tagline {
   font-size: 7px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 1px;
   color: #6b7280;
   text-transform: uppercase;
@@ -468,8 +452,8 @@ h6 {
 /* Custom letters (H & K) */
 .logo-letter-mobile {
   font-size: 32px;
-  font-weight: 900;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: var(--font-weight-bold);
+  font-family: var(--font-sans);
   letter-spacing: -2px;
 
   background: linear-gradient(90deg, #fff, #fff);
@@ -514,7 +498,7 @@ h6 {
 /* Tagline */
 .logo-tagline-mobile {
   font-size: 7px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 1px;
   color: #f7f7f7;
   text-transform: uppercase;

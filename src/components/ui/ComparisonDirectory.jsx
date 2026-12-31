@@ -1,6 +1,23 @@
 import React, { useMemo, useState } from "react";
-import { FiSearch } from "react-icons/fi";
-import { alphabetic, groupComparisons } from "../../utils/comparisonDirectory.js";
+import { FiPlus, FiSearch } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import Breadcrumbs from "../Breadcrumbs";
+import { alphabetic, comparisonHeading, groupComparisons } from "../../utils/comparisonDirectory.js";
+
+export function ComparisonDirectoryHeader() {
+  return (
+    <>
+      <div className="mx-directory-path"><Breadcrumbs variant="plain" inlineSchema /></div>
+      <header>
+        <div>
+          <h1>{comparisonHeading}</h1>
+          <p>Search by brand or model to compare prices, cameras, displays and battery capacity side by side.</p>
+        </div>
+        <Link to="/compare"><FiPlus aria-hidden="true" /> Create comparison</Link>
+      </header>
+    </>
+  );
+}
 
 // Keep every link in the initial document and in the unfiltered client view.
 export default function ComparisonDirectory({ entries, interactive = false }) {

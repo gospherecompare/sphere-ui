@@ -231,11 +231,11 @@ function ComparisonPreview({ items }) {
   );
 }
 
-export function PopularComparisons({ pairs }) {
+export function PopularComparisons({ pairs, directory = false }) {
   if (!pairs.length) return null;
   return (
-    <section className="mxh-block">
-      <SectionHeading title="Popular comparisons" link="/popular-comparisons" />
+    <section className="mxh-block" aria-label={directory ? "Featured comparisons" : undefined}>
+      {!directory && <SectionHeading title="Popular comparisons" link="/popular-comparisons" />}
       <div className="mxh-pairs">
         {pairs.map((items) => (
           <ComparisonPreview key={items.map((p) => p.id).join("-")} items={items} />

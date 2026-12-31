@@ -14,7 +14,7 @@
   margin: 0;
   color: var(--device-ink, #0b1936);
   font-size: clamp(21px, 2vw, 25px);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   line-height: 1.25;
   letter-spacing: -.035em;
   text-wrap: balance;
@@ -38,7 +38,7 @@
   gap: 7px;
   white-space: nowrap;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--device-blue);
 }
 .mx-phone-section-head a svg { font-size: 16px; }

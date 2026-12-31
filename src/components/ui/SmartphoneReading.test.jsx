@@ -3,7 +3,7 @@ import { StaticRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { usePublicNewsFeed } from "../../hooks/usePublicNews";
 import SmartphoneFaqSection from "./SmartphoneFaqSection";
-import SmartphoneNews from "./SmartphoneNews";
+import SmartphoneNews, { SmartphoneListingNews } from "./SmartphoneNews";
 
 vi.mock("../../hooks/usePublicNews", async importOriginal => ({
   ...await importOriginal(),
@@ -22,6 +22,26 @@ function renderNews(related, latest, state = {}) {
 }
 
 describe("Smartphone news", () => {
+  it("uses four shared story cards on listings without fetching product coverage", () => {
+    const stories = [1, 2, 3, 4, 5].map(i => ({ slug: "story-" + i, title: "Story " + i, productId: i }));
+    usePublicNewsFeed.mockClear().mockReturnValue({ stories });
+    const html = renderToStaticMarkup(
+      <StaticRouter location="/smartphones/filter/new">
+        <SmartphoneListingNews devices={[
+          { source: { product_id: 1 }, image: "/one.webp" },
+          { source: {}, productId: 2, image: "/unrelated.webp" },
+        ]} />
+      </StaticRouter>,
+    );
+    expect(usePublicNewsFeed).toHaveBeenCalledTimes(1);
+    expect(usePublicNewsFeed).toHaveBeenCalledWith({ limit: 4 });
+    expect(html.match(/class="mx-phone-story"/g)).toHaveLength(4);
+    expect(html).toContain('href="/news"');
+    expect(html).toContain('href="/news/story-4"');
+    expect(html).toContain('src="/one.webp"');
+    expect(html).not.toMatch(/story-5|unrelated.webp|detail-news/);
+  });
+
   it("separates matching coverage, preserves article URLs and fills four other stories", () => {
     const match = { slug: "launch", title: "Example price and launch date in India", productLinked: true, productIds: [7], productId: 7 };
     const unrelated = { ...match, slug: "another", title: "Another phone", productIds: [23] };

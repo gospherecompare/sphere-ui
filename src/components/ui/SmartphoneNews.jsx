@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { FiArrowUpRight, FiClock } from "react-icons/fi";
 import PhoneSectionHeading from "./PhoneSectionHeading";
 import { createNewsStoryPath, usePublicNewsFeed } from "../../hooks/usePublicNews";
-import { ProductImage } from "../Home/HomeProducts";
+import ProductImage from "./ProductImage";
 import { hasStoryPhoto } from "../News/hasStoryPhoto";
 import StoryImage from "../News/StoryImage";
+import "../../styles/smartphone-reading.css";
 
 const COVERAGE_LIMIT = 3;
 const LATEST_LIMIT = 4;
@@ -39,6 +40,38 @@ function PhoneStory({ story, phones }) {
   );
 }
 
+function LatestStories({ stories, loading, error, phones, listing = false }) {
+  return (
+    <section aria-busy={loading} className={listing ? "mx-reading mxp-news" : undefined}>
+      <PhoneSectionHeading title="Latest"
+        accent={listing ? "tech news" : <><span className="mx-news-device">smartphone </span>news</>}
+        to="/news" action="All news" />
+      {stories.length > 0 ? (
+        <div className="mx-phone-stories">
+          {stories.map(story => <PhoneStory key={story.slug} story={story} phones={phones} />)}
+        </div>
+      ) : (
+        <p role="status">
+          {loading ? "Loading stories…" : error ? "News is temporarily unavailable."
+            : listing ? "No recent stories." : "No other smartphone news yet."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function SmartphoneListingNews({ devices }) {
+  const { stories, loading, error } = usePublicNewsFeed({ limit: LATEST_LIMIT });
+  // Only use real catalogue IDs for artwork, never the listing's fallback row number.
+  const phones = new Map();
+  for (const device of devices) {
+    const source = device.source;
+    const id = source?.product_id ?? source?.productId ?? source?.id;
+    if (id != null && device.image) phones.set(String(id), device);
+  }
+  return <LatestStories listing stories={stories.slice(0, LATEST_LIMIT)} phones={phones} loading={loading} error={error} />;
+}
+
 export default function SmartphoneNews({ productId, productName, phones }) {
   const id = Number(productId);
   const { stories: related } = usePublicNewsFeed({
@@ -68,19 +101,7 @@ export default function SmartphoneNews({ productId, productName, phones }) {
           </div>
         </section>
       )}
-      <section aria-busy={loading}>
-        <PhoneSectionHeading title="Latest" accent={<><span className="mx-news-device">smartphone </span>news</>}
-          to="/news" action="All news" />
-        {latest.length > 0 ? (
-          <div className="mx-phone-stories">
-            {latest.map(story => <PhoneStory key={story.slug} story={story} phones={phones} />)}
-          </div>
-        ) : (
-          <p role="status">
-            {loading ? "Loading stories…" : error ? "News is temporarily unavailable." : "No other smartphone news yet."}
-          </p>
-        )}
-      </section>
+      <LatestStories stories={latest} phones={phones} loading={loading} error={error} />
     </div>
   );
 }
