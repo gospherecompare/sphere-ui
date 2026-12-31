@@ -15,7 +15,7 @@ const resolveVisibleHeading = () => {
   return value;
 };
 
-const Breadcrumbs = ({ variant = "default" }) => {
+const Breadcrumbs = ({ variant = "default", inlineSchema = false }) => {
   const location = useLocation();
   const schemaOnly = location.pathname.replace(/\/+$/, "").toLowerCase() === PHONE_FINDER_PATH;
   const [dynamicHeading, setDynamicHeading] = useState("");
@@ -73,7 +73,10 @@ const Breadcrumbs = ({ variant = "default" }) => {
         tag.textContent.includes('"BreadcrumbList"'),
     );
 
-  const metadata = typeof document !== "undefined" && !hasPageBreadcrumbs ? (
+  const metadata = inlineSchema ? (
+    <script type="application/ld+json" data-hooks-breadcrumb-schema="true"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+  ) : typeof document !== "undefined" && !hasPageBreadcrumbs ? (
     <Helmet>
       <script type="application/ld+json" data-hooks-breadcrumb-schema="true">
         {JSON.stringify(schema).replace(/</g, "\\u003c")}

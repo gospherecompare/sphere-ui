@@ -1,45 +1,36 @@
 import React from "react";
-
-import {
-  FaCookieBite,
-  FaDatabase,
-  FaEye,
-  FaLock,
-  FaShieldAlt,
-  FaUserCheck,
-} from "react-icons/fa";
-
-import SEO from "../SEO";
+import { FiEye, FiLock, FiUserCheck } from "react-icons/fi";
 import CompanyPageShell from "../ui/CompanyPageShell";
-import { createWebPageSchema } from "../../utils/schemaGenerators";
-
-const SITE_ORIGIN = "https://mobilesx.in";
-
-const CONTACT_EMAIL = "contact@mobilesx.in";
+import { primaryContactEmail as CONTACT_EMAIL } from "../../utils/mobileXContactChannels";
 
 const EFFECTIVE_DATE = "August 1, 2026";
 
 const highlights = [
   {
-    icon: FaEye,
-    title: "Clear purpose",
-    text: "Information is used to operate, secure and improve the MobilesX experience.",
+    icon: FiEye,
+    title: "Information we collect",
+    to: "#information-collected",
+    text: "The details you provide and the data your browser shares.",
   },
   {
-    icon: FaLock,
-    title: "Reasonable safeguards",
-    text: "Administrative and technical measures are used to protect information handled by the platform.",
+    icon: FiLock,
+    title: "Data protection",
+    to: "#retention-and-security",
+    text: "How we handle storage, retention and security.",
   },
   {
-    icon: FaUserCheck,
-    title: "Choices and requests",
-    text: "Users can contact MobilesX about privacy questions, corrections or deletion requests where applicable.",
+    icon: FiUserCheck,
+    title: "Your privacy choices",
+    to: "#your-choices",
+    text: "How to ask about your data or request a correction.",
   },
 ];
 
 const sections = [
   {
     id: "scope",
+    group: "Overview",
+    navLabel: "Policy scope",
     title: "Scope of this policy",
     paragraphs: [
       "This Privacy Policy explains how MobilesX handles information when you visit mobilesx.in, use smartphone discovery and comparison features, read editorial content, submit a contact request or interact with related services.",
@@ -49,6 +40,7 @@ const sections = [
 
   {
     id: "information-collected",
+    navLabel: "Information we collect",
     title: "Information we may collect",
     description:
       "The information available to MobilesX depends on how you use the platform.",
@@ -63,6 +55,7 @@ const sections = [
 
   {
     id: "how-information-is-used",
+    navLabel: "How we use data",
     title: "How information may be used",
     bullets: [
       "Provide and maintain smartphone discovery, comparison, news and support features",
@@ -76,6 +69,8 @@ const sections = [
 
   {
     id: "cookies-and-measurement",
+    group: "Data handling",
+    navLabel: "Cookies & analytics",
     title: "Cookies, analytics and similar technologies",
     paragraphs: [
       "MobilesX may use cookies, local storage, analytics tools and similar technologies to remember preferences, understand usage, measure performance and support advertising or affiliate attribution. Some technologies may be provided by third parties.",
@@ -85,6 +80,7 @@ const sections = [
 
   {
     id: "sharing",
+    navLabel: "Data sharing",
     title: "When information may be shared",
     paragraphs: [
       "MobilesX does not sell personal information as a standalone data product. Information may be shared with service providers that support hosting, analytics, communications, security, advertising, affiliate measurement or other platform operations, subject to appropriate contractual or technical controls where applicable.",
@@ -94,6 +90,7 @@ const sections = [
 
   {
     id: "retention-and-security",
+    navLabel: "Retention & security",
     title: "Retention and security",
     paragraphs: [
       "Information is retained only for as long as reasonably necessary for the purposes described in this policy, including support, security, analytics, dispute resolution and legal requirements. Retention periods can vary by information type and service provider.",
@@ -103,6 +100,8 @@ const sections = [
 
   {
     id: "your-choices",
+    group: "Your privacy",
+    navLabel: "Choices & requests",
     title: "Your choices and privacy requests",
     bullets: [
       "Adjust cookies and site data through your browser settings",
@@ -123,6 +122,7 @@ const sections = [
 
   {
     id: "changes",
+    navLabel: "Policy updates",
     title: "Changes to this policy",
     paragraphs: [
       "This policy may be updated as the platform, service providers or legal requirements change. The effective date at the top of the page will be revised when material changes are published.",
@@ -133,41 +133,19 @@ const sections = [
     id: "contact",
     title: "Privacy contact",
     paragraphs: [
-      `Privacy questions and requests can be sent to ${CONTACT_EMAIL}. Include enough information to understand the request, but do not send passwords, payment details or government identification unless specifically required through a secure process.`,
+      <>Privacy questions and requests can be sent to <a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>. Include enough information to understand the request, but do not send passwords, payment details or government identification unless specifically required through a secure process.</>,
     ],
   },
 ];
 
-const PrivacyPolicy = () => {
-  const canonical = `${SITE_ORIGIN}/privacy-policy/`;
-
-  const schema = createWebPageSchema({
-    name: "MobilesX Privacy Policy",
-    description:
-      "Learn how MobilesX may collect, use, protect and share information across its smartphone discovery, comparison, news and support experiences.",
-    url: canonical,
-  });
-
+export default function PrivacyPolicy() {
   return (
-    <>
-      <SEO
-        title="Privacy Policy | MobilesX"
-        description="Read the MobilesX Privacy Policy covering information collection, cookies, analytics, security, retention, service providers and privacy choices."
-        url={canonical}
-        schema={schema}
-      />
-
-      <CompanyPageShell
-        eyebrow="Privacy Policy"
-        title="Privacy information in plain language."
-        intro="This policy explains what information MobilesX may handle, why it is used, when service providers may receive it and which choices are available to users."
-        updated={EFFECTIVE_DATE}
-        icon={FaShieldAlt}
-        highlights={highlights}
-        sections={sections}
-      />
-    </>
+    <CompanyPageShell
+      path="/privacy-policy"
+      intro="How MobilesX collects and uses information, when we share it and how you can manage your privacy."
+      updated={EFFECTIVE_DATE}
+      highlights={highlights}
+      sections={sections}
+    />
   );
-};
-
-export default PrivacyPolicy;
+}

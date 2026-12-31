@@ -25,6 +25,7 @@ import {
 } from "./utils/smartphoneListingRoutes";
 import { toCanonicalPagePath } from "./utils/publicUrl";
 import { PHONE_FINDER_PATH } from "./utils/phoneFinderSeo";
+import { companyPages } from "./utils/companyPages";
 
 const RouteBreadcrumbs = () => {
   const { pathname } = useLocation();
@@ -38,7 +39,8 @@ const RouteBreadcrumbs = () => {
     isSmartphoneDetailRoute ||
     isTvDetailRoute ||
     isSmartphonesCatalogRoute ||
-    isNewsRoute
+    isNewsRoute ||
+    Object.hasOwn(companyPages, pathname.replace(/\/+$/, ""))
   ) {
     return null;
   }
@@ -389,7 +391,6 @@ function App() {
               element={<PopularComparisonsPage />}
             />
 
-            {/* Placeholder routes for footer links (can be implemented later) */}
             <Route path="/about" element={<About />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/contact" element={<Contact />} />

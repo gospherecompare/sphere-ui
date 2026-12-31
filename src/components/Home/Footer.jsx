@@ -6,7 +6,7 @@ import {
   FiChevronDown,
   FiMail,
 } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { buildApiUrl } from "../../utils/apiUrl";
 import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
 import {
@@ -50,46 +50,16 @@ const footerSections = [
   },
   {
     id: "company",
-    title: "MobilesX",
+    title: "Company",
     links: [
+      ["About MobilesX", "/about"],
+      ["Editorial standards", "/about#editorial-standards"],
+      ["Product accuracy", "/about#data-accuracy"],
       ["Tech news", "/news"],
-      ["About us", "/about"],
-      ["Careers", "/careers"],
       ["Contact us", "/contact"],
-      ["Privacy policy", "/privacy-policy"],
-      ["Terms of use", "/terms"],
     ],
   },
 ];
-
-function PaperPlane() {
-  return (
-    <svg
-      className="mxf-plane"
-      viewBox="0 0 180 140"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M-12 113C54 130 86 65 51 69C20 73 48 134 101 86"
-        stroke="#9acbff"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray="5 7"
-      />
-      <path d="M60 53 163 20 128 105 106 83 89 97 90 70Z" fill="#87bcff" />
-      <path d="M60 53 163 20 90 70Z" fill="white" />
-      <path d="M89 97 99 76 163 20 90 70Z" fill="#417ce9" />
-      <path d="M99 76 163 20 128 105Z" fill="#deefff" />
-      <path
-        d="M41 27v12m-6-6h12m103 74v8m-4-4h8"
-        stroke="#9acbff"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 function Newsletter() {
   const [email, setEmail] = useState("");
@@ -127,17 +97,16 @@ function Newsletter() {
 
   return (
     <section className="mxf-newsletter" aria-labelledby="mxf-title">
-      <PaperPlane />
+      <FiMail className="mxf-mail" aria-hidden="true" />
       <div className="mxf-copy">
-        <h2 id="mxf-title">Get the latest from MobilesX</h2>
-        <p>New launches, price drops and tech news in your inbox.</p>
+        <h2 id="mxf-title">MobilesX newsletter</h2>
+        <p>Receive product launch updates, price changes and technology news.</p>
       </div>
       <form
         onSubmit={handleNewsletterSubmit}
         aria-label="Subscribe to MobilesX updates"
       >
         <div className="mxf-field">
-          <FiMail aria-hidden="true" />
           <input
             aria-label="Email address"
             name="email"
@@ -221,16 +190,15 @@ function backToTop() {
 export default function Footer() {
   return (
     <footer className="mx-site-footer">
+      <div className="mxf-band"><Newsletter /></div>
       <div className="mxf-inner">
-        <Newsletter />
         <div className="mxf-main">
           <div className="mxf-brand">
             <Link to="/" aria-label="MobilesX home">
               <MobilesXLogo />
             </Link>
             <p>
-              Compare specs, check prices and find your next phone or smart TV
-              in India.
+              Smartphone and smart TV research, price comparisons and technology news for India.
             </p>
             <button type="button" onClick={backToTop}>
               <FiArrowUp aria-hidden="true" /> Back to top
@@ -240,10 +208,11 @@ export default function Footer() {
         </div>
         <div className="mxf-base">
           <p>© {new Date().getFullYear()} MobilesX. All rights reserved.</p>
-          <p>
-            Prices and specifications may change.{" "}
-            <Link to="/contact">Report an error</Link>
-          </p>
+          <nav aria-label="Policies and support">
+            <NavLink to="/privacy-policy">Privacy policy</NavLink>
+            <NavLink to="/terms">Terms and conditions</NavLink>
+            <Link to="/contact#support">Report a correction</Link>
+          </nav>
         </div>
       </div>
     </footer>

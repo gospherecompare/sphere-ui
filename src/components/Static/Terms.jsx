@@ -1,47 +1,36 @@
 import React from "react";
-
-import {
-  FaBalanceScale,
-  FaCheckCircle,
-  FaFileContract,
-  FaInfoCircle,
-  FaShieldAlt,
-  FaTags,
-} from "react-icons/fa";
-
-import SEO from "../SEO";
+import { FiInfo, FiTag, FiShield } from "react-icons/fi";
 import CompanyPageShell from "../ui/CompanyPageShell";
-import { createWebPageSchema } from "../../utils/schemaGenerators";
-
-const SITE_ORIGIN = "https://mobilesx.in";
-
-const CONTACT_EMAIL = "contact@mobilesx.in";
+import { primaryContactEmail as CONTACT_EMAIL } from "../../utils/mobileXContactChannels";
 
 const EFFECTIVE_DATE = "August 1, 2026";
 
 const highlights = [
   {
-    icon: FaInfoCircle,
-    title: "Information, not professional advice",
-    text: "MobilesX supports technology research but does not replace manufacturer, retailer or professional guidance.",
+    icon: FiInfo,
+    title: "Platform purpose",
+    to: "#platform-purpose",
+    text: "How to use our product research and editorial coverage.",
   },
-
   {
-    icon: FaTags,
-    title: "Prices and specifications change",
-    text: "Users should verify critical details, availability and final pricing before purchase.",
+    icon: FiTag,
+    title: "Prices and specifications",
+    to: "#accuracy",
+    text: "What to confirm with a retailer before you buy.",
   },
-
   {
-    icon: FaShieldAlt,
-    title: "Responsible use required",
-    text: "Access must remain lawful, non-disruptive and consistent with these terms.",
+    icon: FiShield,
+    title: "Responsible use",
+    to: "#prohibited-use",
+    text: "Activities that can disrupt or compromise the service.",
   },
 ];
 
 const sections = [
   {
     id: "acceptance",
+    group: "Overview",
+    navLabel: "Acceptance of terms",
     title: "Acceptance of these terms",
 
     paragraphs: [
@@ -64,6 +53,7 @@ const sections = [
 
   {
     id: "accuracy",
+    navLabel: "Product details & pricing",
     title: "Product information, pricing and accuracy",
 
     paragraphs: [
@@ -75,6 +65,7 @@ const sections = [
 
   {
     id: "permitted-use",
+    group: "Using MobilesX",
     title: "Permitted use",
 
     bullets: [
@@ -107,6 +98,7 @@ const sections = [
 
   {
     id: "third-party-services",
+    navLabel: "Retailers & affiliate links",
     title: "Retailers, affiliate links and third-party services",
 
     paragraphs: [
@@ -118,6 +110,7 @@ const sections = [
 
   {
     id: "intellectual-property",
+    navLabel: "Intellectual property",
     title: "Content and intellectual property",
 
     paragraphs: [
@@ -129,6 +122,7 @@ const sections = [
 
   {
     id: "user-submissions",
+    navLabel: "User submissions",
     title: "Corrections, messages and other submissions",
 
     paragraphs: [
@@ -140,6 +134,8 @@ const sections = [
 
   {
     id: "availability",
+    group: "Service & legal",
+    navLabel: "Service availability",
     title: "Availability and changes to the service",
 
     paragraphs: [
@@ -149,6 +145,7 @@ const sections = [
 
   {
     id: "disclaimers",
+    navLabel: "Disclaimers & liability",
     title: "Disclaimers and limitation of liability",
 
     paragraphs: [
@@ -160,6 +157,7 @@ const sections = [
 
   {
     id: "governing-law",
+    navLabel: "Governing law & disputes",
     title: "Governing law and disputes",
 
     paragraphs: [
@@ -169,44 +167,23 @@ const sections = [
 
   {
     id: "contact",
+    navLabel: "Contact about terms",
     title: "Contact about these terms",
 
     paragraphs: [
-      `Questions about these terms can be sent to ${CONTACT_EMAIL}. These website terms are general operational text and should be reviewed by qualified legal counsel for the specific business entity, services and jurisdictions in which MobilesX operates.`,
+      <>Questions about these terms can be sent to <a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>. These website terms are general operational text and should be reviewed by qualified legal counsel for the specific business entity, services and jurisdictions in which MobilesX operates.</>,
     ],
   },
 ];
 
-const Terms = () => {
-  const canonical = `${SITE_ORIGIN}/terms/`;
-
-  const schema = createWebPageSchema({
-    name: "MobilesX Terms and Conditions",
-    description:
-      "Terms governing use of the MobilesX smartphone discovery, product comparison and editorial platform.",
-    url: canonical,
-  });
-
+export default function Terms() {
   return (
-    <>
-      <SEO
-        title="Terms and Conditions | MobilesX"
-        description="Read the MobilesX terms covering smartphone information, responsible use, third-party links, affiliate disclosures and service limitations."
-        url={canonical}
-        schema={schema}
-      />
-
-      <CompanyPageShell
-        eyebrow="Terms and Conditions"
-        title="The rules for using MobilesX."
-        intro="These terms explain how the platform may be used, the limits of product and editorial information, and the responsibilities that apply to users and MobilesX."
-        updated={EFFECTIVE_DATE}
-        icon={FaFileContract}
-        highlights={highlights}
-        sections={sections}
-      />
-    </>
+    <CompanyPageShell
+      path="/terms"
+      intro="Our terms cover how you can use MobilesX, how we present product information and what to expect from third-party links."
+      updated={EFFECTIVE_DATE}
+      highlights={highlights}
+      sections={sections}
+    />
   );
-};
-
-export default Terms;
+}

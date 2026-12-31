@@ -1,143 +1,85 @@
 import React from "react";
-
-import {
-  FaBalanceScale,
-  FaChartLine,
-  FaCheckCircle,
-  FaCompass,
-  FaNewspaper,
-  FaShieldAlt,
-} from "react-icons/fa";
-
-import SEO from "../SEO";
+import { Link } from "react-router-dom";
+import { FiSliders, FiColumns, FiBookOpen } from "react-icons/fi";
 import CompanyPageShell from "../ui/CompanyPageShell";
-import InternalLinkHub from "../ui/InternalLinkHub";
-import { createAboutPageSchema } from "../../utils/schemaGenerators";
-
-const SITE_ORIGIN = "https://mobilesx.in";
+import { PHONE_FINDER_PATH } from "../../utils/phoneFinderSeo";
 
 const highlights = [
   {
-    icon: FaCompass,
-    title: "Discover with purpose",
-    text: "Find smartphones by brand, budget, feature, release status and real research intent instead of browsing endless lists.",
+    icon: FiSliders,
+    title: "Phone Finder",
+    text: "Build a shortlist around your budget, screen size and battery needs.",
+    to: PHONE_FINDER_PATH,
   },
   {
-    icon: FaBalanceScale,
-    title: "Compare what matters",
-    text: "Compare specifications side by side while highlighting the differences that actually affect everyday use.",
+    icon: FiColumns,
+    title: "Device comparison",
+    text: "Compare prices and specifications for up to four devices side by side.",
+    to: "/compare",
   },
   {
-    icon: FaNewspaper,
-    title: "Connect products with context",
-    text: "Product information, launches, updates and technology coverage are connected so research does not stop at specifications.",
+    icon: FiBookOpen,
+    title: "Technology news",
+    text: "Follow launches, software updates and price changes in India.",
+    to: "/news",
   },
 ];
 
 const sections = [
   {
     id: "why-mobilesx",
-    title: "Why MobilesX exists",
-    description:
-      "Choosing a device should be a research process, not a tab-collecting exercise.",
+    title: "Our purpose",
     paragraphs: [
-      "Modern smartphones come with more specifications than ever, but more specifications do not automatically make a decision easier. What matters is understanding which differences are meaningful and how they affect the experience.",
-      "MobilesX brings product discovery, specifications, comparisons, pricing context and technology coverage into one connected experience. The goal is simple: help people move from a search to a confident decision with less friction.",
+      "A phone can have several prices under the same model name. One listing may offer more storage, another may require a bank offer, and a third may be for a different market.",
+      "MobilesX brings model details, variant prices and retailer listings together so buyers can see what each offer includes before they choose a device.",
     ],
   },
-
   {
     id: "how-mobilesx-works",
-    title: "How MobilesX helps",
-    description:
-      "The platform is designed around the way people actually research smartphones.",
+    title: "How to compare products",
     paragraphs: [
-      "A visitor can discover a device, understand its key strengths, inspect detailed specifications, compare alternatives and continue into related coverage without restarting the research journey.",
-    ],
-    bullets: [
-      "Discover smartphones by brand, budget, feature and release status",
-      "Compare devices with difference-focused presentation",
-      "Review specifications, variants, pricing signals and important details",
-      "Explore alternatives, popular comparisons and related mobile coverage",
+      <>Start with the features you need. For <Link to="/smartphones">smartphones</Link>, select the same RAM and storage combination on each model before comparing prices. For <Link to="/tvs">smart TVs</Link>, check the screen size and model number, since panel specifications can vary within a series.</>,
+      <>Use the differences filter in a <Link to="/compare">side-by-side comparison</Link> to see what a higher price buys you. A larger battery gives you more capacity, for example, while battery life also depends on the display, processor and how you use the phone.</>,
     ],
   },
-
   {
     id: "editorial-standards",
-    title: "Our editorial standards",
-    description: "Clarity, attribution and context come before hype.",
+    title: "Editorial standards",
     paragraphs: [
-      "MobilesX aims to distinguish confirmed information from early reports, manufacturer claims from practical interpretation and editorial context from raw product data.",
-      "When information changes, affected pages should be updated and corrections should remain easy for readers to report.",
+      "Our editorial standards guide how we cover new products and explain changes to existing models.",
     ],
     bullets: [
-      "Use clear language instead of unnecessary technical jargon",
-      "Attribute reporting and avoid presenting rumours as confirmed facts",
-      "Provide relevant dates and update context when information changes",
-      "Keep commercial information separate from editorial conclusions",
+      "Identify the source of a report and distinguish confirmed announcements from early information.",
+      "Attribute manufacturer claims and explain what published specifications can tell a buyer.",
+      "Include the relevant market, launch date and configuration when reporting prices.",
+      "Keep commercial arrangements separate from editorial conclusions.",
     ],
   },
-
   {
     id: "data-accuracy",
-    title: "Product data and accuracy",
-    description: "Specifications are useful only when their context is clear.",
+    navLabel: "Product corrections",
+    title: "Product information and corrections",
     paragraphs: [
-      "Specifications, prices and availability may vary by region, configuration, retailer and software version. MobilesX organises this information for research, but important purchase details should always be verified with the manufacturer or retailer.",
-      "Readers can report incorrect specifications, outdated information or broken links through the contact page. These reports help improve the quality of the platform.",
-    ],
-    bullets: [
-      "Regional and variant differences are treated as important context",
-      "Important specifications should be traceable to reliable sources",
-      "Outdated information should be corrected when identified",
-      "Critical purchase details should be independently verified",
+      "Prices, availability and specifications can change by retailer, region and software version. Confirm the exact variant, final price and warranty with the seller before ordering.",
+      <>If a listing is inaccurate, <Link to="/contact#support">send a correction</Link> with the page address, model number and a link to the manufacturer or retailer. For a news article, contact the <Link to="/contact#news">editorial team</Link> with the article link and supporting source.</>,
     ],
   },
-
   {
     id: "future",
-    title: "Where MobilesX is going",
-    description:
-      "Build a better decision system, not simply a larger catalogue.",
+    title: "Our priorities",
     paragraphs: [
-      "MobilesX is evolving toward stronger comparison explanations, clearer recommendation signals, more transparent product timelines and deeper connections between product research and editorial coverage.",
-      "The long-term objective is to help every visitor understand what a device offers, why it may fit their needs and which trade-offs they are accepting.",
+      "We are working to make regional variants easier to identify, explain price differences more clearly and connect launch coverage with the specifications buyers see in stores.",
     ],
   },
 ];
 
-const About = () => {
-  const canonical = `${SITE_ORIGIN}/about/`;
-
-  const schema = createAboutPageSchema({
-    name: "About MobilesX",
-    description:
-      "Learn how MobilesX connects smartphone discovery, comparisons, specifications, pricing context and technology reporting to help people make clearer mobile buying decisions.",
-    url: canonical,
-    organizationName: "MobilesX",
-  });
-
+export default function About() {
   return (
-    <>
-      <SEO
-        title="About MobilesX | Technology Research and Comparisons"
-        description="Learn how MobilesX helps people discover smartphones, compare specifications, understand trade-offs and follow relevant mobile technology news."
-        url={canonical}
-        schema={schema}
-      />
-
-      <CompanyPageShell
-        eyebrow="About MobilesX"
-        title="A clearer way to research your next smartphone."
-        intro="MobilesX is a smartphone research and technology publishing platform built to turn complex specifications into useful decisions."
-        icon={FaChartLine}
-        highlights={highlights}
-        sections={sections}
-      />
-
-      <InternalLinkHub compact />
-    </>
+    <CompanyPageShell
+      path="/about"
+      intro="MobilesX is a product research and technology news platform for India. We help buyers compare smartphones and smart TVs by price, specifications and availability."
+      highlights={highlights}
+      sections={sections}
+    />
   );
-};
-
-export default About;
+}

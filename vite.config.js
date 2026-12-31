@@ -24,10 +24,8 @@ import {
 } from "./scripts/sitemaps.js";
 import { createEncryptedFetch } from "./src/utils/apiResponseEncryption.js";
 import {
-  createAboutPageSchema,
   createBreadcrumbSchema,
   createCollectionSchema,
-  createContactPageSchema,
   createItemListSchema,
   createNewsArticleSchema,
   createProductSchema,
@@ -46,7 +44,13 @@ import {
   parseLaptopListingPath,
 } from "./src/utils/laptopListingRoutes.js";
 import { siteComparisonPath, toCanonicalPageUrl } from "./src/utils/publicUrl.js";
-import { mobileXContactChannels } from "./src/utils/mobileXContactChannels.js";
+import { HelmetProvider } from "react-helmet-async";
+import { companyPages } from "./src/utils/companyPages.js";
+import About from "./src/components/Static/About.jsx";
+import Careers from "./src/components/Static/Careers.jsx";
+import Contact from "./src/components/Static/Contact.jsx";
+import PrivacyPolicy from "./src/components/Static/PrivacyPolicy.jsx";
+import Terms from "./src/components/Static/Terms.jsx";
 import {
   buildCompareHeading,
   buildCompareSeoTitle,
@@ -1850,45 +1854,10 @@ const resolveSeo = (routePath) => {
       description: NEWS_LISTING_SEO.description,
       keywords: NEWS_LISTING_SEO.keywords,
     },
-    {
-      test: (p) => p.startsWith("/careers"),
-      title: "Careers at MobilesX | Join Our Team",
-      description:
-        "Apply for frontend, backend, content developer, and fullstack opportunities at MobilesX through a simple step-by-step application form.",
-      keywords:
-        "careers at hook, frontend jobs, backend jobs, fullstack jobs, content developer jobs, tech careers",
-    },
-    {
-      test: (p) => p.startsWith("/about"),
-      title: "About MobilesX | Technology Research and Comparisons",
-      description:
-        "Learn about MobilesX, our mission, and how we help users compare technology products with structured and transparent information.",
-      keywords:
-        "about hook, product comparison platform, technology discovery, gadget research platform",
-    },
-    {
-      test: (p) => p.startsWith("/contact"),
-      title: "Contact MobilesX | Support, Corrections and Partnerships",
-      description:
-        "Contact MobilesX for product support, partnerships, and press queries. Reach the team through verified contact channels.",
-      keywords:
-        "contact hook, support hook, partnerships, press inquiries, hook contact details",
-    },
-    {
-      test: (p) => p.startsWith("/privacy-policy"),
-      title: "Privacy Policy | MobilesX",
-      description:
-        "Read the MobilesX Privacy Policy to understand how we collect, use and protect your information and how you can control your privacy.",
-      keywords:
-        "privacy policy, data privacy, hook policy, personal data rights",
-    },
-    {
-      test: (p) => p.startsWith("/terms"),
-      title: "Terms and Conditions | MobilesX",
-      description:
-        "Read the MobilesX terms of use covering platform usage, content accuracy, and service limitations.",
-      keywords: "terms of use, hook terms, website terms, usage policy",
-    },
+    ...Object.entries(companyPages).map(([path, meta]) => ({
+      ...meta,
+      test: (p) => p === path,
+    })),
     {
       test: (p) =>
         p.startsWith("/account") ||
@@ -2157,10 +2126,6 @@ function renderDiscovery(path, renderedHtml, comparisonDirectory, payload) {
   }));
   const articles = [...publishedNewsRouteMeta].map(([path, meta]) => ({ path, name: meta.title || toReadableTitleFromSlug(getNewsSlugFromPath(path)) }));
   const sections = [];
-  const company = mainNavigation.filter(item => ["/about", "/careers", "/contact", "/privacy-policy", "/terms"].includes(item.path));
-  if (company.some(item => item.path === path)) {
-    sections.push(section("MobilesX", company.filter(item => item.path !== path)));
-  }
   if (path === "/") {
     sections.push(section("Explore MobilesX", mainNavigation),
       section("Trending phones", links("/trending/smartphones").slice(0, 8)),
@@ -2381,39 +2346,9 @@ const buildStructuredDataForRoute = (routePath, preloadedApiPayload) => {
     return schemas;
   }
 
-  if (canonicalPath.startsWith("/about")) {
-    return [
-      createAboutPageSchema({
-        name: seo.title,
-        description: seo.description,
-        url: canonicalUrl,
-      }),
-    ];
-  }
-
-  if (canonicalPath.startsWith("/contact")) {
-    return [
-      createContactPageSchema({
-        name: seo.title,
-        description: seo.description,
-        url: canonicalUrl,
-        contactPoints: mobileXContactChannels,
-      }),
-    ];
-  }
-
-  if (
-    canonicalPath.startsWith("/privacy-policy") ||
-    canonicalPath.startsWith("/terms") ||
-    canonicalPath.startsWith("/careers")
-  ) {
-    return [
-      createWebPageSchema({
-        name: seo.title,
-        description: seo.description,
-        url: canonicalUrl,
-      }),
-    ];
+  if (Object.hasOwn(companyPages, canonicalPath)) {
+    // The shared company shell renders both the page and breadcrumb JSON-LD.
+    return [];
   }
 
   if (catalogLinks.has(canonicalPath)) {
@@ -3028,37 +2963,17 @@ const injectProductRouteContent = (html, routePath) => {
   );
 };
 
+const companyComponents = new Map([
+  ["/about", About], ["/contact", Contact], ["/careers", Careers],
+  ["/privacy-policy", PrivacyPolicy], ["/terms", Terms],
+]);
+
 const PUBLIC_STATIC_PRERENDER_CONTENT = {
   [PHONE_FINDER_PATH]: { heading: "Phone Finder", description: PHONE_FINDER_SEO.description },
   "/": {
     heading: "Compare Smartphones, TVs & More in India",
     description:
       "Compare smartphones, laptops, TVs, and networking devices in India with specifications, prices, variants, and trend insights on MobilesX.",
-  },
-  "/about": {
-    heading: "About MobilesX",
-    description:
-      "Learn about MobilesX and how we help people discover, compare, and understand technology products with structured information.",
-  },
-  "/careers": {
-    heading: "Careers at MobilesX",
-    description:
-      "Explore frontend, backend, content, and fullstack opportunities at MobilesX.",
-  },
-  "/contact": {
-    heading: "Contact MobilesX",
-    description:
-      "Contact MobilesX for product support, corrections, partnerships, and press enquiries.",
-  },
-  "/privacy-policy": {
-    heading: "Privacy Policy",
-    description:
-      "Read the MobilesX privacy policy to understand how information is collected, used, stored, and protected.",
-  },
-  "/terms": {
-    heading: "Terms and Conditions",
-    description:
-      "Read the MobilesX terms of use covering platform usage, content accuracy, and service limitations.",
   },
   "/compare": {
     heading: buildCompareHeading(),
@@ -3068,11 +2983,17 @@ const PUBLIC_STATIC_PRERENDER_CONTENT = {
 
 const injectPublicStaticRouteContent = (html, routePath) => {
   const canonicalPath = toCanonicalPath(normalizePath(routePath || "/"));
+  const Page = companyComponents.get(canonicalPath);
   const content = PUBLIC_STATIC_PRERENDER_CONTENT[canonicalPath];
-  if (!content) return html;
+  if (!Page && !content) return html;
 
   const emptyRootPattern = /<div\s+id=["']root["'][^>]*>\s*<\/div>/i;
   if (!emptyRootPattern.test(html)) return html;
+  if (Page) {
+    const body = renderToStaticMarkup(createElement(HelmetProvider, { context: {} },
+      createElement(StaticRouter, { location: canonicalPath }, createElement(Page))));
+    return html.replace(emptyRootPattern, () => `<div id="root">${body}</div>`);
+  }
   if (canonicalPath === PHONE_FINDER_PATH) {
     return html.replace(emptyRootPattern, () => `<div id="root"><main class="hooks-smartphone-finder-page bg-white" data-static-prerendered="true"><div class="pf pf-wrap">
       <h1>${escapeHtml(content.heading)}</h1><p>${escapeHtml(content.description)}</p></div>

@@ -1,152 +1,97 @@
-import React from "react";
-
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  FaBriefcase,
-  FaCheckCircle,
-  FaEnvelope,
-  FaHeadset,
-  FaNewspaper,
-  FaRoute,
-} from "react-icons/fa";
-
-import SEO from "../SEO";
+  FiArrowUpRight, FiChevronDown, FiBriefcase, FiCheck, FiCopy, FiEdit3,
+  FiLifeBuoy, FiMail, FiInfo,
+} from "react-icons/fi";
 import CompanyPageShell from "../ui/CompanyPageShell";
-import { createContactPageSchema } from "../../utils/schemaGenerators";
-import { mobileXContactChannels } from "../../utils/mobileXContactChannels";
+import { mobileXContactEmailMap } from "../../utils/mobileXContactChannels";
 
-const SITE_ORIGIN = "https://mobilesx.in";
-const CONTACT_EMAIL = "contact@mobilesx.in";
-
-const iconByKey = {
-  business: FaBriefcase,
-  contact: FaRoute,
-  news: FaNewspaper,
-  support: FaHeadset,
-};
-
-const highlights = [
+const topics = [
   {
-    icon: FaCheckCircle,
-    title: "Choose the right inbox",
-    text: "Direct routing helps product corrections, press notes and partnerships reach the correct team.",
+    key: "support",
+    icon: FiLifeBuoy,
+    title: "Product support & corrections",
+    detail: "Report an incorrect price, a missing specification or a problem using the site.",
+    hint: "Include the page link, device variant and a source for the correct information.",
   },
   {
-    icon: FaEnvelope,
-    title: "Include useful context",
-    text: "Share the affected page URL, product name and a clear description of the request.",
+    key: "news",
+    icon: FiEdit3,
+    title: "Editorial & press",
+    detail: "Send product announcements, story ideas or corrections to our editorial team.",
+    hint: "Share the official source, launch date, market and any embargo details.",
   },
   {
-    icon: FaRoute,
-    title: "One request per topic",
-    text: "Keeping separate topics in separate messages makes review and follow-up easier.",
+    key: "business",
+    icon: FiBriefcase,
+    title: "Business partnerships",
+    detail: "Discuss advertising, sponsorships, affiliate opportunities or a collaboration.",
+    hint: "Include your organisation, campaign goals, timeline and contact details.",
+  },
+  {
+    key: "contact",
+    icon: FiMail,
+    title: "General enquiries",
+    detail: "Send feedback, ask a privacy question or get help choosing the right team.",
+    hint: "Explain your request and include any relevant links. Leave out sensitive information.",
   },
 ];
 
-const Contact = () => {
-  const canonical = `${SITE_ORIGIN}/contact`;
+function EmailLink({ email }) {
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(""), 3200);
+    return () => clearTimeout(timer);
+  }, [status]);
 
-  const schema = createContactPageSchema({
-    name: "Contact MobilesX",
-    description:
-      "Contact MobilesX for product data corrections, support, editorial tips, press material, business partnerships and general enquiries.",
-    url: canonical,
-    contactPoints: mobileXContactChannels,
-  });
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setStatus("Copied");
+    } catch {
+      setStatus("Select the address to copy it manually.");
+    }
+  }
 
   return (
-    <>
-      <SEO
-        title="Contact MobilesX | Support, Corrections and Partnerships"
-        description="Contact the MobilesX team for product data corrections, website support, editorial tips, press material, partnerships and general enquiries."
-        url={canonical}
-        schema={schema}
-      />
-
-      <CompanyPageShell
-        eyebrow="Contact MobilesX"
-        title="Send your message to the right team."
-        intro="Whether you found incorrect product data, have a technology story, need platform help or want to discuss a partnership, use the channel that best matches your request."
-        icon={FaEnvelope}
-        highlights={highlights}
-        sections={[]}
-        contactLabel="Email general enquiries"
-        contactTo={`mailto:${CONTACT_EMAIL}`}
-      >
-        <section
-          className="hooks-contact-grid"
-          aria-label="MobilesX contact channels"
-        >
-          {mobileXContactChannels.map((channel) => {
-            const Icon = iconByKey[channel.key] || FaEnvelope;
-
-            return (
-              <article key={channel.key} className="hooks-contact-card">
-                <div className="hooks-contact-card__icon">
-                  <Icon aria-hidden="true" />
-                </div>
-
-                <p className="hooks-eyebrow">{channel.name}</p>
-
-                <h2>{channel.headline}</h2>
-
-                <p>{channel.summary}</p>
-
-                <div className="hooks-contact-card__help">
-                  <strong>Helpful details to include</strong>
-
-                  <ul>
-                    {channel.key === "support" ? (
-                      <>
-                        <li>Page URL and product name</li>
-                        <li>Incorrect value or broken behaviour</li>
-                        <li>Source or screenshot when available</li>
-                      </>
-                    ) : channel.key === "news" ? (
-                      <>
-                        <li>Embargo or publication timing</li>
-                        <li>Official source and media assets</li>
-                        <li>Relevant market or product category</li>
-                      </>
-                    ) : channel.key === "business" ? (
-                      <>
-                        <li>Organisation and proposed collaboration</li>
-                        <li>Expected audience or campaign scope</li>
-                        <li>Timeline and primary contact</li>
-                      </>
-                    ) : (
-                      <>
-                        <li>A clear subject line</li>
-                        <li>Relevant page or product link</li>
-                        <li>The outcome you are requesting</li>
-                      </>
-                    )}
-                  </ul>
-                </div>
-
-                <a
-                  href={`mailto:${channel.email}`}
-                  className="hooks-contact-card__email"
-                >
-                  <FaEnvelope aria-hidden="true" />
-                  {channel.email}
-                </a>
-              </article>
-            );
-          })}
-        </section>
-
-        <section className="hooks-response-note">
-          <h2>Before sending a correction</h2>
-
-          <p>
-            Product specifications can vary by region, storage variant and
-            software version. Please include the manufacturer or retailer source
-            that supports the correction so the team can verify it efficiently.
-          </p>
-        </section>
-      </CompanyPageShell>
-    </>
+    <div className="mxco-email">
+      <a href={"mailto:" + email}>{email} <FiArrowUpRight aria-hidden="true" /></a>
+      <button type="button" onClick={copy} aria-label={"Copy " + email} title="Copy email address">
+        {status === "Copied" ? <FiCheck /> : <FiCopy />} <b>Copy</b>
+      </button>
+      <span role="status">{status}</span>
+    </div>
   );
-};
+}
 
-export default Contact;
+export default function Contact() {
+  return (
+    <CompanyPageShell
+      path="/contact"
+      intro="Reach the right team for product support, editorial enquiries, business partnerships or questions about MobilesX."
+    >
+      <div className="mxco-topics">
+        {topics.map(({ key, icon, title, detail, hint }) => (
+          <section key={key} id={key} className={"mxco-topic mxco-" + key}>
+            <div className="mxco-symbol">{React.createElement(icon, { "aria-hidden": true })}</div>
+            <div>
+              <h2>{title}</h2>
+              <p>{detail}</p>
+              <details>
+                <summary>What to include <FiChevronDown aria-hidden="true" /></summary>
+                <p>{hint}</p>
+              </details>
+            </div>
+            <EmailLink email={mobileXContactEmailMap[key]} />
+          </section>
+        ))}
+      </div>
+      <div className="mxco-help">
+        <FiInfo aria-hidden="true" />
+        <p>For engineering and content roles, <Link to="/careers">apply through our careers page</Link>.</p>
+      </div>
+    </CompanyPageShell>
+  );
+}
